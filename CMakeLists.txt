@@ -84,6 +84,18 @@ set(DCS_HEADERS
     src/dcs/control_definitions.h
 )
 
+set(UI_SOURCES
+    src/ui/nuklear_ui.cpp
+    src/ui/ui_manager.cpp
+)
+
+set(UI_HEADERS
+    src/ui/nuklear_ui.h
+    src/ui/ui_manager.h
+    src/ui/nuklear.h
+    src/ui/nuklear_gdi.h
+)
+
 # Add source to this project's executable.
 add_executable(JesterVoiceControlSystem 
     "JesterVoiceControlSystem.cpp" 
@@ -94,10 +106,17 @@ add_executable(JesterVoiceControlSystem
     ${CONVERSATION_HEADERS}
     ${DCS_SOURCES}
     ${DCS_HEADERS}
+    ${UI_SOURCES}
+    ${UI_HEADERS}
 )
 
 target_include_directories(JesterVoiceControlSystem PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(JesterVoiceControlSystem PRIVATE nlohmann_json::nlohmann_json)
+
+# Link Windows libraries if using UI
+if(MSVC)
+    target_link_libraries(JesterVoiceControlSystem PRIVATE gdi32 user32 msimg32)
+endif()
 
 # Compiler warnings
 if(MSVC)
@@ -129,4 +148,42 @@ if(BUILD_DEMOS)
     endif()
 
     install(TARGETS conversation_demo DESTINATION bin)
+
+    # DCS integration demo
+    add_executable(dcs_demo
+        tests/dcs_demo.cpp
+        ${DCS_SOURCES}
+        ${DCS_HEADERS}
+        ${CORE_SOURCES}
+        ${CORE_HEADERS}
+    )
+
+    target_include_directories(dcs_demo PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_link_libraries(dcs_demo PRIVATE nlohmann_json::nlohmann_json)
+
+    if(MSVC)
+        target_compile_options(dcs_demo PRIVATE /W4)
+    else()
+        target_compile_options(dcs_demo PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+
+    install(TARGETS dcs_demo DESTINATION bin)
+
+    # UI demo
+    add_executable(ui_demo
+        tests/ui_demo.cpp
+        ${UI_SOURCES}
+        ${UI_HEADERS}
+    )
+
+    target_include_directories(ui_demo PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+    if(MSVC)
+        target_compile_options(ui_demo PRIVATE /W4)
+        target_link_libraries(ui_demo PRIVATE gdi32 user32 msimg32)
+    else()
+        target_compile_options(ui_demo PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+
+    install(TARGETS ui_demo DESTINATION bin)
 endif()
