@@ -1,0 +1,42 @@
+{
+  "application": {
+    "log_level": "info",
+    "log_file": "logs/jester.log",
+    "version": "1.0.0"
+  },
+  "audio": {
+    "input_device": "default",
+    "output_device": "default",
+    "sample_rate": 16000,
+    "buffer_size": 1024,
+    "channels": 1
+  },
+  "asr": {
+    "engine": "whisper",
+    "model_path": "data/models/whisper-base.onnx",
+    "language": "en",
+    "activation_mode": "ptt",
+    "confidence_threshold": 0.7
+  },
+  "tts": {
+    "engine": "piper",
+    "voice": "en_US-lessac-medium",
+    "speaking_rate": 1.0,
+    "pitch": 1.0
+  },
+  "dcs": {
+    "host": "127.0.0.1",
+    "send_port": 7778,
+    "receive_port": 5010,
+    "connection_timeout": 5000,
+    "retry_interval": 2000
+  },
+  "aircraft": {
+    "active_module": "f4e",
+    "module_directory": "aircraft_modules/"
+  },
+  "modes": {
+    "default_mode": "direct_control",
+    "allow_mode_switching": true
+  }
+}

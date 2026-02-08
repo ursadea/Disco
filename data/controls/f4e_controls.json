@@ -1,0 +1,132 @@
+{
+  "aircraft": "F-4E Phantom II",
+  "version": "1.0",
+  "controls": {
+    "GEAR_LEVER": {
+      "address": "0x1000",
+      "mask": "0x0001",
+      "type": "set_state",
+      "values": {
+        "UP": "0",
+        "DOWN": "1"
+      },
+      "description": "Landing gear lever position"
+    },
+    "FLAPS_LEVER": {
+      "address": "0x1010",
+      "type": "set_state",
+      "values": {
+        "UP": "0",
+        "DOWN": "1",
+        "AUTO": "2",
+        "MANEUVERING": "3"
+      },
+      "description": "Flaps lever position"
+    },
+    "LANDING_LIGHT_SW": {
+      "address": "0x1020",
+      "type": "set_state",
+      "values": {
+        "OFF": "0",
+        "ON": "1"
+      },
+      "description": "Landing light switch"
+    },
+    "NAV_LIGHT_SW": {
+      "address": "0x1021",
+      "type": "set_state",
+      "values": {
+        "OFF": "0",
+        "ON": "1"
+      },
+      "description": "Navigation lights switch"
+    },
+    "TAXI_LIGHT_SW": {
+      "address": "0x1022",
+      "type": "set_state",
+      "values": {
+        "OFF": "0",
+        "ON": "1"
+      },
+      "description": "Taxi light switch"
+    },
+    "CANOPY_HANDLE": {
+      "address": "0x1030",
+      "type": "set_state",
+      "values": {
+        "CLOSE": "0",
+        "OPEN": "1"
+      },
+      "description": "Canopy handle"
+    },
+    "MASTER_ARM_SW": {
+      "address": "0x1040",
+      "type": "set_state",
+      "values": {
+        "SAFE": "0",
+        "ARM": "1"
+      },
+      "description": "Master armament switch"
+    },
+    "SPEED_BRAKE_SW": {
+      "address": "0x1050",
+      "type": "set_state",
+      "values": {
+        "IN": "0",
+        "OUT": "1"
+      },
+      "description": "Speed brake switch"
+    },
+    "HOOK_HANDLE": {
+      "address": "0x1060",
+      "type": "set_state",
+      "values": {
+        "UP": "0",
+        "DOWN": "1"
+      },
+      "description": "Arresting hook handle"
+    },
+    "THROTTLE_LEFT": {
+      "address": "0x1100",
+      "type": "variable",
+      "min": 0,
+      "max": 65535,
+      "description": "Left throttle position (0=idle, 65535=full)"
+    },
+    "THROTTLE_RIGHT": {
+      "address": "0x1110",
+      "type": "variable",
+      "min": 0,
+      "max": 65535,
+      "description": "Right throttle position (0=idle, 65535=full)"
+    },
+    "ALTITUDE_INDICATOR": {
+      "address": "0x2000",
+      "type": "variable",
+      "min": 0,
+      "max": 65535,
+      "description": "Altitude indicator (feet)"
+    },
+    "AIRSPEED_INDICATOR": {
+      "address": "0x2010",
+      "type": "variable",
+      "min": 0,
+      "max": 65535,
+      "description": "Airspeed indicator (knots)"
+    },
+    "FUEL_QUANTITY": {
+      "address": "0x2020",
+      "type": "variable",
+      "min": 0,
+      "max": 65535,
+      "description": "Total fuel quantity (pounds)"
+    },
+    "HEADING_INDICATOR": {
+      "address": "0x2030",
+      "type": "variable",
+      "min": 0,
+      "max": 359,
+      "description": "Heading indicator (degrees)"
+    }
+  }
+}
