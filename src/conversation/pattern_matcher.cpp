@@ -84,19 +84,19 @@ void PatternMatcher::Clear() {
 
 std::string PatternMatcher::NormalizeText(const std::string& text) const {
     std::string normalized = text;
-    
+
     // Convert to lowercase
     std::transform(normalized.begin(), normalized.end(), normalized.begin(),
-        [](unsigned char c) { return std::tolower(c); });
-    
+        [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+
     // Trim leading/trailing whitespace
     size_t start = normalized.find_first_not_of(" \t\n\r");
     size_t end = normalized.find_last_not_of(" \t\n\r");
-    
+
     if (start == std::string::npos) {
         return "";
     }
-    
+
     return normalized.substr(start, end - start + 1);
 }
 

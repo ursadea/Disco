@@ -1,0 +1,4 @@
+# Ignore all voice files (they're auto-downloaded)
+*.onnx
+*.json
+!.gitignore

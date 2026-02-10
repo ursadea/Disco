@@ -12,7 +12,7 @@ enum class ApplicationState {
     RUNNING,
     SHUTTING_DOWN,
     STOPPED,
-    ERROR
+    ERROR_STATE
 };
 
 enum class LogLevel {
@@ -29,11 +29,34 @@ enum class EventType {
     APPLICATION_STOPPING,
     CONFIG_LOADED,
     CONFIG_CHANGED,
+
+    // ASR Events
     ASR_RESULT,
+    ASR_FAILED,
+    ASR_LOW_CONFIDENCE,
+
+    // TTS Events
+    TTS_STARTED,
     TTS_COMPLETE,
+    TTS_STOPPED,
+
+    // Mode Events
     MODE_CHANGED,
+
+    // DCS Events
     AIRCRAFT_STATE_CHANGED,
     COMMAND_EXECUTED,
+
+    // PTT Events  
+    PTT_ACTIVATED,
+    PTT_DEACTIVATED,
+
+    // AI Crew Monitor Events
+    AI_ACTIVITY_CHANGED,
+    AI_EMERGENCY_DETECTED,
+    AI_TACTICAL_ENGAGED,
+
+    // Error Events
     ERROR_OCCURRED
 };
 
@@ -45,7 +68,7 @@ inline const char* ApplicationStateToString(ApplicationState state) {
         case ApplicationState::RUNNING: return "RUNNING";
         case ApplicationState::SHUTTING_DOWN: return "SHUTTING_DOWN";
         case ApplicationState::STOPPED: return "STOPPED";
-        case ApplicationState::ERROR: return "ERROR";
+        case ApplicationState::ERROR_STATE: return "ERROR";
         default: return "UNKNOWN";
     }
 }

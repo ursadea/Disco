@@ -1,16 +1,31 @@
-﻿# CMakeList.txt : CMake project for JesterVoiceControlSystem, include source and define
-# project specific logic here.
-#
-cmake_minimum_required(VERSION 3.10)
+﻿# ========================================
+# Jester Voice Control System
+# Main CMake Configuration
+# ========================================
 
-# Enable Hot Reload for MSVC compilers if supported.
+cmake_minimum_required(VERSION 3.20)
+
+# Set policy to allow older subproject minimum versions (CMake 4.x compatibility)
+set(CMAKE_POLICY_VERSION_MINIMUM 2.8)
+
+# Allow older minimum versions in subprojects (for nlohmann/json, PortAudio)
+if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.27")
+    cmake_policy(SET CMP0150 OLD)
+endif()
+
+# Enable Hot Reload for MSVC compilers if supported
 if (POLICY CMP0141)
   cmake_policy(SET CMP0141 NEW)
   set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT "$<IF:$<AND:$<C_COMPILER_ID:MSVC>,$<CXX_COMPILER_ID:MSVC>>,$<$<CONFIG:Debug,RelWithDebInfo>:EditAndContinue>,$<$<CONFIG:Debug,RelWithDebInfo>:ProgramDatabase>>")
 endif()
 
-project("JesterVoiceControlSystem" VERSION 1.0.0 LANGUAGES CXX)
+project("JesterVoiceControlSystem" 
+    VERSION 1.0.0 
+    DESCRIPTION "Voice Control System for DCS World"
+    LANGUAGES CXX
+)
 
+# C++ Standard
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -20,19 +35,30 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 
-# Find or fetch nlohmann/json
-find_package(nlohmann_json 3.11.0 QUIET)
-if(NOT nlohmann_json_FOUND)
-    message(STATUS "nlohmann_json not found, fetching from GitHub...")
-    include(FetchContent)
-    FetchContent_Declare(
-        nlohmann_json
-        URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz
-    )
-    FetchContent_MakeAvailable(nlohmann_json)
-endif()
+# ========================================
+# Build Options
+# ========================================
+option(JESTER_BUILD_TESTS "Build test executables" ON)
+option(JESTER_BUILD_AUDIO "Build audio subsystem (requires PortAudio)" ON)
+option(JESTER_BUILD_ASR "Build ASR subsystem (requires Whisper.cpp)" OFF)
+option(JESTER_BUILD_TTS "Build TTS subsystem (requires ONNX Runtime)" OFF)
+option(JESTER_DOWNLOAD_MODELS "Automatically download AI models" ON)
+option(JESTER_USE_GPU "Enable GPU acceleration (CUDA/DirectML)" OFF)
 
-# Source files
+# ========================================
+# Include Dependency Management
+# ========================================
+message(STATUS "")
+message(STATUS "╔════════════════════════════════════════════╗")
+message(STATUS "║  Jester Voice Control System v${PROJECT_VERSION}  ║")
+message(STATUS "╚════════════════════════════════════════════╝")
+message(STATUS "")
+
+include(cmake/dependencies.cmake)
+
+# ========================================
+# Source Files
+# ========================================
 set(CORE_SOURCES
     src/core/application.cpp
     src/core/config_manager.cpp
@@ -96,7 +122,57 @@ set(UI_HEADERS
     src/ui/nuklear_gdi.h
 )
 
-# Add source to this project's executable.
+set(AUDIO_SOURCES
+    src/audio/miniaudio_impl.cpp       # MUST be first - compiles miniaudio
+    src/audio/audio_device_manager.cpp
+    src/audio/audio_input.cpp
+    src/audio/audio_output.cpp
+    src/audio/audio_manager.cpp
+)
+
+set(AUDIO_HEADERS
+    src/audio/audio_device_manager.h
+    src/audio/audio_input.h
+    src/audio/audio_output.h
+    src/audio/audio_manager.h
+)
+
+set(ASR_SOURCES
+    src/asr/mock_asr_engine.cpp
+    src/asr/asr_manager.cpp
+)
+
+set(ASR_HEADERS
+    src/asr/asr_result.h
+    src/asr/asr_engine.h
+    src/asr/mock_asr_engine.h
+    src/asr/asr_manager.h
+)
+
+set(AI_MONITOR_SOURCES
+    src/ai_monitor/ai_crew_monitor.cpp
+)
+
+set(AI_MONITOR_HEADERS
+    src/ai_monitor/ai_activity_state.h
+    src/ai_monitor/ai_crew_monitor.h
+)
+
+set(TTS_SOURCES
+    src/tts/mock_tts_engine.cpp
+    src/tts/tts_manager.cpp
+)
+
+set(TTS_HEADERS
+    src/tts/tts_result.h
+    src/tts/tts_engine.h
+    src/tts/mock_tts_engine.h
+    src/tts/tts_manager.h
+)
+
+# ========================================
+# Main Executable
+# ========================================
 add_executable(JesterVoiceControlSystem 
     "JesterVoiceControlSystem.cpp" 
     "JesterVoiceControlSystem.h"
@@ -108,19 +184,56 @@ add_executable(JesterVoiceControlSystem
     ${DCS_HEADERS}
     ${UI_SOURCES}
     ${UI_HEADERS}
+    ${ASR_SOURCES}
+    ${ASR_HEADERS}
+    ${AI_MONITOR_SOURCES}
+    ${AI_MONITOR_HEADERS}
+    ${TTS_SOURCES}
+    ${TTS_HEADERS}
 )
 
+# Conditionally add audio sources if enabled
+if(JESTER_BUILD_AUDIO AND MINIAUDIO_FOUND)
+    target_sources(JesterVoiceControlSystem PRIVATE
+        ${AUDIO_SOURCES}
+        ${AUDIO_HEADERS}
+    )
+    target_compile_definitions(JesterVoiceControlSystem PRIVATE JESTER_HAS_AUDIO=1)
+
+    # Add miniaudio include directory
+    target_include_directories(JesterVoiceControlSystem PRIVATE 
+        ${CMAKE_SOURCE_DIR}/external/miniaudio)
+endif()
+
 target_include_directories(JesterVoiceControlSystem PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+# Link core libraries
 target_link_libraries(JesterVoiceControlSystem PRIVATE nlohmann_json::nlohmann_json)
 
-# Link Windows libraries if using UI
-if(MSVC)
-    target_link_libraries(JesterVoiceControlSystem PRIVATE gdi32 user32 msimg32)
+# No audio library linking needed - miniaudio is header-only!
+
+# Link Windows libraries for UI and Audio
+if(WIN32)
+    target_link_libraries(JesterVoiceControlSystem PRIVATE gdi32 user32 msimg32 ws2_32)
+    # Add Windows multimedia libraries for miniaudio
+    if(JESTER_BUILD_AUDIO AND MINIAUDIO_FOUND)
+        target_link_libraries(JesterVoiceControlSystem PRIVATE winmm ole32)
+    endif()
 endif()
 
 # Compiler warnings
 if(MSVC)
-    target_compile_options(JesterVoiceControlSystem PRIVATE /W4)
+    target_compile_options(JesterVoiceControlSystem PRIVATE 
+        /W4
+        /wd4996  # Disable 'unsafe' function warnings (localtime, vsprintf, fopen)
+        /wd5054  # Disable enum bitwise operation warnings (nuklear)
+        /wd4244  # Disable conversion warnings (nuklear)
+        /wd4100  # Disable unreferenced parameter warnings
+        /wd4101  # Disable unreferenced local variable warnings
+        /wd4838  # Disable narrowing conversion warnings (nuklear)
+        /wd4505  # Disable unreferenced function warnings (nuklear)
+        /wd4701  # Disable potentially uninitialized variable warnings (nuklear)
+    )
 else()
     target_compile_options(JesterVoiceControlSystem PRIVATE -Wall -Wextra -Wpedantic)
 endif()
@@ -186,4 +299,190 @@ if(BUILD_DEMOS)
     endif()
 
     install(TARGETS ui_demo DESTINATION bin)
+
+    # Audio demo
+    if(JESTER_BUILD_AUDIO AND MINIAUDIO_FOUND)
+        add_executable(audio_demo
+            tests/audio_demo.cpp
+            ${AUDIO_SOURCES}
+            ${AUDIO_HEADERS}
+            ${CORE_SOURCES}
+            ${CORE_HEADERS}
+        )
+
+        target_include_directories(audio_demo PRIVATE 
+            ${CMAKE_CURRENT_SOURCE_DIR}/src
+            ${CMAKE_SOURCE_DIR}/external/miniaudio)
+        target_link_libraries(audio_demo PRIVATE nlohmann_json::nlohmann_json)
+        target_compile_definitions(audio_demo PRIVATE JESTER_HAS_AUDIO=1)
+
+        if(MSVC)
+            target_compile_options(audio_demo PRIVATE /W4)
+        else()
+            target_compile_options(audio_demo PRIVATE -Wall -Wextra -Wpedantic)
+        endif()
+
+        install(TARGETS audio_demo DESTINATION bin)
+
+        # miniaudio test program
+        add_executable(test_miniaudio
+            tests/test_miniaudio.cpp
+            ${AUDIO_SOURCES}
+            ${AUDIO_HEADERS}
+            ${CORE_SOURCES}
+            ${CORE_HEADERS}
+        )
+
+        target_include_directories(test_miniaudio PRIVATE 
+            ${CMAKE_CURRENT_SOURCE_DIR}/src
+            ${CMAKE_SOURCE_DIR}/external/miniaudio)
+        target_link_libraries(test_miniaudio PRIVATE nlohmann_json::nlohmann_json)
+        target_compile_definitions(test_miniaudio PRIVATE JESTER_HAS_AUDIO=1)
+
+        if(MSVC)
+            target_compile_options(test_miniaudio PRIVATE /W4)
+        else()
+            target_compile_options(test_miniaudio PRIVATE -Wall -Wextra -Wpedantic)
+        endif()
+
+        message(STATUS "  • audio_demo:       ✓ Enabled")
+        message(STATUS "  • test_miniaudio:   ✓ Enabled")
+    else()
+        message(STATUS "Skipping audio demos (audio subsystem not enabled)")
+    endif()
+
+    # ASR demo
+    add_executable(asr_demo
+        tests/asr_demo.cpp
+        ${ASR_SOURCES}
+        ${ASR_HEADERS}
+        ${CORE_SOURCES}
+        ${CORE_HEADERS}
+    )
+
+    target_include_directories(asr_demo PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_link_libraries(asr_demo PRIVATE nlohmann_json::nlohmann_json)
+
+    if(MSVC)
+        target_compile_options(asr_demo PRIVATE /W4)
+    else()
+        target_compile_options(asr_demo PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+
+    install(TARGETS asr_demo DESTINATION bin)
+
+    # AI Monitor demo
+    add_executable(ai_monitor_demo
+        tests/ai_monitor_demo.cpp
+        ${AI_MONITOR_SOURCES}
+        ${AI_MONITOR_HEADERS}
+        ${DCS_SOURCES}
+        ${DCS_HEADERS}
+        ${CORE_SOURCES}
+        ${CORE_HEADERS}
+    )
+
+    target_include_directories(ai_monitor_demo PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_link_libraries(ai_monitor_demo PRIVATE nlohmann_json::nlohmann_json)
+
+    if(WIN32)
+        target_link_libraries(ai_monitor_demo PRIVATE ws2_32)
+    endif()
+
+    if(MSVC)
+        target_compile_options(ai_monitor_demo PRIVATE /W4)
+    else()
+        target_compile_options(ai_monitor_demo PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+
+    install(TARGETS ai_monitor_demo DESTINATION bin)
+
+    # TTS demo
+    add_executable(tts_demo
+        tests/tts_demo.cpp
+        ${TTS_SOURCES}
+        ${TTS_HEADERS}
+        ${CORE_SOURCES}
+        ${CORE_HEADERS}
+    )
+
+    target_include_directories(tts_demo PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_link_libraries(tts_demo PRIVATE nlohmann_json::nlohmann_json)
+
+    # Optionally link audio for actual playback
+    if(JESTER_BUILD_AUDIO AND MINIAUDIO_FOUND)
+        target_sources(tts_demo PRIVATE ${AUDIO_SOURCES} ${AUDIO_HEADERS})
+        target_include_directories(tts_demo PRIVATE ${CMAKE_SOURCE_DIR}/external/miniaudio)
+        target_compile_definitions(tts_demo PRIVATE JESTER_HAS_AUDIO=1)
+    endif()
+
+    if(MSVC)
+        target_compile_options(tts_demo PRIVATE /W4)
+    else()
+        target_compile_options(tts_demo PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+
+    install(TARGETS tts_demo DESTINATION bin)
 endif()
+
+# ========================================
+# Download AI Models
+# ========================================
+if(JESTER_DOWNLOAD_MODELS)
+    include(cmake/download_models.cmake)
+endif()
+
+# ========================================
+# Installation & Packaging
+# ========================================
+include(cmake/install_config.cmake)
+
+# ========================================
+# Build Summary
+# ========================================
+message(STATUS "")
+message(STATUS "╔════════════════════════════════════════════╗")
+message(STATUS "║         Build Configuration Summary        ║")
+message(STATUS "╚════════════════════════════════════════════╝")
+message(STATUS "")
+message(STATUS "Build type:       ${CMAKE_BUILD_TYPE}")
+message(STATUS "C++ standard:     C++${CMAKE_CXX_STANDARD}")
+message(STATUS "Install prefix:   ${CMAKE_INSTALL_PREFIX}")
+message(STATUS "")
+message(STATUS "Features:")
+message(STATUS "  • Core System:  ✓ Enabled")
+message(STATUS "  • UI Layer:     ✓ Enabled (Nuklear/GDI)")
+message(STATUS "  • Conversation: ✓ Enabled")
+message(STATUS "  • DCS-BIOS:     ✓ Enabled")
+message(STATUS "  • ASR:          ✓ Enabled (Mock)")
+message(STATUS "  • TTS:          ✓ Enabled (Mock)")
+message(STATUS "  • AI Monitor:   ✓ Enabled")
+
+if(JESTER_BUILD_AUDIO AND RTAUDIO_FOUND)
+    message(STATUS "  • Audio:        ✓ Enabled (RtAudio)")
+else()
+    message(STATUS "  • Audio:        ✗ Disabled")
+endif()
+
+if(JESTER_BUILD_ASR)
+    message(STATUS "  • ASR:          ⊘ Planned (Whisper.cpp)")
+else()
+    message(STATUS "  • ASR:          ✗ Disabled")
+endif()
+
+if(JESTER_BUILD_TTS)
+    message(STATUS "  • TTS:          ⊘ Planned (ONNX/Piper)")
+else()
+    message(STATUS "  • TTS:          ✗ Disabled")
+endif()
+
+if(JESTER_BUILD_TESTS)
+    message(STATUS "  • Tests:        ✓ Enabled")
+else()
+    message(STATUS "  • Tests:        ✗ Disabled")
+endif()
+
+message(STATUS "")
+message(STATUS "═══════════════════════════════════════════════")
+message(STATUS "")
+

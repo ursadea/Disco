@@ -1,0 +1,6 @@
+# Ignore all model files (they're auto-downloaded)
+*.bin
+*.onnx
+*.pt
+*.pth
+!.gitignore

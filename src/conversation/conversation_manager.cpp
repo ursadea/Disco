@@ -115,28 +115,28 @@ void ConversationManager::HandleUnknownIntent(const Intent& intent) {
     CrewSays("I don't understand. Say again or try 'help'.", true);
 }
 
-void ConversationManager::HandleConfirmation(const Intent& intent) {
+void ConversationManager::HandleConfirmation(const Intent& /* intent */) {
     std::cout << "[ConversationManager] Confirmation received\n";
-    
+
     if (context_.IsAwaitingConfirmation()) {
         std::string subject = context_.GetConfirmationSubject();
         std::cout << "[ConversationManager] Confirmed: " << subject << "\n";
-        
+
         // Clear confirmation flag
         context_.SetAwaitingConfirmation(false);
-        
+
         // Acknowledge
         CrewSays("Roger.");
     }
 }
 
-void ConversationManager::HandleNegation(const Intent& intent) {
+void ConversationManager::HandleNegation(const Intent& /* intent */) {
     std::cout << "[ConversationManager] Negation received\n";
-    
+
     if (context_.IsAwaitingConfirmation()) {
         std::string subject = context_.GetConfirmationSubject();
         std::cout << "[ConversationManager] Negated: " << subject << "\n";
-        
+
         // Clear confirmation flag
         context_.SetAwaitingConfirmation(false);
         

@@ -45,31 +45,31 @@ bool Application::Initialize() {
     // 1. Initialize logging first (so we can log everything else)
     if (!InitializeLogging()) {
         std::cerr << "Failed to initialize logging system\n";
-        state_ = ApplicationState::ERROR;
+        state_ = ApplicationState::ERROR_STATE;
         return false;
     }
-    
+
     logger_->Info("===========================================");
     logger_->Info("Jester Voice Control System Starting");
     logger_->Info("===========================================");
     logger_->Info("Build: " + std::string(__DATE__) + " " + std::string(__TIME__));
     logger_->Info("C++ Standard: " + std::to_string(__cplusplus));
-    
+
     // 2. Load configuration
     if (!LoadConfiguration()) {
         logger_->Error("Failed to load configuration");
-        state_ = ApplicationState::ERROR;
+        state_ = ApplicationState::ERROR_STATE;
         return false;
     }
-    
+
     // 3. Initialize event bus
     event_bus_ = std::make_unique<EventBus>();
     logger_->Info("Event bus initialized");
-    
+
     // 4. Initialize subsystems (stubs for Phase 0)
     if (!InitializeSubsystems()) {
         logger_->Error("Failed to initialize subsystems");
-        state_ = ApplicationState::ERROR;
+        state_ = ApplicationState::ERROR_STATE;
         return false;
     }
     

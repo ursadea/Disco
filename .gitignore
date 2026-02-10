@@ -3,6 +3,37 @@
 ##
 ## Get latest from https://github.com/github/gitignore/blob/master/VisualStudio.gitignore
 
+# ========================================
+# Jester-Specific Ignores
+# ========================================
+
+# Build directories
+build/
+cmake-build-*/
+out/
+
+# Downloaded AI models (large files - auto-downloaded by CMake)
+data/models/*.bin
+data/models/*.onnx
+data/models/*.pt
+data/models/*.pth
+
+# Downloaded TTS voices (large files - auto-downloaded by CMake)
+data/voices/*.onnx
+data/voices/*.json
+
+# Keep directory structure but ignore contents
+!data/models/.gitignore
+!data/voices/.gitignore
+
+# miniaudio header (auto-downloaded by CMake)
+# Comment this out if you want to commit it for offline builds
+external/miniaudio/miniaudio.h
+
+# ========================================
+# Visual Studio / C++
+# ========================================
+
 # User-specific files
 *.rsuser
 *.suo
