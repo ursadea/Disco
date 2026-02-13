@@ -9,7 +9,8 @@
     "output_device": "default",
     "sample_rate": 16000,
     "buffer_size": 1024,
-    "channels": 1
+    "channels": 1,
+    "output_sample_rate": 22050
   },
   "asr": {
     "engine": "whisper",
@@ -20,7 +21,10 @@
   },
   "tts": {
     "engine": "piper",
+    "model_dir": "data/voices/",
     "voice": "en_US-lessac-medium",
+    "default_voice": "en_US-lessac-medium",
+    "sample_rate": 22050,
     "speaking_rate": 1.0,
     "pitch": 1.0
   },

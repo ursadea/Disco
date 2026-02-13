@@ -1,5 +1,8 @@
 #include "tts/tts_manager.h"
 #include "tts/mock_tts_engine.h"
+#ifdef JESTER_HAS_ONNX
+#include "tts/piper_tts_engine.h"
+#endif
 #ifdef JESTER_HAS_AUDIO
 #include "audio/audio_manager.h"
 #endif
@@ -22,35 +25,68 @@ TTSManager::~TTSManager() {
 
 bool TTSManager::Initialize() {
     std::cout << "[TTSManager] Initializing TTS subsystem...\n";
-    
+
     // Get configuration
     std::string engine_type = config_.Get<std::string>("tts.engine", "mock");
     std::string default_voice = config_.Get<std::string>("tts.default_voice", "default");
-    
+
     std::cout << "[TTSManager] Engine type: " << engine_type << "\n";
-    
+
     // Create engine
     if (engine_type == "mock") {
         std::cout << "[TTSManager] Using Mock TTS engine\n";
         engine_ = std::make_unique<MockTTSEngine>();
     }
-    // Future: Add Piper TTS engine here
-    // else if (engine_type == "piper") {
-    //     engine_ = std::make_unique<PiperTTSEngine>();
-    // }
+#ifdef JESTER_HAS_ONNX
+    else if (engine_type == "piper") {
+        std::cout << "[TTSManager] Using Piper TTS engine (ONNX Runtime)\n";
+
+        auto piper = std::make_unique<PiperTTSEngine>();
+        std::string model_dir = config_.Get<std::string>("tts.model_dir", "data/voices/");
+
+        // Initialize Piper engine
+        if (!piper->Initialize(model_dir)) {
+            std::cerr << "[TTSManager] Failed to initialize Piper TTS engine\n";
+            std::cerr << "[TTSManager] Falling back to Mock TTS engine\n";
+            engine_ = std::make_unique<MockTTSEngine>();
+        } else {
+            // Load default voice model
+            std::string voice_name = config_.Get<std::string>("tts.voice", "en_US-lessac-medium");
+            std::string voice_path = model_dir + voice_name + ".onnx";
+
+            std::cout << "[TTSManager] Loading voice: " << voice_name << "\n";
+            std::cout << "[TTSManager] Voice path: " << voice_path << "\n";
+
+            if (!piper->LoadVoice(voice_name, voice_path)) {
+                std::cerr << "[TTSManager] Failed to load voice model\n";
+                std::cerr << "[TTSManager] Falling back to Mock TTS engine\n";
+                engine_ = std::make_unique<MockTTSEngine>();
+            } else {
+                piper->SetDefaultVoice(voice_name);
+                engine_ = std::move(piper);
+                std::cout << "[TTSManager] Piper TTS engine initialized successfully\n";
+            }
+        }
+    }
+#endif
     else {
         std::cerr << "[TTSManager] Unknown engine type: " << engine_type << "\n";
+#ifdef JESTER_HAS_ONNX
+        std::cerr << "[TTSManager] Available engines: mock, piper\n";
+#else
+        std::cerr << "[TTSManager] Available engines: mock (Piper requires ONNX Runtime)\n";
+#endif
         return false;
     }
-    
+
     // Initialize engine
     if (!engine_->Initialize("")) {
         std::cerr << "[TTSManager] Failed to initialize TTS engine\n";
         return false;
     }
-    
+
     std::cout << "[TTSManager] Engine: " << engine_->GetEngineName() << "\n";
-    
+
     // Set default voice
     if (!default_voice.empty()) {
         engine_->SetDefaultVoice(default_voice);

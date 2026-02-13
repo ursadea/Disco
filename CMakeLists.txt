@@ -5,6 +5,12 @@
 
 cmake_minimum_required(VERSION 3.20)
 
+# ========================================
+# Platform Configuration (DCS World requires x64)
+# ========================================
+# DCS World 2.9.2+ only runs on x64 Windows
+# Verify we're building for x64 after project() is called
+
 # Set policy to allow older subproject minimum versions (CMake 4.x compatibility)
 set(CMAKE_POLICY_VERSION_MINIMUM 2.8)
 
@@ -24,6 +30,16 @@ project("JesterVoiceControlSystem"
     DESCRIPTION "Voice Control System for DCS World"
     LANGUAGES CXX
 )
+
+# Verify x64 architecture AFTER project() call
+if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 4)
+    message(FATAL_ERROR "DCS World requires x64 build. "
+            "Current build is x86 (32-bit). "
+            "Please use 'x64 Native Tools Command Prompt' or configure with: "
+            "cmake -B out/build/x64-debug -A x64 (for Visual Studio) "
+            "or use vcvarsall.bat x64 before cmake (for Ninja)")
+endif()
+
 
 # C++ Standard
 set(CMAKE_CXX_STANDARD 20)
@@ -53,8 +69,60 @@ message(STATUS "╔════════════════════�
 message(STATUS "║  Jester Voice Control System v${PROJECT_VERSION}  ║")
 message(STATUS "╚════════════════════════════════════════════╝")
 message(STATUS "")
+message(STATUS "Platform Configuration:")
+message(STATUS "  • Architecture: ${CMAKE_SYSTEM_PROCESSOR}")
+message(STATUS "  • Pointer Size: ${CMAKE_SIZEOF_VOID_P} bytes (${CMAKE_SIZEOF_VOID_P}x8 = ${CMAKE_SIZEOF_VOID_P}0-bit)")
+if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+    message(STATUS "  • Target:       x64 ✓")
+elseif(CMAKE_SIZEOF_VOID_P EQUAL 4)
+    message(STATUS "  • Target:       x86 ✗ (DCS World requires x64)")
+endif()
+message(STATUS "")
 
 include(cmake/dependencies.cmake)
+
+# ========================================
+# ONNX Runtime Detection (for Piper TTS)
+# ========================================
+if(JESTER_BUILD_TTS)
+    # Check if ONNX Runtime is available
+    set(ONNXRUNTIME_ROOT "${CMAKE_SOURCE_DIR}/external/onnxruntime")
+
+    if(EXISTS "${ONNXRUNTIME_ROOT}/include/onnxruntime_cxx_api.h")
+        message(STATUS "ONNX Runtime found at: ${ONNXRUNTIME_ROOT}")
+        set(ONNXRUNTIME_FOUND TRUE)
+        set(JESTER_HAS_ONNX TRUE)
+
+        # Set include directory
+        set(ONNXRUNTIME_INCLUDE_DIR "${ONNXRUNTIME_ROOT}/include")
+
+        # Set library path
+        if(WIN32)
+            set(ONNXRUNTIME_LIB "${ONNXRUNTIME_ROOT}/lib/onnxruntime.lib")
+            set(ONNXRUNTIME_DLL "${ONNXRUNTIME_ROOT}/bin/onnxruntime.dll")
+        else()
+            set(ONNXRUNTIME_LIB "${ONNXRUNTIME_ROOT}/lib/libonnxruntime.so")
+        endif()
+
+        message(STATUS "  • ONNX Runtime: ✓ Found")
+        message(STATUS "    Include: ${ONNXRUNTIME_INCLUDE_DIR}")
+        message(STATUS "    Library: ${ONNXRUNTIME_LIB}")
+
+        # Download Piper voice models if requested
+        if(JESTER_DOWNLOAD_MODELS)
+            include(cmake/download_piper_voices.cmake)
+        endif()
+    else()
+        message(STATUS "  • ONNX Runtime: ✗ Not found")
+        message(STATUS "    Expected at: ${ONNXRUNTIME_ROOT}")
+        message(STATUS "    Download from: https://github.com/microsoft/onnxruntime/releases")
+        set(ONNXRUNTIME_FOUND FALSE)
+        set(JESTER_HAS_ONNX FALSE)
+    endif()
+else()
+    set(ONNXRUNTIME_FOUND FALSE)
+    set(JESTER_HAS_ONNX FALSE)
+endif()
 
 # ========================================
 # Source Files
@@ -170,6 +238,12 @@ set(TTS_HEADERS
     src/tts/tts_manager.h
 )
 
+# Conditionally add Piper TTS engine if ONNX Runtime is available
+if(JESTER_BUILD_TTS)
+    list(APPEND TTS_SOURCES src/tts/piper_tts_engine.cpp)
+    list(APPEND TTS_HEADERS src/tts/piper_tts_engine.h)
+endif()
+
 # ========================================
 # Main Executable
 # ========================================
@@ -203,6 +277,23 @@ if(JESTER_BUILD_AUDIO AND MINIAUDIO_FOUND)
     # Add miniaudio include directory
     target_include_directories(JesterVoiceControlSystem PRIVATE 
         ${CMAKE_SOURCE_DIR}/external/miniaudio)
+endif()
+
+# Conditionally add ONNX Runtime for TTS if enabled
+if(JESTER_BUILD_TTS AND ONNXRUNTIME_FOUND)
+    target_include_directories(JesterVoiceControlSystem PRIVATE ${ONNXRUNTIME_INCLUDE_DIR})
+    target_link_libraries(JesterVoiceControlSystem PRIVATE ${ONNXRUNTIME_LIB})
+    target_compile_definitions(JesterVoiceControlSystem PRIVATE JESTER_HAS_ONNX=1)
+
+    # Copy ONNX Runtime DLL to output directory on Windows
+    if(WIN32 AND EXISTS "${ONNXRUNTIME_DLL}")
+        add_custom_command(TARGET JesterVoiceControlSystem POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "${ONNXRUNTIME_DLL}"
+                "$<TARGET_FILE_DIR:JesterVoiceControlSystem>"
+            COMMENT "Copying ONNX Runtime DLL to output directory"
+        )
+    endif()
 endif()
 
 target_include_directories(JesterVoiceControlSystem PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -416,6 +507,23 @@ if(BUILD_DEMOS)
         target_compile_definitions(tts_demo PRIVATE JESTER_HAS_AUDIO=1)
     endif()
 
+    # Optionally link ONNX Runtime for Piper TTS
+    if(JESTER_BUILD_TTS AND ONNXRUNTIME_FOUND)
+        target_include_directories(tts_demo PRIVATE ${ONNXRUNTIME_INCLUDE_DIR})
+        target_link_libraries(tts_demo PRIVATE ${ONNXRUNTIME_LIB})
+        target_compile_definitions(tts_demo PRIVATE JESTER_HAS_ONNX=1)
+
+        # Copy ONNX Runtime DLL to output directory on Windows
+        if(WIN32 AND EXISTS "${ONNXRUNTIME_DLL}")
+            add_custom_command(TARGET tts_demo POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    "${ONNXRUNTIME_DLL}"
+                    "$<TARGET_FILE_DIR:tts_demo>"
+                COMMENT "Copying ONNX Runtime DLL to tts_demo output directory"
+            )
+        endif()
+    endif()
+
     if(MSVC)
         target_compile_options(tts_demo PRIVATE /W4)
     else()
@@ -423,6 +531,43 @@ if(BUILD_DEMOS)
     endif()
 
     install(TARGETS tts_demo DESTINATION bin)
+
+    # TTS Test Suite
+    add_executable(tts_test
+        tests/tts_test.cpp
+        ${TTS_SOURCES}
+        ${TTS_HEADERS}
+        ${CORE_SOURCES}
+        ${CORE_HEADERS}
+    )
+
+    target_include_directories(tts_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_link_libraries(tts_test PRIVATE nlohmann_json::nlohmann_json)
+
+    # Optionally link ONNX Runtime for Piper TTS tests
+    if(JESTER_BUILD_TTS AND ONNXRUNTIME_FOUND)
+        target_include_directories(tts_test PRIVATE ${ONNXRUNTIME_INCLUDE_DIR})
+        target_link_libraries(tts_test PRIVATE ${ONNXRUNTIME_LIB})
+        target_compile_definitions(tts_test PRIVATE JESTER_HAS_ONNX=1)
+
+        # Copy ONNX Runtime DLL to output directory on Windows
+        if(WIN32 AND EXISTS "${ONNXRUNTIME_DLL}")
+            add_custom_command(TARGET tts_test POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    "${ONNXRUNTIME_DLL}"
+                    "$<TARGET_FILE_DIR:tts_test>"
+                COMMENT "Copying ONNX Runtime DLL to tts_test output directory"
+            )
+        endif()
+    endif()
+
+    if(MSVC)
+        target_compile_options(tts_test PRIVATE /W4)
+    else()
+        target_compile_options(tts_test PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+
+    install(TARGETS tts_test DESTINATION bin)
 endif()
 
 # ========================================
@@ -454,11 +599,11 @@ message(STATUS "  • Core System:  ✓ Enabled")
 message(STATUS "  • UI Layer:     ✓ Enabled (Nuklear/GDI)")
 message(STATUS "  • Conversation: ✓ Enabled")
 message(STATUS "  • DCS-BIOS:     ✓ Enabled")
-message(STATUS "  • ASR:          ✓ Enabled (Mock)")
-message(STATUS "  • TTS:          ✓ Enabled (Mock)")
 message(STATUS "  • AI Monitor:   ✓ Enabled")
 
-if(JESTER_BUILD_AUDIO AND RTAUDIO_FOUND)
+if(JESTER_BUILD_AUDIO AND MINIAUDIO_FOUND)
+    message(STATUS "  • Audio:        ✓ Enabled (miniaudio)")
+elseif(JESTER_BUILD_AUDIO AND RTAUDIO_FOUND)
     message(STATUS "  • Audio:        ✓ Enabled (RtAudio)")
 else()
     message(STATUS "  • Audio:        ✗ Disabled")
@@ -467,13 +612,15 @@ endif()
 if(JESTER_BUILD_ASR)
     message(STATUS "  • ASR:          ⊘ Planned (Whisper.cpp)")
 else()
-    message(STATUS "  • ASR:          ✗ Disabled")
+    message(STATUS "  • ASR:          ✓ Enabled (Mock)")
 endif()
 
-if(JESTER_BUILD_TTS)
-    message(STATUS "  • TTS:          ⊘ Planned (ONNX/Piper)")
+if(JESTER_BUILD_TTS AND ONNXRUNTIME_FOUND)
+    message(STATUS "  • TTS:          ✓ Enabled (Piper/ONNX)")
+elseif(JESTER_BUILD_TTS)
+    message(STATUS "  • TTS:          ⊘ ONNX Runtime not found")
 else()
-    message(STATUS "  • TTS:          ✗ Disabled")
+    message(STATUS "  • TTS:          ✓ Enabled (Mock)")
 endif()
 
 if(JESTER_BUILD_TESTS)
