@@ -473,8 +473,22 @@ std::vector<float> PiperTTSEngine::PhonemesToAudio(
 
             std::cout << "[PiperTTS] Audio range: [" << min_val << ", " << max_val << "]\n";
 
+            // Amplify audio by 10x since Piper output is very quiet
+            std::cout << "[PiperTTS] Amplifying audio by 10x\n";
+            for (float& sample : audio_samples) {
+                sample *= 10.0f;
+            }
+
+            // Re-check after amplification
+            max_val = *std::max_element(audio_samples.begin(), audio_samples.end());
+            min_val = *std::min_element(audio_samples.begin(), audio_samples.end());
+            abs_max = std::max(std::abs(max_val), std::abs(min_val));
+
+            std::cout << "[PiperTTS] After amplification: [" << min_val << ", " << max_val << "]\n";
+
+            // Normalize if clipping
             if (abs_max > 1.0f) {
-                std::cout << "[PiperTTS] Normalizing audio (peak: " << abs_max << ")\n";
+                std::cout << "[PiperTTS] Normalizing to prevent clipping (peak: " << abs_max << ")\n";
                 for (float& sample : audio_samples) {
                     sample /= abs_max;
                 }

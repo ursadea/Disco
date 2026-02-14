@@ -689,6 +689,33 @@ if(BUILD_DEMOS)
         install(TARGETS test_text_mode DESTINATION bin)
 
         message(STATUS "  • test_text_mode:       ✓ Enabled")
+
+        # Piper Debug Test (saves WAV file)
+        add_executable(test_piper_debug
+            tests/test_piper_debug.cpp
+            ${TTS_SOURCES}
+            ${TTS_HEADERS}
+            ${CORE_SOURCES}
+            ${CORE_HEADERS}
+        )
+
+        target_include_directories(test_piper_debug PRIVATE 
+            ${CMAKE_CURRENT_SOURCE_DIR}/src
+            ${ONNXRUNTIME_INCLUDE_DIR})
+        target_link_libraries(test_piper_debug PRIVATE 
+            nlohmann_json::nlohmann_json
+            ${ONNXRUNTIME_LIB})
+        target_compile_definitions(test_piper_debug PRIVATE JESTER_HAS_ONNX=1)
+
+        if(WIN32 AND EXISTS "${ONNXRUNTIME_DLL}")
+            add_custom_command(TARGET test_piper_debug POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    "${ONNXRUNTIME_DLL}"
+                    "$<TARGET_FILE_DIR:test_piper_debug>"
+            )
+        endif()
+
+        install(TARGETS test_piper_debug DESTINATION bin)
     endif()
 endif()
 
