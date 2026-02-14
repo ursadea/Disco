@@ -22,8 +22,8 @@
   "tts": {
     "engine": "piper",
     "model_dir": "data/voices/",
-    "voice": "en_US-lessac-medium",
-    "default_voice": "en_US-lessac-medium",
+    "voice": "en_US-joe-medium",
+    "default_voice": "en_US-joe-medium",
     "sample_rate": 22050,
     "speaking_rate": 1.0,
     "pitch": 1.0

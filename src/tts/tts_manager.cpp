@@ -51,7 +51,7 @@ bool TTSManager::Initialize() {
             engine_ = std::make_unique<MockTTSEngine>();
         } else {
             // Load default voice model
-            std::string voice_name = config_.Get<std::string>("tts.voice", "en_US-lessac-medium");
+            std::string voice_name = config_.Get<std::string>("tts.voice", "en_US-joe-medium");
             std::string voice_path = model_dir + voice_name + ".onnx";
 
             std::cout << "[TTSManager] Loading voice: " << voice_name << "\n";
@@ -93,7 +93,7 @@ bool TTSManager::Initialize() {
     }
 
     // Load crew voice mappings (all use the same voice for now)
-    std::string crew_voice = default_voice.empty() ? "default" : default_voice;
+    std::string crew_voice = default_voice.empty() ? "en_US-joe-medium" : default_voice;
     crew_voices_["jester"] = crew_voice;
     crew_voices_["pilot"] = crew_voice;
     crew_voices_["rio"] = crew_voice;
