@@ -91,26 +91,28 @@ bool TTSManager::Initialize() {
     if (!default_voice.empty()) {
         engine_->SetDefaultVoice(default_voice);
     }
-    
-    // Load crew voice mappings
-    crew_voices_["jester"] = "jester";
-    crew_voices_["pilot"] = "pilot";
-    crew_voices_["rio"] = "jester";
-    crew_voices_["wso"] = "jester";
-    
+
+    // Load crew voice mappings (all use the same voice for now)
+    std::string crew_voice = default_voice.empty() ? "default" : default_voice;
+    crew_voices_["jester"] = crew_voice;
+    crew_voices_["pilot"] = crew_voice;
+    crew_voices_["rio"] = crew_voice;
+    crew_voices_["wso"] = crew_voice;
+
     std::cout << "[TTSManager] Crew voices configured\n";
-    
+
     // Preload common phrases
     std::vector<std::string> common_phrases = {
         "Roger", "Check", "Wilco", "Negative", "Affirmative",
         "Say again", "Copy that", "Ready", "Standing by"
     };
-    
+
     for (const auto& phrase : common_phrases) {
         TTSRequest req;
         req.text = phrase;
+        req.voice_id = crew_voice;  // Use the crew voice
         TTSResult result = engine_->Synthesize(req);
-        
+
         if (result.IsValid()) {
             std::lock_guard<std::mutex> lock(cache_mutex_);
             phrase_cache_[phrase] = result.audio_samples;

@@ -3,6 +3,9 @@
 #ifdef JESTER_HAS_ONNX
 #include "tts/piper_tts_engine.h"
 #endif
+#ifdef JESTER_HAS_AUDIO
+#include "audio/audio_manager.h"
+#endif
 #include "core/config_manager.h"
 #include "core/event_bus.h"
 #include <iostream>
@@ -32,6 +35,24 @@ namespace fs = std::filesystem;
 static int test_count = 0;
 static int passed_count = 0;
 static int failed_count = 0;
+
+// Helper: Find voice model path
+std::string FindVoiceModelPath() {
+    std::vector<std::string> possible_paths = {
+        "data/voices/en_US-lessac-medium.onnx",
+        "../../../data/voices/en_US-lessac-medium.onnx",
+        "../../../../data/voices/en_US-lessac-medium.onnx",
+        "../../../../../data/voices/en_US-lessac-medium.onnx"
+    };
+
+    for (const auto& path : possible_paths) {
+        if (fs::exists(path)) {
+            return path;
+        }
+    }
+
+    return "data/voices/en_US-lessac-medium.onnx"; // Fallback
+}
 
 // Test 1: Voice Model Files Exist
 void test_voice_model_files() {
@@ -164,22 +185,24 @@ void test_piper_initialization() {
 void test_piper_voice_loading() {
     TEST("Piper Voice Loading")
         PiperTTSEngine engine;
-        engine.Initialize("data/voices/");
-        
+
+        // Find the correct voice model path
+        std::string voice_path = FindVoiceModelPath();
+        std::string model_dir = voice_path.substr(0, voice_path.find_last_of("/\\") + 1);
+
+        engine.Initialize(model_dir);
+
         // Load voice
         std::string voice_id = "en_US-lessac-medium";
-        std::string voice_path = "data/voices/en_US-lessac-medium.onnx";
-        
+
         bool load_result = engine.LoadVoice(voice_id, voice_path);
         std::cout << "  Load Voice: " << (load_result ? "✓" : "✗") << "\n";
         assert(load_result && "Voice should load successfully");
-        
+
         // Get available voices
         auto voices = engine.GetAvailableVoices();
         std::cout << "  Available Voices: " << voices.size() << "\n";
-        
-        // Note: With current stub implementation, this will succeed
-        // but won't actually load the model
+
         assert(voices.size() > 0 && "Should have at least one voice");
     END_TEST
 }
@@ -188,28 +211,37 @@ void test_piper_voice_loading() {
 void test_piper_synthesis_stub() {
     TEST("Piper Synthesis (Stub)")
         PiperTTSEngine engine;
-        engine.Initialize("data/voices/");
-        engine.LoadVoice("en_US-lessac-medium", "data/voices/en_US-lessac-medium.onnx");
-        
+
+        // Find the correct voice model path
+        std::string voice_path = FindVoiceModelPath();
+        std::string model_dir = voice_path.substr(0, voice_path.find_last_of("/\\") + 1);
+
+        engine.Initialize(model_dir);
+        engine.LoadVoice("en_US-lessac-medium", voice_path);
+
         // Synthesize
         TTSRequest req;
         req.text = "Hello, this is Piper TTS";
         req.voice_id = "en_US-lessac-medium";
-        
+
         auto start = std::chrono::high_resolution_clock::now();
         TTSResult result = engine.Synthesize(req);
         auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
             std::chrono::high_resolution_clock::now() - start
         );
-        
+
         std::cout << "  Synthesis Time: " << elapsed.count() << "ms\n";
         std::cout << "  Sample Rate: " << result.sample_rate << "\n";
         std::cout << "  Audio Samples: " << result.audio_samples.size() << "\n";
-        
-        // Note: Current stub returns empty audio
+
         assert(result.sample_rate == 22050);
-        
-        std::cout << "  ⚠ Note: Synthesis returns empty audio (stub implementation)\n";
+
+        if (result.audio_samples.size() > 0) {
+            std::cout << "  ✓ Note: Real synthesis is working! Generated " 
+                     << result.audio_samples.size() << " samples\n";
+        } else {
+            std::cout << "  ⚠ Note: Synthesis returns empty audio (stub implementation)\n";
+        }
     END_TEST
 }
 #endif
@@ -250,36 +282,52 @@ void test_tts_manager_mock() {
 // Test 8: TTSManager with Piper Engine
 void test_tts_manager_piper() {
     TEST("TTSManager with Piper Engine")
+        // Find the correct voice model path
+        std::string voice_path = FindVoiceModelPath();
+        std::string model_dir = voice_path.substr(0, voice_path.find_last_of("/\\") + 1);
+
         ConfigManager config;
         config.Set("tts.engine", "piper");
-        config.Set("tts.model_dir", "data/voices/");
+        config.Set("tts.model_dir", model_dir);
         config.Set("tts.voice", "en_US-lessac-medium");
         config.Set("tts.sample_rate", 22050);
-        
+        config.Set("tts.default_voice", "en_US-lessac-medium");  // Set default to match loaded voice
+
         EventBus event_bus;
         TTSManager manager(config, event_bus);
-        
+
+#ifdef JESTER_HAS_AUDIO
+        // Create AudioManager for playback
+        AudioManager audio_manager(config);
+        audio_manager.Initialize();
+        manager.SetAudioManager(&audio_manager);
+        std::cout << "  Audio Manager: ✓\n";
+#endif
+
         // Initialize
         bool init_result = manager.Initialize();
         std::cout << "  Initialize: " << (init_result ? "✓" : "✗") << "\n";
-        
+
         if (init_result) {
             // Speak
             manager.Speak("Test phrase with Piper");
             std::cout << "  Speak queued: ✓\n";
-            
+
             // Check queue
             size_t queue_size = manager.GetQueueSize();
             std::cout << "  Queue Size: " << queue_size << "\n";
-            
-            // Allow processing
-            std::this_thread::sleep_for(std::chrono::milliseconds(100));
-            
+
+            // Allow processing and playback
+            std::this_thread::sleep_for(std::chrono::milliseconds(2000));  // Wait for audio
+
             // Shutdown
             manager.Shutdown();
+#ifdef JESTER_HAS_AUDIO
+            audio_manager.Shutdown();
+#endif
             std::cout << "  Shutdown: ✓\n";
         } else {
-            std::cout << "  ⚠ Piper initialization failed (expected if ONNX not fully implemented)\n";
+            std::cout << "  ⚠ Piper initialization failed\n";
         }
     END_TEST
 }
@@ -287,18 +335,22 @@ void test_tts_manager_piper() {
 // Test 9: Graceful Fallback
 void test_graceful_fallback() {
     TEST("Graceful Fallback to Mock")
+        // Find the correct voice model path
+        std::string voice_path = FindVoiceModelPath();
+        std::string model_dir = voice_path.substr(0, voice_path.find_last_of("/\\") + 1);
+
         ConfigManager config;
         config.Set("tts.engine", "piper");
-        config.Set("tts.model_dir", "data/voices/");
+        config.Set("tts.model_dir", model_dir);
         config.Set("tts.voice", "nonexistent_voice");  // Invalid voice
-        
+
         EventBus event_bus;
         TTSManager manager(config, event_bus);
-        
+
         // Initialize (should fall back to mock)
         bool init_result = manager.Initialize();
         std::cout << "  Initialize: " << (init_result ? "✓" : "✗") << "\n";
-        
+
         // Should still work with fallback
         if (init_result) {
             manager.Speak("Test fallback");

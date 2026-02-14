@@ -539,10 +539,14 @@ if(BUILD_DEMOS)
         ${TTS_HEADERS}
         ${CORE_SOURCES}
         ${CORE_HEADERS}
+        ${AUDIO_SOURCES}
+        ${AUDIO_HEADERS}
     )
 
     target_include_directories(tts_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_include_directories(tts_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external/miniaudio)
     target_link_libraries(tts_test PRIVATE nlohmann_json::nlohmann_json)
+    target_compile_definitions(tts_test PRIVATE JESTER_HAS_AUDIO=1)
 
     # Optionally link ONNX Runtime for Piper TTS tests
     if(JESTER_BUILD_TTS AND ONNXRUNTIME_FOUND)
@@ -568,6 +572,124 @@ if(BUILD_DEMOS)
     endif()
 
     install(TARGETS tts_test DESTINATION bin)
+
+    # LoadVoice Test
+    if(JESTER_BUILD_TTS AND ONNXRUNTIME_FOUND)
+        add_executable(test_loadvoice
+            tests/test_loadvoice.cpp
+            ${TTS_SOURCES}
+            ${TTS_HEADERS}
+            ${CORE_SOURCES}
+            ${CORE_HEADERS}
+        )
+
+        target_include_directories(test_loadvoice PRIVATE 
+            ${CMAKE_CURRENT_SOURCE_DIR}/src
+            ${ONNXRUNTIME_INCLUDE_DIR})
+        target_link_libraries(test_loadvoice PRIVATE 
+            nlohmann_json::nlohmann_json
+            ${ONNXRUNTIME_LIB})
+        target_compile_definitions(test_loadvoice PRIVATE JESTER_HAS_ONNX=1)
+
+        # Copy ONNX Runtime DLL
+        if(WIN32 AND EXISTS "${ONNXRUNTIME_DLL}")
+            add_custom_command(TARGET test_loadvoice POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    "${ONNXRUNTIME_DLL}"
+                    "$<TARGET_FILE_DIR:test_loadvoice>"
+                COMMENT "Copying ONNX Runtime DLL to test_loadvoice output directory"
+            )
+        endif()
+
+        if(MSVC)
+            target_compile_options(test_loadvoice PRIVATE /W4)
+        else()
+            target_compile_options(test_loadvoice PRIVATE -Wall -Wextra -Wpedantic)
+        endif()
+
+        install(TARGETS test_loadvoice DESTINATION bin)
+
+        message(STATUS "  • test_loadvoice:   ✓ Enabled")
+
+        # TextToPhonemes Test
+        add_executable(test_text_to_phonemes
+            tests/test_text_to_phonemes.cpp
+            ${TTS_SOURCES}
+            ${TTS_HEADERS}
+            ${CORE_SOURCES}
+            ${CORE_HEADERS}
+        )
+
+        target_include_directories(test_text_to_phonemes PRIVATE 
+            ${CMAKE_CURRENT_SOURCE_DIR}/src
+            ${ONNXRUNTIME_INCLUDE_DIR})
+        target_link_libraries(test_text_to_phonemes PRIVATE 
+            nlohmann_json::nlohmann_json
+            ${ONNXRUNTIME_LIB})
+        target_compile_definitions(test_text_to_phonemes PRIVATE JESTER_HAS_ONNX=1)
+
+        # Copy ONNX Runtime DLL
+        if(WIN32 AND EXISTS "${ONNXRUNTIME_DLL}")
+            add_custom_command(TARGET test_text_to_phonemes POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    "${ONNXRUNTIME_DLL}"
+                    "$<TARGET_FILE_DIR:test_text_to_phonemes>"
+                COMMENT "Copying ONNX Runtime DLL to test_text_to_phonemes output directory"
+            )
+        endif()
+
+        if(MSVC)
+            target_compile_options(test_text_to_phonemes PRIVATE /W4)
+        else()
+            target_compile_options(test_text_to_phonemes PRIVATE -Wall -Wextra -Wpedantic)
+        endif()
+
+        install(TARGETS test_text_to_phonemes DESTINATION bin)
+
+        message(STATUS "  • test_text_to_phonemes: ✓ Enabled")
+
+        # Simple TTS Audio Test
+        add_executable(simple_tts_audio_test
+            tests/simple_tts_audio_test.cpp
+            ${TTS_SOURCES}
+            ${TTS_HEADERS}
+            ${CORE_SOURCES}
+            ${CORE_HEADERS}
+            ${AUDIO_SOURCES}
+            ${AUDIO_HEADERS}
+        )
+
+        target_include_directories(simple_tts_audio_test PRIVATE 
+            ${CMAKE_CURRENT_SOURCE_DIR}/src
+            ${CMAKE_CURRENT_SOURCE_DIR}/external/miniaudio
+            ${ONNXRUNTIME_INCLUDE_DIR})
+        target_link_libraries(simple_tts_audio_test PRIVATE 
+            nlohmann_json::nlohmann_json
+            ${ONNXRUNTIME_LIB})
+        target_compile_definitions(simple_tts_audio_test PRIVATE 
+            JESTER_HAS_ONNX=1
+            JESTER_HAS_AUDIO=1)
+
+        # Copy ONNX Runtime DLL
+        if(WIN32 AND EXISTS "${ONNXRUNTIME_DLL}")
+            add_custom_command(TARGET simple_tts_audio_test POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    "${ONNXRUNTIME_DLL}"
+                    "$<TARGET_FILE_DIR:simple_tts_audio_test>"
+                COMMENT "Copying ONNX Runtime DLL to simple_tts_audio_test output directory"
+            )
+        endif()
+
+        if(MSVC)
+            target_compile_options(simple_tts_audio_test PRIVATE /W4)
+        else()
+            target_compile_options(simple_tts_audio_test PRIVATE -Wall -Wextra -Wpedantic)
+        endif()
+
+        install(TARGETS simple_tts_audio_test DESTINATION bin)
+
+        message(STATUS "  • simple_tts_audio_test: ✓ Enabled")
+    endif()
 endif()
 
 # ========================================
