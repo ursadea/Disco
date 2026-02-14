@@ -1,8 +1,17 @@
-# Synthesis Implementation Plan
+# ⚠️ DEPRECATED - Synthesis Implementation Plan
+
+> **⚠️ DEPRECATED**: This plan was for eSpeak-based G2P conversion.
+> 
+> **Current approach**: Text-mode Piper TTS (see `docs/TTS_TEXT_MODE.md`)
+> 
+> The system now uses character-level tokenization instead of phoneme conversion.
+> This document is kept for historical reference only.
+
+---
 
 **Project**: Jester Voice Control System  
 **Component**: Piper TTS Engine - Real Synthesis  
-**Status**: Planning Phase  
+**Status**: ~~Planning Phase~~ SUPERSEDED BY TEXT-MODE  
 **Date**: Current
 
 ---
@@ -17,7 +26,6 @@ This document provides a detailed implementation plan for completing the Piper T
 **Risk Level**: Medium (ONNX Runtime API complexity)
 
 ---
-
 ## Current State Analysis
 
 ### What We Have ✅

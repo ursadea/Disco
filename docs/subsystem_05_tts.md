@@ -859,3 +859,18 @@ After TTS subsystem is complete:
 
 **Estimated Time:** 11-13 days  
 **Priority:** Critical (completes voice pipeline)
+
+
+## Text-Mode Implementation
+
+### Why Text-Mode?
+The Piper model with `phoneme_type: text` operates directly on characters, eliminating:
+- eSpeak-ng dependency
+- Complex G2P conversion
+- Manual phoneme dictionaries
+- IPA symbol handling
+
+### Pipeline
+```text
+Text ? Normalize ? Character?ID ? ONNX ? Audio
+```

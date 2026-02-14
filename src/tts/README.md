@@ -2,18 +2,45 @@
 
 ## Overview
 
-The TTS (Text-to-Speech) subsystem converts text to synthesized speech audio for crew responses. It provides priority-based queuing, multiple voices for crew members, and phrase caching for common responses.
+The TTS (Text-to-Speech) subsystem converts text to synthesized speech audio for crew responses using **Piper TTS in text-mode**. It provides priority-based queuing, multiple voices for crew members, and phrase caching for common responses.
+
+## Features
+
+- **Model**: Piper en_US-joe-medium (text-mode)
+- **Sample Rate**: 22050 Hz
+- **Input**: Direct text (no preprocessing required)
+- **Technology**: Character-level tokenization
+- **Quality**: Natural-sounding speech
+- **Zero Dependencies**: No eSpeak-ng or external tools required
 
 ## Components
 
 ### 1. TTS Engine Interface (`ITTSEngine`)
 
 Abstract interface for different TTS implementations:
-- Piper TTS (future)
+- **Piper TTS** (text-mode) - Primary engine
 - Mock TTS (testing)
 - Custom engines
 
-### 2. Mock TTS Engine
+### 2. Piper TTS Engine
+
+Production-ready TTS using ONNX Runtime:
+```cpp
+#include "tts/piper_tts_engine.h"
+
+PiperTTSEngine engine;
+engine.Initialize("data/voices/");
+engine.LoadVoice("en_US-joe-medium", "data/voices/en_US-joe-medium.onnx");
+
+TTSRequest req;
+req.text = "Hello, world!";
+req.voice_id = "en_US-joe-medium";
+
+TTSResult result = engine.Synthesize(req);
+// Returns 22050 Hz audio samples
+```
+
+### 3. Mock TTS Engine
 
 For testing without Piper:
 ```cpp
@@ -23,7 +50,7 @@ TTSResult result = engine.Synthesize(request);
 // Returns tone-based audio simulating speech
 ```
 
-### 3. TTS Manager
+### 4. TTS Manager
 
 High-level coordinator:
 - Priority queue for requests
@@ -43,8 +70,9 @@ ConfigManager config;
 EventBus event_bus;
 
 // Configure TTS
-config.Set("tts.engine", "mock");
-config.Set("tts.default_voice", "jester");
+config.Set("tts.engine", "piper");
+config.Set("tts.voice", "en_US-joe-medium");
+config.Set("tts.default_voice", "en_US-joe-medium");
 
 // Initialize
 TTSManager tts_manager(config, event_bus);
