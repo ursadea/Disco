@@ -69,19 +69,13 @@ private:
     bool LoadVoiceConfig(const std::string& config_path, VoiceModel& voice);
     std::wstring ConvertToWideString(const std::string& str);
 
-    // Text processing helpers
+    // Text processing helpers (simplified for text-mode)
     std::string NormalizeText(const std::string& text);
     std::string ToLowercase(const std::string& text);
     std::string RemoveExtraWhitespace(const std::string& text);
-    std::string ExpandNumbers(const std::string& text);
-    std::string ExpandAbbreviations(const std::string& text);
 
-    // G2P helpers
-    std::string TextToPhonemeString(const std::string& text, const VoiceModel& voice);
-    std::vector<int64_t> PhonemeStringToIDs(const std::string& phoneme_str, 
-                                             const VoiceModel& voice);
-    std::string WordToPhonemes(const std::string& word);
-    std::vector<std::string> SplitWords(const std::string& text);
+    // Text-mode tokenization (character→ID mapping)
+    std::vector<int64_t> TextToTokenIDs(const std::string& text, const VoiceModel& voice);
 };
 
 } // namespace jester
