@@ -22,8 +22,8 @@ int main() {
         // Test 2: Load voice model
         std::cout << "[TEST 2] Loading voice model...\n";
         bool loaded = engine.LoadVoice(
-            "en_US-lessac-medium",
-            "data/voices/en_US-lessac-medium.onnx"
+            "en_US-joe-medium",
+            "data/voices/en_US-joe-medium.onnx"
         );
         assert(loaded && "Voice should load");
         std::cout << "  ✓ Voice model loaded\n\n";
@@ -32,12 +32,12 @@ int main() {
         std::cout << "[TEST 3] Checking available voices...\n";
         auto voices = engine.GetAvailableVoices();
         assert(voices.size() == 1 && "Should have 1 voice");
-        assert(voices[0] == "en_US-lessac-medium" && "Voice ID should match");
+        assert(voices[0] == "en_US-joe-medium" && "Voice ID should match");
         std::cout << "  ✓ Voice is available\n\n";
         
         // Test 4: Set default voice
         std::cout << "[TEST 4] Setting default voice...\n";
-        bool set = engine.SetDefaultVoice("en_US-lessac-medium");
+        bool set = engine.SetDefaultVoice("en_US-joe-medium");
         assert(set && "Should set default voice");
         std::cout << "  ✓ Default voice set\n\n";
         
@@ -56,3 +56,4 @@ int main() {
     return 0;
 #endif
 }
+

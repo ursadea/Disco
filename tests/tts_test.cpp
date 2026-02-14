@@ -39,10 +39,10 @@ static int failed_count = 0;
 // Helper: Find voice model path
 std::string FindVoiceModelPath() {
     std::vector<std::string> possible_paths = {
-        "data/voices/en_US-lessac-medium.onnx",
-        "../../../data/voices/en_US-lessac-medium.onnx",
-        "../../../../data/voices/en_US-lessac-medium.onnx",
-        "../../../../../data/voices/en_US-lessac-medium.onnx"
+        "data/voices/en_US-joe-medium.onnx",
+        "../../../data/voices/en_US-joe-medium.onnx",
+        "../../../../data/voices/en_US-joe-medium.onnx",
+        "../../../../../data/voices/en_US-joe-medium.onnx"
     };
 
     for (const auto& path : possible_paths) {
@@ -51,7 +51,7 @@ std::string FindVoiceModelPath() {
         }
     }
 
-    return "data/voices/en_US-lessac-medium.onnx"; // Fallback
+    return "data/voices/en_US-joe-medium.onnx"; // Fallback
 }
 
 // Test 1: Voice Model Files Exist
@@ -59,10 +59,10 @@ void test_voice_model_files() {
     TEST("Voice Model Files Exist")
         // Try multiple possible paths (depending on where test is run from)
         std::vector<std::string> possible_paths = {
-            "data/voices/en_US-lessac-medium.onnx",
-            "../../../data/voices/en_US-lessac-medium.onnx",
-            "../../../../data/voices/en_US-lessac-medium.onnx",
-            "../../../../../data/voices/en_US-lessac-medium.onnx"
+            "data/voices/en_US-joe-medium.onnx",
+            "../../../data/voices/en_US-joe-medium.onnx",
+            "../../../../data/voices/en_US-joe-medium.onnx",
+            "../../../../../data/voices/en_US-joe-medium.onnx"
         };
 
         std::string model_path, config_path;
@@ -103,7 +103,7 @@ void test_configuration_loading() {
         // Set up test configuration
         config.Set("tts.engine", "piper");
         config.Set("tts.model_dir", "data/voices/");
-        config.Set("tts.voice", "en_US-lessac-medium");
+        config.Set("tts.voice", "en_US-joe-medium");
         config.Set("tts.sample_rate", 22050);
         
         // Verify configuration
@@ -119,7 +119,7 @@ void test_configuration_loading() {
         
         assert(engine == "piper");
         assert(model_dir == "data/voices/");
-        assert(voice == "en_US-lessac-medium");
+        assert(voice == "en_US-joe-medium");
         assert(sample_rate == 22050);
     END_TEST
 }
@@ -193,7 +193,7 @@ void test_piper_voice_loading() {
         engine.Initialize(model_dir);
 
         // Load voice
-        std::string voice_id = "en_US-lessac-medium";
+        std::string voice_id = "en_US-joe-medium";
 
         bool load_result = engine.LoadVoice(voice_id, voice_path);
         std::cout << "  Load Voice: " << (load_result ? "✓" : "✗") << "\n";
@@ -217,12 +217,12 @@ void test_piper_synthesis_stub() {
         std::string model_dir = voice_path.substr(0, voice_path.find_last_of("/\\") + 1);
 
         engine.Initialize(model_dir);
-        engine.LoadVoice("en_US-lessac-medium", voice_path);
+        engine.LoadVoice("en_US-joe-medium", voice_path);
 
         // Synthesize
         TTSRequest req;
         req.text = "Hello, this is Piper TTS";
-        req.voice_id = "en_US-lessac-medium";
+        req.voice_id = "en_US-joe-medium";
 
         auto start = std::chrono::high_resolution_clock::now();
         TTSResult result = engine.Synthesize(req);
@@ -289,9 +289,9 @@ void test_tts_manager_piper() {
         ConfigManager config;
         config.Set("tts.engine", "piper");
         config.Set("tts.model_dir", model_dir);
-        config.Set("tts.voice", "en_US-lessac-medium");
+        config.Set("tts.voice", "en_US-joe-medium");
         config.Set("tts.sample_rate", 22050);
-        config.Set("tts.default_voice", "en_US-lessac-medium");  // Set default to match loaded voice
+        config.Set("tts.default_voice", "en_US-joe-medium");  // Set default to match loaded voice
 
         EventBus event_bus;
         TTSManager manager(config, event_bus);
@@ -442,3 +442,4 @@ int main() {
         return 1;
     }
 }
+

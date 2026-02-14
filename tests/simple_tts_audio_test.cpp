@@ -11,9 +11,9 @@ namespace fs = std::filesystem;
 
 std::string FindVoiceModel() {
     std::vector<std::string> paths = {
-        "data/voices/en_US-lessac-medium.onnx",
-        "../../../data/voices/en_US-lessac-medium.onnx",
-        "../../../../data/voices/en_US-lessac-medium.onnx"
+        "data/voices/en_US-joe-medium.onnx",
+        "../../../data/voices/en_US-joe-medium.onnx",
+        "../../../../data/voices/en_US-joe-medium.onnx"
     };
     for (const auto& path : paths) {
         if (fs::exists(path)) return path;
@@ -44,11 +44,11 @@ int main() {
     }
     
     std::cout << "[2] Loading voice model...\n";
-    if (!piper.LoadVoice("en_US-lessac-medium", voice_path)) {
+    if (!piper.LoadVoice("en_US-joe-medium", voice_path)) {
         std::cerr << "Failed to load voice!\n";
         return 1;
     }
-    piper.SetDefaultVoice("en_US-lessac-medium");
+    piper.SetDefaultVoice("en_US-joe-medium");
     
     // Initialize AudioManager
     std::cout << "[3] Initializing Audio Manager...\n";
@@ -67,7 +67,7 @@ int main() {
     std::cout << "[4] Synthesizing speech...\n";
     TTSRequest req;
     req.text = "Hello! This is a test of the Piper text to speech system.";
-    req.voice_id = "en_US-lessac-medium";
+    req.voice_id = "en_US-joe-medium";
     
     TTSResult result = piper.Synthesize(req);
     
