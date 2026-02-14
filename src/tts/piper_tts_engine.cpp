@@ -243,15 +243,14 @@ std::vector<std::string> PiperTTSEngine::GetAvailableVoices() const {
 }
 
 std::vector<float> PiperTTSEngine::TextToPhonemes(const std::string& text) {
-    std::cout << "[PiperTTS] Converting text to phonemes: \"" << text << "\"\n";
+    std::cout << "[PiperTTS] Converting text to tokens (text-mode): \"" << text << "\"\n";
 
-    // Get default voice (or use the one specified in request)
+    // Get voice model
     if (voices_.empty()) {
         std::cerr << "[PiperTTS] No voices loaded\n";
         return std::vector<float>();
     }
 
-    // Use default voice or first available
     const VoiceModel* voice = nullptr;
     if (!default_voice_.empty() && voices_.contains(default_voice_)) {
         voice = &voices_.at(default_voice_);
@@ -259,22 +258,76 @@ std::vector<float> PiperTTSEngine::TextToPhonemes(const std::string& text) {
         voice = &voices_.begin()->second;
     }
 
-    // Step 1: Normalize text
+    // Step 1: Normalize text (minimal - just lowercase + whitespace cleanup)
     std::string normalized = NormalizeText(text);
     std::cout << "[PiperTTS] Normalized: \"" << normalized << "\"\n";
 
-    // Step 2: Convert to phoneme string
-    std::string phoneme_str = TextToPhonemeString(normalized, *voice);
-    std::cout << "[PiperTTS] Phonemes: \"" << phoneme_str << "\"\n";
+    // Step 2: Convert directly to token IDs (no phoneme conversion!)
+    std::vector<int64_t> token_ids = TextToTokenIDs(normalized, *voice);
 
-    // Step 3: Convert phoneme string to IDs
-    std::vector<int64_t> phoneme_ids = PhonemeStringToIDs(phoneme_str, *voice);
-    std::cout << "[PiperTTS] Phoneme IDs: " << phoneme_ids.size() << " tokens\n";
+    if (token_ids.empty()) {
+        std::cerr << "[PiperTTS] Failed to convert text to tokens\n";
+        return std::vector<float>();
+    }
+
+    std::cout << "[PiperTTS] Token IDs: " << token_ids.size() << " tokens\n";
 
     // Convert int64 to float (for compatibility with current interface)
-    std::vector<float> result(phoneme_ids.begin(), phoneme_ids.end());
+    std::vector<float> result(token_ids.begin(), token_ids.end());
 
     return result;
+}
+
+// Helper: Convert text to token IDs (text-mode character mapping)
+std::vector<int64_t> PiperTTSEngine::TextToTokenIDs(
+    const std::string& text,
+    const VoiceModel& voice) {
+
+    std::vector<int64_t> ids;
+
+    // Add BOS (beginning of sentence)
+    ids.push_back(voice.bos_id);
+
+    std::cout << "[PiperTTS] Converting text to token IDs:\n";
+    std::cout << "[PiperTTS] Input: \"" << text << "\"\n";
+
+    // Convert each character to token ID
+    for (size_t i = 0; i < text.length(); ++i) {
+        char c = text[i];
+        std::string char_str(1, c);
+
+        // Check if character exists in map
+        if (voice.phoneme_to_id.contains(char_str)) {
+            int64_t id = voice.phoneme_to_id.at(char_str);
+            ids.push_back(id);
+
+            // Log for debugging (first 20 chars only)
+            if (i < 20) {
+                std::cout << "[PiperTTS]   '" << c << "' → " << id << "\n";
+            }
+        } else {
+            // Unknown character - handle gracefully
+            if (std::isspace(static_cast<unsigned char>(c))) {
+                // Use space token for any whitespace
+                ids.push_back(voice.space_id);
+                if (i < 20) {
+                    std::cout << "[PiperTTS]   (whitespace) → " << voice.space_id << "\n";
+                }
+            } else {
+                // Log warning for truly unknown characters
+                std::cout << "[PiperTTS] WARNING: Unknown character '" << c 
+                         << "' (ASCII " << static_cast<int>(c) << "), using space\n";
+                ids.push_back(voice.space_id);
+            }
+        }
+    }
+
+    // Add EOS (end of sentence)
+    ids.push_back(voice.eos_id);
+
+    std::cout << "[PiperTTS] Generated " << ids.size() << " token IDs\n";
+
+    return ids;
 }
 
 std::vector<float> PiperTTSEngine::PhonemesToAudio(
