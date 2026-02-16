@@ -554,9 +554,9 @@ std::string TTSManager::GetCrewVoice(const std::string& crew_role) const {
     "engine": "piper",
     "default_voice": "jester_default",
     "voices": [
-      {
+        {
         "id": "jester_default",
-        "path": "data/voices/en_US-lessac-medium.onnx",
+        "path": "data/voices/en_US-joe-medium.onnx",
         "description": "Professional male voice for WSO/RIO"
       },
       {

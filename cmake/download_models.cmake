@@ -48,14 +48,14 @@ endif()
 if(JESTER_BUILD_TTS AND JESTER_DOWNLOAD_MODELS)
     message(STATUS "Checking Piper TTS voice...")
     
-    set(PIPER_VOICE_FILE "${CMAKE_SOURCE_DIR}/data/voices/en_US-lessac-medium.onnx")
+    set(PIPER_VOICE_FILE "${CMAKE_SOURCE_DIR}/data/voices/en_US-joe-medium.onnx")
     
     if(NOT EXISTS ${PIPER_VOICE_FILE})
         message(STATUS "  ⊘ Piper voice not found (will be downloaded when TTS is implemented)")
         
         # Future implementation:
-        # set(PIPER_VOICE_URL "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx")
-        # set(PIPER_CONFIG_URL "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json")
+        # set(PIPER_VOICE_URL "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/joe/medium/en_US-joe-medium.onnx")
+        # set(PIPER_CONFIG_URL "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/joe/medium/en_US-joe-medium.onnx.json")
         # message(STATUS "  Downloading Piper TTS voice (18 MB)...")
         # file(DOWNLOAD 
         #     ${PIPER_VOICE_URL}

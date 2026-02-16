@@ -460,11 +460,11 @@ endif()
 # ========================================
 # Piper TTS Voice
 # ========================================
-set(PIPER_VOICE_URL "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx")
-set(PIPER_CONFIG_URL "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json")
+set(PIPER_VOICE_URL "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/joe/medium/en_US-joe-medium.onnx")
+set(PIPER_CONFIG_URL "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/joe/medium/en_US-joe-medium.onnx.json")
 
-set(PIPER_VOICE_FILE "${CMAKE_SOURCE_DIR}/data/voices/en_US-lessac-medium.onnx")
-set(PIPER_CONFIG_FILE "${CMAKE_SOURCE_DIR}/data/voices/en_US-lessac-medium.onnx.json")
+set(PIPER_VOICE_FILE "${CMAKE_SOURCE_DIR}/data/voices/en_US-joe-medium.onnx")
+set(PIPER_CONFIG_FILE "${CMAKE_SOURCE_DIR}/data/voices/en_US-joe-medium.onnx.json")
 
 if(NOT EXISTS ${PIPER_VOICE_FILE})
     message(STATUS "Downloading Piper TTS voice (18 MB)...")
