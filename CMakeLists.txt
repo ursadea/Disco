@@ -14,7 +14,7 @@ cmake_minimum_required(VERSION 3.20)
 # Set policy to allow older subproject minimum versions (CMake 4.x compatibility)
 set(CMAKE_POLICY_VERSION_MINIMUM 2.8)
 
-# Allow older minimum versions in subprojects (for nlohmann/json, PortAudio)
+# Allow older minimum versions in subprojects (for nlohmann/json)
 if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.27")
     cmake_policy(SET CMP0150 OLD)
 endif()
@@ -55,9 +55,10 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 # Build Options
 # ========================================
 option(JESTER_BUILD_TESTS "Build test executables" ON)
-option(JESTER_BUILD_AUDIO "Build audio subsystem (requires PortAudio)" ON)
-option(JESTER_BUILD_ASR "Build ASR subsystem (requires Whisper.cpp)" OFF)
-option(JESTER_BUILD_TTS "Build TTS subsystem (requires ONNX Runtime)" OFF)
+option(JESTER_BUILD_AUDIO "Build audio subsystem (miniaudio)" ON)
+# Note: ASR and TTS will be provided by Lean JVE (Phase 1)
+# option(JESTER_BUILD_ASR "Build ASR subsystem" OFF) - Removed, use JVE
+# option(JESTER_BUILD_TTS "Build TTS subsystem" OFF) - Removed, use JVE
 option(JESTER_DOWNLOAD_MODELS "Automatically download AI models" ON)
 option(JESTER_USE_GPU "Enable GPU acceleration (CUDA/DirectML)" OFF)
 
@@ -82,47 +83,15 @@ message(STATUS "")
 include(cmake/dependencies.cmake)
 
 # ========================================
-# ONNX Runtime Detection (for Piper TTS)
+# Voice Engine (Lean JVE)
 # ========================================
-if(JESTER_BUILD_TTS)
-    # Check if ONNX Runtime is available
-    set(ONNXRUNTIME_ROOT "${CMAKE_SOURCE_DIR}/external/onnxruntime")
-
-    if(EXISTS "${ONNXRUNTIME_ROOT}/include/onnxruntime_cxx_api.h")
-        message(STATUS "ONNX Runtime found at: ${ONNXRUNTIME_ROOT}")
-        set(ONNXRUNTIME_FOUND TRUE)
-        set(JESTER_HAS_ONNX TRUE)
-
-        # Set include directory
-        set(ONNXRUNTIME_INCLUDE_DIR "${ONNXRUNTIME_ROOT}/include")
-
-        # Set library path
-        if(WIN32)
-            set(ONNXRUNTIME_LIB "${ONNXRUNTIME_ROOT}/lib/onnxruntime.lib")
-            set(ONNXRUNTIME_DLL "${ONNXRUNTIME_ROOT}/bin/onnxruntime.dll")
-        else()
-            set(ONNXRUNTIME_LIB "${ONNXRUNTIME_ROOT}/lib/libonnxruntime.so")
-        endif()
-
-        message(STATUS "  • ONNX Runtime: ✓ Found")
-        message(STATUS "    Include: ${ONNXRUNTIME_INCLUDE_DIR}")
-        message(STATUS "    Library: ${ONNXRUNTIME_LIB}")
-
-        # Download Piper voice models if requested
-        if(JESTER_DOWNLOAD_MODELS)
-            include(cmake/download_piper_voices.cmake)
-        endif()
-    else()
-        message(STATUS "  • ONNX Runtime: ✗ Not found")
-        message(STATUS "    Expected at: ${ONNXRUNTIME_ROOT}")
-        message(STATUS "    Download from: https://github.com/microsoft/onnxruntime/releases")
-        set(ONNXRUNTIME_FOUND FALSE)
-        set(JESTER_HAS_ONNX FALSE)
-    endif()
-else()
-    set(ONNXRUNTIME_FOUND FALSE)
-    set(JESTER_HAS_ONNX FALSE)
-endif()
+# Voice synthesis and recognition will be provided by Lean JVE.
+# See: docs/jve/JVE_DETAILED_IMPLEMENTATION.md
+# 
+# After JVE integration:
+# - add_subdirectory(lean_jve)
+# - target_link_libraries(JesterVoiceControlSystem PRIVATE lean_jve)
+# ========================================
 
 # ========================================
 # Source Files
@@ -238,11 +207,8 @@ set(TTS_HEADERS
     src/tts/tts_manager.h
 )
 
-# Conditionally add Piper TTS engine if ONNX Runtime is available
-if(JESTER_BUILD_TTS)
-    list(APPEND TTS_SOURCES src/tts/piper_tts_engine.cpp)
-    list(APPEND TTS_HEADERS src/tts/piper_tts_engine.h)
-endif()
+# Piper TTS engine removed - will be replaced by Lean JVE
+# Mock TTS engine remains for testing
 
 # ========================================
 # Main Executable
@@ -279,22 +245,8 @@ if(JESTER_BUILD_AUDIO AND MINIAUDIO_FOUND)
         ${CMAKE_SOURCE_DIR}/external/miniaudio)
 endif()
 
-# Conditionally add ONNX Runtime for TTS if enabled
-if(JESTER_BUILD_TTS AND ONNXRUNTIME_FOUND)
-    target_include_directories(JesterVoiceControlSystem PRIVATE ${ONNXRUNTIME_INCLUDE_DIR})
-    target_link_libraries(JesterVoiceControlSystem PRIVATE ${ONNXRUNTIME_LIB})
-    target_compile_definitions(JesterVoiceControlSystem PRIVATE JESTER_HAS_ONNX=1)
-
-    # Copy ONNX Runtime DLL to output directory on Windows
-    if(WIN32 AND EXISTS "${ONNXRUNTIME_DLL}")
-        add_custom_command(TARGET JesterVoiceControlSystem POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                "${ONNXRUNTIME_DLL}"
-                "$<TARGET_FILE_DIR:JesterVoiceControlSystem>"
-            COMMENT "Copying ONNX Runtime DLL to output directory"
-        )
-    endif()
-endif()
+# ONNX Runtime removed - will be provided by Lean JVE
+# JVE will handle model loading and inference
 
 target_include_directories(JesterVoiceControlSystem PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
@@ -488,49 +440,8 @@ if(BUILD_DEMOS)
 
     install(TARGETS ai_monitor_demo DESTINATION bin)
 
-    # TTS demo
-    add_executable(tts_demo
-        tests/tts_demo.cpp
-        ${TTS_SOURCES}
-        ${TTS_HEADERS}
-        ${CORE_SOURCES}
-        ${CORE_HEADERS}
-    )
-
-    target_include_directories(tts_demo PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-    target_link_libraries(tts_demo PRIVATE nlohmann_json::nlohmann_json)
-
-    # Optionally link audio for actual playback
-    if(JESTER_BUILD_AUDIO AND MINIAUDIO_FOUND)
-        target_sources(tts_demo PRIVATE ${AUDIO_SOURCES} ${AUDIO_HEADERS})
-        target_include_directories(tts_demo PRIVATE ${CMAKE_SOURCE_DIR}/external/miniaudio)
-        target_compile_definitions(tts_demo PRIVATE JESTER_HAS_AUDIO=1)
-    endif()
-
-    # Optionally link ONNX Runtime for Piper TTS
-    if(JESTER_BUILD_TTS AND ONNXRUNTIME_FOUND)
-        target_include_directories(tts_demo PRIVATE ${ONNXRUNTIME_INCLUDE_DIR})
-        target_link_libraries(tts_demo PRIVATE ${ONNXRUNTIME_LIB})
-        target_compile_definitions(tts_demo PRIVATE JESTER_HAS_ONNX=1)
-
-        # Copy ONNX Runtime DLL to output directory on Windows
-        if(WIN32 AND EXISTS "${ONNXRUNTIME_DLL}")
-            add_custom_command(TARGET tts_demo POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                    "${ONNXRUNTIME_DLL}"
-                    "$<TARGET_FILE_DIR:tts_demo>"
-                COMMENT "Copying ONNX Runtime DLL to tts_demo output directory"
-            )
-        endif()
-    endif()
-
-    if(MSVC)
-        target_compile_options(tts_demo PRIVATE /W4)
-    else()
-        target_compile_options(tts_demo PRIVATE -Wall -Wextra -Wpedantic)
-    endif()
-
-    install(TARGETS tts_demo DESTINATION bin)
+    # TTS demo - REMOVED (Piper TTS implementation deleted)
+    # Will be replaced with JVE-based tests after integration
 
     # TTS Test Suite
     add_executable(tts_test
@@ -573,150 +484,13 @@ if(BUILD_DEMOS)
 
     install(TARGETS tts_test DESTINATION bin)
 
-    # LoadVoice Test
-    if(JESTER_BUILD_TTS AND ONNXRUNTIME_FOUND)
-        add_executable(test_loadvoice
-            tests/test_loadvoice.cpp
-            ${TTS_SOURCES}
-            ${TTS_HEADERS}
-            ${CORE_SOURCES}
-            ${CORE_HEADERS}
-        )
-
-        target_include_directories(test_loadvoice PRIVATE 
-            ${CMAKE_CURRENT_SOURCE_DIR}/src
-            ${ONNXRUNTIME_INCLUDE_DIR})
-        target_link_libraries(test_loadvoice PRIVATE 
-            nlohmann_json::nlohmann_json
-            ${ONNXRUNTIME_LIB})
-        target_compile_definitions(test_loadvoice PRIVATE JESTER_HAS_ONNX=1)
-
-        # Copy ONNX Runtime DLL
-        if(WIN32 AND EXISTS "${ONNXRUNTIME_DLL}")
-            add_custom_command(TARGET test_loadvoice POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                    "${ONNXRUNTIME_DLL}"
-                    "$<TARGET_FILE_DIR:test_loadvoice>"
-                COMMENT "Copying ONNX Runtime DLL to test_loadvoice output directory"
-            )
-        endif()
-
-        if(MSVC)
-            target_compile_options(test_loadvoice PRIVATE /W4)
-        else()
-            target_compile_options(test_loadvoice PRIVATE -Wall -Wextra -Wpedantic)
-        endif()
-
-        install(TARGETS test_loadvoice DESTINATION bin)
-
-        message(STATUS "  • test_loadvoice:   ✓ Enabled")
-
-        # Simple TTS Audio Test
-        add_executable(simple_tts_audio_test
-            tests/simple_tts_audio_test.cpp
-            ${TTS_SOURCES}
-            ${TTS_HEADERS}
-            ${CORE_SOURCES}
-            ${CORE_HEADERS}
-            ${AUDIO_SOURCES}
-            ${AUDIO_HEADERS}
-        )
-
-        target_include_directories(simple_tts_audio_test PRIVATE 
-            ${CMAKE_CURRENT_SOURCE_DIR}/src
-            ${CMAKE_CURRENT_SOURCE_DIR}/external/miniaudio
-            ${ONNXRUNTIME_INCLUDE_DIR})
-        target_link_libraries(simple_tts_audio_test PRIVATE 
-            nlohmann_json::nlohmann_json
-            ${ONNXRUNTIME_LIB})
-        target_compile_definitions(simple_tts_audio_test PRIVATE 
-            JESTER_HAS_ONNX=1
-            JESTER_HAS_AUDIO=1)
-
-        # Copy ONNX Runtime DLL
-        if(WIN32 AND EXISTS "${ONNXRUNTIME_DLL}")
-            add_custom_command(TARGET simple_tts_audio_test POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                    "${ONNXRUNTIME_DLL}"
-                    "$<TARGET_FILE_DIR:simple_tts_audio_test>"
-                COMMENT "Copying ONNX Runtime DLL to simple_tts_audio_test output directory"
-            )
-        endif()
-
-        if(MSVC)
-            target_compile_options(simple_tts_audio_test PRIVATE /W4)
-        else()
-            target_compile_options(simple_tts_audio_test PRIVATE -Wall -Wextra -Wpedantic)
-        endif()
-
-        install(TARGETS simple_tts_audio_test DESTINATION bin)
-
-        message(STATUS "  • simple_tts_audio_test: ✓ Enabled")
-
-        # Text-Mode Verification Test
-        add_executable(test_text_mode
-            tests/test_text_mode.cpp
-            ${TTS_SOURCES}
-            ${TTS_HEADERS}
-            ${CORE_SOURCES}
-            ${CORE_HEADERS}
-        )
-
-        target_include_directories(test_text_mode PRIVATE 
-            ${CMAKE_CURRENT_SOURCE_DIR}/src
-            ${ONNXRUNTIME_INCLUDE_DIR})
-        target_link_libraries(test_text_mode PRIVATE 
-            nlohmann_json::nlohmann_json
-            ${ONNXRUNTIME_LIB})
-        target_compile_definitions(test_text_mode PRIVATE JESTER_HAS_ONNX=1)
-
-        # Copy ONNX Runtime DLL
-        if(WIN32 AND EXISTS "${ONNXRUNTIME_DLL}")
-            add_custom_command(TARGET test_text_mode POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                    "${ONNXRUNTIME_DLL}"
-                    "$<TARGET_FILE_DIR:test_text_mode>"
-                COMMENT "Copying ONNX Runtime DLL to test_text_mode output directory"
-            )
-        endif()
-
-        if(MSVC)
-            target_compile_options(test_text_mode PRIVATE /W4)
-        else()
-            target_compile_options(test_text_mode PRIVATE -Wall -Wextra -Wpedantic)
-        endif()
-
-        install(TARGETS test_text_mode DESTINATION bin)
-
-        message(STATUS "  • test_text_mode:       ✓ Enabled")
-
-        # Piper Debug Test (saves WAV file)
-        add_executable(test_piper_debug
-            tests/test_piper_debug.cpp
-            ${TTS_SOURCES}
-            ${TTS_HEADERS}
-            ${CORE_SOURCES}
-            ${CORE_HEADERS}
-        )
-
-        target_include_directories(test_piper_debug PRIVATE 
-            ${CMAKE_CURRENT_SOURCE_DIR}/src
-            ${ONNXRUNTIME_INCLUDE_DIR})
-        target_link_libraries(test_piper_debug PRIVATE 
-            nlohmann_json::nlohmann_json
-            ${ONNXRUNTIME_LIB})
-        target_compile_definitions(test_piper_debug PRIVATE JESTER_HAS_ONNX=1)
-
-        if(WIN32 AND EXISTS "${ONNXRUNTIME_DLL}")
-            add_custom_command(TARGET test_piper_debug POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                    "${ONNXRUNTIME_DLL}"
-                    "$<TARGET_FILE_DIR:test_piper_debug>"
-            )
-        endif()
-
-        install(TARGETS test_piper_debug DESTINATION bin)
-    endif()
+    # Piper TTS tests - REMOVED (test files deleted)
+    # These tests were for the incomplete Piper TTS implementation:
+    #   - test_loadvoice
+    #   - simple_tts_audio_test  
+    #   - test_text_mode
+    #   - test_piper_debug
+    # Will be replaced with JVE-based tests after integration
 endif()
 
 # ========================================

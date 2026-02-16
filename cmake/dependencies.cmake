@@ -90,16 +90,11 @@ if(JESTER_BUILD_ASR)
 endif()
 
 # ========================================
-# Future: ONNX Runtime (TTS Engine)
+# ONNX Runtime - Provided by Lean JVE
 # ========================================
-if(JESTER_BUILD_TTS)
-    message(STATUS "Configuring ONNX Runtime...")
-    
-    # Placeholder for future implementation
-    # Will download prebuilt binaries based on platform
-    
-    message(STATUS "  ⊘ ONNX Runtime not yet implemented")
-endif()
+# Voice synthesis and recognition models use ONNX Runtime
+# This is now provided by the Lean JVE subsystem
+# See: docs/jve/JVE_DETAILED_IMPLEMENTATION.md
 
 message(STATUS "========================================")
 message(STATUS "Dependency configuration complete")
