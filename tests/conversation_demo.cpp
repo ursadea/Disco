@@ -53,10 +53,11 @@ int main() {
         return 1;
     }
     
-    // Load patterns
-    if (!conversation.LoadPatterns("data/patterns/common_patterns.json",
-                                   "data/patterns/f4e_commands.json")) {
+    // Load patterns (paths relative to working directory when run from build/bin/Release)
+    if (!conversation.LoadPatterns("../../../data/patterns/common_patterns.json",
+                                   "../../../data/patterns/f4e_commands.json")) {
         std::cerr << "Failed to load patterns\n";
+        std::cerr << "Make sure to run from build/bin/Release or adjust paths\n";
         return 1;
     }
     
