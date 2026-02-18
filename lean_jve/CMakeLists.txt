@@ -11,7 +11,7 @@ endif()
 # ============================================================================
 # Sherpa-ONNX (prebuilt — zero compilation)
 # ============================================================================
-set(SHERPA_ROOT "${CMAKE_SOURCE_DIR}/external/sherpa-onnx")
+set(SHERPA_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/external/sherpa-onnx")
 
 # The C API library — this is what you link against
 set(SHERPA_LIB "${SHERPA_ROOT}/lib/sherpa-onnx-c-api.lib")
@@ -33,13 +33,13 @@ file(GLOB SHERPA_ALL_DLLS "${SHERPA_ROOT}/lib/*.dll")
 # Model path (used as a compile-time default; can override at runtime)
 # ============================================================================
 set(JVE_MODEL_DIR
-    "${CMAKE_SOURCE_DIR}/models/tts/vits-piper-en_US-joe-medium"
+    "${CMAKE_CURRENT_SOURCE_DIR}/models/tts/vits-piper-en_US-joe-medium"
     CACHE PATH "Path to the TTS model directory")
 
 # ============================================================================
 # miniaudio (Header-only)
 # ============================================================================
-set(MINIAUDIO_INCLUDE_DIR "${CMAKE_SOURCE_DIR}/external/miniaudio")
+set(MINIAUDIO_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/external/miniaudio")
 
 # ============================================================================
 # LeanJVE library
@@ -55,7 +55,7 @@ add_library(lean_jve STATIC
 )
 
 target_include_directories(lean_jve PUBLIC
-    "${CMAKE_SOURCE_DIR}/include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include"
     "${SHERPA_INCLUDE}"
     "${MINIAUDIO_INCLUDE_DIR}"
 )
@@ -95,7 +95,7 @@ add_custom_command(TARGET test_tts POST_BUILD
 # ============================================================================
 # Test ASR executable
 # ============================================================================
-set(ASR_MODEL_DIR "${CMAKE_SOURCE_DIR}/models/asr")
+set(ASR_MODEL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/models/asr")
 set(ZIPFORMER_DIR "${ASR_MODEL_DIR}/sherpa-onnx-zipformer-en-2023-04-01")
 
 add_executable(test_asr tests/test_asr.cpp)

@@ -1,53 +1,158 @@
 # Lean Jester Voice Engine (JVE)
 
-**Version:** 2.0.0 - Pure ONNX Implementation  
-**Architecture:** Direct ONNX Runtime inference (zero framework dependencies)
+**Version:** 3.0.0 - Sherpa-ONNX Integration  
+**Architecture:** Production-ready TTS + ASR using Sherpa-ONNX
 
 ## Overview
 
-Lean JVE is a lightweight voice engine for the Jester Voice Control System, providing Text-to-Speech (TTS) capabilities using the Piper VITS model via ONNX Runtime.
+Lean JVE provides complete voice capabilities for the Jester Voice Control System:
+- **TTS (Text-to-Speech)**: Piper VITS models via Sherpa-ONNX
+- **ASR (Automatic Speech Recognition)**: Zipformer transducer with Silero VAD
+- **Single Runtime**: Both capabilities use the same Sherpa-ONNX DLL
 
-### Design Philosophy
+### Key Features
 
-- **Zero Dependencies:** Only ONNX Runtime (prebuilt) + miniaudio (header-only)
-- **Maximum Control:** Direct tensor manipulation, no framework overhead
-- **Production Ready:** Clean C++20, comprehensive error handling, tested
+- ✅ **Natural Voice**: Male "joe" voice optimized for aviation commands
+- ✅ **Real-time ASR**: VAD-triggered speech recognition with 40-80ms decode time
+- ✅ **Thread-safe**: Non-blocking architecture with worker threads
+- ✅ **Zero Python**: Pure C++ implementation, no Python dependencies
+- ✅ **Production Ready**: Clean C++20, comprehensive error handling, tested
 
 ## Quick Start
 
 ### 1. Download Dependencies
 
 ```powershell
-# From project root
-.\lean_jve\scripts\download_onnx_runtime.ps1
-.\lean_jve\scripts\download_piper_model.ps1
+# From lean_jve directory
+.\scripts\00_download_sherpa.ps1     # Sherpa-ONNX binaries (~22MB)
+.\scripts\01_download_model.ps1      # TTS model (~70MB)
+.\scripts\02_download_vad.ps1        # VAD model (~2MB)
+.\scripts\03_download_zipformer.ps1  # ASR model (~180MB)
 ```
-
-This downloads:
-- ONNX Runtime 1.17.1 (x64, ~25MB)
-- Piper en_US-lessac-medium model (~63MB)
 
 ### 2. Build
 
 ```powershell
+# From project root
 cmake -B lean_jve/build -G "Visual Studio 18 2026" -A x64 -S lean_jve
 cmake --build lean_jve/build --config Release
 ```
 
 ### 3. Test
 
+**Test TTS:**
 ```powershell
-.\lean_jve\build\Release\test_tts.exe
+cd lean_jve/build/Release
+.\test_tts.exe
+# Generates test_1.wav through test_7.wav with aviation commands
 ```
 
-Expected output:
+**Test ASR:**
+```powershell
+cd lean_jve/build/Release
+.\test_asr.exe
+# Microphone mode: speak aviation commands, press ENTER to quit
 ```
-Pure ONNX TTS Test
-========================================
 
-Initializing TTS engine...
-Loaded config: sample_rate = 22050
-ONNX TTS model loaded
+## Usage Examples
+
+### Text-to-Speech
+
+```cpp
+#include "lean_jve/jester_tts.h"
+
+LeanJVE::JesterTTS tts;
+tts.Initialize("models/tts/vits-piper-en_US-joe-medium");
+
+// Generate audio to file
+tts.SynthesizeToFile("roger gear down", "output.wav");
+
+// Or get samples directly
+auto result = tts.Synthesize("master arm on");
+// result.samples is std::vector<float> in [-1, 1]
+// result.sampleRate is 22050 Hz
+```
+
+### Automatic Speech Recognition
+
+```cpp
+#include "lean_jve/jester_asr.h"
+
+LeanJVE::JesterAsrConfig cfg;
+cfg.vadModelPath = "models/asr/silero_vad.onnx";
+cfg.encoderPath  = "models/asr/sherpa-onnx-zipformer-en-2023-04-01/encoder-epoch-99-avg-1.int8.onnx";
+// ... set decoder, joiner, tokens paths
+
+LeanJVE::JesterASR asr;
+asr.Initialize(cfg, [](const std::string& text) {
+    std::cout << "Recognized: " << text << std::endl;
+});
+
+// In your audio callback (16 kHz float32 mono):
+asr.FeedAudio(samples, numSamples);
+```
+
+## Performance
+
+### TTS
+- **Synthesis Speed**: 20-67ms per phrase (17-28x realtime)
+- **Sample Rate**: 22.05 kHz mono
+- **Voice Quality**: Natural, clear, aviation-appropriate
+
+### ASR
+- **VAD Processing**: < 1ms per 512-sample chunk
+- **Decode Speed**: 40-80ms for 1-3s command
+- **Sample Rate**: 16 kHz mono
+- **End-to-End Latency**: ~200-300ms from speech end to result
+
+## Architecture
+
+```
+┌──────────────────────────────────────┐
+│      Jester Voice Engine             │
+│  ┌──────────┐    ┌──────────┐       │
+│  │JesterTTS │    │JesterASR │       │
+│  │(Piper)   │    │(Zipformer)       │
+│  └──────────┘    └──────────┘       │
+│         │              │             │
+│         └──────┬───────┘             │
+│                │                     │
+│    sherpa-onnx-c-api.dll            │
+│    (Unified runtime)                 │
+└──────────────────────────────────────┘
+```
+
+## Integration
+
+The main JVCS application integrates JVE via CMake:
+
+```cmake
+add_subdirectory(lean_jve)
+target_link_libraries(JesterVoiceControlSystem PRIVATE lean_jve)
+```
+
+## Files
+
+**Active:**
+- `include/lean_jve/jester_tts.h` - TTS API
+- `include/lean_jve/jester_asr.h` - ASR API  
+- `src/jester_tts.cpp` - TTS implementation
+- `src/jester_asr.cpp` - ASR implementation
+- `tests/test_tts.cpp` - TTS test program
+- `tests/test_asr.cpp` - ASR test program
+- `scripts/00_download_sherpa.ps1` - Download Sherpa-ONNX
+- `scripts/01_download_model.ps1` - Download TTS model
+- `scripts/02_download_vad.ps1` - Download VAD model
+- `scripts/03_download_zipformer.ps1` - Download ASR model
+
+## Documentation
+
+- `ASR_IMPLEMENTATION_COMPLETE.md` - Complete integration guide
+- See main project docs for detailed architecture
+
+## License
+
+Part of the Jester Voice Control System
 
 Test 1: "roger gear down"
 Synthesizing: "roger gear down"

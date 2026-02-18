@@ -85,12 +85,10 @@ include(cmake/dependencies.cmake)
 # ========================================
 # Voice Engine (Lean JVE)
 # ========================================
-# Voice synthesis and recognition will be provided by Lean JVE.
-# See: docs/jve/JVE_DETAILED_IMPLEMENTATION.md
-# 
-# After JVE integration:
-# - add_subdirectory(lean_jve)
-# - target_link_libraries(JesterVoiceControlSystem PRIVATE lean_jve)
+# Lean JVE provides TTS (Text-to-Speech) and ASR (Automatic Speech Recognition)
+# using Sherpa-ONNX with Piper models for TTS and Zipformer for ASR
+add_subdirectory(lean_jve)
+message(STATUS "Lean JVE integrated: TTS + ASR available")
 # ========================================
 
 # ========================================
@@ -251,7 +249,10 @@ endif()
 target_include_directories(JesterVoiceControlSystem PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 # Link core libraries
-target_link_libraries(JesterVoiceControlSystem PRIVATE nlohmann_json::nlohmann_json)
+target_link_libraries(JesterVoiceControlSystem PRIVATE 
+    nlohmann_json::nlohmann_json
+    lean_jve  # Lean JVE: TTS + ASR
+)
 
 # No audio library linking needed - miniaudio is header-only!
 

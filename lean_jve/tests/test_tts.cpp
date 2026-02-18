@@ -11,10 +11,9 @@ int main() {
 
     LeanJVE::JesterTTS tts;
 
-    // Path relative to the working directory when you run the test.
-    // CMake copies espeak-ng-data next to the exe; the .onnx and tokens.txt
-    // are referenced by absolute path here for clarity.
-    const std::string modelDir = "../../models/tts/vits-piper-en_US-joe-medium";
+    // Path relative to working directory (build/bin/Release when run from there)
+    // Points to lean_jve/models/tts/vits-piper-en_US-joe-medium
+    const std::string modelDir = "../../../lean_jve/models/tts/vits-piper-en_US-joe-medium";
 
     if (!tts.Initialize(modelDir, /*speakerId=*/0, /*speed=*/1.0f)) {
         std::cerr << "\nFailed to initialize TTS. Check paths above.\n";
