@@ -9,7 +9,7 @@ cmake_minimum_required(VERSION 3.20)
 # Platform Configuration (DCS World requires x64)
 # ========================================
 # DCS World 2.9.2+ only runs on x64 Windows
-# Verify we're building for x64 after project() is called
+# This check MUST happen AFTER project() call
 
 # Set policy to allow older subproject minimum versions (CMake 4.x compatibility)
 set(CMAKE_POLICY_VERSION_MINIMUM 2.8)
@@ -25,19 +25,73 @@ if (POLICY CMP0141)
   set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT "$<IF:$<AND:$<C_COMPILER_ID:MSVC>,$<CXX_COMPILER_ID:MSVC>>,$<$<CONFIG:Debug,RelWithDebInfo>:EditAndContinue>,$<$<CONFIG:Debug,RelWithDebInfo>:ProgramDatabase>>")
 endif()
 
+# Set default build type for single-config generators (Ninja, Makefiles, etc.)
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    message(STATUS "Setting build type to 'Release' as none was specified")
+    set(CMAKE_BUILD_TYPE "Release" CACHE STRING "Choose the type of build" FORCE)
+    set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS "Debug" "Release" "MinSizeRel" "RelWithDebInfo")
+endif()
+
 project("JesterVoiceControlSystem" 
     VERSION 1.0.0 
     DESCRIPTION "Voice Control System for DCS World"
     LANGUAGES CXX
 )
 
-# Verify x64 architecture AFTER project() call
+# ========================================
+# x64 Architecture Verification
+# ========================================
+# MUST be after project() call when CMAKE_SIZEOF_VOID_P is available
 if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 4)
-    message(FATAL_ERROR "DCS World requires x64 build. "
-            "Current build is x86 (32-bit). "
-            "Please use 'x64 Native Tools Command Prompt' or configure with: "
-            "cmake -B out/build/x64-debug -A x64 (for Visual Studio) "
-            "or use vcvarsall.bat x64 before cmake (for Ninja)")
+    message("")
+    message("╔════════════════════════════════════════════════════════════════════╗")
+    message("║                     CONFIGURATION ERROR                            ║")
+    message("╚════════════════════════════════════════════════════════════════════╝")
+    message("")
+    message("DCS World requires x64 (64-bit) build.")
+    message("Current build is x86 (32-bit).")
+    message("")
+    message("Current Generator: ${CMAKE_GENERATOR}")
+    message("Pointer Size:      ${CMAKE_SIZEOF_VOID_P} bytes (should be 8)")
+    message("")
+
+    if(CMAKE_GENERATOR MATCHES "Visual Studio")
+        message("SOLUTION for Visual Studio generator:")
+        message("  Add -A x64 flag to your cmake command:")
+        message("  cmake -B build -G \"${CMAKE_GENERATOR}\" -A x64")
+        message("")
+        message("OR use the configure script:")
+        message("  .\\configure.ps1")
+        message("")
+    elseif(CMAKE_GENERATOR MATCHES "Ninja")
+        message("SOLUTION for Ninja generator:")
+        message("  Ninja requires x64 Native Tools Command Prompt")
+        message("")
+        message("  Steps:")
+        message("    1. Close this terminal")
+        message("    2. Open 'x64 Native Tools Command Prompt for VS 2026'")
+        message("    3. Navigate to: ${CMAKE_SOURCE_DIR}")
+        message("    4. Run: .\\configure.ps1 -Generator Ninja")
+        message("")
+        message("  OR use Visual Studio generator (easier):")
+        message("    .\\configure.ps1")
+        message("")
+    else()
+        message("SOLUTION:")
+        message("  Use the provided configuration script:")
+        message("  .\\configure.ps1")
+        message("")
+    endif()
+
+    message("Quick Start:")
+    message("  .\\quick-build.ps1")
+    message("")
+    message(FATAL_ERROR "Build halted: x86 architecture not supported")
+endif()
+
+# Verify we got x64
+if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 8)
+    message(STATUS "x64 architecture verified ✓")
 endif()
 
 
