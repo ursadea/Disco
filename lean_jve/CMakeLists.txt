@@ -1,81 +1,121 @@
 cmake_minimum_required(VERSION 3.20)
-project(LeanJVE VERSION 1.0.0 LANGUAGES CXX)
+project(LeanJVE VERSION 3.0.0 LANGUAGES CXX)
 
-# C++20 required (matches parent project)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Build type
-if(NOT CMAKE_BUILD_TYPE)
-    set(CMAKE_BUILD_TYPE Release)
+if(MSVC)
+    add_compile_options(/utf-8)
 endif()
 
-# ==============================================================================
-# Find ONNX Runtime (Prebuilt)
-# ==============================================================================
-set(ONNXRUNTIME_ROOT "${CMAKE_SOURCE_DIR}/external/onnxruntime/onnxruntime-win-x64-1.17.0")
+# ============================================================================
+# Sherpa-ONNX (prebuilt — zero compilation)
+# ============================================================================
+set(SHERPA_ROOT "${CMAKE_SOURCE_DIR}/external/sherpa-onnx")
 
-if(NOT EXISTS "${ONNXRUNTIME_ROOT}")
-    message(FATAL_ERROR "ONNX Runtime not found. Run scripts/download_dependencies.py")
+# The C API library — this is what you link against
+set(SHERPA_LIB "${SHERPA_ROOT}/lib/sherpa-onnx-c-api.lib")
+set(SHERPA_DLL "${SHERPA_ROOT}/lib/sherpa-onnx-c-api.dll")
+set(SHERPA_INCLUDE "${SHERPA_ROOT}/include")
+
+if(NOT EXISTS "${SHERPA_DLL}")
+    message(FATAL_ERROR
+        "Sherpa-ONNX not found at ${SHERPA_ROOT}\n"
+        "Run: lean_jve/scripts/00_download_sherpa.ps1")
 endif()
 
-set(ONNXRUNTIME_INCLUDE_DIR "${ONNXRUNTIME_ROOT}/include")
-set(ONNXRUNTIME_LIB_DIR "${ONNXRUNTIME_ROOT}/lib")
-set(ONNXRUNTIME_DLL "${ONNXRUNTIME_ROOT}/lib/onnxruntime.dll")
+message(STATUS "Sherpa-ONNX: ${SHERPA_ROOT}")
 
-message(STATUS "ONNX Runtime: ${ONNXRUNTIME_ROOT}")
+# Collect ALL DLLs — they all need to be next to the executable
+file(GLOB SHERPA_ALL_DLLS "${SHERPA_ROOT}/lib/*.dll")
 
-# ==============================================================================
+# ============================================================================
+# Model path (used as a compile-time default; can override at runtime)
+# ============================================================================
+set(JVE_MODEL_DIR
+    "${CMAKE_SOURCE_DIR}/models/tts/vits-piper-en_US-joe-medium"
+    CACHE PATH "Path to the TTS model directory")
+
+# ============================================================================
 # miniaudio (Header-only)
-# ==============================================================================
+# ============================================================================
 set(MINIAUDIO_INCLUDE_DIR "${CMAKE_SOURCE_DIR}/external/miniaudio")
 
-if(NOT EXISTS "${MINIAUDIO_INCLUDE_DIR}/miniaudio.h")
-    message(FATAL_ERROR "miniaudio not found. Run scripts/download_dependencies.py")
-endif()
-
-# ==============================================================================
-# Lean JVE Library
-# ==============================================================================
+# ============================================================================
+# LeanJVE library
+# ============================================================================
 add_library(lean_jve STATIC
-    src/phonemizer.cpp
-    src/piper_tts_engine.cpp
+    src/jester_tts.cpp
+    src/jester_asr.cpp
+    # Note: Commented out old implementations to avoid conflicts
+    # src/espeak_phonemizer.cpp
+    # src/pure_onnx_tts.cpp
+    # src/phoneme_map_loader.cpp
+    # src/utf8_utils.cpp
 )
 
 target_include_directories(lean_jve PUBLIC
-    ${CMAKE_SOURCE_DIR}/include
-    ${ONNXRUNTIME_INCLUDE_DIR}
-    ${MINIAUDIO_INCLUDE_DIR}
+    "${CMAKE_SOURCE_DIR}/include"
+    "${SHERPA_INCLUDE}"
+    "${MINIAUDIO_INCLUDE_DIR}"
 )
 
-target_link_libraries(lean_jve PUBLIC
-    ${ONNXRUNTIME_LIB_DIR}/onnxruntime.lib
-)
+target_link_libraries(lean_jve PUBLIC "${SHERPA_LIB}")
 
-# Copy ONNX Runtime DLL to output directory
-add_custom_command(TARGET lean_jve POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "${ONNXRUNTIME_DLL}"
-        "$<TARGET_FILE_DIR:lean_jve>"
-    COMMENT "Copying onnxruntime.dll"
-)
+# Copy ALL Sherpa DLLs next to the library output
+foreach(dll IN LISTS SHERPA_ALL_DLLS)
+    add_custom_command(TARGET lean_jve POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${dll}" "$<TARGET_FILE_DIR:lean_jve>"
+        COMMENT "Copying ${dll}"
+    )
+endforeach()
 
-# ==============================================================================
-# Tests
-# ==============================================================================
-enable_testing()
-
-# Test TTS
+# ============================================================================
+# Test executable
+# ============================================================================
 add_executable(test_tts tests/test_tts.cpp)
-target_link_libraries(test_tts lean_jve)
+target_link_libraries(test_tts PRIVATE lean_jve)
 
-# Copy DLL for test
+foreach(dll IN LISTS SHERPA_ALL_DLLS)
+    add_custom_command(TARGET test_tts POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${dll}" "$<TARGET_FILE_DIR:test_tts>"
+        COMMENT "Copying ${dll}"
+    )
+endforeach()
+
+# Copy espeak-ng-data next to the test executable so relative paths work
 add_custom_command(TARGET test_tts POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "${ONNXRUNTIME_DLL}"
-        "$<TARGET_FILE_DIR:test_tts>"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${JVE_MODEL_DIR}/espeak-ng-data"
+        "$<TARGET_FILE_DIR:test_tts>/espeak-ng-data"
 )
 
-add_test(NAME test_tts COMMAND test_tts)
+# ============================================================================
+# Test ASR executable
+# ============================================================================
+set(ASR_MODEL_DIR "${CMAKE_SOURCE_DIR}/models/asr")
+set(ZIPFORMER_DIR "${ASR_MODEL_DIR}/sherpa-onnx-zipformer-en-2023-04-01")
 
-message(STATUS "Lean JVE configuration complete")
+add_executable(test_asr tests/test_asr.cpp)
+target_link_libraries(test_asr PRIVATE lean_jve)
+
+# Copy all Sherpa DLLs
+foreach(dll IN LISTS SHERPA_ALL_DLLS)
+    add_custom_command(TARGET test_asr POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${dll}" "$<TARGET_FILE_DIR:test_asr>"
+        COMMENT "Copying ${dll}"
+    )
+endforeach()
+
+# Copy VAD and Zipformer files next to test_asr.exe
+add_custom_command(TARGET test_asr POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${ASR_MODEL_DIR}/silero_vad.onnx"
+        "$<TARGET_FILE_DIR:test_asr>/silero_vad.onnx"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${ZIPFORMER_DIR}"
+        "$<TARGET_FILE_DIR:test_asr>/zipformer"
+)

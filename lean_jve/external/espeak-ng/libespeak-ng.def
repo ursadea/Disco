@@ -1,0 +1,13 @@
+LIBRARY libespeak-ng
+EXPORTS
+    espeak_Initialize
+    espeak_Terminate
+    espeak_Synth
+    espeak_Synchronize
+    espeak_SetVoiceByName
+    espeak_ListVoices
+    espeak_SetParameter
+    espeak_SetSynthCallback
+    espeak_TextToPhonemes
+    espeak_ng_InitializeOutput
+    espeak_ng_STATUS_TO_C_API
