@@ -2,6 +2,7 @@
 #include <random>
 #include <sstream>
 #include <iostream>
+#include <algorithm>
 
 namespace jester {
 
@@ -66,6 +67,82 @@ bool DirectControlMode::HandleIntent(const Intent& intent) {
 
     // Execute via aircraft module
     return aircraft_->ExecuteControl(cmd.command_name, position);
+}
+
+std::string DirectControlMode::GenerateResponse(const Intent& intent) {
+    if (intent.type != Intent::Type::COMMAND) {
+        return "Cannot handle that in direct control mode";
+    }
+
+    const auto& cmd = static_cast<const CommandIntent&>(intent);
+
+    // Extract position/state
+    std::string position;
+    if (cmd.parameters.count("position")) {
+        position = cmd.parameters.at("position");
+    } else if (cmd.parameters.count("state")) {
+        position = cmd.parameters.at("state");
+    } else if (cmd.parameters.count("action")) {
+        std::string action = cmd.parameters.at("action");
+        if (action == "raise" || action == "retract") {
+            position = "up";
+        } else if (action == "lower" || action == "extend") {
+            position = "down";
+        } else {
+            position = action;
+        }
+    }
+
+    return GenerateConfirmation(cmd.command_name, position);
+}
+
+std::string DirectControlMode::GenerateConfirmation(const std::string& control,
+                                                    const std::string& position) const {
+    // Random confirmation prefix
+    static std::random_device rd;
+    static std::mt19937 gen(rd());
+    std::uniform_int_distribution<> dis(0, static_cast<int>(confirmationPrefixes_.size()) - 1);
+
+    std::string prefix = confirmationPrefixes_[dis(gen)];
+
+    // Build confirmation message
+    std::ostringstream ss;
+    ss << prefix << ", ";
+
+    // Handle specific controls
+    if (control == "gear") {
+        ss << "gear " << position;
+        if (position == "down" || position == "DOWN") {
+            ss << ", three green";
+        } else {
+            ss << " and locked";
+        }
+    } else if (control == "flaps") {
+        ss << "flaps " << position;
+    } else if (control == "master_arm") {
+        if (position == "on" || position == "ON" || position == "armed") {
+            ss << "master arm on, weapons hot";
+        } else {
+            ss << "master arm safe";
+        }
+    } else if (control == "hook") {
+        ss << "hook " << position;
+    } else if (control == "speed_brake") {
+        ss << "speed brake " << position;
+    } else if (control == "canopy") {
+        ss << "canopy " << position;
+    } else if (control.find("lights") != std::string::npos) {
+        ss << control << " " << position;
+    } else {
+        // Generic response
+        ss << control << " " << position;
+    }
+
+    return ss.str();
+}
+
+void DirectControlMode::OnEnter() {
+    std::cout << "[DirectControlMode] Entered direct control mode\n";
 }
 
 void DirectControlMode::OnExit() {

@@ -137,6 +137,35 @@ message(STATUS "")
 include(cmake/dependencies.cmake)
 
 # ========================================
+# Testing Framework (Google Test)
+# ========================================
+if(JESTER_BUILD_TESTS)
+    message(STATUS "Configuring Google Test...")
+    include(FetchContent)
+
+    FetchContent_Declare(
+        googletest
+        GIT_REPOSITORY https://github.com/google/googletest.git
+        GIT_TAG v1.14.0
+        GIT_SHALLOW TRUE
+    )
+
+    # Prevent GoogleTest from overriding our compiler/linker options
+    set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+    set(BUILD_GMOCK OFF CACHE BOOL "" FORCE)
+    set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
+
+    FetchContent_MakeAvailable(googletest)
+
+    enable_testing()
+    include(GoogleTest)
+
+    message(STATUS "  ✓ Google Test configured")
+else()
+    message(STATUS "  ⊘ Tests disabled (JESTER_BUILD_TESTS=OFF)")
+endif()
+
+# ========================================
 # Voice Engine (Lean JVE)
 # ========================================
 # Lean JVE provides TTS (Text-to-Speech) and ASR (Automatic Speech Recognition)
@@ -618,6 +647,56 @@ if(BUILD_DEMOS)
     #   - test_text_mode
     #   - test_piper_debug
     # Will be replaced with JVE-based tests after integration
+endif()
+
+# ========================================
+# Unit Tests (Google Test)
+# ========================================
+if(JESTER_BUILD_TESTS)
+    message(STATUS "")
+    message(STATUS "Configuring unit tests...")
+
+    add_executable(jester_tests
+        tests/unit/test_pattern_matcher.cpp
+        tests/unit/test_aircraft_module.cpp
+        tests/unit/test_mode_system.cpp
+        ${CONVERSATION_SOURCES}
+        ${CONVERSATION_HEADERS}
+        ${AIRCRAFT_SOURCES}
+        ${AIRCRAFT_HEADERS}
+        ${MODES_SOURCES}
+        ${MODES_HEADERS}
+        ${DCS_SOURCES}
+        ${DCS_HEADERS}
+        ${CORE_SOURCES}
+        ${CORE_HEADERS}
+    )
+
+    target_include_directories(jester_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+    target_link_libraries(jester_tests PRIVATE
+        gtest_main
+        nlohmann_json::nlohmann_json
+    )
+
+    if(WIN32)
+        target_link_libraries(jester_tests PRIVATE ws2_32)
+    endif()
+
+    if(MSVC)
+        target_compile_options(jester_tests PRIVATE /W4
+            /wd4100  # Unreferenced parameter (common in tests)
+        )
+    else()
+        target_compile_options(jester_tests PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+
+    # Discover tests for CTest
+    gtest_discover_tests(jester_tests)
+
+    message(STATUS "  ✓ Unit tests configured")
+    message(STATUS "  ✓ Test executable: jester_tests")
+    message(STATUS "  ✓ Run with: ctest or ./build/bin/Release/jester_tests.exe")
 endif()
 
 # ========================================
