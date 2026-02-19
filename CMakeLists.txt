@@ -418,6 +418,8 @@ if(BUILD_DEMOS)
         tests/modes_demo.cpp
         ${MODES_SOURCES}
         ${MODES_HEADERS}
+        ${AIRCRAFT_SOURCES}
+        ${AIRCRAFT_HEADERS}
         ${DCS_SOURCES}
         ${DCS_HEADERS}
         ${CONVERSATION_SOURCES}

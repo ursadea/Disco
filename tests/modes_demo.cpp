@@ -2,6 +2,7 @@
 #include "modes/direct_control_mode.h"
 #include "dcs/dcs_manager.h"
 #include "core/config_manager.h"
+#include "aircraft/f4e_module.h"
 #include "conversation/intent.h"
 #include <iostream>
 #include <memory>
@@ -22,36 +23,39 @@ int main() {
     DCSManager dcsManager(configManager);
     // Note: DCS manager will use mock connection if not connected
 
+    // Create F-4E aircraft module
+    F4EModule f4eModule(&dcsManager);
+
     // Create mode controller
     ModeController modeController;
 
     // Register Direct Control Mode
-    auto directMode = std::make_unique<DirectControlMode>(dcsManager);
+    auto directMode = std::make_unique<DirectControlMode>(dcsManager, &f4eModule);
     modeController.RegisterMode("direct_control", std::move(directMode));
     
     std::cout << "Modes registered: " << modeController.GetAvailableModes().size() << "\n";
     std::cout << "Current mode: " << modeController.GetCurrentMode() << "\n\n";
     
-    // Test commands
+    // Test commands (use uppercase positions to match F4E module)
     struct TestCase {
         std::string description;
         std::string command_name;
         std::map<std::string, std::string> parameters;
     };
-    
+
     std::vector<TestCase> tests = {
-        {"Gear Down", "gear", {{"position", "down"}}},
-        {"Gear Up", "gear", {{"position", "up"}}},
-        {"Flaps Down", "flaps", {{"position", "down"}}},
-        {"Flaps Maneuvering", "flaps", {{"position", "maneuvering"}}},
-        {"Master Arm On", "master_arm", {{"state", "on"}}},
-        {"Master Arm Off", "master_arm", {{"state", "off"}}},
-        {"Hook Down", "hook", {{"position", "down"}}},
-        {"Hook Up", "hook", {{"position", "up"}}},
-        {"Speed Brake Out", "speed_brake", {{"position", "out"}}},
-        {"Canopy Open", "canopy", {{"position", "open"}}},
-        {"Canopy Close", "canopy", {{"position", "close"}}},
-        {"Landing Lights On", "landing_lights", {{"state", "on"}}},
+        {"Gear Down", "gear", {{"position", "DOWN"}}},
+        {"Gear Up", "gear", {{"position", "UP"}}},
+        {"Flaps Down", "flaps", {{"position", "DOWN"}}},
+        {"Flaps Full", "flaps", {{"position", "FULL"}}},
+        {"Master Arm On", "master_arm", {{"state", "ARM"}}},
+        {"Master Arm Off", "master_arm", {{"state", "SAFE"}}},
+        {"Hook Down", "hook", {{"position", "DOWN"}}},
+        {"Hook Up", "hook", {{"position", "UP"}}},
+        {"Speed Brake Out", "speed_brake", {{"position", "OUT"}}},
+        {"Canopy Open", "canopy", {{"position", "OPEN"}}},
+        {"Canopy Close", "canopy", {{"position", "CLOSE"}}},
+        {"Landing Lights On", "landing_lights", {{"state", "ON"}}},
     };
     
     std::cout << "=== Running Test Commands ===\n\n";

@@ -9,6 +9,13 @@ namespace jester {
 DirectControlMode::DirectControlMode(DCSManager& dcsManager, AircraftModule* aircraftModule)
     : dcs_(dcsManager)
     , aircraft_(aircraftModule) {
+
+    // Validate aircraft module pointer
+    if (!aircraft_) {
+        std::cerr << "[DirectControlMode] WARNING: Initialized with null aircraft module!\n";
+        std::cerr << "[DirectControlMode] Mode will not function until SetAircraftModule() is called.\n";
+    }
+
     InitializeResponses();
 }
 
@@ -31,7 +38,8 @@ bool DirectControlMode::HandleIntent(const Intent& intent) {
     }
 
     if (!aircraft_) {
-        std::cout << "[DirectControlMode] ERROR: No aircraft module set\n";
+        std::cout << "[DirectControlMode] ERROR: No aircraft module set. "
+                  << "Call SetAircraftModule() before handling intents.\n";
         return false;
     }
 
@@ -62,6 +70,11 @@ bool DirectControlMode::HandleIntent(const Intent& intent) {
     if (position.empty()) {
         std::cout << "[DirectControlMode] WARNING: No position/state found for command: " 
                   << cmd.command_name << "\n";
+        std::cout << "[DirectControlMode] Intent parameters: ";
+        for (const auto& [key, value] : cmd.parameters) {
+            std::cout << key << "=" << value << " ";
+        }
+        std::cout << "\n";
         return false;
     }
 
