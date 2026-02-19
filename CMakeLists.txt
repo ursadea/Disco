@@ -247,6 +247,16 @@ set(AI_MONITOR_HEADERS
     src/ai_monitor/ai_crew_monitor.h
 )
 
+set(MODES_SOURCES
+    src/modes/mode_handler.cpp
+    src/modes/direct_control_mode.cpp
+)
+
+set(MODES_HEADERS
+    src/modes/mode_handler.h
+    src/modes/direct_control_mode.h
+)
+
 set(TTS_SOURCES
     src/tts/mock_tts_engine.cpp
     src/tts/tts_manager.cpp
@@ -280,6 +290,8 @@ add_executable(JesterVoiceControlSystem
     ${ASR_HEADERS}
     ${AI_MONITOR_SOURCES}
     ${AI_MONITOR_HEADERS}
+    ${MODES_SOURCES}
+    ${MODES_HEADERS}
     ${TTS_SOURCES}
     ${TTS_HEADERS}
 )
@@ -359,6 +371,32 @@ if(BUILD_DEMOS)
     endif()
 
     install(TARGETS conversation_demo DESTINATION bin)
+
+    # Modes demo
+    add_executable(modes_demo
+        tests/modes_demo.cpp
+        ${MODES_SOURCES}
+        ${MODES_HEADERS}
+        ${DCS_SOURCES}
+        ${DCS_HEADERS}
+        ${CONVERSATION_SOURCES}
+        ${CONVERSATION_HEADERS}
+        ${CORE_SOURCES}
+        ${CORE_HEADERS}
+    )
+
+    target_include_directories(modes_demo PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_link_libraries(modes_demo PRIVATE nlohmann_json::nlohmann_json)
+
+    if(MSVC)
+        target_compile_options(modes_demo PRIVATE /W4)
+    else()
+        target_compile_options(modes_demo PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+
+    install(TARGETS modes_demo DESTINATION bin)
+
+    # DCS demo
 
     # DCS integration demo
     add_executable(dcs_demo
