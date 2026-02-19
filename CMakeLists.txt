@@ -257,6 +257,16 @@ set(MODES_HEADERS
     src/modes/direct_control_mode.h
 )
 
+set(AIRCRAFT_SOURCES
+    src/aircraft/aircraft_factory.cpp
+    src/aircraft/f4e_module.cpp
+)
+
+set(AIRCRAFT_HEADERS
+    src/aircraft/aircraft_module.h
+    src/aircraft/f4e_module.h
+)
+
 set(TTS_SOURCES
     src/tts/mock_tts_engine.cpp
     src/tts/tts_manager.cpp
@@ -292,6 +302,8 @@ add_executable(JesterVoiceControlSystem
     ${AI_MONITOR_HEADERS}
     ${MODES_SOURCES}
     ${MODES_HEADERS}
+    ${AIRCRAFT_SOURCES}
+    ${AIRCRAFT_HEADERS}
     ${TTS_SOURCES}
     ${TTS_HEADERS}
 )
@@ -395,6 +407,28 @@ if(BUILD_DEMOS)
     endif()
 
     install(TARGETS modes_demo DESTINATION bin)
+
+    # Aircraft module test (with live DCS connection)
+    add_executable(aircraft_test
+        tests/aircraft_test.cpp
+        ${AIRCRAFT_SOURCES}
+        ${AIRCRAFT_HEADERS}
+        ${DCS_SOURCES}
+        ${DCS_HEADERS}
+        ${CORE_SOURCES}
+        ${CORE_HEADERS}
+    )
+
+    target_include_directories(aircraft_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_link_libraries(aircraft_test PRIVATE nlohmann_json::nlohmann_json ws2_32)
+
+    if(MSVC)
+        target_compile_options(aircraft_test PRIVATE /W4)
+    else()
+        target_compile_options(aircraft_test PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+
+    install(TARGETS aircraft_test DESTINATION bin)
 
     # DCS demo
 
