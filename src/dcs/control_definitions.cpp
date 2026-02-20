@@ -2,7 +2,7 @@
 #include <fstream>
 #include <iostream>
 
-namespace jester {
+namespace disco {
 
 bool ControlDefinitions::LoadFromFile(const std::string& filepath) {
     std::ifstream file(filepath);
@@ -158,4 +158,4 @@ void ControlDefinitions::Clear() {
     controls_.clear();
 }
 
-} // namespace jester
+} // namespace disco

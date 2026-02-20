@@ -6,7 +6,7 @@
 #include <mutex>
 #include <filesystem>
 
-namespace jester {
+namespace disco {
 
 class LogManager {
 public:
@@ -38,4 +38,4 @@ private:
     std::mutex mutex_;
 };
 
-} // namespace jester
+} // namespace disco

@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <cctype>
 
-namespace jester {
+namespace disco {
 
 void PatternMatcher::RegisterPattern(const Pattern& pattern) {
     patterns_.push_back(pattern);
@@ -200,4 +200,4 @@ PatternMatcher::Pattern CreateNegationPattern(
 
 } // namespace patterns
 
-} // namespace jester
+} // namespace disco

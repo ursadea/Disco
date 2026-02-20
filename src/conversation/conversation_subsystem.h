@@ -8,7 +8,7 @@
 #include "conversation/pattern_loader.h"
 #include <memory>
 
-namespace jester {
+namespace disco {
 
 // Conversation subsystem facade for easy initialization
 class ConversationSubsystem {
@@ -50,4 +50,4 @@ private:
     std::unique_ptr<PatternLoader> pattern_loader_;
 };
 
-} // namespace jester
+} // namespace disco

@@ -4,7 +4,7 @@
 #include <memory>
 #include <string>
 
-namespace jester {
+namespace disco {
 
 // System status structure (simplified for Phase 0)
 struct SystemStatus {
@@ -67,4 +67,4 @@ private:
     SystemStatus system_status_;
 };
 
-} // namespace jester
+} // namespace disco

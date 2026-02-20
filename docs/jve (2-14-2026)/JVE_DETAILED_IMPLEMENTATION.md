@@ -792,7 +792,7 @@ int main() {
         return 1;
     }
     
-    // Test phrases (Jester-style responses)
+    // Test phrases (Disco-style responses)
     std::vector<std::string> phrases = {
         "Roger, gear down",
         "Radar is up and tracking",
@@ -1977,7 +1977,7 @@ Write-Host "`n=== Test 3: Full Loop ===" -ForegroundColor Cyan
 add_subdirectory(lean_jve)
 
 # Link to Jester application
-target_link_libraries(jester_app
+target_link_libraries(Disco_app
     # ... existing libraries ...
     lean_jve
 )
@@ -2209,7 +2209,7 @@ git submodule add <jve-repo-url> lean_jve
 add_subdirectory(lean_jve)
 
 # Link to main application
-target_link_libraries(jester_app PRIVATE
+target_link_libraries(Disco_app PRIVATE
     # ... existing libs ...
     lean_jve
 )

@@ -4,7 +4,7 @@
 #include <iostream>
 #include <algorithm>
 
-namespace jester {
+namespace disco {
 
 DirectControlMode::DirectControlMode(DCSManager& dcsManager, AircraftModule* aircraftModule)
     : dcs_(dcsManager)
@@ -162,4 +162,4 @@ void DirectControlMode::OnExit() {
     std::cout << "[DirectControlMode] Exited direct control mode\n";
 }
 
-} // namespace jester
+} // namespace disco

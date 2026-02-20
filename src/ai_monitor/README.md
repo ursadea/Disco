@@ -2,7 +2,7 @@
 
 ## Overview
 
-The AI Crew Monitor subsystem prevents conflicts between our voice system and Heatblur's AI crew members ("Jester" in F-4E/F-14). It monitors AI activity and enforces a hierarchical priority system to ensure safety.
+The AI Crew Monitor subsystem prevents conflicts between our voice system and Heatblur's AI crew members ("Disco" in F-4E/F-14). It monitors AI activity and enforces a hierarchical priority system to ensure safety.
 
 ## The Problem
 

@@ -8,7 +8,7 @@
 #include <atomic>
 #include <thread>
 
-namespace jester {
+namespace disco {
 
 class DCSManager {
 public:
@@ -67,4 +67,4 @@ private:
     std::string current_aircraft_;
 };
 
-} // namespace jester
+} // namespace disco

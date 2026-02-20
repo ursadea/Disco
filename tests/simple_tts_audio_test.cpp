@@ -6,7 +6,7 @@
 #include <thread>
 #include <filesystem>
 
-using namespace jester;
+using namespace disco;
 namespace fs = std::filesystem;
 
 std::string FindVoiceModel() {

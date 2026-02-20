@@ -2,7 +2,7 @@
 #include <iostream>
 #include <thread>
 
-namespace jester {
+namespace disco {
 
 Application::Application(int argc, char** argv)
     : state_(ApplicationState::UNINITIALIZED)
@@ -222,4 +222,4 @@ void Application::ShutdownSubsystems() {
     logger_->Info("Subsystems shutdown complete");
 }
 
-} // namespace jester
+} // namespace disco

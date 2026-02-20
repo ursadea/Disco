@@ -6,7 +6,7 @@
 #include <mutex>
 #include <queue>
 
-namespace jester {
+namespace disco {
 
 class AudioOutput {
 public:
@@ -62,4 +62,4 @@ private:
     bool initialized_;
 };
 
-} // namespace jester
+} // namespace disco

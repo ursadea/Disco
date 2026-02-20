@@ -54,7 +54,7 @@ FetchContent_MakeAvailable(googletest)
 enable_testing()
 
 # Test target
-add_executable(jester_tests
+add_executable(Disco_tests
     tests/unit/test_phonemizer.cpp
     tests/unit/test_pattern_matcher.cpp
     tests/unit/test_intent_resolver.cpp
@@ -62,14 +62,14 @@ add_executable(jester_tests
     tests/unit/test_aircraft_module.cpp
 )
 
-target_link_libraries(jester_tests
+target_link_libraries(Disco_tests
     gtest_main
     jester_lib
     lean_jve
 )
 
 include(GoogleTest)
-gtest_discover_tests(jester_tests)
+gtest_discover_tests(Disco_tests)
 ```
 
 ---

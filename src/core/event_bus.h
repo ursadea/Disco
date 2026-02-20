@@ -7,7 +7,7 @@
 #include <mutex>
 #include <any>
 
-namespace jester {
+namespace disco {
 
 struct Event {
     EventType type;
@@ -47,4 +47,4 @@ private:
     HandlerId next_handler_id_ = 1;
 };
 
-} // namespace jester
+} // namespace disco

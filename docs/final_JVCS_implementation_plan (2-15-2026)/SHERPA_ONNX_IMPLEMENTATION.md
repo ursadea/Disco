@@ -372,7 +372,7 @@ bool JesterTTS::Initialize(const std::string& modelDir,
                            float speedScale)
 {
     if (tts_) {
-        std::cerr << "[JesterTTS] Already initialized\n";
+        std::cerr << "[DiscoTTS] Already initialized\n";
         return false;
     }
 
@@ -386,7 +386,7 @@ bool JesterTTS::Initialize(const std::string& modelDir,
     // Validate
     auto check = [](const std::string& path, const std::string& label) -> bool {
         if (!fs::exists(path)) {
-            std::cerr << "[JesterTTS] Missing " << label << ": " << path << "\n";
+            std::cerr << "[DiscoTTS] Missing " << label << ": " << path << "\n";
             return false;
         }
         return true;
@@ -396,7 +396,7 @@ bool JesterTTS::Initialize(const std::string& modelDir,
     if (!check(tokensFile, "tokens.txt")) return false;
     if (!check(dataDir,    "espeak-ng-data")) return false;
 
-    std::cout << "[JesterTTS] Loading model...\n";
+    std::cout << "[DiscoTTS] Loading model...\n";
     std::cout << "  ONNX:    " << onnxFile   << "\n";
     std::cout << "  Tokens:  " << tokensFile << "\n";
     std::cout << "  ESpeakDir: " << dataDir  << "\n";
@@ -433,7 +433,7 @@ bool JesterTTS::Initialize(const std::string& modelDir,
     tts_ = SherpaOnnxCreateOfflineTts(&config);
 
     if (!tts_) {
-        std::cerr << "[JesterTTS] SherpaOnnxCreateOfflineTts() returned null\n";
+        std::cerr << "[DiscoTTS] SherpaOnnxCreateOfflineTts() returned null\n";
         std::cerr << "  Check paths above are correct.\n";
         return false;
     }
@@ -442,7 +442,7 @@ bool JesterTTS::Initialize(const std::string& modelDir,
     speakerId_  = speakerId;
     speedScale_ = speedScale;
 
-    std::cout << "[JesterTTS] Ready — sample rate: " << sampleRate_ << " Hz\n";
+    std::cout << "[DiscoTTS] Ready — sample rate: " << sampleRate_ << " Hz\n";
     return true;
 }
 
@@ -452,12 +452,12 @@ JesterTTS::AudioResult JesterTTS::Synthesize(const std::string& text)
     AudioResult result;
 
     if (!tts_) {
-        std::cerr << "[JesterTTS] Not initialized\n";
+        std::cerr << "[DiscoTTS] Not initialized\n";
         return result;
     }
 
     if (text.empty()) {
-        std::cerr << "[JesterTTS] Empty text\n";
+        std::cerr << "[DiscoTTS] Empty text\n";
         return result;
     }
 
@@ -467,7 +467,7 @@ JesterTTS::AudioResult JesterTTS::Synthesize(const std::string& text)
         SherpaOnnxOfflineTtsGenerate(tts_, text.c_str(), speakerId_, speedScale_);
 
     if (!audio || audio->n == 0) {
-        std::cerr << "[JesterTTS] Synthesis failed for: \"" << text << "\"\n";
+        std::cerr << "[DiscoTTS] Synthesis failed for: \"" << text << "\"\n";
         SherpaOnnxDestroyOfflineTtsGeneratedAudio(audio);
         return result;
     }
@@ -478,7 +478,7 @@ JesterTTS::AudioResult JesterTTS::Synthesize(const std::string& text)
     result.ok         = true;
 
     float duration = static_cast<float>(audio->n) / audio->sample_rate;
-    std::cout << "[JesterTTS] \"" << text << "\" → "
+    std::cout << "[DiscoTTS] \"" << text << "\" → "
               << audio->n << " samples / " << duration << "s\n";
 
     SherpaOnnxDestroyOfflineTtsGeneratedAudio(audio);
@@ -516,7 +516,7 @@ bool JesterTTS::WriteWAV(const std::string& path,
 {
     std::ofstream f(path, std::ios::binary);
     if (!f) {
-        std::cerr << "[JesterTTS] Cannot write: " << path << "\n";
+        std::cerr << "[DiscoTTS] Cannot write: " << path << "\n";
         return false;
     }
 
@@ -760,15 +760,15 @@ start test_2.wav
   JesterTTS / Sherpa-ONNX Piper Test
 ============================================================
 
-[JesterTTS] Loading model...
+[DiscoTTS] Loading model...
   ONNX:    ...models/tts/vits-piper-en_US-joe-medium/en_US-joe-medium.onnx
   Tokens:  ...models/tts/vits-piper-en_US-joe-medium/tokens.txt
   ESpeakDir: ...models/tts/vits-piper-en_US-joe-medium/espeak-ng-data
-[JesterTTS] Ready — sample rate: 22050 Hz
+[DiscoTTS] Ready — sample rate: 22050 Hz
 
-[JesterTTS] "roger, gear down"   → 48620 samples / 2.206s
+[DiscoTTS] "roger, gear down"   → 48620 samples / 2.206s
   PASS [423 ms]  "roger, gear down"  → test_1.wav
-[JesterTTS] "master arm on"      → 39204 samples / 1.779s
+[DiscoTTS] "master arm on"      → 39204 samples / 1.779s
   PASS [381 ms]  "master arm on"     → test_2.wav
 ...
 

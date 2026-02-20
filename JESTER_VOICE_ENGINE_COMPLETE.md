@@ -131,7 +131,7 @@ Once you choose your phoneme strategy, integrate JVE with the main application:
 add_subdirectory(lean_jve)
 
 # Link to main application
-target_link_libraries(JesterVoiceControlSystem PRIVATE lean_jve)
+target_link_libraries(DiscoVoiceControlSystem PRIVATE lean_jve)
 ```
 
 ### Use in conversation system

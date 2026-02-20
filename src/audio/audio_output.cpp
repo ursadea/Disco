@@ -3,7 +3,7 @@
 #include <cstring>
 #include <algorithm>
 
-namespace jester {
+namespace disco {
 
 AudioOutput::AudioOutput(int device_id, int sample_rate, int channels)
     : device_id_(device_id)
@@ -164,4 +164,4 @@ size_t AudioOutput::FillOutputBuffer(float* output, size_t frame_count) {
     return frames_filled;
 }
 
-} // namespace jester
+} // namespace disco

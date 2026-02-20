@@ -1,7 +1,7 @@
 #include "modes/mode_handler.h"
 #include <iostream>
 
-namespace jester {
+namespace disco {
 
 ModeController::ModeController()
     : currentHandler_(nullptr) {
@@ -93,4 +93,4 @@ std::vector<std::string> ModeController::GetAvailableModes() const {
     return modeNames;
 }
 
-} // namespace jester
+} // namespace disco

@@ -1,7 +1,7 @@
 #include "conversation/conversation_manager.h"
 #include <iostream>
 
-namespace jester {
+namespace disco {
 
 ConversationManager::ConversationManager(IntentResolver& resolver, ConversationContext& context)
     : resolver_(resolver)
@@ -159,4 +159,4 @@ void ConversationManager::HandleCorrection(const Intent& intent) {
     }
 }
 
-} // namespace jester
+} // namespace disco

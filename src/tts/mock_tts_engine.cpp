@@ -4,7 +4,7 @@
 #include <chrono>
 #include <cmath>
 
-namespace jester {
+namespace disco {
 
 MockTTSEngine::MockTTSEngine()
     : initialized_(false)
@@ -13,7 +13,7 @@ MockTTSEngine::MockTTSEngine()
     
     // Default voices
     voices_["default"] = "Default voice";
-    voices_["jester"] = "Professional male (WSO/RIO)";
+    voices_["Disco"] = "Professional male (WSO/RIO)";
     voices_["pilot"] = "Calm male (Pilot)";
 }
 
@@ -168,4 +168,4 @@ std::vector<float> MockTTSEngine::GenerateToneAudio(const std::string& text, int
     return samples;
 }
 
-} // namespace jester
+} // namespace disco

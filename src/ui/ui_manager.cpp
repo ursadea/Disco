@@ -1,7 +1,7 @@
 #include "ui/ui_manager.h"
 #include <iostream>
 
-namespace jester {
+namespace disco {
 
 UIManager::UIManager()
     : show_main_window_(true)
@@ -224,7 +224,7 @@ void UIManager::RenderMinimalOverlay() {
     nk_context* ctx = nuklear_->GetContext();
 
     // Small overlay in corner
-    if (nk_begin(ctx, "Jester", nk_rect(10, 10, 200, 100),
+    if (nk_begin(ctx, "Disco", nk_rect(10, 10, 200, 100),
                  NK_WINDOW_BORDER | NK_WINDOW_NO_SCROLLBAR)) {
 
         nk_layout_row_dynamic(ctx, 20, 1);
@@ -253,4 +253,4 @@ void UIManager::RenderMinimalOverlay() {
     }
 }
 
-} // namespace jester
+} // namespace disco

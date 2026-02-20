@@ -2,7 +2,7 @@
 #include <iostream>
 #include <cstring>
 
-namespace jester {
+namespace disco {
 
 AudioDeviceManager::AudioDeviceManager()
     : initialized_(false) {
@@ -153,4 +153,4 @@ bool AudioDeviceManager::IsDeviceAvailable(int device_id) const {
     return false;
 }
 
-} // namespace jester
+} // namespace disco

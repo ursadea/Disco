@@ -2,7 +2,7 @@
 #include "conversation/pattern_matcher.h"
 #include "conversation/intent.h"
 
-using namespace jester;
+using namespace disco;
 
 class PatternMatcherTest : public ::testing::Test {
 protected:

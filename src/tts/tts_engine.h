@@ -5,7 +5,7 @@
 #include <vector>
 #include <memory>
 
-namespace jester {
+namespace disco {
 
 // Abstract interface for TTS engines
 class ITTSEngine {
@@ -29,4 +29,4 @@ public:
     virtual bool SetDefaultVoice(const std::string& voice_id) = 0;
 };
 
-} // namespace jester
+} // namespace disco

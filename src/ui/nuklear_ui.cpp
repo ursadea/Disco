@@ -5,7 +5,7 @@
 #include "ui/nuklear_ui.h"
 #include <iostream>
 
-namespace jester {
+namespace disco {
 
 NuklearUI::NuklearUI(void* window_handle)
     : initialized_(false)
@@ -144,7 +144,7 @@ void NuklearUI::SetWindowSize(int width, int height) {
 }
 
 void NuklearUI::ApplyDefaultTheme() {
-    // Custom "Jester" theme - dark blue/gray
+    // Custom "Disco" theme - dark blue/gray
     struct nk_color table[NK_COLOR_COUNT];
     table[NK_COLOR_TEXT] = nk_rgba(210, 210, 210, 255);
     table[NK_COLOR_WINDOW] = nk_rgba(30, 33, 40, 215);
@@ -180,4 +180,4 @@ void NuklearUI::ApplyDefaultTheme() {
     std::cout << "[NuklearUI] Applied Jester theme\n";
 }
 
-} // namespace jester
+} // namespace disco

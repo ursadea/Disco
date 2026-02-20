@@ -7,7 +7,7 @@
 #include <chrono>
 #include <iomanip>
 
-using namespace jester;
+using namespace disco;
 
 void PrintActivityState(const AIActivityState& state) {
     std::cout << "\n╔═══════════════════════════════════════╗\n";

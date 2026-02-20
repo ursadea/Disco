@@ -5,7 +5,7 @@
 #include <atomic>
 #include <vector>
 
-namespace jester {
+namespace disco {
 
 class AudioInput {
 public:
@@ -51,4 +51,4 @@ private:
     std::atomic<float> current_level_;
 };
 
-} // namespace jester
+} // namespace disco

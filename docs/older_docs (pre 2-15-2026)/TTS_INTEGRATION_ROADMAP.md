@@ -14,7 +14,7 @@
 - Instant synthesis (no delay)
 - Phrase caching
 - Priority queue management
-- Crew voice mapping (Jester, Pilot, RIO, WSO)
+- Crew voice mapping (Disco, Pilot, RIO, WSO)
 - Event-driven architecture
 - Integration ready
 
@@ -262,7 +262,7 @@ download_piper_voice("en_US-female")
 find_package(onnxruntime REQUIRED)
 
 # Link to TTS components
-target_link_libraries(JesterVoiceControlSystem PRIVATE 
+target_link_libraries(DiscoVoiceControlSystem PRIVATE 
     onnxruntime::onnxruntime)
 ```
 

@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cctype>
 
-namespace jester {
+namespace disco {
 
 std::unique_ptr<AircraftModule> AircraftFactory::Create(const std::string& aircraftType) {
     // Normalize to lowercase for comparison
@@ -40,4 +40,4 @@ bool AircraftFactory::IsSupported(const std::string& aircraftType) {
     return Create(aircraftType) != nullptr;
 }
 
-} // namespace jester
+} // namespace disco

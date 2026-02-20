@@ -109,7 +109,7 @@ endfunction()
 if(EXISTS "${ONNXRUNTIME_ROOT}/include/onnxruntime_cxx_api.h")
     ...
     # Download Piper voice models if requested
-    if(JESTER_DOWNLOAD_MODELS)
+    if(Disco_DOWNLOAD_MODELS)
         include(cmake/download_piper_voices.cmake)
     endif()
 endif()

@@ -155,11 +155,11 @@ Map crew roles to specific voices:
 
 ```cpp
 // Configure crew voices
-tts_manager.SetCrewVoice("jester", "voice_professional_male");
+tts_manager.SetCrewVoice("Disco", "voice_professional_male");
 tts_manager.SetCrewVoice("pilot", "voice_calm_male");
 
 // Use crew voices
-std::string jester_voice = tts_manager.GetCrewVoice("jester");
+std::string jester_voice = tts_manager.GetCrewVoice("Disco");
 
 TTSRequest req;
 req.text = "Roger, setting up the radar";
@@ -261,7 +261,7 @@ Set in `ConfigManager`:
 
 ```cpp
 config.Set("tts.engine", "mock");
-config.Set("tts.default_voice", "jester");
+config.Set("tts.default_voice", "Disco");
 ```
 
 ## Voice Management
@@ -287,7 +287,7 @@ for (const auto& voice : voices) {
 ### Set Default Voice
 
 ```cpp
-tts_manager.SetDefaultVoice("jester");
+tts_manager.SetDefaultVoice("Disco");
 ```
 
 ## Mock TTS Behavior
@@ -341,7 +341,7 @@ class PiperTTSEngine : public ITTSEngine {
 // In Conversation Manager
 void OnCommandExecuted(const CommandResult& result) {
     if (result.success) {
-        std::string jester_voice = tts_manager.GetCrewVoice("jester");
+        std::string jester_voice = tts_manager.GetCrewVoice("Disco");
         
         TTSRequest req;
         req.text = result.response_text;  // "Roger, gear down"

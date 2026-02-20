@@ -1,4 +1,4 @@
-﻿// JesterVoiceControlSystem.h : Include file for standard system include files,
+// DiscoVoiceControlSystem.h : Include file for standard system include files,
 // or project specific include files.
 
 #pragma once

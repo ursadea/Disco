@@ -2,7 +2,7 @@
 #include <fstream>
 #include <iostream>
 
-namespace jester {
+namespace disco {
 
 bool PatternLoader::LoadFromFile(PatternMatcher& matcher, const std::string& filepath) {
     std::ifstream file(filepath);
@@ -219,4 +219,4 @@ std::map<std::string, std::string> PatternLoader::ParseParamTransform(const nloh
     return transform;
 }
 
-} // namespace jester
+} // namespace disco

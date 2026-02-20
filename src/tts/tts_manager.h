@@ -12,7 +12,7 @@
 #include <map>
 #include <functional>
 
-namespace jester {
+namespace disco {
 
 // Forward declare AudioManager to avoid circular dependency
 class AudioManager;
@@ -85,11 +85,11 @@ private:
     std::atomic<bool> is_paused_;
     
     // Crew voice mapping
-    std::map<std::string, std::string> crew_voices_;  // "jester" -> "voice_male_1"
+    std::map<std::string, std::string> crew_voices_;  // "Disco" -> "voice_male_1"
     
     // Phrase cache (for common responses)
     std::map<std::string, std::vector<float>> phrase_cache_;
     std::mutex cache_mutex_;
 };
 
-} // namespace jester
+} // namespace disco

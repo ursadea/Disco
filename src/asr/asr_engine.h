@@ -5,7 +5,7 @@
 #include <vector>
 #include <memory>
 
-namespace jester {
+namespace disco {
 
 // Abstract interface for ASR engines
 class IASREngine {
@@ -29,4 +29,4 @@ public:
     virtual std::vector<std::string> GetSupportedLanguages() const = 0;
 };
 
-} // namespace jester
+} // namespace disco

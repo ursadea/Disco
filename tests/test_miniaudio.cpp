@@ -16,8 +16,8 @@ int main() {
     std::cout << "========================================\n\n";
     
     // Create config and event bus
-    jester::ConfigManager config;
-    jester::EventBus event_bus;
+    disco::ConfigManager config;
+    disco::EventBus event_bus;
     
     // Try to load config (may not exist, that's OK for testing)
     try {
@@ -28,7 +28,7 @@ int main() {
     }
     
     // Create audio manager
-    jester::AudioManager audio(config);
+    disco::AudioManager audio(config);
     
     // Initialize audio subsystem
     std::cout << "\n[1/4] Initializing audio subsystem...\n";

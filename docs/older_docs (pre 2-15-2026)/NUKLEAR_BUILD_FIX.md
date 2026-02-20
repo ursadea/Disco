@@ -90,7 +90,7 @@ This ensures the implementation is compiled only once.
 ```cmake
 # For main executable
 if(MSVC)
-    target_link_libraries(JesterVoiceControlSystem PRIVATE gdi32 user32 msimg32)
+    target_link_libraries(DiscoVoiceControlSystem PRIVATE gdi32 user32 msimg32)
 endif()
 
 # For ui_demo

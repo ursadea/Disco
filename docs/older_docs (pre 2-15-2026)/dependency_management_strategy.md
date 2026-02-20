@@ -39,7 +39,7 @@ jester/
 **CMakeLists.txt:**
 ```cmake
 # Header-only libraries - just add include directory
-target_include_directories(jester PRIVATE 
+target_include_directories(Disco PRIVATE 
     ${CMAKE_SOURCE_DIR}/external/nuklear
     ${CMAKE_SOURCE_DIR}/external/json
     ${CMAKE_SOURCE_DIR}/external/readerwriterqueue
@@ -75,7 +75,7 @@ set(PA_DLL_LINK_WITH_STATIC_RUNTIME OFF CACHE BOOL "" FORCE)
 
 FetchContent_MakeAvailable(portaudio)
 
-target_link_libraries(jester PRIVATE portaudio_static)
+target_link_libraries(Disco PRIVATE portaudio_static)
 ```
 
 **Alternative: Git Submodules (More Control):**
@@ -91,11 +91,11 @@ git submodule update --init --recursive
 ```cmake
 # Build PortAudio as part of our build
 add_subdirectory(external/portaudio)
-target_link_libraries(jester PRIVATE portaudio_static)
+target_link_libraries(Disco PRIVATE portaudio_static)
 
 # Build Whisper.cpp
 add_subdirectory(external/whisper.cpp)
-target_link_libraries(jester PRIVATE whisper)
+target_link_libraries(Disco PRIVATE whisper)
 ```
 
 **User Clone:**
@@ -143,8 +143,8 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(onnxruntime)
 
 # Link against downloaded binaries
-target_include_directories(jester PRIVATE ${onnxruntime_SOURCE_DIR}/include)
-target_link_libraries(jester PRIVATE ${onnxruntime_SOURCE_DIR}/lib/onnxruntime.lib)
+target_include_directories(Disco PRIVATE ${onnxruntime_SOURCE_DIR}/include)
+target_link_libraries(Disco PRIVATE ${onnxruntime_SOURCE_DIR}/lib/onnxruntime.lib)
 ```
 
 ### Category 4: Large Data Files (Models, Voices)
@@ -248,15 +248,15 @@ jester/
 
 ```cmake
 cmake_minimum_required(VERSION 3.20)
-project(Jester VERSION 1.0.0 LANGUAGES CXX)
+project(Disco VERSION 1.0.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Options
-option(JESTER_BUILD_TESTS "Build tests" ON)
-option(JESTER_DOWNLOAD_MODELS "Download AI models during build" ON)
-option(JESTER_USE_GPU "Enable GPU acceleration" OFF)
+option(Disco_BUILD_TESTS "Build tests" ON)
+option(Disco_DOWNLOAD_MODELS "Download AI models during build" ON)
+option(Disco_USE_GPU "Enable GPU acceleration" OFF)
 
 # Include dependency management
 include(cmake/dependencies.cmake)
@@ -276,10 +276,10 @@ file(GLOB_RECURSE JESTER_SOURCES
 )
 
 # Main executable
-add_executable(jester src/main.cpp ${JESTER_SOURCES})
+add_executable(Disco src/main.cpp ${JESTER_SOURCES})
 
 # Include directories
-target_include_directories(jester PRIVATE
+target_include_directories(Disco PRIVATE
     ${CMAKE_SOURCE_DIR}/src
     ${CMAKE_SOURCE_DIR}/external/nuklear
     ${CMAKE_SOURCE_DIR}/external/json
@@ -287,7 +287,7 @@ target_include_directories(jester PRIVATE
 )
 
 # Link libraries (from dependencies.cmake)
-target_link_libraries(jester PRIVATE
+target_link_libraries(Disco PRIVATE
     portaudio_static
     whisper
     ${ONNXRUNTIME_LIBRARIES}
@@ -295,11 +295,11 @@ target_link_libraries(jester PRIVATE
 
 # Windows-specific
 if(WIN32)
-    target_link_libraries(jester PRIVATE gdi32 winmm ws2_32)
+    target_link_libraries(Disco PRIVATE gdi32 winmm ws2_32)
 endif()
 
 # Download models if enabled
-if(JESTER_DOWNLOAD_MODELS)
+if(Disco_DOWNLOAD_MODELS)
     include(cmake/download_models.cmake)
 endif()
 
@@ -307,7 +307,7 @@ endif()
 include(cmake/install_config.cmake)
 
 # Tests
-if(JESTER_BUILD_TESTS)
+if(Disco_BUILD_TESTS)
     enable_testing()
     add_subdirectory(tests)
 endif()
@@ -358,7 +358,7 @@ FetchContent_Declare(
 set(WHISPER_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(WHISPER_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 
-if(JESTER_USE_GPU)
+if(Disco_USE_GPU)
     set(WHISPER_CUBLAS ON CACHE BOOL "" FORCE)
 endif()
 
@@ -419,7 +419,7 @@ else()
     set(ONNXRUNTIME_LIBRARIES "${ONNXRUNTIME_LIB_DIR}/${ONNX_LIB_NAME}")
 endif()
 
-target_include_directories(jester PRIVATE ${ONNXRUNTIME_INCLUDE_DIR})
+target_include_directories(Disco PRIVATE ${ONNXRUNTIME_INCLUDE_DIR})
 
 message(STATUS "Dependencies configured successfully")
 ```
@@ -530,7 +530,7 @@ endif()
 
 # Create install package
 set(CPACK_GENERATOR "ZIP")
-set(CPACK_PACKAGE_NAME "Jester")
+set(CPACK_PACKAGE_NAME "Disco")
 set(CPACK_PACKAGE_VERSION ${PROJECT_VERSION})
 set(CPACK_PACKAGE_VENDOR "Jester Development Team")
 include(CPack)

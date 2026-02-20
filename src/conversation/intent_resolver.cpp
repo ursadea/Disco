@@ -1,6 +1,6 @@
 #include "conversation/intent_resolver.h"
 
-namespace jester {
+namespace disco {
 
 IntentResolver::IntentResolver(PatternMatcher& matcher, ConversationContext& context)
     : pattern_matcher_(matcher)
@@ -132,4 +132,4 @@ float IntentResolver::AdjustConfidence(const Intent* intent, float base_confiden
     return adjusted;
 }
 
-} // namespace jester
+} // namespace disco

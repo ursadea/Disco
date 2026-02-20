@@ -1,5 +1,5 @@
 # ========================================
-# Jester Voice Control System
+# Disco Flight Assistant
 # Quick Build Script
 # ========================================
 # This script handles everything: configure + build
@@ -16,7 +16,7 @@ $ErrorActionPreference = "Stop"
 
 Write-Host ""
 Write-Host "╔════════════════════════════════════════════╗" -ForegroundColor Cyan
-Write-Host "║   Jester Voice Control System - Quick Build ║" -ForegroundColor Cyan
+Write-Host "║   Disco Flight Assistant - Quick Build ║" -ForegroundColor Cyan
 Write-Host "╚════════════════════════════════════════════╝" -ForegroundColor Cyan
 Write-Host ""
 
@@ -73,13 +73,13 @@ Write-Host "╚═════════════════════�
 Write-Host ""
 
 # Show what was built
-if (Test-Path "$BuildDir\bin\$Config\JesterVoiceControlSystem.exe") {
+if (Test-Path "$BuildDir\bin\$Config\DiscoFlightAssistant.exe") {
     Write-Host "Main Application:" -ForegroundColor Cyan
-    Write-Host "  $BuildDir\bin\$Config\JesterVoiceControlSystem.exe" -ForegroundColor White
+    Write-Host "  $BuildDir\bin\$Config\DiscoFlightAssistant.exe" -ForegroundColor White
     Write-Host ""
     Write-Host "To run:" -ForegroundColor Cyan
     Write-Host "  cd $BuildDir\bin\$Config" -ForegroundColor Gray
-    Write-Host "  .\JesterVoiceControlSystem.exe" -ForegroundColor Gray
+    Write-Host "  .\DiscoFlightAssistant.exe" -ForegroundColor Gray
     Write-Host ""
 }
 

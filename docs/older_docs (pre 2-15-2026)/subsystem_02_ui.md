@@ -573,7 +573,7 @@ void MinimalOverlay::Render() {
     nk_context* ctx = ui_.GetContext();
     
     // Small overlay in corner
-    if (nk_begin(ctx, "Jester", nk_rect(10, 10, 200, 100),
+    if (nk_begin(ctx, "Disco", nk_rect(10, 10, 200, 100),
                  NK_WINDOW_BORDER | NK_WINDOW_NO_SCROLLBAR)) {
         
         nk_layout_row_dynamic(ctx, 20, 1);

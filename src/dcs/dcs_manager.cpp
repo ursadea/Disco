@@ -2,7 +2,7 @@
 #include <iostream>
 #include <chrono>
 
-namespace jester {
+namespace disco {
 
 DCSManager::DCSManager(ConfigManager& config)
     : config_(config)
@@ -217,4 +217,4 @@ void DCSManager::MonitorConnection() {
     std::cout << "[DCSManager] Connection monitor stopped\n";
 }
 
-} // namespace jester
+} // namespace disco

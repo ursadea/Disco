@@ -139,7 +139,7 @@ curl -o src/ui/nuklear_gdi.h https://raw.githubusercontent.com/Immediate-Mode-UI
 
 ## Custom Theme
 
-"Jester" theme - dark blue/gray:
+"Disco" theme - dark blue/gray:
 - Background: RGB(30, 33, 40)
 - Header: RGB(40, 45, 50)
 - Button: RGB(50, 60, 70)

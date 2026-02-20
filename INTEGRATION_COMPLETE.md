@@ -2,7 +2,7 @@
 
 ## 🎉 Status: Production Ready
 
-The Jester Voice Control System now has **fully integrated TTS and ASR** capabilities via the Lean JVE (Jester Voice Engine).
+The Jester Voice Control System now has **fully integrated TTS and ASR** capabilities via the Lean JVE (Disco Voice Engine).
 
 ### ✅ Completed Integration
 

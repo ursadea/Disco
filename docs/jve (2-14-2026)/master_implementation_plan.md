@@ -4,7 +4,7 @@
 
 This master plan coordinates the implementation of a voice-driven, multi-crew interaction system for DCS World. The project is divided into subsystems with clear dependencies and milestones.
 
-**Project Name:** Jester Voice Control System  
+**Project Name:** Disco Voice Control System  
 **Target Platform:** Windows 11 (initial), Linux (future)  
 **Language:** Modern C++ (C++17 or later)  
 **Primary Aircraft:** F-4E Phantom II, F-14 Tomcat
@@ -101,7 +101,7 @@ jester/
 * Conversation manager
 * Turn-taking logic
 * Confirmation/acknowledgment system
-* Basic crew personality (Jester responses)
+* Basic crew personality (Disco responses)
 
 **Success Criteria:**
 
@@ -140,7 +140,7 @@ jester/
 **Success Criteria:**
 
 * "Run pre-flight checklist" initiates dialogue
-* Jester: "Canopy?" Pilot: "Closed and locked"
+* Disco: "Canopy?" Pilot: "Closed and locked"
 * Checklist tracks completion state
 
 ### Phase 6: Crew Command Mode (Weeks 14-15)
@@ -157,7 +157,7 @@ jester/
 **Success Criteria:**
 
 * "Jester, set up the radar for air-to-air"
-* Jester: "Roger, configuring radar" → executes sub-tasks
+* Disco: "Roger, configuring radar" → executes sub-tasks
 * Can query status: "Jester, status?" → "Still working on radar, almost done"
 
 ### Phase 7: Training Mode (Weeks 16-17)
@@ -173,7 +173,7 @@ jester/
 **Success Criteria:**
 
 * "Jester, how do I set up the radar?"
-* Jester provides step-by-step explanation
+* Disco provides step-by-step explanation
 * Can follow up with clarifying questions
 
 ### Phase 8: F-14 Module (Weeks 18-19)

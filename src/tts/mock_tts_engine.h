@@ -4,7 +4,7 @@
 #include <map>
 #include <cmath>
 
-namespace jester {
+namespace disco {
 
 // Mock TTS engine for testing without Piper
 class MockTTSEngine : public ITTSEngine {
@@ -36,4 +36,4 @@ private:
     int simulated_latency_ms_;
 };
 
-} // namespace jester
+} // namespace disco

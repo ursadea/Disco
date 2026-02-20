@@ -2,7 +2,7 @@
 #include <fstream>
 #include <sstream>
 
-namespace jester {
+namespace disco {
 
 bool ConfigManager::Load(const std::string& filepath) {
     std::unique_lock lock(mutex_);
@@ -107,4 +107,4 @@ std::vector<std::string> ConfigManager::SplitKey(const std::string& key) const {
     return parts;
 }
 
-} // namespace jester
+} // namespace disco

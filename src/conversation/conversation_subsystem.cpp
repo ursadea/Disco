@@ -1,7 +1,7 @@
 #include "conversation/conversation_subsystem.h"
 #include <iostream>
 
-namespace jester {
+namespace disco {
 
 ConversationSubsystem::ConversationSubsystem()
     : pattern_matcher_(std::make_unique<PatternMatcher>())
@@ -76,4 +76,4 @@ void ConversationSubsystem::PrintHistory(int count) const {
     std::cout << "===================================\n\n";
 }
 
-} // namespace jester
+} // namespace disco

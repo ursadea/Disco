@@ -3,7 +3,7 @@
 #include "aircraft/aircraft_module.h"
 #include "dcs/dcs_manager.h"
 
-namespace jester {
+namespace disco {
 
 /**
  * @brief F-4E Phantom II aircraft module
@@ -66,4 +66,4 @@ private:
     const ControlDefinition* FindControl(const std::string& name) const;
 };
 
-} // namespace jester
+} // namespace disco

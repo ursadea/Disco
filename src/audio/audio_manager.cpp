@@ -1,7 +1,7 @@
 #include "audio/audio_manager.h"
 #include <iostream>
 
-namespace jester {
+namespace disco {
 
 AudioManager::AudioManager(ConfigManager& config)
     : config_(config)
@@ -188,4 +188,4 @@ float AudioManager::GetOutputVolume() const {
     return 0.0f;
 }
 
-} // namespace jester
+} // namespace disco

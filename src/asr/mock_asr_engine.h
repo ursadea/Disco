@@ -2,7 +2,7 @@
 
 #include "asr/asr_engine.h"
 
-namespace jester {
+namespace disco {
 
 // Mock ASR engine for testing without real models
 class MockASREngine : public IASREngine {
@@ -34,4 +34,4 @@ private:
     int simulated_latency_ms_;
 };
 
-} // namespace jester
+} // namespace disco

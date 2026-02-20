@@ -113,10 +113,10 @@ message(STATUS "RtAudio configured successfully")
 
 ```cmake
 # Change from:
-# target_link_libraries(jester PRIVATE portaudio_static)
+# target_link_libraries(Disco PRIVATE portaudio_static)
 
 # To:
-target_link_libraries(jester PRIVATE rtaudio)
+target_link_libraries(Disco PRIVATE rtaudio)
 ```
 
 ### Step 2: Update AudioDeviceManager (30 minutes)
@@ -638,7 +638,7 @@ file(DOWNLOAD
     "${CMAKE_SOURCE_DIR}/external/miniaudio/miniaudio.h"
 )
 
-target_include_directories(jester PRIVATE ${CMAKE_SOURCE_DIR}/external/miniaudio)
+target_include_directories(Disco PRIVATE ${CMAKE_SOURCE_DIR}/external/miniaudio)
 ```
 
 **Usage:**
@@ -680,14 +680,14 @@ ma_device_start(&device);
 if(WIN32)
     # Use vcpkg
     find_package(portaudio CONFIG REQUIRED)
-    target_link_libraries(jester PRIVATE portaudio)
+    target_link_libraries(Disco PRIVATE portaudio)
 else()
     # Use system package
     find_package(PkgConfig REQUIRED)
     pkg_check_modules(PORTAUDIO REQUIRED portaudio-2.0)
     
-    target_include_directories(jester PRIVATE ${PORTAUDIO_INCLUDE_DIRS})
-    target_link_libraries(jester PRIVATE ${PORTAUDIO_LIBRARIES})
+    target_include_directories(Disco PRIVATE ${PORTAUDIO_INCLUDE_DIRS})
+    target_link_libraries(Disco PRIVATE ${PORTAUDIO_LIBRARIES})
 endif()
 ```
 

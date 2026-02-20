@@ -269,7 +269,7 @@ If you have the main Jester application:
 add_subdirectory(lean_jve)
 
 # Link to application
-target_link_libraries(jester_app PRIVATE
+target_link_libraries(Disco_app PRIVATE
     # ... existing ...
     lean_jve
 )

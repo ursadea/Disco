@@ -20,7 +20,7 @@ The DCS Integration Layer provides a clean abstraction over DCS-BIOS, handling a
 DCS-BIOS uses UDP for bidirectional communication:
 
 - **Export data** (DCS → Jester): Port 5010, broadcast updates
-- **Commands** (Jester → DCS): Port 7778, send commands
+- **Commands** (Disco → DCS): Port 7778, send commands
 
 ### Message Formats
 

@@ -28,7 +28,7 @@
 - [x] Debug panel (toggleable)
 - [x] Minimal overlay (HUD)
 - [x] UIManager coordinator
-- [x] Custom "Jester" theme
+- [x] Custom "Disco" theme
 - [x] Demo program
 - [x] Full documentation
 - [x] Visual output (working!)
@@ -425,7 +425,7 @@
 5. **UI**: Visual feedback and status
 
 ### 🎯 Vision
-A fully voice-controlled crew member (Jester) for DCS World that feels like a real backseater, responding naturally to commands, executing procedures, and enhancing immersion without providing unfair advantages.
+A fully voice-controlled crew member (Disco) for DCS World that feels like a real backseater, responding naturally to commands, executing procedures, and enhancing immersion without providing unfair advantages.
 
 ---
 

@@ -6,7 +6,7 @@
 #include <memory>
 #include <string>
 
-namespace jester {
+namespace disco {
 
 class IntentResolver {
 public:
@@ -45,4 +45,4 @@ private:
     float AdjustConfidence(const Intent* intent, float base_confidence) const;
 };
 
-} // namespace jester
+} // namespace disco

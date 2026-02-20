@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <cstring>
 
-namespace jester {
+namespace disco {
 
 AudioInput::AudioInput(int device_id, int sample_rate, int channels)
     : device_id_(device_id)
@@ -112,4 +112,4 @@ bool AudioInput::SetDevice(int device_id) {
     return false;
 }
 
-} // namespace jester
+} // namespace disco

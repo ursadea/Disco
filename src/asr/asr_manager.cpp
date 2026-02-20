@@ -2,7 +2,7 @@
 #include "asr/mock_asr_engine.h"
 #include <iostream>
 
-namespace jester {
+namespace disco {
 
 ASRManager::ASRManager(ConfigManager& config, EventBus& event_bus)
     : config_(config)
@@ -241,4 +241,4 @@ void ASRManager::OnASRComplete(const ASRResult& result) {
     event_bus_.Publish(evt);
 }
 
-} // namespace jester
+} // namespace disco

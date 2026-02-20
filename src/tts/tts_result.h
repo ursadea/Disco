@@ -4,7 +4,7 @@
 #include <vector>
 #include <chrono>
 
-namespace jester {
+namespace disco {
 
 // TTS synthesis request
 struct TTSRequest {
@@ -46,4 +46,4 @@ struct TTSResult {
     }
 };
 
-} // namespace jester
+} // namespace disco

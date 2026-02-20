@@ -29,7 +29,7 @@
 
 - [ ] **Update CMakeLists.txt**
   - [ ] Remove from TTS_SOURCES the conditional Piper engine addition
-  - [ ] Remove: `if(JESTER_BUILD_TTS)` block for piper_tts_engine.cpp
+  - [ ] Remove: `if(Disco_BUILD_TTS)` block for piper_tts_engine.cpp
   - [ ] Remove: `list(APPEND TTS_SOURCES src/tts/piper_tts_engine.cpp)`
   - [ ] Keep: Mock TTS engine (still needed for testing)
 
@@ -262,14 +262,14 @@
   - [ ] Remove #ifdef guards for ONNX
 
 - [ ] **Clean up option definitions**
-  - [ ] Remove: `option(JESTER_BUILD_TTS ...)`
-  - [ ] Remove: `option(JESTER_BUILD_ASR ...)`
-  - [ ] Remove: `option(JESTER_DOWNLOAD_MODELS ...)`
-  - [ ] Keep: `option(JESTER_BUILD_TESTS ...)`
-  - [ ] Keep: `option(JESTER_BUILD_AUDIO ...)`
+  - [ ] Remove: `option(Disco_BUILD_TTS ...)`
+  - [ ] Remove: `option(Disco_BUILD_ASR ...)`
+  - [ ] Remove: `option(Disco_DOWNLOAD_MODELS ...)`
+  - [ ] Keep: `option(Disco_BUILD_TESTS ...)`
+  - [ ] Keep: `option(Disco_BUILD_AUDIO ...)`
 
 - [ ] **Update conditional includes**
-  - [ ] Review: `if(JESTER_BUILD_TTS) ... endif()`
+  - [ ] Review: `if(Disco_BUILD_TTS) ... endif()`
   - [ ] Remove Piper-specific sections
   - [ ] Keep audio subsystem conditionals
 
@@ -301,7 +301,7 @@
   # 
   # After JVE integration:
   # - add_subdirectory(lean_jve)
-  # - target_link_libraries(JesterVoiceControlSystem PRIVATE lean_jve)
+  # - target_link_libraries(DiscoVoiceControlSystem PRIVATE lean_jve)
   # ========================================
   ```
 

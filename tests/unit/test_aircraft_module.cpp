@@ -2,7 +2,7 @@
 #include "aircraft/aircraft_module.h"
 #include "aircraft/f4e_module.h"
 
-using namespace jester;
+using namespace disco;
 
 class AircraftModuleTest : public ::testing::Test {
 protected:

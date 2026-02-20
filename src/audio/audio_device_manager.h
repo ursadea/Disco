@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-namespace jester {
+namespace disco {
 
 struct AudioDevice {
     int id;
@@ -47,4 +47,4 @@ private:
     bool initialized_;
 };
 
-} // namespace jester
+} // namespace disco

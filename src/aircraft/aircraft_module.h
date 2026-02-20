@@ -6,7 +6,7 @@
 #include <map>
 #include <memory>
 
-namespace jester {
+namespace disco {
 
 /**
  * @brief Defines a single aircraft control
@@ -116,4 +116,4 @@ public:
     static bool IsSupported(const std::string& aircraftType);
 };
 
-} // namespace jester
+} // namespace disco

@@ -6,7 +6,7 @@
 #include "core/config_manager.h"
 #include <memory>
 
-namespace jester {
+namespace disco {
 
 class AudioManager {
 public:
@@ -56,4 +56,4 @@ private:
     int channels_;
 };
 
-} // namespace jester
+} // namespace disco

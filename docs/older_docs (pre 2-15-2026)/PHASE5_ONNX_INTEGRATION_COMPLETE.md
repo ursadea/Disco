@@ -36,14 +36,14 @@
 
 ### CMake Detection Logic
 ```cmake
-if(JESTER_BUILD_TTS)
+if(Disco_BUILD_TTS)
     # Check if ONNX Runtime is available
     set(ONNXRUNTIME_ROOT "${CMAKE_SOURCE_DIR}/external/onnxruntime")
     
     if(EXISTS "${ONNXRUNTIME_ROOT}/include/onnxruntime_cxx_api.h")
         message(STATUS "ONNX Runtime found at: ${ONNXRUNTIME_ROOT}")
         set(ONNXRUNTIME_FOUND TRUE)
-        set(JESTER_HAS_ONNX TRUE)
+        set(Disco_HAS_ONNX TRUE)
         ...
     endif()
 endif()
@@ -51,10 +51,10 @@ endif()
 
 ### Integration with Main Executable
 ```cmake
-if(JESTER_BUILD_TTS AND ONNXRUNTIME_FOUND)
-    target_include_directories(JesterVoiceControlSystem PRIVATE ${ONNXRUNTIME_INCLUDE_DIR})
-    target_link_libraries(JesterVoiceControlSystem PRIVATE ${ONNXRUNTIME_LIB})
-    target_compile_definitions(JesterVoiceControlSystem PRIVATE JESTER_HAS_ONNX=1)
+if(Disco_BUILD_TTS AND ONNXRUNTIME_FOUND)
+    target_include_directories(DiscoVoiceControlSystem PRIVATE ${ONNXRUNTIME_INCLUDE_DIR})
+    target_link_libraries(DiscoVoiceControlSystem PRIVATE ${ONNXRUNTIME_LIB})
+    target_compile_definitions(DiscoVoiceControlSystem PRIVATE JESTER_HAS_ONNX=1)
     
     # Copy DLL to output
     add_custom_command(TARGET JesterVoiceControlSystem POST_BUILD ...)
@@ -63,7 +63,7 @@ endif()
 
 ### Integration with tts_demo
 ```cmake
-if(JESTER_BUILD_TTS AND ONNXRUNTIME_FOUND)
+if(Disco_BUILD_TTS AND ONNXRUNTIME_FOUND)
     target_include_directories(tts_demo PRIVATE ${ONNXRUNTIME_INCLUDE_DIR})
     target_link_libraries(tts_demo PRIVATE ${ONNXRUNTIME_LIB})
     target_compile_definitions(tts_demo PRIVATE JESTER_HAS_ONNX=1)

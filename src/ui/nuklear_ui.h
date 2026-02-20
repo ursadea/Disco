@@ -23,7 +23,7 @@
 
 #include <memory>
 
-namespace jester {
+namespace disco {
 
 class NuklearUI {
 public:
@@ -66,4 +66,4 @@ private:
     bool initialized_;
 };
 
-} // namespace jester
+} // namespace disco

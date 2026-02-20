@@ -2,7 +2,7 @@
 #include <iostream>
 #include <vector>
 
-namespace jester {
+namespace disco {
 
 DCSConnection::DCSConnection(const std::string& host, int send_port, int receive_port)
     : host_(host)
@@ -220,4 +220,4 @@ void DCSConnection::ReceiveLoop() {
     std::cout << "[DCSConnection] Receive thread stopped\n";
 }
 
-} // namespace jester
+} // namespace disco

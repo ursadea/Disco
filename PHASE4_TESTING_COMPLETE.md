@@ -29,7 +29,7 @@ FetchContent_Declare(
 )
 enable_testing()
 include(GoogleTest)
-gtest_discover_tests(jester_tests)
+gtest_discover_tests(Disco_tests)
 ```
 
 ---
@@ -168,8 +168,8 @@ Duration:        5 ms
 
 ### CMake Configuration
 ```cmake
-if(JESTER_BUILD_TESTS)
-    add_executable(jester_tests
+if(Disco_BUILD_TESTS)
+    add_executable(Disco_tests
         tests/unit/test_pattern_matcher.cpp
         tests/unit/test_aircraft_module.cpp
         tests/unit/test_mode_system.cpp
@@ -180,12 +180,12 @@ if(JESTER_BUILD_TESTS)
         ${CORE_SOURCES}
     )
     
-    target_link_libraries(jester_tests PRIVATE
+    target_link_libraries(Disco_tests PRIVATE
         gtest_main
         nlohmann_json::nlohmann_json
     )
     
-    gtest_discover_tests(jester_tests)
+    gtest_discover_tests(Disco_tests)
 endif()
 ```
 

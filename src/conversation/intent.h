@@ -5,7 +5,7 @@
 #include <memory>
 #include <chrono>
 
-namespace jester {
+namespace disco {
 
 // Base Intent class
 struct Intent {
@@ -88,4 +88,4 @@ struct ModeSwitchIntent : public Intent {
 const char* IntentTypeToString(Intent::Type type);
 const char* QueryTypeToString(QueryIntent::QueryType type);
 
-} // namespace jester
+} // namespace disco

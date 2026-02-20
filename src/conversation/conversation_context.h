@@ -6,7 +6,7 @@
 #include <vector>
 #include <utility>
 
-namespace jester {
+namespace disco {
 
 class ConversationContext {
 public:
@@ -67,4 +67,4 @@ private:
 // Helper functions
 const char* SpeakerToString(ConversationContext::Speaker speaker);
 
-} // namespace jester
+} // namespace disco

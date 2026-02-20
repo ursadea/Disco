@@ -63,8 +63,8 @@ The JVCS now has **fully functional TTS and ASR capabilities** integrated via Le
 ### Codebase Size
 ```
 Active Files (lean_jve):
-  - Headers:       2 files (jester_tts.h, jester_asr.h)
-  - Implementation: 2 files (jester_tts.cpp, jester_asr.cpp)
+  - Headers:       2 files (Disco_tts.h, jester_asr.h)
+  - Implementation: 2 files (Disco_tts.cpp, jester_asr.cpp)
   - Tests:         2 files (test_tts.cpp, test_asr.cpp)
   - Scripts:       4 files (download scripts)
   - Docs:          2 files (README.md, ASR_IMPLEMENTATION_COMPLETE.md)

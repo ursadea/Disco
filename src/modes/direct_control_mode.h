@@ -6,7 +6,7 @@
 #include <map>
 #include <string>
 
-namespace jester {
+namespace disco {
 
 /**
  * @brief Mode 1: Direct Pilot Control
@@ -45,4 +45,4 @@ private:
     void InitializeResponses();
 };
 
-} // namespace jester
+} // namespace disco

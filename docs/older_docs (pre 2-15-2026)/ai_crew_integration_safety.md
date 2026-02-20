@@ -2,7 +2,7 @@
 
 ## The Problem
 
-Heatblur's F-4E and F-14 include sophisticated AI crew members (WSO "Jester" in F-4E, RIO "Jester" in F-14) that:
+Heatblur's F-4E and F-14 include sophisticated AI crew members (WSO "Disco" in F-4E, RIO "Disco" in F-14) that:
 - Execute complex tasks autonomously
 - Provide critical system management
 - Make tactical decisions
@@ -13,7 +13,7 @@ Heatblur's F-4E and F-14 include sophisticated AI crew members (WSO "Jester" in 
 
 ## Safety-Critical Functions We Cannot Replace
 
-### F-14 RIO (Jester) Functions
+### F-14 RIO (Disco) Functions
 
 **Radar Management:**
 - TWS (Track While Scan) track management
@@ -41,7 +41,7 @@ Heatblur's F-4E and F-14 include sophisticated AI crew members (WSO "Jester" in 
 - "Judy" calls (RIO has the intercept)
 - "Fuel state critical" warnings
 
-### F-4E WSO (Jester) Functions
+### F-4E WSO (Disco) Functions
 
 **Weapons Systems:**
 - Radar bombing calculations
@@ -485,7 +485,7 @@ public:
         ACKNOWLEDGMENT  // "Check"
     };
     
-    bool ShouldAllowRealJesterAudio(JesterCallType type) {
+    bool ShouldAllowRealJesterAudio(DiscoCallType type) {
         switch (type) {
             case JesterCallType::EMERGENCY:
                 return true;  // Always allow

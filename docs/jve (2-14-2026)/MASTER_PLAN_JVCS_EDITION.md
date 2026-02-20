@@ -4,7 +4,7 @@
 
 This master plan coordinates the implementation of a voice-driven, multi-crew interaction system for DCS World. This updated version integrates the **Lean Jester Voice Engine (JVE)** as the core TTS/ASR solution, replacing the previous fragmented approach.
 
-**Project Name:** Jester Voice Control System  
+**Project Name:** Disco Voice Control System  
 **Target Platform:** Windows 11 (initial), Linux (future)  
 **Language:** Modern C++ (C++17 or later)  
 **Primary Aircraft:** F-4E Phantom II, F-14 Tomcat  
@@ -137,7 +137,7 @@ Follow `JVE_DETAILED_IMPLEMENTATION.md` (Days 1-3)
 - Conversation manager
 - Turn-taking logic
 - Confirmation/acknowledgment system
-- Basic crew personality (Jester responses)
+- Basic crew personality (Disco responses)
 
 **Success Criteria:**
 - Command → Jester acknowledges → action executes
@@ -385,7 +385,7 @@ cd lean_jve
 
 # 3. Update root CMakeLists.txt
 # Add: add_subdirectory(lean_jve)
-# Add: target_link_libraries(jester_app lean_jve)
+# Add: target_link_libraries(Disco_app lean_jve)
 
 # 4. Build
 cmake -B build -G "Visual Studio 17 2022" -A x64
@@ -552,7 +552,7 @@ FetchContent_Declare(piper ...)
 
 # NEW
 add_subdirectory(lean_jve)
-target_link_libraries(jester_app lean_jve)
+target_link_libraries(Disco_app lean_jve)
 # That's it!
 ```
 

@@ -1,5 +1,5 @@
 # ========================================
-# Jester Voice Control System
+# Disco Flight Assistant
 # Build Script
 # ========================================
 
@@ -15,7 +15,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 Write-Host "========================================" -ForegroundColor Cyan
-Write-Host "Jester Voice Control System" -ForegroundColor Cyan
+Write-Host "Disco Flight Assistant" -ForegroundColor Cyan
 Write-Host "Build Script" -ForegroundColor Cyan
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host ""

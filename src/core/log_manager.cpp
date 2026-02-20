@@ -4,7 +4,7 @@
 #include <sstream>
 #include <thread>
 
-namespace jester {
+namespace disco {
 
 LogManager::LogManager(const std::string& log_file, LogLevel level)
     : min_level_(level) {
@@ -100,4 +100,4 @@ std::string LogManager::GetTimestamp() const {
     return oss.str();
 }
 
-} // namespace jester
+} // namespace disco

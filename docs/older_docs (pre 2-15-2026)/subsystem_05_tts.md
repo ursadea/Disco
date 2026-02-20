@@ -571,7 +571,7 @@ std::string TTSManager::GetCrewVoice(const std::string& crew_role) const {
       }
     ],
     "crew_voices": {
-      "jester": "jester_default",
+      "Disco": "jester_default",
       "rio": "jester_default",
       "wso": "jester_default",
       "pilot": "pilot_calm"
@@ -584,8 +584,8 @@ std::string TTSManager::GetCrewVoice(const std::string& crew_role) const {
 
 **Usage:**
 ```cpp
-// Jester (WSO) speaks
-std::string jester_voice = tts_manager.GetCrewVoice("jester");
+// Disco (WSO) speaks
+std::string jester_voice = tts_manager.GetCrewVoice("Disco");
 TTSRequest request;
 request.text = "Roger, setting up the radar";
 request.voice_id = jester_voice;

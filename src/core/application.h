@@ -7,7 +7,7 @@
 #include <memory>
 #include <atomic>
 
-namespace jester {
+namespace disco {
 
 class Application {
 public:
@@ -52,4 +52,4 @@ private:
     std::unique_ptr<EventBus> event_bus_;
 };
 
-} // namespace jester
+} // namespace disco

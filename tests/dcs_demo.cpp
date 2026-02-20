@@ -6,7 +6,7 @@
 #include <string>
 #include <thread>
 
-using namespace jester;
+using namespace disco;
 
 void PrintStateCallback(uint16_t address, uint16_t old_value, uint16_t new_value) {
     std::cout << ">>> STATE CHANGE: Address 0x" << std::hex << address 

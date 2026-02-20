@@ -11,7 +11,7 @@
 #include <queue>
 #include <condition_variable>
 
-namespace jester {
+namespace disco {
 
 class ASRManager {
 public:
@@ -74,4 +74,4 @@ private:
     std::condition_variable queue_cv_;
 };
 
-} // namespace jester
+} // namespace disco

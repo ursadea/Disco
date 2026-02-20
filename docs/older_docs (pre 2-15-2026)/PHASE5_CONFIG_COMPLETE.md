@@ -290,7 +290,7 @@ data/voices/
 ```
 
 ### 🔹 Crew Voice Assignment
-All crew members (jester, pilot, rio, wso) now default to `en_US-joe-medium`. Individual voice assignment can be added later.
+All crew members (Disco, pilot, rio, wso) now default to `en_US-joe-medium`. Individual voice assignment can be added later.
 
 ---
 

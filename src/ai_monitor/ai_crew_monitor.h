@@ -11,7 +11,7 @@
 #include <mutex>
 #include <thread>
 
-namespace jester {
+namespace disco {
 
 // Monitors AI crew activity to prevent conflicts
 class AICrewMonitor {
@@ -77,4 +77,4 @@ private:
     std::vector<ActivityCallback> callbacks_;
 };
 
-} // namespace jester
+} // namespace disco

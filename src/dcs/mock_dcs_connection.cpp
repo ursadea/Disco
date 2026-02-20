@@ -2,7 +2,7 @@
 #include <iostream>
 #include <thread>
 
-namespace jester {
+namespace disco {
 
 MockDCSConnection::MockDCSConnection(const std::string& host, int send_port, int receive_port,
                                      DCSState* state)
@@ -145,4 +145,4 @@ std::unique_ptr<DCSConnection> CreateDCSConnection(
     }
 }
 
-} // namespace jester
+} // namespace disco

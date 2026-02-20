@@ -1,7 +1,7 @@
 #include "core/event_bus.h"
 #include <algorithm>
 
-namespace jester {
+namespace disco {
 
 EventBus::HandlerId EventBus::Subscribe(EventType type, EventHandler handler) {
     std::lock_guard<std::mutex> lock(mutex_);
@@ -48,4 +48,4 @@ void EventBus::Clear() {
     handlers_.clear();
 }
 
-} // namespace jester
+} // namespace disco

@@ -3,7 +3,7 @@
 #include <sstream>
 #include <iostream>
 
-namespace jester {
+namespace disco {
 
 F4EModule::F4EModule(DCSManager* dcsManager)
     : dcs_(dcsManager) {
@@ -375,4 +375,4 @@ const ControlDefinition* F4EModule::FindControl(const std::string& name) const {
     return nullptr;
 }
 
-} // namespace jester
+} // namespace disco

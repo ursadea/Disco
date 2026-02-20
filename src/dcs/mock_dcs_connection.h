@@ -5,7 +5,7 @@
 #include <memory>
 #include <random>
 
-namespace jester {
+namespace disco {
 
 // Mock DCS connection for testing without DCS World running
 class MockDCSConnection : public DCSConnection {
@@ -40,4 +40,4 @@ std::unique_ptr<DCSConnection> CreateDCSConnection(
     DCSState* state = nullptr
 );
 
-} // namespace jester
+} // namespace disco

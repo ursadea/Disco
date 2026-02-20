@@ -8,7 +8,7 @@
 #include <atomic>
 #include <memory>
 
-namespace jester {
+namespace disco {
 
 // Forward declarations for future subsystems
 class ModeController;
@@ -67,4 +67,4 @@ private:
     void HandleCorrection(const Intent& intent);
 };
 
-} // namespace jester
+} // namespace disco

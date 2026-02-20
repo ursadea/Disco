@@ -1,7 +1,7 @@
 #include "conversation/conversation_context.h"
 #include <algorithm>
 
-namespace jester {
+namespace disco {
 
 void ConversationContext::SetActiveMode(const std::string& mode) {
     std::lock_guard<std::mutex> lock(mutex_);
@@ -121,4 +121,4 @@ const char* SpeakerToString(ConversationContext::Speaker speaker) {
     }
 }
 
-} // namespace jester
+} // namespace disco

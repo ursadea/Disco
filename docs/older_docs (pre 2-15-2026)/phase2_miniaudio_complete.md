@@ -37,15 +37,15 @@ Added miniaudio include path to main target:
 
 ```cmake
 # Conditionally add audio sources if enabled
-if(JESTER_BUILD_AUDIO AND MINIAUDIO_FOUND)
-    target_sources(JesterVoiceControlSystem PRIVATE
+if(Disco_BUILD_AUDIO AND MINIAUDIO_FOUND)
+    target_sources(DiscoVoiceControlSystem PRIVATE
         ${AUDIO_SOURCES}
         ${AUDIO_HEADERS}
     )
-    target_compile_definitions(JesterVoiceControlSystem PRIVATE JESTER_HAS_AUDIO=1)
+    target_compile_definitions(DiscoVoiceControlSystem PRIVATE JESTER_HAS_AUDIO=1)
     
     # Add miniaudio include directory
-    target_include_directories(JesterVoiceControlSystem PRIVATE 
+    target_include_directories(DiscoVoiceControlSystem PRIVATE 
         ${CMAKE_SOURCE_DIR}/external/miniaudio)
 endif()
 ```
@@ -113,7 +113,7 @@ endif()
 
 ### ✅ Include Path Available
 ```cmake
-target_include_directories(JesterVoiceControlSystem PRIVATE 
+target_include_directories(DiscoVoiceControlSystem PRIVATE 
     ${CMAKE_SOURCE_DIR}/external/miniaudio)
 ```
 
@@ -137,7 +137,7 @@ target_include_directories(JesterVoiceControlSystem PRIVATE
 ### No Linking Required!
 ```cmake
 # Old way (PortAudio/RtAudio):
-target_link_libraries(jester PRIVATE rtaudio)
+target_link_libraries(Disco PRIVATE rtaudio)
 
 # New way (miniaudio):
 # Nothing! It's header-only!

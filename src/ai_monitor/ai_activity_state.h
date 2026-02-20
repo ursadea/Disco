@@ -4,7 +4,7 @@
 #include <functional>
 #include <chrono>
 
-namespace jester {
+namespace disco {
 
 // AI crew activity levels (priority-based)
 enum class AIActivityLevel {
@@ -59,4 +59,4 @@ inline const char* ActivityLevelToString(AIActivityLevel level) {
     }
 }
 
-} // namespace jester
+} // namespace disco

@@ -24,9 +24,9 @@
 **Remove these lines:**
 ```cmake
 # DELETE ALL OF THESE:
-target_link_libraries(jester PRIVATE portaudio_static)
-target_link_libraries(jester PRIVATE portaudio)
-target_link_libraries(jester PRIVATE rtaudio)
+target_link_libraries(Disco PRIVATE portaudio_static)
+target_link_libraries(Disco PRIVATE portaudio)
+target_link_libraries(Disco PRIVATE rtaudio)
 
 # Also delete any of these if present:
 find_package(portaudio)
@@ -241,7 +241,7 @@ else()
 endif()
 
 # Add to include path
-target_include_directories(jester PRIVATE ${CMAKE_SOURCE_DIR}/external/miniaudio)
+target_include_directories(Disco PRIVATE ${CMAKE_SOURCE_DIR}/external/miniaudio)
 
 message(STATUS "miniaudio configured successfully")
 ```
@@ -258,7 +258,7 @@ ls -lh external/miniaudio/miniaudio.h
 
 **Add to `CMakeLists.txt`:**
 ```cmake
-target_include_directories(jester PRIVATE
+target_include_directories(Disco PRIVATE
     ${CMAKE_SOURCE_DIR}/src
     ${CMAKE_SOURCE_DIR}/external/nuklear
     ${CMAKE_SOURCE_DIR}/external/json

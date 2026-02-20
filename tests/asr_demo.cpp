@@ -8,7 +8,7 @@
 #include <vector>
 #include <cmath>
 
-using namespace jester;
+using namespace disco;
 
 // Generate test audio (sine wave representing speech)
 std::vector<float> GenerateTestAudio(int duration_ms, int sample_rate = 16000) {

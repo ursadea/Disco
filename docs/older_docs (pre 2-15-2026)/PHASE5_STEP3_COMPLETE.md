@@ -138,13 +138,13 @@ vcpkg install onnxruntime:x64-windows
 **Add ONNX Runtime Detection**:
 ```cmake
 # After dependencies.cmake
-if(JESTER_BUILD_TTS)
+if(Disco_BUILD_TTS)
     # Find ONNX Runtime
     find_package(onnxruntime QUIET)
     
     if(onnxruntime_FOUND)
         message(STATUS "  • ONNX Runtime: ✓ Found")
-        set(JESTER_HAS_ONNX TRUE)
+        set(Disco_HAS_ONNX TRUE)
     else()
         message(STATUS "  • ONNX Runtime: ✗ Not found")
         message(STATUS "    Download from: https://github.com/microsoft/onnxruntime/releases")
@@ -155,9 +155,9 @@ endif()
 **Add Linking**:
 ```cmake
 # In main executable section
-if(JESTER_HAS_ONNX)
-    target_link_libraries(JesterVoiceControlSystem PRIVATE onnxruntime)
-    target_compile_definitions(JesterVoiceControlSystem PRIVATE JESTER_HAS_ONNX=1)
+if(Disco_HAS_ONNX)
+    target_link_libraries(DiscoVoiceControlSystem PRIVATE onnxruntime)
+    target_compile_definitions(DiscoVoiceControlSystem PRIVATE JESTER_HAS_ONNX=1)
 endif()
 ```
 

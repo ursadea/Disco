@@ -8,7 +8,7 @@
 #endif
 #include <iostream>
 
-namespace jester {
+namespace disco {
 
 TTSManager::TTSManager(ConfigManager& config, EventBus& event_bus)
     : config_(config)
@@ -94,7 +94,7 @@ bool TTSManager::Initialize() {
 
     // Load crew voice mappings (all use the same voice for now)
     std::string crew_voice = default_voice.empty() ? "en_US-joe-medium" : default_voice;
-    crew_voices_["jester"] = crew_voice;
+    crew_voices_["Disco"] = crew_voice;
     crew_voices_["pilot"] = crew_voice;
     crew_voices_["rio"] = crew_voice;
     crew_voices_["wso"] = crew_voice;
@@ -344,4 +344,4 @@ void TTSManager::ProcessQueue() {
     std::cout << "[TTSManager] Processing thread stopped\n";
 }
 
-} // namespace jester
+} // namespace disco

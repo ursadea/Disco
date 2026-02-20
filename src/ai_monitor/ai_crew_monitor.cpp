@@ -2,7 +2,7 @@
 #include <iostream>
 #include <algorithm>
 
-namespace jester {
+namespace disco {
 
 AICrewMonitor::AICrewMonitor(DCSManager& dcs_manager, ConfigManager& config, EventBus& event_bus)
     : dcs_manager_(dcs_manager)
@@ -235,4 +235,4 @@ void AICrewMonitor::OnActivityChanged(const AIActivityState& old_state, const AI
     event_bus_.Publish(evt);
 }
 
-} // namespace jester
+} // namespace disco

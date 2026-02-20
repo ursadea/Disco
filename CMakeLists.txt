@@ -1,5 +1,5 @@
-﻿# ========================================
-# Jester Voice Control System
+# ========================================
+# Disco Flight Assistant
 # Main CMake Configuration
 # ========================================
 
@@ -32,9 +32,9 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS "Debug" "Release" "MinSizeRel" "RelWithDebInfo")
 endif()
 
-project("JesterVoiceControlSystem" 
+project("DiscoFlightAssistant" 
     VERSION 1.0.0 
-    DESCRIPTION "Voice Control System for DCS World"
+    DESCRIPTION "Disco Flight Assistant - Voice Control for DCS World"
     LANGUAGES CXX
 )
 
@@ -108,20 +108,20 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 # ========================================
 # Build Options
 # ========================================
-option(JESTER_BUILD_TESTS "Build test executables" ON)
-option(JESTER_BUILD_AUDIO "Build audio subsystem (miniaudio)" ON)
+option(DISCO_BUILD_TESTS "Build test executables" ON)
+option(DISCO_BUILD_AUDIO "Build audio subsystem (miniaudio)" ON)
 # Note: ASR and TTS will be provided by Lean JVE (Phase 1)
-# option(JESTER_BUILD_ASR "Build ASR subsystem" OFF) - Removed, use JVE
-# option(JESTER_BUILD_TTS "Build TTS subsystem" OFF) - Removed, use JVE
-option(JESTER_DOWNLOAD_MODELS "Automatically download AI models" ON)
-option(JESTER_USE_GPU "Enable GPU acceleration (CUDA/DirectML)" OFF)
+# option(DISCO_BUILD_ASR "Build ASR subsystem" OFF) - Removed, use JVE
+# option(DISCO_BUILD_TTS "Build TTS subsystem" OFF) - Removed, use JVE
+option(DISCO_DOWNLOAD_MODELS "Automatically download AI models" ON)
+option(DISCO_USE_GPU "Enable GPU acceleration (CUDA/DirectML)" OFF)
 
 # ========================================
 # Include Dependency Management
 # ========================================
 message(STATUS "")
 message(STATUS "╔════════════════════════════════════════════╗")
-message(STATUS "║  Jester Voice Control System v${PROJECT_VERSION}  ║")
+message(STATUS "║  Disco Flight Assistant v${PROJECT_VERSION}  ║")
 message(STATUS "╚════════════════════════════════════════════╝")
 message(STATUS "")
 message(STATUS "Platform Configuration:")
@@ -139,7 +139,7 @@ include(cmake/dependencies.cmake)
 # ========================================
 # Testing Framework (Google Test)
 # ========================================
-if(JESTER_BUILD_TESTS)
+if(DISCO_BUILD_TESTS)
     message(STATUS "Configuring Google Test...")
     include(FetchContent)
 
@@ -162,7 +162,7 @@ if(JESTER_BUILD_TESTS)
 
     message(STATUS "  ✓ Google Test configured")
 else()
-    message(STATUS "  ⊘ Tests disabled (JESTER_BUILD_TESTS=OFF)")
+    message(STATUS "  ⊘ Tests disabled (DISCO_BUILD_TESTS=OFF)")
 endif()
 
 # ========================================
@@ -314,9 +314,9 @@ set(TTS_HEADERS
 # ========================================
 # Main Executable
 # ========================================
-add_executable(JesterVoiceControlSystem 
-    "JesterVoiceControlSystem.cpp" 
-    "JesterVoiceControlSystem.h"
+add_executable(DiscoFlightAssistant 
+    "DiscoFlightAssistant.cpp" 
+    "DiscoFlightAssistant.h"
     ${CORE_SOURCES}
     ${CORE_HEADERS}
     ${CONVERSATION_SOURCES}
@@ -338,25 +338,25 @@ add_executable(JesterVoiceControlSystem
 )
 
 # Conditionally add audio sources if enabled
-if(JESTER_BUILD_AUDIO AND MINIAUDIO_FOUND)
-    target_sources(JesterVoiceControlSystem PRIVATE
+if(DISCO_BUILD_AUDIO AND MINIAUDIO_FOUND)
+    target_sources(DiscoFlightAssistant PRIVATE
         ${AUDIO_SOURCES}
         ${AUDIO_HEADERS}
     )
-    target_compile_definitions(JesterVoiceControlSystem PRIVATE JESTER_HAS_AUDIO=1)
+    target_compile_definitions(DiscoFlightAssistant PRIVATE DISCO_HAS_AUDIO=1)
 
     # Add miniaudio include directory
-    target_include_directories(JesterVoiceControlSystem PRIVATE 
+    target_include_directories(DiscoFlightAssistant PRIVATE 
         ${CMAKE_SOURCE_DIR}/external/miniaudio)
 endif()
 
 # ONNX Runtime removed - will be provided by Lean JVE
 # JVE will handle model loading and inference
 
-target_include_directories(JesterVoiceControlSystem PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_include_directories(DiscoFlightAssistant PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 # Link core libraries
-target_link_libraries(JesterVoiceControlSystem PRIVATE 
+target_link_libraries(DiscoFlightAssistant PRIVATE 
     nlohmann_json::nlohmann_json
     lean_jve  # Lean JVE: TTS + ASR
 )
@@ -365,16 +365,16 @@ target_link_libraries(JesterVoiceControlSystem PRIVATE
 
 # Link Windows libraries for UI and Audio
 if(WIN32)
-    target_link_libraries(JesterVoiceControlSystem PRIVATE gdi32 user32 msimg32 ws2_32)
+    target_link_libraries(DiscoFlightAssistant PRIVATE gdi32 user32 msimg32 ws2_32)
     # Add Windows multimedia libraries for miniaudio
-    if(JESTER_BUILD_AUDIO AND MINIAUDIO_FOUND)
-        target_link_libraries(JesterVoiceControlSystem PRIVATE winmm ole32)
+    if(DISCO_BUILD_AUDIO AND MINIAUDIO_FOUND)
+        target_link_libraries(DiscoFlightAssistant PRIVATE winmm ole32)
     endif()
 endif()
 
 # Compiler warnings
 if(MSVC)
-    target_compile_options(JesterVoiceControlSystem PRIVATE 
+    target_compile_options(DiscoFlightAssistant PRIVATE 
         /W4
         /wd4996  # Disable 'unsafe' function warnings (localtime, vsprintf, fopen)
         /wd5054  # Disable enum bitwise operation warnings (nuklear)
@@ -386,11 +386,11 @@ if(MSVC)
         /wd4701  # Disable potentially uninitialized variable warnings (nuklear)
     )
 else()
-    target_compile_options(JesterVoiceControlSystem PRIVATE -Wall -Wextra -Wpedantic)
+    target_compile_options(DiscoFlightAssistant PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
 # Install
-install(TARGETS JesterVoiceControlSystem DESTINATION bin)
+install(TARGETS DiscoFlightAssistant DESTINATION bin)
 install(DIRECTORY data/ DESTINATION data)
 
 # Optional: Build conversation demo
@@ -502,7 +502,7 @@ if(BUILD_DEMOS)
     install(TARGETS ui_demo DESTINATION bin)
 
     # Audio demo
-    if(JESTER_BUILD_AUDIO AND MINIAUDIO_FOUND)
+    if(DISCO_BUILD_AUDIO AND MINIAUDIO_FOUND)
         add_executable(audio_demo
             tests/audio_demo.cpp
             ${AUDIO_SOURCES}
@@ -515,7 +515,7 @@ if(BUILD_DEMOS)
             ${CMAKE_CURRENT_SOURCE_DIR}/src
             ${CMAKE_SOURCE_DIR}/external/miniaudio)
         target_link_libraries(audio_demo PRIVATE nlohmann_json::nlohmann_json)
-        target_compile_definitions(audio_demo PRIVATE JESTER_HAS_AUDIO=1)
+        target_compile_definitions(audio_demo PRIVATE DISCO_HAS_AUDIO=1)
 
         if(MSVC)
             target_compile_options(audio_demo PRIVATE /W4)
@@ -538,7 +538,7 @@ if(BUILD_DEMOS)
             ${CMAKE_CURRENT_SOURCE_DIR}/src
             ${CMAKE_SOURCE_DIR}/external/miniaudio)
         target_link_libraries(test_miniaudio PRIVATE nlohmann_json::nlohmann_json)
-        target_compile_definitions(test_miniaudio PRIVATE JESTER_HAS_AUDIO=1)
+        target_compile_definitions(test_miniaudio PRIVATE DISCO_HAS_AUDIO=1)
 
         if(MSVC)
             target_compile_options(test_miniaudio PRIVATE /W4)
@@ -615,13 +615,13 @@ if(BUILD_DEMOS)
     target_include_directories(tts_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
     target_include_directories(tts_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external/miniaudio)
     target_link_libraries(tts_test PRIVATE nlohmann_json::nlohmann_json)
-    target_compile_definitions(tts_test PRIVATE JESTER_HAS_AUDIO=1)
+    target_compile_definitions(tts_test PRIVATE DISCO_HAS_AUDIO=1)
 
     # Optionally link ONNX Runtime for Piper TTS tests
-    if(JESTER_BUILD_TTS AND ONNXRUNTIME_FOUND)
+    if(DISCO_BUILD_TTS AND ONNXRUNTIME_FOUND)
         target_include_directories(tts_test PRIVATE ${ONNXRUNTIME_INCLUDE_DIR})
         target_link_libraries(tts_test PRIVATE ${ONNXRUNTIME_LIB})
-        target_compile_definitions(tts_test PRIVATE JESTER_HAS_ONNX=1)
+        target_compile_definitions(tts_test PRIVATE DISCO_HAS_ONNX=1)
 
         # Copy ONNX Runtime DLL to output directory on Windows
         if(WIN32 AND EXISTS "${ONNXRUNTIME_DLL}")
@@ -654,11 +654,11 @@ endif()
 # ========================================
 # Unit Tests (Google Test)
 # ========================================
-if(JESTER_BUILD_TESTS)
+if(DISCO_BUILD_TESTS)
     message(STATUS "")
     message(STATUS "Configuring unit tests...")
 
-    add_executable(jester_tests
+    add_executable(disco_tests
         tests/unit/test_pattern_matcher.cpp
         tests/unit/test_aircraft_module.cpp
         tests/unit/test_mode_system.cpp
@@ -674,37 +674,37 @@ if(JESTER_BUILD_TESTS)
         ${CORE_HEADERS}
     )
 
-    target_include_directories(jester_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_include_directories(disco_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
-    target_link_libraries(jester_tests PRIVATE
+    target_link_libraries(disco_tests PRIVATE
         gtest_main
         nlohmann_json::nlohmann_json
     )
 
     if(WIN32)
-        target_link_libraries(jester_tests PRIVATE ws2_32)
+        target_link_libraries(disco_tests PRIVATE ws2_32)
     endif()
 
     if(MSVC)
-        target_compile_options(jester_tests PRIVATE /W4
+        target_compile_options(disco_tests PRIVATE /W4
             /wd4100  # Unreferenced parameter (common in tests)
         )
     else()
-        target_compile_options(jester_tests PRIVATE -Wall -Wextra -Wpedantic)
+        target_compile_options(disco_tests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
 
     # Discover tests for CTest
-    gtest_discover_tests(jester_tests)
+    gtest_discover_tests(disco_tests)
 
     message(STATUS "  ✓ Unit tests configured")
-    message(STATUS "  ✓ Test executable: jester_tests")
-    message(STATUS "  ✓ Run with: ctest or ./build/bin/Release/jester_tests.exe")
+    message(STATUS "  ✓ Test executable: disco_tests")
+    message(STATUS "  ✓ Run with: ctest or ./build/bin/Release/disco_tests.exe")
 endif()
 
 # ========================================
 # Download AI Models
 # ========================================
-if(JESTER_DOWNLOAD_MODELS)
+if(DISCO_DOWNLOAD_MODELS)
     include(cmake/download_models.cmake)
 endif()
 
@@ -732,29 +732,29 @@ message(STATUS "  • Conversation: ✓ Enabled")
 message(STATUS "  • DCS-BIOS:     ✓ Enabled")
 message(STATUS "  • AI Monitor:   ✓ Enabled")
 
-if(JESTER_BUILD_AUDIO AND MINIAUDIO_FOUND)
+if(DISCO_BUILD_AUDIO AND MINIAUDIO_FOUND)
     message(STATUS "  • Audio:        ✓ Enabled (miniaudio)")
-elseif(JESTER_BUILD_AUDIO AND RTAUDIO_FOUND)
+elseif(DISCO_BUILD_AUDIO AND RTAUDIO_FOUND)
     message(STATUS "  • Audio:        ✓ Enabled (RtAudio)")
 else()
     message(STATUS "  • Audio:        ✗ Disabled")
 endif()
 
-if(JESTER_BUILD_ASR)
+if(DISCO_BUILD_ASR)
     message(STATUS "  • ASR:          ⊘ Planned (Whisper.cpp)")
 else()
     message(STATUS "  • ASR:          ✓ Enabled (Mock)")
 endif()
 
-if(JESTER_BUILD_TTS AND ONNXRUNTIME_FOUND)
+if(DISCO_BUILD_TTS AND ONNXRUNTIME_FOUND)
     message(STATUS "  • TTS:          ✓ Enabled (Piper/ONNX)")
-elseif(JESTER_BUILD_TTS)
+elseif(DISCO_BUILD_TTS)
     message(STATUS "  • TTS:          ⊘ ONNX Runtime not found")
 else()
     message(STATUS "  • TTS:          ✓ Enabled (Mock)")
 endif()
 
-if(JESTER_BUILD_TESTS)
+if(DISCO_BUILD_TESTS)
     message(STATUS "  • Tests:        ✓ Enabled")
 else()
     message(STATUS "  • Tests:        ✗ Disabled")

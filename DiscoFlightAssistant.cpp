@@ -1,4 +1,4 @@
-﻿// JesterVoiceControlSystem.cpp : Defines the entry point for the application.
+// DiscoVoiceControlSystem.cpp : Defines the entry point for the application.
 //
 
 #include "JesterVoiceControlSystem.h"

@@ -8,7 +8,7 @@
 #include <shared_mutex>
 #include <vector>
 
-namespace jester {
+namespace disco {
 
 class DCSState {
 public:
@@ -66,4 +66,4 @@ private:
     CallbackId next_callback_id_ = 1;
 };
 
-} // namespace jester
+} // namespace disco

@@ -6,7 +6,7 @@
 #include <vector>
 #include <cmath>
 
-using namespace jester;
+using namespace disco;
 
 // Generate a test tone (440 Hz sine wave)
 std::vector<float> GenerateTestTone(int sample_rate, float duration_seconds, float frequency = 440.0f) {

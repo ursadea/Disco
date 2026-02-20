@@ -65,7 +65,7 @@ int main() {
     UpdateWindow(hwnd);
     
     // Create UI manager
-    jester::UIManager ui_manager;
+    disco::UIManager ui_manager;
     
     if (!ui_manager.Initialize(hwnd, WINDOW_WIDTH, WINDOW_HEIGHT)) {
         std::cerr << "Failed to initialize UI manager\n";
@@ -83,7 +83,7 @@ int main() {
     std::mt19937 gen(rd());
     std::uniform_real_distribution<float> dis(0.0f, 1.0f);
     
-    jester::SystemStatus status;
+    disco::SystemStatus status;
     status.dcs_connected = true;
     status.asr_ready = true;
     status.tts_ready = true;

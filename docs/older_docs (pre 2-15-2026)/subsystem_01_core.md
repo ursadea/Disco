@@ -380,7 +380,7 @@ if (result.IsError()) {
 **CMakeLists.txt:**
 ```cmake
 cmake_minimum_required(VERSION 3.20)
-project(Jester VERSION 1.0.0 LANGUAGES CXX)
+project(Disco VERSION 1.0.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -389,7 +389,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(nlohmann_json REQUIRED)
 
 # Sources
-add_executable(jester
+add_executable(Disco
     src/main.cpp
     src/core/application.cpp
     src/core/config_manager.cpp
@@ -397,7 +397,7 @@ add_executable(jester
     src/core/event_bus.cpp
 )
 
-target_link_libraries(jester PRIVATE nlohmann_json::nlohmann_json)
+target_link_libraries(Disco PRIVATE nlohmann_json::nlohmann_json)
 
 # Install
 install(TARGETS jester DESTINATION bin)

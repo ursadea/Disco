@@ -366,7 +366,7 @@ std::string voice_name = config_.Get<std::string>("tts.voice", "en_US-joe-medium
 ```cpp
 // Use the loaded voice name
 std::string crew_voice = default_voice.empty() ? "en_US-joe-medium" : default_voice;
-crew_voices_["jester"] = crew_voice;
+crew_voices_["Disco"] = crew_voice;
 crew_voices_["pilot"] = crew_voice;
 crew_voices_["rio"] = crew_voice;
 crew_voices_["wso"] = crew_voice;
@@ -383,7 +383,7 @@ crew_voices_["wso"] = crew_voice;
 **DELETE** (around line 610-650):
 ```cmake
 # REMOVE this entire block:
-if(JESTER_BUILD_TTS AND ONNXRUNTIME_FOUND)
+if(Disco_BUILD_TTS AND ONNXRUNTIME_FOUND)
     add_executable(test_text_to_phonemes
         tests/test_text_to_phonemes.cpp
         ...
@@ -607,7 +607,7 @@ int main() {
 
 **Add to CMakeLists.txt**:
 ```cmake
-if(JESTER_BUILD_TTS AND ONNXRUNTIME_FOUND)
+if(Disco_BUILD_TTS AND ONNXRUNTIME_FOUND)
     add_executable(test_text_mode
         tests/test_text_mode.cpp
         ${TTS_SOURCES}

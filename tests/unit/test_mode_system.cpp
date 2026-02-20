@@ -5,7 +5,7 @@
 #include "dcs/dcs_manager.h"
 #include "core/config_manager.h"
 
-using namespace jester;
+using namespace disco;
 
 class ModeControllerTest : public ::testing::Test {
 protected:

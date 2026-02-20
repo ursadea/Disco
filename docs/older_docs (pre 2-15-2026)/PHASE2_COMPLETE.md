@@ -53,7 +53,7 @@ Test-Path external/miniaudio/miniaudio.h
 
 # Check CMakeLists.txt
 Select-String -Path CMakeLists.txt -Pattern "MINIAUDIO_FOUND"
-# Should find: if(JESTER_BUILD_AUDIO AND MINIAUDIO_FOUND)
+# Should find: if(Disco_BUILD_AUDIO AND MINIAUDIO_FOUND)
 
 # Check include directory
 Select-String -Path CMakeLists.txt -Pattern "external/miniaudio"

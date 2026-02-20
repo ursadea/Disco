@@ -7,7 +7,7 @@
 #include <cstdint>
 #include <nlohmann/json.hpp>
 
-namespace jester {
+namespace disco {
 
 struct ControlDefinition {
     std::string name;
@@ -63,4 +63,4 @@ private:
     std::string last_error_;
 };
 
-} // namespace jester
+} // namespace disco

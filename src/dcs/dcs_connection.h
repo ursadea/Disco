@@ -23,7 +23,7 @@
     #define closesocket close
 #endif
 
-namespace jester {
+namespace disco {
 
 // Forward declaration
 class DCSState;
@@ -77,4 +77,4 @@ private:
 #endif
 };
 
-} // namespace jester
+} // namespace disco

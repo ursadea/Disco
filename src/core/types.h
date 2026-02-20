@@ -3,7 +3,7 @@
 #include <chrono>
 #include <string>
 
-namespace jester {
+namespace disco {
 
 enum class ApplicationState {
     UNINITIALIZED,
@@ -101,4 +101,4 @@ inline const char* EventTypeToString(EventType type) {
     }
 }
 
-} // namespace jester
+} // namespace disco

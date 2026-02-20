@@ -7,7 +7,7 @@
 #include <iostream>
 #include <memory>
 
-using namespace jester;
+using namespace disco;
 
 int main() {
     std::cout << "==============================================\n";

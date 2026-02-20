@@ -5,7 +5,7 @@
 #include <string>
 #include <memory>
 
-namespace jester {
+namespace disco {
 
 // Forward declarations
 class DCSManager;
@@ -132,4 +132,4 @@ private:
     ModeHandler* currentHandler_;
 };
 
-} // namespace jester
+} // namespace disco

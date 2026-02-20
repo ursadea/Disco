@@ -3,7 +3,7 @@
 #include <thread>
 #include <chrono>
 
-namespace jester {
+namespace disco {
 
 MockASREngine::MockASREngine()
     : initialized_(false)
@@ -106,4 +106,4 @@ void MockASREngine::SetSimulatedLatency(int milliseconds) {
     std::cout << "[MockASR] Simulated latency set to " << milliseconds << "ms\n";
 }
 
-} // namespace jester
+} // namespace disco

@@ -123,12 +123,12 @@ Added test targets:
 **Changes Made**:
 ```cmake
 # Before
-if(JESTER_BUILD_AUDIO AND RTAUDIO_FOUND)
+if(Disco_BUILD_AUDIO AND RTAUDIO_FOUND)
     target_link_libraries(audio_demo PRIVATE rtaudio)
 endif()
 
 # After
-if(JESTER_BUILD_AUDIO AND MINIAUDIO_FOUND)
+if(Disco_BUILD_AUDIO AND MINIAUDIO_FOUND)
     target_include_directories(audio_demo PRIVATE 
         ${CMAKE_SOURCE_DIR}/external/miniaudio)
     target_compile_definitions(audio_demo PRIVATE JESTER_HAS_AUDIO=1)
@@ -284,7 +284,7 @@ Invoke-WebRequest -Uri "https://raw.githubusercontent.com/mackron/miniaudio/mast
 **Fix**: Add to CMakeLists.txt:
 ```cmake
 if(WIN32)
-    target_link_libraries(JesterVoiceControlSystem PRIVATE winmm ole32 uuid)
+    target_link_libraries(DiscoVoiceControlSystem PRIVATE winmm ole32 uuid)
 endif()
 ```
 

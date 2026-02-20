@@ -105,7 +105,7 @@ If you heard the tone, audio is working correctly.
 **Fix**: Add Windows libraries to CMakeLists.txt (Phase 5):
 ```cmake
 if(WIN32)
-    target_link_libraries(JesterVoiceControlSystem PRIVATE winmm ole32 uuid)
+    target_link_libraries(DiscoVoiceControlSystem PRIVATE winmm ole32 uuid)
 endif()
 ```
 

@@ -2,7 +2,7 @@
 #include <iostream>
 #include <iomanip>
 
-namespace jester {
+namespace disco {
 
 void DCSState::UpdateFromExport(uint16_t address, uint16_t value) {
     uint16_t old_value = 0;
@@ -124,4 +124,4 @@ void DCSState::DumpState() const {
     std::cout << "======================\n\n";
 }
 
-} // namespace jester
+} // namespace disco

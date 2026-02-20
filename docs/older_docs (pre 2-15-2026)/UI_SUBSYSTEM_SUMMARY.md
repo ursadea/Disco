@@ -100,7 +100,7 @@ Application → SystemStatus → UIManager → NuklearUI → GDI → Screen
 - [x] GDI backend initialization
 - [x] Frame begin/end cycle
 - [x] Input handling (Windows messages)
-- [x] Custom "Jester" theme
+- [x] Custom "Disco" theme
 - [x] Resource cleanup (RAII)
 
 ### ✅ Main Window
@@ -175,7 +175,7 @@ struct SystemStatus {
 
 ---
 
-## Custom Theme ("Jester")
+## Custom Theme ("Disco")
 
 Dark blue/gray theme optimized for readability:
 

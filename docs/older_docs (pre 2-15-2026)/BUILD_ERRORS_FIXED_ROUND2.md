@@ -46,14 +46,14 @@ error C1083: Cannot open include file: 'miniaudio.h': No such file or directory
 Updated CMakeLists.txt for tts_demo:
 ```cmake
 # Before
-if(JESTER_BUILD_AUDIO AND RTAUDIO_FOUND)
+if(Disco_BUILD_AUDIO AND RTAUDIO_FOUND)
     target_sources(tts_demo PRIVATE ${AUDIO_SOURCES} ${AUDIO_HEADERS})
     target_link_libraries(tts_demo PRIVATE rtaudio)
     target_compile_definitions(tts_demo PRIVATE JESTER_HAS_AUDIO=1)
 endif()
 
 # After
-if(JESTER_BUILD_AUDIO AND MINIAUDIO_FOUND)
+if(Disco_BUILD_AUDIO AND MINIAUDIO_FOUND)
     target_sources(tts_demo PRIVATE ${AUDIO_SOURCES} ${AUDIO_HEADERS})
     target_include_directories(tts_demo PRIVATE ${CMAKE_SOURCE_DIR}/external/miniaudio)
     target_compile_definitions(tts_demo PRIVATE JESTER_HAS_AUDIO=1)
@@ -120,7 +120,7 @@ Nuklear is a single-header IMGUI library that generates many warnings on modern 
 Added MSVC-specific warning suppressions:
 ```cmake
 if(MSVC)
-    target_compile_options(JesterVoiceControlSystem PRIVATE 
+    target_compile_options(DiscoVoiceControlSystem PRIVATE 
         /W4
         /wd4996  # Disable 'unsafe' function warnings
         /wd5054  # Disable enum bitwise operation warnings
@@ -145,7 +145,7 @@ endif()
 For miniaudio to work correctly on Windows, added required libraries:
 ```cmake
 if(WIN32)
-    target_link_libraries(JesterVoiceControlSystem PRIVATE 
+    target_link_libraries(DiscoVoiceControlSystem PRIVATE 
         gdi32 user32 msimg32 ws2_32  # UI and networking
         winmm ole32                   # Audio (miniaudio)
     )

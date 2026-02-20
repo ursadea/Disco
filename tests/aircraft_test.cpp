@@ -8,7 +8,7 @@
 #include <thread>
 #include <chrono>
 
-using namespace jester;
+using namespace disco;
 
 void PrintAircraftInfo(const AircraftModule& aircraft) {
     std::cout << "\n";

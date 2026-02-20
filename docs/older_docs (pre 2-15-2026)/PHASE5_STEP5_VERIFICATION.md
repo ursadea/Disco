@@ -19,13 +19,13 @@ find_package(onnxruntime REQUIRED)
 **Actual Implementation** (Better):
 ```cmake
 # Lines 87-116 in CMakeLists.txt
-if(JESTER_BUILD_TTS)
+if(Disco_BUILD_TTS)
     set(ONNXRUNTIME_ROOT "${CMAKE_SOURCE_DIR}/external/onnxruntime")
     
     if(EXISTS "${ONNXRUNTIME_ROOT}/include/onnxruntime_cxx_api.h")
         message(STATUS "ONNX Runtime found at: ${ONNXRUNTIME_ROOT}")
         set(ONNXRUNTIME_FOUND TRUE)
-        set(JESTER_HAS_ONNX TRUE)
+        set(Disco_HAS_ONNX TRUE)
         
         # Set include directory
         set(ONNXRUNTIME_INCLUDE_DIR "${ONNXRUNTIME_ROOT}/include")
@@ -39,13 +39,13 @@ if(JESTER_BUILD_TTS)
         endif()
         
         # Download voice models
-        if(JESTER_DOWNLOAD_MODELS)
+        if(Disco_DOWNLOAD_MODELS)
             include(cmake/download_piper_voices.cmake)
         endif()
     else()
         message(STATUS "  • ONNX Runtime: ✗ Not found")
         set(ONNXRUNTIME_FOUND FALSE)
-        set(JESTER_HAS_ONNX FALSE)
+        set(Disco_HAS_ONNX FALSE)
     endif()
 endif()
 ```
@@ -80,7 +80,7 @@ set(TTS_HEADERS
 )
 
 # Conditionally add Piper TTS engine if ONNX Runtime is available
-if(JESTER_BUILD_TTS)
+if(Disco_BUILD_TTS)
     list(APPEND TTS_SOURCES src/tts/piper_tts_engine.cpp)
     list(APPEND TTS_HEADERS src/tts/piper_tts_engine.h)
 endif()
@@ -93,17 +93,17 @@ endif()
 
 **Roadmap Expected**:
 ```cmake
-target_link_libraries(JesterVoiceControlSystem PRIVATE 
+target_link_libraries(DiscoVoiceControlSystem PRIVATE 
     onnxruntime::onnxruntime)
 ```
 
 **Actual Implementation**:
 ```cmake
 # Lines 282-297 in CMakeLists.txt
-if(JESTER_BUILD_TTS AND ONNXRUNTIME_FOUND)
-    target_include_directories(JesterVoiceControlSystem PRIVATE ${ONNXRUNTIME_INCLUDE_DIR})
-    target_link_libraries(JesterVoiceControlSystem PRIVATE ${ONNXRUNTIME_LIB})
-    target_compile_definitions(JesterVoiceControlSystem PRIVATE JESTER_HAS_ONNX=1)
+if(Disco_BUILD_TTS AND ONNXRUNTIME_FOUND)
+    target_include_directories(DiscoVoiceControlSystem PRIVATE ${ONNXRUNTIME_INCLUDE_DIR})
+    target_link_libraries(DiscoVoiceControlSystem PRIVATE ${ONNXRUNTIME_LIB})
+    target_compile_definitions(DiscoVoiceControlSystem PRIVATE JESTER_HAS_ONNX=1)
     
     # Copy ONNX Runtime DLL to output directory on Windows
     if(WIN32 AND EXISTS "${ONNXRUNTIME_DLL}")
@@ -158,7 +158,7 @@ endif()
 ### 3. Voice Model Download Integration ✅
 ```cmake
 # Lines 108-110 in CMakeLists.txt
-if(JESTER_DOWNLOAD_MODELS)
+if(Disco_DOWNLOAD_MODELS)
     include(cmake/download_piper_voices.cmake)
 endif()
 ```
@@ -168,7 +168,7 @@ endif()
 ### 4. tts_demo Integration ✅
 ```cmake
 # Lines 493-509 in CMakeLists.txt
-if(JESTER_BUILD_TTS AND ONNXRUNTIME_FOUND)
+if(Disco_BUILD_TTS AND ONNXRUNTIME_FOUND)
     target_include_directories(tts_demo PRIVATE ${ONNXRUNTIME_INCLUDE_DIR})
     target_link_libraries(tts_demo PRIVATE ${ONNXRUNTIME_LIB})
     target_compile_definitions(tts_demo PRIVATE JESTER_HAS_ONNX=1)
@@ -190,9 +190,9 @@ endif()
 ### 5. Build Summary Display ✅
 ```cmake
 # Lines 575-582 in CMakeLists.txt
-if(JESTER_BUILD_TTS AND ONNXRUNTIME_FOUND)
+if(Disco_BUILD_TTS AND ONNXRUNTIME_FOUND)
     message(STATUS "  • TTS:          ✓ Enabled (Piper/ONNX)")
-elseif(JESTER_BUILD_TTS)
+elseif(Disco_BUILD_TTS)
     message(STATUS "  • TTS:          ⊘ ONNX Runtime not found")
 else()
     message(STATUS "  • TTS:          ✓ Enabled (Mock)")
@@ -211,7 +211,7 @@ endif()
 - [x] ONNX Runtime linking configured
 - [x] Piper sources added conditionally
 - [x] Piper headers added conditionally
-- [x] Compile definitions set (JESTER_HAS_ONNX)
+- [x] Compile definitions set (Disco_HAS_ONNX)
 
 ### Additional Features ✅
 - [x] x64 platform verification
@@ -326,7 +326,7 @@ grep -r "JESTER_HAS_ONNX" src/tts/piper_tts_engine.cpp
 | Include Paths | ✅ Complete | `target_include_directories()` |
 | Linking | ✅ Complete | `target_link_libraries()` |
 | Compile Defs | ✅ Complete | `JESTER_HAS_ONNX=1` |
-| Piper Sources | ✅ Complete | Conditional with `if(JESTER_BUILD_TTS)` |
+| Piper Sources | ✅ Complete | Conditional with `if(Disco_BUILD_TTS)` |
 | DLL Deployment | ✅ Complete | Auto-copy with `add_custom_command()` |
 | Platform Check | ✅ Complete | x64 verification |
 | Build Summary | ✅ Complete | Status messages |

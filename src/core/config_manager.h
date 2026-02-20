@@ -4,7 +4,7 @@
 #include <shared_mutex>
 #include <nlohmann/json.hpp>
 
-namespace jester {
+namespace disco {
 
 class ConfigManager {
 public:
@@ -71,4 +71,4 @@ bool ConfigManager::Set(const std::string& key, const T& value) {
     }
 }
 
-} // namespace jester
+} // namespace disco

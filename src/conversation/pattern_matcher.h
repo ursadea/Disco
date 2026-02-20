@@ -6,7 +6,7 @@
 #include <functional>
 #include <memory>
 
-namespace jester {
+namespace disco {
 
 class PatternMatcher {
 public:
@@ -82,4 +82,4 @@ namespace patterns {
     
 } // namespace patterns
 
-} // namespace jester
+} // namespace disco

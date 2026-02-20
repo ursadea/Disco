@@ -4,7 +4,7 @@
 #include <string>
 #include <nlohmann/json.hpp>
 
-namespace jester {
+namespace disco {
 
 class PatternLoader {
 public:
@@ -33,4 +33,4 @@ private:
     std::map<std::string, std::string> ParseParamTransform(const nlohmann::json& json);
 };
 
-} // namespace jester
+} // namespace disco

@@ -1,6 +1,6 @@
 #include "conversation/intent.h"
 
-namespace jester {
+namespace disco {
 
 std::unique_ptr<Intent> Intent::Create(Type type) {
     switch (type) {
@@ -44,4 +44,4 @@ const char* QueryTypeToString(QueryIntent::QueryType type) {
     }
 }
 
-} // namespace jester
+} // namespace disco

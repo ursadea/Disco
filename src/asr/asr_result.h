@@ -4,7 +4,7 @@
 #include <chrono>
 #include <vector>
 
-namespace jester {
+namespace disco {
 
 // ASR recognition result
 struct ASRResult {
@@ -27,4 +27,4 @@ struct ASRResult {
     }
 };
 
-} // namespace jester
+} // namespace disco

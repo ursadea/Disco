@@ -522,7 +522,7 @@ private:
 ### CMake Integration
 
 ```cmake
-if(JESTER_BUILD_ASR)
+if(Disco_BUILD_ASR)
     FetchContent_Declare(
         whisper
         GIT_REPOSITORY https://github.com/ggerganov/whisper.cpp.git
@@ -530,7 +530,7 @@ if(JESTER_BUILD_ASR)
     )
     FetchContent_MakeAvailable(whisper)
     
-    target_link_libraries(JesterVoiceControlSystem PRIVATE whisper)
+    target_link_libraries(DiscoVoiceControlSystem PRIVATE whisper)
 endif()
 ```
 
