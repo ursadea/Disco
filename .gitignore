@@ -4,7 +4,7 @@
 ## Get latest from https://github.com/github/gitignore/blob/master/VisualStudio.gitignore
 
 # ========================================
-# Jester-Specific Ignores
+# Disco-Specific Ignores
 # ========================================
 
 # Build directories
@@ -21,7 +21,7 @@ out/
 *.onnx.json
 
 # Model directories (everything in them)
-lean_jve/models/
+voice_engine/models/
 models/asr/
 models/tts/
 data/voices/*.onnx
