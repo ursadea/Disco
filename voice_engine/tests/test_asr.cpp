@@ -1,4 +1,4 @@
-#include "lean_jve/jester_asr.h"
+#include "voice_engine/disco_asr.h"
 #include <iostream>
 #include <fstream>
 #include <vector>
@@ -12,7 +12,7 @@
 #include "miniaudio.h"
 
 // ─── Forward declarations ────────────────────────────────────────────────
-static LeanJVE::JesterASR* g_asr = nullptr;
+static disco::DiscoASR* g_asr = nullptr;
 
 // ─── miniaudio callback ──────────────────────────────────────────────────
 void AudioCallback(ma_device* pDevice, void* pOutput, const void* pInput,
@@ -74,9 +74,9 @@ bool LoadWAV(const std::string& path, std::vector<float>& samples, int& sr)
 }
 
 // ─── Build config from relative paths ────────────────────────────────────
-LeanJVE::JesterAsrConfig MakeConfig()
+disco::DiscoAsrConfig MakeConfig()
 {
-    LeanJVE::JesterAsrConfig cfg;
+    disco::DiscoAsrConfig cfg;
 
     // When run from build/Release/, the CMake copy commands put models here
     cfg.vadModelPath = "silero_vad.onnx";
@@ -111,7 +111,7 @@ int TestFile(const std::string& wavPath)
     std::atomic<bool> gotResult{false};
     std::string       resultText;
 
-    LeanJVE::JesterASR asr;
+    disco::DiscoASR asr;
     auto cfg = MakeConfig();
 
     bool ok = asr.Initialize(cfg, [&](const std::string& text) {
@@ -150,7 +150,7 @@ int TestMic()
     std::cout << "=== Live Microphone Mode ===\n";
     std::cout << "Speak aviation commands. Press ENTER to quit.\n\n";
 
-    LeanJVE::JesterASR asr;
+    disco::DiscoASR asr;
     g_asr = &asr;
 
     auto cfg = MakeConfig();
@@ -193,7 +193,7 @@ int TestMic()
 int main(int argc, char* argv[])
 {
     std::cout << "============================================================\n";
-    std::cout << "  JesterASR — Silero VAD + Zipformer Offline Test\n";
+    std::cout << "  DiscoASR — Silero VAD + Zipformer Offline Test\n";
     std::cout << "============================================================\n\n";
 
     if (argc == 2) {

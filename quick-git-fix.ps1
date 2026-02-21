@@ -13,7 +13,7 @@ Write-Host ""
 # Remove .onnx files from index if still there
 Write-Host "Step 1: Removing .onnx files from current index..." -ForegroundColor Cyan
 git rm -rf --cached --ignore-unmatch *.onnx
-git rm -rf --cached --ignore-unmatch lean_jve/models/
+git rm -rf --cached --ignore-unmatch voice_engine/models/
 git rm -rf --cached --ignore-unmatch models/
 
 # Commit the removal
@@ -22,9 +22,9 @@ Write-Host "Step 2: Committing .gitignore changes..." -ForegroundColor Cyan
 git add .gitignore
 git commit -m "fix: Remove .onnx model files and update .gitignore
 
-- Add explicit ignores for lean_jve/models/ and models/ directories
+- Add explicit ignores for voice_engine/models/ and models/ directories
 - Remove all .onnx files from tracking
-- Models should be downloaded via lean_jve scripts, not committed
+- Models should be downloaded via voice_engine scripts, not committed
 - Fixes GitHub push rejection for files > 100MB"
 
 Write-Host ""
@@ -34,7 +34,7 @@ Write-Host ""
 
 # Remove from entire history
 git filter-branch -f --index-filter `
-    'git rm -rf --cached --ignore-unmatch "*.onnx" "lean_jve/models/" "models/"' `
+    'git rm -rf --cached --ignore-unmatch "*.onnx" "voice_engine/models/" "models/"' `
     --prune-empty --tag-name-filter cat -- --all
 
 Write-Host ""

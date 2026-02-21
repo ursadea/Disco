@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(LeanJVE VERSION 3.0.0 LANGUAGES CXX)
+project(DiscoVoiceEngine VERSION 3.0.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -21,7 +21,7 @@ set(SHERPA_INCLUDE "${SHERPA_ROOT}/include")
 if(NOT EXISTS "${SHERPA_DLL}")
     message(FATAL_ERROR
         "Sherpa-ONNX not found at ${SHERPA_ROOT}\n"
-        "Run: lean_jve/scripts/00_download_sherpa.ps1")
+        "Run: voice_engine/scripts/00_download_sherpa.ps1")
 endif()
 
 message(STATUS "Sherpa-ONNX: ${SHERPA_ROOT}")
@@ -42,11 +42,11 @@ set(JVE_MODEL_DIR
 set(MINIAUDIO_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/external/miniaudio")
 
 # ============================================================================
-# LeanJVE library
+# DiscoVoiceEngine library
 # ============================================================================
-add_library(lean_jve STATIC
-    src/jester_tts.cpp
-    src/jester_asr.cpp
+add_library(disco_voice_engine STATIC
+    src/disco_tts.cpp
+    src/disco_asr.cpp
     # Note: Commented out old implementations to avoid conflicts
     # src/espeak_phonemizer.cpp
     # src/pure_onnx_tts.cpp
@@ -54,19 +54,19 @@ add_library(lean_jve STATIC
     # src/utf8_utils.cpp
 )
 
-target_include_directories(lean_jve PUBLIC
+target_include_directories(disco_voice_engine PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/include"
     "${SHERPA_INCLUDE}"
     "${MINIAUDIO_INCLUDE_DIR}"
 )
 
-target_link_libraries(lean_jve PUBLIC "${SHERPA_LIB}")
+target_link_libraries(disco_voice_engine PUBLIC "${SHERPA_LIB}")
 
 # Copy ALL Sherpa DLLs next to the library output
 foreach(dll IN LISTS SHERPA_ALL_DLLS)
-    add_custom_command(TARGET lean_jve POST_BUILD
+    add_custom_command(TARGET disco_voice_engine POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "${dll}" "$<TARGET_FILE_DIR:lean_jve>"
+            "${dll}" "$<TARGET_FILE_DIR:disco_voice_engine>"
         COMMENT "Copying ${dll}"
     )
 endforeach()
@@ -75,7 +75,7 @@ endforeach()
 # Test executable
 # ============================================================================
 add_executable(test_tts tests/test_tts.cpp)
-target_link_libraries(test_tts PRIVATE lean_jve)
+target_link_libraries(test_tts PRIVATE disco_voice_engine)
 
 foreach(dll IN LISTS SHERPA_ALL_DLLS)
     add_custom_command(TARGET test_tts POST_BUILD
@@ -99,7 +99,7 @@ set(ASR_MODEL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/models/asr")
 set(ZIPFORMER_DIR "${ASR_MODEL_DIR}/sherpa-onnx-zipformer-en-2023-04-01")
 
 add_executable(test_asr tests/test_asr.cpp)
-target_link_libraries(test_asr PRIVATE lean_jve)
+target_link_libraries(test_asr PRIVATE disco_voice_engine)
 
 # Copy all Sherpa DLLs
 foreach(dll IN LISTS SHERPA_ALL_DLLS)

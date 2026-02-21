@@ -1,0 +1,31 @@
+{
+  "id": "landing_checklist_f4e",
+  "display_name": "F-4E Landing Checklist",
+  "trigger_phrase": "landing checklist",
+  "items": [
+    {
+      "challenge": "Gear?",
+      "valid_responses": ["Down", "Check", "Three green", "Gear down"],
+      "confirmation": "Gear, down.",
+      "timeout_sec": 10
+    },
+    {
+      "challenge": "Flaps?",
+      "valid_responses": ["Full", "Down", "Check", "Flaps full"],
+      "confirmation": "Flaps, full.",
+      "timeout_sec": 10
+    },
+    {
+      "challenge": "Speed brakes?",
+      "valid_responses": ["In", "Check", "Closed"],
+      "confirmation": "Speed brakes, in.",
+      "timeout_sec": 10
+    },
+    {
+      "challenge": "Harness?",
+      "valid_responses": ["Locked", "Check"],
+      "confirmation": "Harness, locked.",
+      "timeout_sec": 10
+    }
+  ]
+}

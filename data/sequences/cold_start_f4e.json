@@ -1,0 +1,85 @@
+{
+  "id": "cold_start_f4e",
+  "display_name": "F-4E Cold Start",
+  "trigger_phrase": "cold start",
+  "steps": [
+    {
+      "type": "tts",
+      "text": "Starting cold start sequence. Stand by.",
+      "delay_after_ms": 500
+    },
+    {
+      "type": "bios",
+      "id": "BATTERY_PWR",
+      "value": 1,
+      "delay_after_ms": 800
+    },
+    {
+      "type": "bios",
+      "id": "INVERTER_SWITCH",
+      "value": 1,
+      "delay_after_ms": 500
+    },
+    {
+      "type": "tts",
+      "text": "Battery and inverter online.",
+      "delay_after_ms": 1500
+    },
+    {
+      "type": "bios",
+      "id": "FUEL_BOOST_PUMP_FWD",
+      "value": 1,
+      "delay_after_ms": 400
+    },
+    {
+      "type": "bios",
+      "id": "FUEL_BOOST_PUMP_AFT",
+      "value": 1,
+      "delay_after_ms": 400
+    },
+    {
+      "type": "tts",
+      "text": "Fuel pumps on. Starting right engine.",
+      "delay_after_ms": 2000
+    },
+    {
+      "type": "bios",
+      "id": "ENG_START_RIGHT",
+      "value": 1,
+      "delay_after_ms": 8000
+    },
+    {
+      "type": "tts",
+      "text": "Right engine stabilizing.",
+      "delay_after_ms": 5000
+    },
+    {
+      "type": "bios",
+      "id": "GENERATOR_R",
+      "value": 1,
+      "delay_after_ms": 500
+    },
+    {
+      "type": "tts",
+      "text": "Right generator online. Left engine start.",
+      "delay_after_ms": 2000
+    },
+    {
+      "type": "bios",
+      "id": "ENG_START_LEFT",
+      "value": 1,
+      "delay_after_ms": 8000
+    },
+    {
+      "type": "bios",
+      "id": "GENERATOR_L",
+      "value": 1,
+      "delay_after_ms": 500
+    },
+    {
+      "type": "tts",
+      "text": "Both engines running. Cold start complete.",
+      "delay_after_ms": 0
+    }
+  ]
+}

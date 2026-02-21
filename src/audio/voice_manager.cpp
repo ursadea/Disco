@@ -1,0 +1,352 @@
+#include "audio/voice_manager.h"
+#include "conversation/conversation_manager.h"
+#include "audio/audio_output.h"
+#include "core/log_manager.h"
+
+// Voice engine
+#include "voice_engine/disco_tts.h"
+#include "voice_engine/disco_asr.h"
+
+// miniaudio for audio capture (implementation in miniaudio_impl.cpp)
+#include "miniaudio.h"
+
+#include <iostream>
+#include <chrono>
+#include <thread>
+#include <filesystem>
+
+namespace fs = std::filesystem;
+using namespace std::chrono_literals;
+
+namespace disco {
+
+// ============================================================================
+// Constructor / Destructor
+// ============================================================================
+
+VoiceManager::VoiceManager(ConversationManager& conversation_manager)
+    : conversation_manager_(conversation_manager)
+    , tts_(std::make_unique<DiscoTTS>())
+    , asr_(std::make_unique<DiscoASR>())
+{
+}
+
+VoiceManager::~VoiceManager() {
+    Shutdown();
+}
+
+// ============================================================================
+// Initialization
+// ============================================================================
+
+bool VoiceManager::Initialize(const std::string& asr_model_dir,
+                               const std::string& tts_model_dir,
+                               int mic_device_index)
+{
+    if (running_.load()) {
+        std::cerr << "[VoiceManager] Already initialized\n";
+        return false;
+    }
+
+    mic_device_index_ = mic_device_index;
+
+    // ── Initialize TTS ───────────────────────────────────────────────────
+    std::cout << "[VoiceManager] Initializing TTS...\n";
+    if (!tts_->Initialize(tts_model_dir, 0, 1.0f)) {
+        std::cerr << "[VoiceManager] TTS initialization failed\n";
+        return false;
+    }
+
+    // ── Initialize ASR ───────────────────────────────────────────────────
+    std::cout << "[VoiceManager] Initializing ASR...\n";
+    
+    DiscoAsrConfig asr_config;
+    
+    // Build paths to model files
+    asr_config.vadModelPath = (fs::path(asr_model_dir) / "silero_vad.onnx").string();
+    
+    fs::path zipformer_dir = fs::path(asr_model_dir) / "sherpa-onnx-zipformer-en-2023-04-01";
+    asr_config.encoderPath = (zipformer_dir / "encoder-epoch-99-avg-1.int8.onnx").string();
+    asr_config.decoderPath = (zipformer_dir / "decoder-epoch-99-avg-1.int8.onnx").string();
+    asr_config.joinerPath  = (zipformer_dir / "joiner-epoch-99-avg-1.int8.onnx").string();
+    asr_config.tokensPath  = (zipformer_dir / "tokens.txt").string();
+    
+    // VAD tuning for aviation comms (short, crisp commands)
+    asr_config.vadThreshold = 0.5f;
+    asr_config.vadMinSilenceDuration = 0.15f;  // 150ms silence to commit
+    asr_config.vadMinSpeechDuration  = 0.10f;  // 100ms minimum speech
+    asr_config.vadMaxSpeechDuration  = 5.0f;   // 5 sec max (commands are short)
+    
+    // ASR callback: when speech is recognized, send to ConversationManager
+    auto asr_callback = [this](const std::string& text) {
+        std::cout << "[VoiceManager] ASR: \"" << text << "\"\n";
+        
+        // Notify transcript callback if registered (for UI)
+        {
+            std::lock_guard<std::mutex> lock(callback_mutex_);
+            if (transcript_callback_) {
+                transcript_callback_(text);
+            }
+        }
+        
+        // Send to conversation manager on a separate thread to avoid blocking ASR
+        std::thread([this, text]() {
+            conversation_manager_.ProcessSpeech(text);
+        }).detach();
+    };
+    
+    if (!asr_->Initialize(asr_config, asr_callback)) {
+        std::cerr << "[VoiceManager] ASR initialization failed\n";
+        return false;
+    }
+
+    // ── Register TTS callback with ConversationManager ──────────────────
+    conversation_manager_.RegisterResponseCallback(
+        [this](const std::string& response) {
+            Speak(response);
+        }
+    );
+
+    // ── Start audio threads ──────────────────────────────────────────────
+    running_.store(true);
+    
+    input_thread_ = std::thread(&VoiceManager::InputThread, this);
+    processing_thread_ = std::thread(&VoiceManager::ProcessingThread, this);
+
+    std::cout << "[VoiceManager] Initialized successfully\n";
+    return true;
+}
+
+// ============================================================================
+// Shutdown
+// ============================================================================
+
+void VoiceManager::Shutdown() {
+    if (!running_.load()) {
+        return;
+    }
+
+    std::cout << "[VoiceManager] Shutting down...\n";
+    
+    running_.store(false);
+    
+    // Wait for threads to complete
+    if (input_thread_.joinable()) {
+        input_thread_.join();
+    }
+    if (processing_thread_.joinable()) {
+        processing_thread_.join();
+    }
+    
+    // Shutdown ASR/TTS
+    if (asr_) {
+        asr_->Shutdown();
+    }
+    
+    std::cout << "[VoiceManager] Shutdown complete\n";
+}
+
+// ============================================================================
+// Input Thread (Microphone Capture)
+// ============================================================================
+
+void VoiceManager::InputThread() {
+    std::cout << "[VoiceManager] Input thread started\n";
+
+    ma_device device;
+    ma_device_config config = ma_device_config_init(ma_device_type_capture);
+    
+    config.capture.format   = ma_format_f32;
+    config.capture.channels = 1;
+    config.sampleRate       = 16000;  // Sherpa ASR requires 16kHz
+    
+    // Data callback: invoked by miniaudio when audio samples are available
+    config.dataCallback = [](ma_device* pDevice, void* pOutput, const void* pInput, ma_uint32 frameCount) {
+        (void)pOutput;  // unused for capture
+        
+        auto* self = static_cast<VoiceManager*>(pDevice->pUserData);
+        
+        // CRITICAL: Do NOT push audio while TTS is speaking
+        // This prevents the system from hearing its own voice and creating a feedback loop
+        if (self->is_speaking_.load()) {
+            return;
+        }
+        
+        const float* samples = static_cast<const float*>(pInput);
+        for (ma_uint32 i = 0; i < frameCount; ++i) {
+            self->audio_queue_.Push(samples[i]);
+        }
+    };
+    
+    config.pUserData = this;
+
+    // Initialize and start the audio device
+    if (ma_device_init(nullptr, &config, &device) != MA_SUCCESS) {
+        std::cerr << "[VoiceManager] Failed to initialize audio capture device\n";
+        return;
+    }
+
+    if (ma_device_start(&device) != MA_SUCCESS) {
+        std::cerr << "[VoiceManager] Failed to start audio capture device\n";
+        ma_device_uninit(&device);
+        return;
+    }
+
+    std::cout << "[VoiceManager] Audio capture started (16kHz mono)\n";
+
+    // Keep thread alive while running
+    while (running_.load()) {
+        std::this_thread::sleep_for(100ms);
+    }
+
+    // Clean up
+    ma_device_uninit(&device);
+    std::cout << "[VoiceManager] Input thread stopped\n";
+}
+
+// ============================================================================
+// Processing Thread (ASR)
+// ============================================================================
+
+void VoiceManager::ProcessingThread() {
+    std::cout << "[VoiceManager] Processing thread started\n";
+
+    constexpr int CHUNK_SIZE = 1600;  // 100ms at 16kHz
+    std::vector<float> chunk;
+    chunk.reserve(CHUNK_SIZE);
+
+    while (running_.load()) {
+        chunk.clear();
+
+        // Drain audio queue in chunks
+        for (int i = 0; i < CHUNK_SIZE; ++i) {
+            float sample = 0.0f;
+            if (audio_queue_.TryPop(sample)) {
+                chunk.push_back(sample);
+            }
+        }
+
+        if (chunk.empty()) {
+            std::this_thread::sleep_for(10ms);
+            continue;
+        }
+
+        // Feed audio to ASR engine
+        // The ASR callback will be invoked asynchronously when an utterance is complete
+        asr_->FeedAudio(chunk.data(), static_cast<int>(chunk.size()));
+    }
+
+    std::cout << "[VoiceManager] Processing thread stopped\n";
+}
+
+// ============================================================================
+// TTS Playback
+// ============================================================================
+
+void VoiceManager::Speak(const std::string& text) {
+    if (text.empty()) {
+        return;
+    }
+
+    std::cout << "[VoiceManager] Speaking: \"" << text << "\"\n";
+    
+    // Set speaking flag to mute microphone input
+    is_speaking_.store(true);
+
+    // Generate audio
+    auto audio_result = tts_->Synthesize(text);
+    
+    if (!audio_result.ok || audio_result.samples.empty()) {
+        std::cerr << "[VoiceManager] TTS synthesis failed\n";
+        is_speaking_.store(false);
+        return;
+    }
+
+    // Play audio (blocking)
+    PlayAudioBlocking(audio_result.samples, audio_result.sampleRate);
+
+    // Clear speaking flag to re-enable microphone
+    is_speaking_.store(false);
+}
+
+// ============================================================================
+// Audio Playback Helper
+// ============================================================================
+
+void VoiceManager::PlayAudioBlocking(const std::vector<float>& samples, int sample_rate) {
+    if (samples.empty()) {
+        return;
+    }
+
+    ma_device playback_device;
+    ma_device_config config = ma_device_config_init(ma_device_type_playback);
+    
+    config.playback.format   = ma_format_f32;
+    config.playback.channels = 1;
+    config.sampleRate        = sample_rate;
+
+    // Shared data for callback
+    struct PlaybackData {
+        const float* samples;
+        size_t total_frames;
+        std::atomic<size_t> current_frame{0};
+    };
+
+    PlaybackData data;
+    data.samples = samples.data();
+    data.total_frames = samples.size();
+
+    config.dataCallback = [](ma_device* pDevice, void* pOutput, const void* pInput, ma_uint32 frameCount) {
+        (void)pInput;  // unused for playback
+        
+        auto* data = static_cast<PlaybackData*>(pDevice->pUserData);
+        float* output = static_cast<float*>(pOutput);
+        
+        size_t start_frame = data->current_frame.load();
+        size_t frames_to_copy = std::min<size_t>(frameCount, data->total_frames - start_frame);
+        
+        if (frames_to_copy > 0) {
+            std::memcpy(output, data->samples + start_frame, frames_to_copy * sizeof(float));
+            data->current_frame.fetch_add(frames_to_copy);
+        }
+        
+        // Fill remaining with silence
+        if (frames_to_copy < frameCount) {
+            std::memset(output + frames_to_copy, 0, (frameCount - frames_to_copy) * sizeof(float));
+        }
+    };
+
+    config.pUserData = &data;
+
+    if (ma_device_init(nullptr, &config, &playback_device) != MA_SUCCESS) {
+        std::cerr << "[VoiceManager] Failed to initialize playback device\n";
+        return;
+    }
+
+    if (ma_device_start(&playback_device) != MA_SUCCESS) {
+        std::cerr << "[VoiceManager] Failed to start playback device\n";
+        ma_device_uninit(&playback_device);
+        return;
+    }
+
+    // Wait for playback to complete
+    while (data.current_frame.load() < data.total_frames) {
+        std::this_thread::sleep_for(10ms);
+    }
+
+    // Give a small buffer to ensure all audio is played
+    std::this_thread::sleep_for(50ms);
+
+    ma_device_uninit(&playback_device);
+}
+
+// ============================================================================
+// Transcript Callback Registration
+// ============================================================================
+
+void VoiceManager::RegisterTranscriptCallback(TranscriptCallback callback) {
+    std::lock_guard<std::mutex> lock(callback_mutex_);
+    transcript_callback_ = std::move(callback);
+}
+
+} // namespace disco

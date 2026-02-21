@@ -1,4 +1,4 @@
-#include "lean_jve/jester_tts.h"
+#include "voice_engine/disco_tts.h"
 #include <iostream>
 #include <vector>
 #include <string>
@@ -6,14 +6,14 @@
 
 int main() {
     std::cout << "============================================================\n";
-    std::cout << "  JesterTTS / Sherpa-ONNX Piper Test\n";
+    std::cout << "  DiscoTTS / Sherpa-ONNX Piper Test\n";
     std::cout << "============================================================\n\n";
 
-    LeanJVE::JesterTTS tts;
+    disco::DiscoTTS tts;
 
     // Path relative to working directory (build/bin/Release when run from there)
-    // Points to lean_jve/models/tts/vits-piper-en_US-joe-medium
-    const std::string modelDir = "../../../lean_jve/models/tts/vits-piper-en_US-joe-medium";
+    // Points to voice_engine/models/tts/vits-piper-en_US-joe-medium
+    const std::string modelDir = "../../../voice_engine/models/tts/vits-piper-en_US-joe-medium";
 
     if (!tts.Initialize(modelDir, /*speakerId=*/0, /*speed=*/1.0f)) {
         std::cerr << "\nFailed to initialize TTS. Check paths above.\n";

@@ -1,4 +1,4 @@
-#include "lean_jve/jester_asr.h"
+#include "voice_engine/disco_asr.h"
 #include "sherpa-onnx/c-api/c-api.h"
 
 #include <algorithm>
@@ -7,18 +7,18 @@
 #include <cstring>
 #include <chrono>
 
-namespace LeanJVE {
+namespace disco {
 
 // ============================================================================
-JesterASR::JesterASR()  = default;
-JesterASR::~JesterASR() { Shutdown(); }
+DiscoASR::DiscoASR()  = default;
+DiscoASR::~DiscoASR() { Shutdown(); }
 
 // ============================================================================
-bool JesterASR::Initialize(const JesterAsrConfig& cfg,
+bool DiscoASR::Initialize(const DiscoAsrConfig& cfg,
                            AsrResultCallback       callback)
 {
     if (initialized_) {
-        std::cerr << "[JesterASR] Already initialized.\n";
+        std::cerr << "[DiscoASR] Already initialized.\n";
         return false;
     }
 
@@ -27,7 +27,7 @@ bool JesterASR::Initialize(const JesterAsrConfig& cfg,
     windowSize_ = cfg.vadWindowSize;
 
     // ── 1. Silero VAD ────────────────────────────────────────────────────
-    std::cout << "[JesterASR] Loading Silero VAD: " << cfg.vadModelPath << "\n";
+    std::cout << "[DiscoASR] Loading Silero VAD: " << cfg.vadModelPath << "\n";
 
     SherpaOnnxSileroVadModelConfig sileroConfig{};
     sileroConfig.model               = cfg.vadModelPath.c_str();
@@ -49,14 +49,14 @@ bool JesterASR::Initialize(const JesterAsrConfig& cfg,
     vad_ = const_cast<SherpaOnnxVoiceActivityDetector*>(
         SherpaOnnxCreateVoiceActivityDetector(&vadModelConfig, bufferSeconds));
     if (!vad_) {
-        std::cerr << "[JesterASR] Failed to create VAD.\n";
+        std::cerr << "[DiscoASR] Failed to create VAD.\n";
         std::cerr << "  Check: " << cfg.vadModelPath << " exists.\n";
         return false;
     }
-    std::cout << "[JesterASR] VAD ready.\n";
+    std::cout << "[DiscoASR] VAD ready.\n";
 
     // ── 2. Zipformer Offline Recogniser ──────────────────────────────────
-    std::cout << "[JesterASR] Loading Zipformer:\n";
+    std::cout << "[DiscoASR] Loading Zipformer:\n";
     std::cout << "  encoder: " << cfg.encoderPath << "\n";
     std::cout << "  decoder: " << cfg.decoderPath << "\n";
     std::cout << "  joiner:  " << cfg.joinerPath  << "\n";
@@ -86,24 +86,24 @@ bool JesterASR::Initialize(const JesterAsrConfig& cfg,
     recognizer_ = const_cast<SherpaOnnxOfflineRecognizer*>(
         SherpaOnnxCreateOfflineRecognizer(&recConfig));
     if (!recognizer_) {
-        std::cerr << "[JesterASR] Failed to create recognizer.\n";
+        std::cerr << "[DiscoASR] Failed to create recognizer.\n";
         SherpaOnnxDestroyVoiceActivityDetector(vad_);
         vad_ = nullptr;
         return false;
     }
-    std::cout << "[JesterASR] Zipformer ready.\n";
+    std::cout << "[DiscoASR] Zipformer ready.\n";
 
     // ── 3. Start decode worker thread ────────────────────────────────────
     workerRunning_ = true;
-    workerThread_  = std::thread(&JesterASR::WorkerLoop, this);
+    workerThread_  = std::thread(&DiscoASR::WorkerLoop, this);
 
     initialized_ = true;
-    std::cout << "[JesterASR] Listening. Speak a command.\n";
+    std::cout << "[DiscoASR] Listening. Speak a command.\n";
     return true;
 }
 
 // ============================================================================
-void JesterASR::FeedAudio(const float* samples, int n)
+void DiscoASR::FeedAudio(const float* samples, int n)
 {
     if (!initialized_) return;
 
@@ -144,7 +144,7 @@ void JesterASR::FeedAudio(const float* samples, int n)
 }
 
 // ============================================================================
-void JesterASR::FlushUtterance()
+void DiscoASR::FlushUtterance()
 {
     if (!initialized_) return;
     SherpaOnnxVoiceActivityDetectorFlush(vad_);
@@ -169,7 +169,7 @@ void JesterASR::FlushUtterance()
 }
 
 // ============================================================================
-void JesterASR::Shutdown()
+void DiscoASR::Shutdown()
 {
     if (!initialized_) return;
 
@@ -191,13 +191,13 @@ void JesterASR::Shutdown()
     }
 
     initialized_ = false;
-    std::cout << "[JesterASR] Shutdown complete.\n";
+    std::cout << "[DiscoASR] Shutdown complete.\n";
 }
 
 // ============================================================================
-void JesterASR::WorkerLoop()
+void DiscoASR::WorkerLoop()
 {
-    std::cout << "[JesterASR] Decode worker started.\n";
+    std::cout << "[DiscoASR] Decode worker started.\n";
 
     while (workerRunning_) {
         std::vector<float> utterance;
@@ -224,11 +224,11 @@ void JesterASR::WorkerLoop()
         }
     }
 
-    std::cout << "[JesterASR] Decode worker stopped.\n";
+    std::cout << "[DiscoASR] Decode worker stopped.\n";
 }
 
 // ============================================================================
-std::string JesterASR::DecodeUtterance(const std::vector<float>& samples)
+std::string DiscoASR::DecodeUtterance(const std::vector<float>& samples)
 {
     auto t0 = std::chrono::steady_clock::now();
 
@@ -237,7 +237,7 @@ std::string JesterASR::DecodeUtterance(const std::vector<float>& samples)
         SherpaOnnxCreateOfflineStream(recognizer_));
 
     if (!stream) {
-        std::cerr << "[JesterASR] Failed to create offline stream.\n";
+        std::cerr << "[DiscoASR] Failed to create offline stream.\n";
         return "";
     }
 
@@ -265,14 +265,14 @@ std::string JesterASR::DecodeUtterance(const std::vector<float>& samples)
     double ms = std::chrono::duration<double, std::milli>(t1 - t0).count();
     double dur = static_cast<double>(samples.size()) / sampleRate_;
 
-    std::cout << "[JesterASR] \"" << text << "\""
+    std::cout << "[DiscoASR] \"" << text << "\""
               << "  (" << dur << "s audio -> " << ms << " ms decode)\n";
 
     return text;
 }
 
 // ============================================================================
-std::string JesterASR::NormaliseText(const char* raw)
+std::string DiscoASR::NormaliseText(const char* raw)
 {
     if (!raw) return "";
 
@@ -289,4 +289,4 @@ std::string JesterASR::NormaliseText(const char* raw)
     return s.substr(start, end - start + 1);
 }
 
-} // namespace LeanJVE
+} // namespace disco

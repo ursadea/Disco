@@ -74,7 +74,7 @@ def main():
     # Run if requested
     if args.run:
         print("\nRunning application...")
-        exe_name = 'JesterVoiceControlSystem'
+        exe_name = 'DiscoFlightAssistant'
         if platform.system() == 'Windows':
             exe_name += '.exe'
         

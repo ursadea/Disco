@@ -1,4 +1,4 @@
-#include "lean_jve/jester_tts.h"
+#include "voice_engine/disco_tts.h"
 
 // Pull in the real Sherpa C API header here only
 #include "sherpa-onnx/c-api/c-api.h"
@@ -11,11 +11,11 @@
 
 namespace fs = std::filesystem;
 
-namespace LeanJVE {
+namespace disco {
 
 // ============================================================================
-JesterTTS::JesterTTS()  = default;
-JesterTTS::~JesterTTS() {
+DiscoTTS::DiscoTTS()  = default;
+DiscoTTS::~DiscoTTS() {
     if (tts_) {
         SherpaOnnxDestroyOfflineTts(tts_);
         tts_ = nullptr;
@@ -23,12 +23,12 @@ JesterTTS::~JesterTTS() {
 }
 
 // ============================================================================
-bool JesterTTS::Initialize(const std::string& modelDir,
+bool DiscoTTS::Initialize(const std::string& modelDir,
                            int   speakerId,
                            float speedScale)
 {
     if (tts_) {
-        std::cerr << "[JesterTTS] Already initialized\n";
+        std::cerr << "[DiscoTTS] Already initialized\n";
         return false;
     }
 
@@ -42,7 +42,7 @@ bool JesterTTS::Initialize(const std::string& modelDir,
     // Validate
     auto check = [](const std::string& path, const std::string& label) -> bool {
         if (!fs::exists(path)) {
-            std::cerr << "[JesterTTS] Missing " << label << ": " << path << "\n";
+            std::cerr << "[DiscoTTS] Missing " << label << ": " << path << "\n";
             return false;
         }
         return true;
@@ -52,7 +52,7 @@ bool JesterTTS::Initialize(const std::string& modelDir,
     if (!check(tokensFile, "tokens.txt")) return false;
     if (!check(dataDir,    "espeak-ng-data")) return false;
 
-    std::cout << "[JesterTTS] Loading model...\n";
+    std::cout << "[DiscoTTS] Loading model...\n";
     std::cout << "  ONNX:    " << onnxFile   << "\n";
     std::cout << "  Tokens:  " << tokensFile << "\n";
     std::cout << "  ESpeakDir: " << dataDir  << "\n";
@@ -89,7 +89,7 @@ bool JesterTTS::Initialize(const std::string& modelDir,
     tts_ = const_cast<SherpaOnnxOfflineTts*>(SherpaOnnxCreateOfflineTts(&config));
 
     if (!tts_) {
-        std::cerr << "[JesterTTS] SherpaOnnxCreateOfflineTts() returned null\n";
+        std::cerr << "[DiscoTTS] SherpaOnnxCreateOfflineTts() returned null\n";
         std::cerr << "  Check paths above are correct.\n";
         return false;
     }
@@ -98,22 +98,22 @@ bool JesterTTS::Initialize(const std::string& modelDir,
     speakerId_  = speakerId;
     speedScale_ = speedScale;
 
-    std::cout << "[JesterTTS] Ready — sample rate: " << sampleRate_ << " Hz\n";
+    std::cout << "[DiscoTTS] Ready — sample rate: " << sampleRate_ << " Hz\n";
     return true;
 }
 
 // ============================================================================
-JesterTTS::AudioResult JesterTTS::Synthesize(const std::string& text)
+DiscoTTS::AudioResult DiscoTTS::Synthesize(const std::string& text)
 {
     AudioResult result;
 
     if (!tts_) {
-        std::cerr << "[JesterTTS] Not initialized\n";
+        std::cerr << "[DiscoTTS] Not initialized\n";
         return result;
     }
 
     if (text.empty()) {
-        std::cerr << "[JesterTTS] Empty text\n";
+        std::cerr << "[DiscoTTS] Empty text\n";
         return result;
     }
 
@@ -123,7 +123,7 @@ JesterTTS::AudioResult JesterTTS::Synthesize(const std::string& text)
         SherpaOnnxOfflineTtsGenerate(tts_, text.c_str(), speakerId_, speedScale_);
 
     if (!audio || audio->n == 0) {
-        std::cerr << "[JesterTTS] Synthesis failed for: \"" << text << "\"\n";
+        std::cerr << "[DiscoTTS] Synthesis failed for: \"" << text << "\"\n";
         SherpaOnnxDestroyOfflineTtsGeneratedAudio(audio);
         return result;
     }
@@ -134,7 +134,7 @@ JesterTTS::AudioResult JesterTTS::Synthesize(const std::string& text)
     result.ok         = true;
 
     float duration = static_cast<float>(audio->n) / audio->sample_rate;
-    std::cout << "[JesterTTS] \"" << text << "\" → "
+    std::cout << "[DiscoTTS] \"" << text << "\" → "
               << audio->n << " samples / " << duration << "s\n";
 
     SherpaOnnxDestroyOfflineTtsGeneratedAudio(audio);
@@ -142,8 +142,8 @@ JesterTTS::AudioResult JesterTTS::Synthesize(const std::string& text)
 }
 
 // ============================================================================
-bool JesterTTS::SynthesizeToFile(const std::string& text,
-                                 const std::string& wavPath)
+bool DiscoTTS::SynthesizeToFile(const std::string& text,
+                                const std::string& wavPath)
 {
     auto result = Synthesize(text);
     if (!result.ok) return false;
@@ -154,7 +154,7 @@ bool JesterTTS::SynthesizeToFile(const std::string& text,
 }
 
 // ============================================================================
-std::string JesterTTS::FindOnnxFile(const std::string& dir)
+std::string DiscoTTS::FindOnnxFile(const std::string& dir)
 {
     for (auto& entry : fs::directory_iterator(dir)) {
         if (entry.path().extension() == ".onnx") {
@@ -165,14 +165,14 @@ std::string JesterTTS::FindOnnxFile(const std::string& dir)
 }
 
 // ============================================================================
-bool JesterTTS::WriteWAV(const std::string& path,
-                         const float*       samples,
-                         int                n,
-                         int                sampleRate)
+bool DiscoTTS::WriteWAV(const std::string& path,
+                        const float*       samples,
+                        int                n,
+                        int                sampleRate)
 {
     std::ofstream f(path, std::ios::binary);
     if (!f) {
-        std::cerr << "[JesterTTS] Cannot write: " << path << "\n";
+        std::cerr << "[DiscoTTS] Cannot write: " << path << "\n";
         return false;
     }
 
@@ -210,4 +210,4 @@ bool JesterTTS::WriteWAV(const std::string& path,
     return f.good();
 }
 
-} // namespace LeanJVE
+} // namespace disco

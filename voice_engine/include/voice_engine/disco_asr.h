@@ -14,7 +14,7 @@
 struct SherpaOnnxVoiceActivityDetector;
 struct SherpaOnnxOfflineRecognizer;
 
-namespace LeanJVE {
+namespace disco {
 
 /**
  * @brief Callback signature for ASR results.
@@ -26,12 +26,12 @@ namespace LeanJVE {
 using AsrResultCallback = std::function<void(const std::string& text)>;
 
 /**
- * @brief Configuration for JesterASR.
+ * @brief Configuration for DiscoASR.
  *
  * All paths are relative to the working directory when Initialize() is called,
  * or absolute.
  */
-struct JesterAsrConfig {
+struct DiscoAsrConfig {
     // ── Model paths ──────────────────────────────────────────────────────
     std::string vadModelPath;       // silero_vad.onnx
     std::string encoderPath;        // encoder-epoch-99-avg-1.int8.onnx
@@ -55,27 +55,27 @@ struct JesterAsrConfig {
 };
 
 /**
- * @brief VAD + Zipformer offline ASR for JVCS.
+ * @brief VAD + Zipformer offline ASR for Disco.
  *
  * Thread safety:
  *   - Initialize() and Shutdown() must be called from the same thread.
  *   - FeedAudio() is safe to call from the miniaudio capture callback thread.
  *   - The result callback is invoked from an internal worker thread.
  */
-class JesterASR {
+class DiscoASR {
 public:
-    JesterASR();
-    ~JesterASR();
+    DiscoASR();
+    ~DiscoASR();
 
-    JesterASR(const JesterASR&)            = delete;
-    JesterASR& operator=(const JesterASR&) = delete;
+    DiscoASR(const DiscoASR&)            = delete;
+    DiscoASR& operator=(const DiscoASR&) = delete;
 
     /**
      * @brief Load models and start the decode worker thread.
      * @param config     Paths and tuning parameters.
      * @param callback   Invoked for every recognised utterance.
      */
-    bool Initialize(const JesterAsrConfig& config,
+    bool Initialize(const DiscoAsrConfig& config,
                     AsrResultCallback       callback);
 
     /**
@@ -125,7 +125,7 @@ private:
     // Internal
     void WorkerLoop();
     std::string DecodeUtterance(const std::vector<float>& samples);
-    static std::string NormaliseText(const char* raw);
+    std::string NormaliseText(const char* raw);
 };
 
-} // namespace LeanJVE
+} // namespace disco

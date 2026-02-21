@@ -1,4 +1,4 @@
-# Run from the lean_jve directory
+# Run from the voice_engine directory
 $ErrorActionPreference = "Stop"
 
 Write-Host "=============================================" -ForegroundColor Cyan

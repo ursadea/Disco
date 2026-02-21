@@ -166,12 +166,12 @@ else()
 endif()
 
 # ========================================
-# Voice Engine (Lean JVE)
+# Voice Engine (Disco Voice Engine)
 # ========================================
-# Lean JVE provides TTS (Text-to-Speech) and ASR (Automatic Speech Recognition)
+# Disco Voice Engine provides TTS (Text-to-Speech) and ASR (Automatic Speech Recognition)
 # using Sherpa-ONNX with Piper models for TTS and Zipformer for ASR
-add_subdirectory(lean_jve)
-message(STATUS "Lean JVE integrated: TTS + ASR available")
+add_subdirectory(voice_engine)
+message(STATUS "Disco Voice Engine integrated: TTS + ASR available")
 # ========================================
 
 # ========================================
@@ -246,6 +246,7 @@ set(AUDIO_SOURCES
     src/audio/audio_input.cpp
     src/audio/audio_output.cpp
     src/audio/audio_manager.cpp
+    src/audio/voice_manager.cpp        # Phase 1: Voice integration
 )
 
 set(AUDIO_HEADERS
@@ -253,6 +254,11 @@ set(AUDIO_HEADERS
     src/audio/audio_input.h
     src/audio/audio_output.h
     src/audio/audio_manager.h
+    src/audio/voice_manager.h          # Phase 1: Voice integration
+)
+
+set(UTIL_HEADERS
+    src/util/thread_safe_queue.h      # Phase 1: Thread-safe queue for audio
 )
 
 set(ASR_SOURCES
@@ -308,6 +314,20 @@ set(TTS_HEADERS
     src/tts/tts_manager.h
 )
 
+set(SEQUENCE_SOURCES
+    src/sequences/sequence.cpp
+    src/sequences/sequence_runner.cpp
+    src/sequences/checklist.cpp
+    src/sequences/checklist_manager.cpp
+)
+
+set(SEQUENCE_HEADERS
+    src/sequences/sequence.h
+    src/sequences/sequence_runner.h
+    src/sequences/checklist.h
+    src/sequences/checklist_manager.h
+)
+
 # Piper TTS engine removed - will be replaced by Lean JVE
 # Mock TTS engine remains for testing
 
@@ -335,6 +355,9 @@ add_executable(DiscoFlightAssistant
     ${AIRCRAFT_HEADERS}
     ${TTS_SOURCES}
     ${TTS_HEADERS}
+    ${SEQUENCE_SOURCES}
+    ${SEQUENCE_HEADERS}
+    ${UTIL_HEADERS}
 )
 
 # Conditionally add audio sources if enabled
@@ -345,20 +368,23 @@ if(DISCO_BUILD_AUDIO AND MINIAUDIO_FOUND)
     )
     target_compile_definitions(DiscoFlightAssistant PRIVATE DISCO_HAS_AUDIO=1)
 
-    # Add miniaudio include directory
+    # Add miniaudio and voice_engine include directories
     target_include_directories(DiscoFlightAssistant PRIVATE 
-        ${CMAKE_SOURCE_DIR}/external/miniaudio)
+        ${CMAKE_SOURCE_DIR}/external/miniaudio
+        ${CMAKE_CURRENT_SOURCE_DIR}/voice_engine/include)
 endif()
 
-# ONNX Runtime removed - will be provided by Lean JVE
-# JVE will handle model loading and inference
+# ONNX Runtime removed - will be provided by Disco Voice Engine
+# Voice Engine will handle model loading and inference
 
-target_include_directories(DiscoFlightAssistant PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_include_directories(DiscoFlightAssistant PRIVATE 
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
 
 # Link core libraries
 target_link_libraries(DiscoFlightAssistant PRIVATE 
     nlohmann_json::nlohmann_json
-    lean_jve  # Lean JVE: TTS + ASR
+    disco_voice_engine  # Disco Voice Engine: TTS + ASR
 )
 
 # No audio library linking needed - miniaudio is header-only!
@@ -507,14 +533,17 @@ if(BUILD_DEMOS)
             tests/audio_demo.cpp
             ${AUDIO_SOURCES}
             ${AUDIO_HEADERS}
+            ${CONVERSATION_SOURCES}
+            ${CONVERSATION_HEADERS}
             ${CORE_SOURCES}
             ${CORE_HEADERS}
         )
 
         target_include_directories(audio_demo PRIVATE 
             ${CMAKE_CURRENT_SOURCE_DIR}/src
-            ${CMAKE_SOURCE_DIR}/external/miniaudio)
-        target_link_libraries(audio_demo PRIVATE nlohmann_json::nlohmann_json)
+            ${CMAKE_SOURCE_DIR}/external/miniaudio
+            ${CMAKE_CURRENT_SOURCE_DIR}/voice_engine/include)
+        target_link_libraries(audio_demo PRIVATE nlohmann_json::nlohmann_json disco_voice_engine)
         target_compile_definitions(audio_demo PRIVATE DISCO_HAS_AUDIO=1)
 
         if(MSVC)
@@ -530,14 +559,17 @@ if(BUILD_DEMOS)
             tests/test_miniaudio.cpp
             ${AUDIO_SOURCES}
             ${AUDIO_HEADERS}
+            ${CONVERSATION_SOURCES}
+            ${CONVERSATION_HEADERS}
             ${CORE_SOURCES}
             ${CORE_HEADERS}
         )
 
         target_include_directories(test_miniaudio PRIVATE 
             ${CMAKE_CURRENT_SOURCE_DIR}/src
-            ${CMAKE_SOURCE_DIR}/external/miniaudio)
-        target_link_libraries(test_miniaudio PRIVATE nlohmann_json::nlohmann_json)
+            ${CMAKE_SOURCE_DIR}/external/miniaudio
+            ${CMAKE_CURRENT_SOURCE_DIR}/voice_engine/include)
+        target_link_libraries(test_miniaudio PRIVATE nlohmann_json::nlohmann_json disco_voice_engine)
         target_compile_definitions(test_miniaudio PRIVATE DISCO_HAS_AUDIO=1)
 
         if(MSVC)
@@ -598,6 +630,58 @@ if(BUILD_DEMOS)
 
     install(TARGETS ai_monitor_demo DESTINATION bin)
 
+    # Voice Integration Demo - Phase 1 Complete Test
+    if(DISCO_BUILD_AUDIO AND MINIAUDIO_FOUND)
+        add_executable(voice_integration_demo
+            tests/voice_integration_demo.cpp
+            ${AUDIO_SOURCES}
+            ${AUDIO_HEADERS}
+            ${CONVERSATION_SOURCES}
+            ${CONVERSATION_HEADERS}
+            ${CORE_SOURCES}
+            ${CORE_HEADERS}
+        )
+
+        target_include_directories(voice_integration_demo PRIVATE 
+            ${CMAKE_CURRENT_SOURCE_DIR}/src
+            ${CMAKE_SOURCE_DIR}/external/miniaudio
+            ${CMAKE_CURRENT_SOURCE_DIR}/voice_engine/include)
+        target_link_libraries(voice_integration_demo PRIVATE nlohmann_json::nlohmann_json disco_voice_engine winmm ole32)
+        target_compile_definitions(voice_integration_demo PRIVATE DISCO_HAS_AUDIO=1)
+
+        if(MSVC)
+            target_compile_options(voice_integration_demo PRIVATE /W4)
+        else()
+            target_compile_options(voice_integration_demo PRIVATE -Wall -Wextra -Wpedantic)
+        endif()
+
+        install(TARGETS voice_integration_demo DESTINATION bin)
+
+        message(STATUS "  • voice_integration_demo: ✓ Enabled")
+    endif()
+
+    # Sequence & Checklist Test - Phase 3 Verification
+    add_executable(sequence_checklist_test
+        tests/sequence_checklist_test.cpp
+        ${SEQUENCE_SOURCES}
+        ${SEQUENCE_HEADERS}
+        ${CORE_SOURCES}
+        ${CORE_HEADERS}
+    )
+
+    target_include_directories(sequence_checklist_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_link_libraries(sequence_checklist_test PRIVATE nlohmann_json::nlohmann_json)
+
+    if(MSVC)
+        target_compile_options(sequence_checklist_test PRIVATE /W4)
+    else()
+        target_compile_options(sequence_checklist_test PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+
+    install(TARGETS sequence_checklist_test DESTINATION bin)
+
+    message(STATUS "  • sequence_checklist_test: ✓ Enabled")
+
     # TTS demo - REMOVED (Piper TTS implementation deleted)
     # Will be replaced with JVE-based tests after integration
 
@@ -608,13 +692,17 @@ if(BUILD_DEMOS)
         ${TTS_HEADERS}
         ${CORE_SOURCES}
         ${CORE_HEADERS}
+        ${CONVERSATION_SOURCES}
+        ${CONVERSATION_HEADERS}
         ${AUDIO_SOURCES}
         ${AUDIO_HEADERS}
     )
 
-    target_include_directories(tts_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-    target_include_directories(tts_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/external/miniaudio)
-    target_link_libraries(tts_test PRIVATE nlohmann_json::nlohmann_json)
+    target_include_directories(tts_test PRIVATE 
+        ${CMAKE_CURRENT_SOURCE_DIR}/src
+        ${CMAKE_CURRENT_SOURCE_DIR}/external/miniaudio
+        ${CMAKE_CURRENT_SOURCE_DIR}/voice_engine/include)
+    target_link_libraries(tts_test PRIVATE nlohmann_json::nlohmann_json disco_voice_engine)
     target_compile_definitions(tts_test PRIVATE DISCO_HAS_AUDIO=1)
 
     # Optionally link ONNX Runtime for Piper TTS tests

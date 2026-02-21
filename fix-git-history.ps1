@@ -46,10 +46,10 @@ Write-Host "Using git filter-branch to remove model files..." -ForegroundColor G
 
 # Files to remove
 $filesToRemove = @(
-    "lean_jve/models/tts/en_US-lessac-medium.onnx",
-    "lean_jve/models/tts/vits-piper-en_US-joe-medium/en_US-joe-medium.onnx",
-    "lean_jve/models/asr/sherpa-onnx-zipformer-en-2023-04-01/encoder-epoch-99-avg-1.int8.onnx",
-    "lean_jve/models/asr/sherpa-onnx-zipformer-en-2023-04-01/encoder-epoch-99-avg-1.onnx"
+    "voice_engine/models/tts/en_US-lessac-medium.onnx",
+    "voice_engine/models/tts/vits-piper-en_US-joe-medium/en_US-joe-medium.onnx",
+    "voice_engine/models/asr/sherpa-onnx-zipformer-en-2023-04-01/encoder-epoch-99-avg-1.int8.onnx",
+    "voice_engine/models/asr/sherpa-onnx-zipformer-en-2023-04-01/encoder-epoch-99-avg-1.onnx"
 )
 
 # Build the filter-branch command
@@ -59,7 +59,7 @@ Write-Host "(This may take a few minutes...)" -ForegroundColor Gray
 Write-Host ""
 
 git filter-branch --force --index-filter `
-    "git rm -rf --cached --ignore-unmatch '*.onnx' 'lean_jve/models/' 'models/'" `
+    "git rm -rf --cached --ignore-unmatch '*.onnx' 'voice_engine/models/' 'models/'" `
     --prune-empty --tag-name-filter cat -- --all
 
 if ($LASTEXITCODE -ne 0) {

@@ -8,18 +8,18 @@
 // expose the full c-api.h in every translation unit.
 struct SherpaOnnxOfflineTts;
 
-namespace LeanJVE {
+namespace disco {
 
 /**
  * @brief TTS engine wrapping Sherpa-ONNX / Piper VITS.
  *
  * Usage:
- *   JesterTTS tts;
+ *   DiscoTTS tts;
  *   tts.Initialize("models/tts/vits-piper-en_US-joe-medium");
  *   auto audio = tts.Synthesize("gear down");
  *   // audio.samples is float32 in [-1, 1], audio.sampleRate is 22050
  */
-class JesterTTS {
+class DiscoTTS {
 public:
     struct AudioResult {
         std::vector<float> samples;   // float32, range [-1.0, 1.0]
@@ -27,12 +27,12 @@ public:
         bool ok = false;
     };
 
-    JesterTTS();
-    ~JesterTTS();
+    DiscoTTS();
+    ~DiscoTTS();
 
     // Non-copyable
-    JesterTTS(const JesterTTS&)            = delete;
-    JesterTTS& operator=(const JesterTTS&) = delete;
+    DiscoTTS(const DiscoTTS&)            = delete;
+    DiscoTTS& operator=(const DiscoTTS&) = delete;
 
     /**
      * @brief Initialize TTS engine.
@@ -81,4 +81,4 @@ private:
                          int                sampleRate);
 };
 
-} // namespace LeanJVE
+} // namespace disco

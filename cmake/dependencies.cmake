@@ -32,7 +32,7 @@ message(STATUS "  ✓ nlohmann/json configured")
 # ========================================
 # miniaudio (Header-Only Audio Library)
 # ========================================
-if(JESTER_BUILD_AUDIO)
+if(DISCO_BUILD_AUDIO)
     message(STATUS "Configuring miniaudio...")
 
     set(MINIAUDIO_HEADER "${CMAKE_SOURCE_DIR}/external/miniaudio/miniaudio.h")
@@ -59,7 +59,7 @@ if(JESTER_BUILD_AUDIO)
         set(MINIAUDIO_FOUND TRUE)
     endif()
 else()
-    message(STATUS "  ⊘ miniaudio skipped (JESTER_BUILD_AUDIO=OFF)")
+    message(STATUS "  ⊘ miniaudio skipped (DISCO_BUILD_AUDIO=OFF)")
     set(MINIAUDIO_FOUND FALSE)
 endif()
 

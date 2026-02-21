@@ -61,9 +61,9 @@ if ($buildSuccess) {
     # Check for executables
     Write-Host "`nExecutables created:" -ForegroundColor Yellow
     $exeFound = $false
-    
-    if (Test-Path "out/build/x64-debug/JesterVoiceControlSystem.exe") {
-        Write-Host "  JesterVoiceControlSystem.exe" -ForegroundColor Green
+
+    if (Test-Path "out/build/x64-debug/DiscoFlightAssistant.exe") {
+        Write-Host "  DiscoFlightAssistant.exe" -ForegroundColor Green
         $exeFound = $true
     }
     

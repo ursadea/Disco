@@ -23,7 +23,7 @@ Lean JVE provides complete voice capabilities for the Jester Voice Control Syste
 ### 1. Download Dependencies
 
 ```powershell
-# From lean_jve directory
+# From voice_engine directory
 .\scripts\00_download_sherpa.ps1     # Sherpa-ONNX binaries (~22MB)
 .\scripts\01_download_model.ps1      # TTS model (~70MB)
 .\scripts\02_download_vad.ps1        # VAD model (~2MB)

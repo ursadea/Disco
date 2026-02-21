@@ -4,8 +4,8 @@
 $file = "CMakeLists.txt"
 $content = Get-Content $file -Raw
 
-# Main executable name
-$content = $content -replace 'JesterVoiceControlSystem', 'DiscoFlightAssistant'
+# Main executable name (already updated)
+# $content = $content -replace 'JesterVoiceControlSystem', 'DiscoFlightAssistant'
 
 # Test executable
 $content = $content -replace 'jester_tests', 'disco_tests'

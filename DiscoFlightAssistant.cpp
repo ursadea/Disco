@@ -1,7 +1,7 @@
 // DiscoVoiceControlSystem.cpp : Defines the entry point for the application.
 //
 
-#include "JesterVoiceControlSystem.h"
+#include "DiscoFlightAssistant.h"
 #include "src/core/application.h"
 #include <iostream>
 
@@ -10,10 +10,10 @@ using namespace std;
 int main(int argc, char** argv)
 {
 	try {
-		jester::Application app(argc, argv);
+		disco::Application app(argc, argv);
 
 		if (!app.Initialize()) {
-			std::cerr << "Failed to initialize Jester Voice Control System\n";
+			std::cerr << "Failed to initialize Disco Flight Assistant\n";
 			return 1;
 		}
 

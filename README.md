@@ -1,16 +1,16 @@
-# Jester Voice Control System
+# Disco Flight Assistant
 
 **Voice-Controlled Crew Interaction for DCS World**
 
-[![Status](https://img.shields.io/badge/Status-Phase%200%20Complete-green)](docs/jve/JVCE_STATUS_2-15-2026.md)
+[![Status](https://img.shields.io/badge/Status-Phase%200%20Complete-green)](docs/race-to-finish_2-18-2026/Disco_Implementation_Plan_Part1.md)
 [![Build](https://img.shields.io/badge/Build-Passing-brightgreen)](#building)
-[![Phase](https://img.shields.io/badge/Phase-1%20Ready-blue)](docs/jve/MASTER_PLAN_JVE_EDITION.md)
+[![Phase](https://img.shields.io/badge/Phase-1%20Ready-blue)](docs/race-to-finish_2-18-2026/Disco_Implementation_Plan_Part1.md)
 
 ---
 
 ## Overview
 
-The Jester Voice Control System (JVCS) brings **natural voice interaction** to DCS World aircraft. Communicate with your AI crew (WSO/RIO) using voice commands, execute complex procedures, and control your aircraft hands-free—just like in real military aviation.
+The Disco Flight Assistant brings **natural voice interaction** to DCS World aircraft. Communicate with your AI crew (WSO/RIO) using voice commands, execute complex procedures, and control your aircraft hands-free—just like in real military aviation.
 
 **Target Aircraft:**
 - ✈️ F-4E Phantom II  
@@ -186,8 +186,8 @@ Jester: "We're painting him good."
 
 ```powershell
 # Clone repository
-git clone https://github.com/Matthew-Beasley/JesterVoiceControlSystem
-cd JesterVoiceControlSystem
+git clone https://github.com/Matthew-Beasley/Disco
+cd Disco
 
 # Configure (Visual Studio)
 cmake -B build -G "Visual Studio 18 2026" -A x64

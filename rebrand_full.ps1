@@ -12,6 +12,8 @@ Write-Host "[1/5] Renaming main source files..." -ForegroundColor Yellow
 if (Test-Path "JesterVoiceControlSystem.cpp") {
     Move-Item "JesterVoiceControlSystem.cpp" "DiscoFlightAssistant.cpp" -Force
     Write-Host "  ✓ Renamed JesterVoiceControlSystem.cpp → DiscoFlightAssistant.cpp" -ForegroundColor Green
+} else {
+    Write-Host "  ✓ Files already renamed" -ForegroundColor Green
 }
 
 if (Test-Path "JesterVoiceControlSystem.h") {
@@ -78,11 +80,11 @@ Write-Host "  ✓ Updated $guardsChanged header guards" -ForegroundColor Green
 Write-Host ""
 Write-Host "[4/5] Updating user-facing strings..." -ForegroundColor Yellow
 
-$allSourceFiles = Get-ChildItem -Path "." -Include "*.cpp","*.h","*.md" -Recurse -Exclude "lean_jve","build","external",".git"
+$allSourceFiles = Get-ChildItem -Path "." -Include "*.cpp","*.h","*.md" -Recurse -Exclude "voice_engine","build","external",".git"
 
 $stringsChanged = 0
 foreach ($file in $allSourceFiles) {
-    if ($file.FullName -match "\\(build|lean_jve|external|\\.git)\\") {
+    if ($file.FullName -match "\\(build|voice_engine|external|\\.git)\\") {
         continue
     }
     

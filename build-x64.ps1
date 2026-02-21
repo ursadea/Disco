@@ -139,5 +139,5 @@ Write-Host ""
 Write-Host "Build complete! Next steps:" -ForegroundColor Green
 Write-Host "  • Run tests:      cd $buildDir/bin; .\test_miniaudio.exe" -ForegroundColor Yellow
 Write-Host "  • Run TTS demo:   cd $buildDir/bin; .\tts_demo.exe" -ForegroundColor Yellow
-Write-Host "  • Run main app:   cd $buildDir/bin; .\JesterVoiceControlSystem.exe" -ForegroundColor Yellow
+Write-Host "  • Run main app:   cd $buildDir/bin; .\DiscoFlightAssistant.exe" -ForegroundColor Yellow
 Write-Host ""
