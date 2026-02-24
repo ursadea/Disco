@@ -1,0 +1,228 @@
+#include "conversation/IntentPipeline.h"
+#include "sequencing/SequenceDefinition.h"
+#include "sequencing/ChecklistDefinition.h"
+
+#ifdef DISCO_HAS_DCS
+#  include "dcs/DCSBIOSInterface.h"
+#endif
+#ifdef DISCO_HAS_AUDIO
+#  include "audio/voice_manager.h"
+#endif
+// SequenceRunner / ChecklistManager are nullable — include under the same guard
+#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+#  include "sequencing/SequenceRunner.h"
+#  include "sequencing/ChecklistManager.h"
+#endif
+
+#include <algorithm>
+#include <cctype>
+#include <iostream>
+#include <sstream>
+#include <iomanip>
+
+namespace disco {
+
+IntentPipeline::IntentPipeline(VoiceManager*     voice,
+                                DCSBIOSInterface* dcs,
+                                SequenceRunner*   seq,
+                                ChecklistManager* checklist,
+                                UIEventQueue&     queue)
+    : voice_(voice)
+    , dcs_(dcs)
+    , seq_(seq)
+    , checklist_(checklist)
+    , uiQueue_(queue)
+{}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Aircraft intent loading
+// ─────────────────────────────────────────────────────────────────────────────
+
+bool IntentPipeline::LoadAircraftIntents(const std::string& aircraft) {
+    // Map DCS aircraft module name → intent file
+    std::string file;
+    if (aircraft.find("F-4E") != std::string::npos) {
+        file = "data/intents/f4e_intents.json";
+    } else if (aircraft.find("F-14") != std::string::npos ||
+               aircraft.find("Tomcat") != std::string::npos) {
+        file = "data/intents/f14_intents.json";
+    } else {
+        // Generic fallback: lowercase the name, strip spaces
+        std::string safe = aircraft;
+        std::transform(safe.begin(), safe.end(), safe.begin(),
+            [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+        for (char& c : safe) {
+            if (!std::isalnum(static_cast<unsigned char>(c))) c = '_';
+        }
+        file = "data/intents/" + safe + "_intents.json";
+    }
+
+    bool ok = resolver_.LoadFromFile(file);
+    if (ok) {
+        std::lock_guard<std::mutex> lk(aircraftMutex_);
+        currentAircraft_ = aircraft;
+        std::cout << "[IntentPipeline] Loaded intents for: " << aircraft << "\n";
+    } else {
+        std::cerr << "[IntentPipeline] No intent file for aircraft: "
+                  << aircraft << " (tried " << file << ")\n";
+    }
+    return ok;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Entry points
+// ─────────────────────────────────────────────────────────────────────────────
+
+void IntentPipeline::ProcessSpeech(const std::string& text, float confidence) {
+    if (confidence < 0.55f) {
+        Speak("Say again?");
+        return;
+    }
+
+    // Active checklist gets first refusal on every transcript
+#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+    if (checklist_ &&
+        checklist_->GetState() == ChecklistManager::State::WaitingResponse) {
+        if (checklist_->HandleInput(text)) return;
+    }
+#endif
+
+    IntentResult result = resolver_.Resolve(text);
+    PushTrace(result, text);
+    Dispatch(result, text);
+}
+
+void IntentPipeline::InjectCommand(const std::string& text) {
+    // Bypass confidence gate — identical routing
+    ProcessSpeech(text, 1.0f);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Dispatch
+// ─────────────────────────────────────────────────────────────────────────────
+
+void IntentPipeline::Dispatch(const IntentResult& result,
+                               const std::string& rawText) {
+    switch (result.type) {
+    case IntentType::DirectControl:  HandleDirectControl(result);  break;
+    case IntentType::RunSequence:    HandleRunSequence(result);    break;
+    case IntentType::StartChecklist: HandleStartChecklist(result); break;
+    default:                         HandleUnknown(rawText);       break;
+    }
+}
+
+void IntentPipeline::HandleDirectControl(const IntentResult& result) {
+#ifdef DISCO_HAS_DCS
+    if (dcs_) {
+        dcs_->SendControl(result.controlId, result.controlValue);
+        std::cout << "[IntentPipeline] SendControl("
+                  << result.controlId << ", " << result.controlValue << ")\n";
+    }
+#endif
+    Speak(result.responseText.empty() ? "Roger." : result.responseText);
+
+    // Mode badge
+    UIEvent mev;
+    mev.type = UIEventType::SEQUENCE_UPDATE;
+    mev.text = "DIRECT";
+    uiQueue_.Push(mev);
+}
+
+void IntentPipeline::HandleRunSequence(const IntentResult& result) {
+    // Guard: don't start a sequence while a checklist is active
+#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+    if (checklist_ &&
+        checklist_->GetState() == ChecklistManager::State::WaitingResponse) {
+        Speak("Finish the checklist first.");
+        return;
+    }
+
+    if (!seq_) {
+        Speak("Sequence runner is not available.");
+        return;
+    }
+
+    std::string path = "data/sequences/" + result.resourceId + ".json";
+    SequenceDefinition def;
+    if (!SequenceDefinition::LoadFromFile(path, def)) {
+        Speak("I couldn't load that sequence.");
+        std::cerr << "[IntentPipeline] Failed to load: " << path << "\n";
+        return;
+    }
+
+    if (!seq_->Start(def)) {
+        Speak("I'm already running a sequence. Abort first.");
+        return;
+    }
+    // SequenceRunner speaks its own "Beginning <name>" preamble
+#else
+    Speak("Sequencing requires DCS and audio subsystems.");
+#endif
+}
+
+void IntentPipeline::HandleStartChecklist(const IntentResult& result) {
+#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+    if (!checklist_) {
+        Speak("Checklist manager is not available.");
+        return;
+    }
+
+    std::string path = "data/checklists/" + result.resourceId + ".json";
+    ChecklistDefinition def;
+    if (!ChecklistDefinition::LoadFromFile(path, def)) {
+        Speak("I don't have that checklist.");
+        std::cerr << "[IntentPipeline] Failed to load: " << path << "\n";
+        return;
+    }
+
+    if (!checklist_->Start(def)) {
+        Speak("A checklist is already running. Abort first.");
+        return;
+    }
+    // ChecklistManager speaks its own preamble and first item
+#else
+    Speak("Checklists require DCS and audio subsystems.");
+#endif
+}
+
+void IntentPipeline::HandleUnknown(const std::string& rawText) {
+    // Only respond if the text appears to be directed at Disco
+    std::string lower = rawText;
+    std::transform(lower.begin(), lower.end(), lower.begin(),
+                   [](unsigned char c){ return static_cast<char>(std::tolower(c)); });
+
+    if (lower.find("disco") != std::string::npos) {
+        Speak("I didn't catch that. Say again?");
+    }
+    // Otherwise stay silent — don't react to background speech
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Helpers
+// ─────────────────────────────────────────────────────────────────────────────
+
+void IntentPipeline::PushTrace(const IntentResult& result,
+                                const std::string& raw) {
+    std::ostringstream oss;
+    oss << "[" << result.intentName << "] "
+        << "score=" << std::fixed << std::setprecision(2) << result.score;
+
+    if (!result.controlId.empty()) {
+        oss << " action=" << result.controlId << "=" << result.controlValue;
+    } else if (!result.resourceId.empty()) {
+        oss << " resource=" << result.resourceId;
+    }
+
+    oss << " raw=\"" << raw << "\"";
+    uiQueue_.Push(UIEvent::IntentResolved(oss.str()));
+}
+
+void IntentPipeline::Speak(const std::string& text) {
+#ifdef DISCO_HAS_AUDIO
+    if (voice_) voice_->Speak(text);
+#else
+    std::cout << "[IntentPipeline] (TTS) " << text << "\n";
+#endif
+}
+
+} // namespace disco

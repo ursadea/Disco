@@ -57,35 +57,30 @@ if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 4)
 
     if(CMAKE_GENERATOR MATCHES "Visual Studio")
         message("SOLUTION for Visual Studio generator:")
-        message("  Add -A x64 flag to your cmake command:")
-        message("  cmake -B build -G \"${CMAKE_GENERATOR}\" -A x64")
-        message("")
-        message("OR use the configure script:")
-        message("  .\\configure.ps1")
+        message("  Add -A x64 to your cmake command:")
+        message("    cmake -B build -G \"${CMAKE_GENERATOR}\" -A x64")
         message("")
     elseif(CMAKE_GENERATOR MATCHES "Ninja")
         message("SOLUTION for Ninja generator:")
-        message("  Ninja requires x64 Native Tools Command Prompt")
+        message("  Ninja requires the x64 Native Tools environment.")
         message("")
-        message("  Steps:")
-        message("    1. Close this terminal")
-        message("    2. Open 'x64 Native Tools Command Prompt for VS 2026'")
-        message("    3. Navigate to: ${CMAKE_SOURCE_DIR}")
-        message("    4. Run: .\\configure.ps1 -Generator Ninja")
+        message("  Option 1 - Use a CMake preset (recommended):")
+        message("    cmake --preset x64-release")
+        message("    cmake --build out/build/x64-release")
         message("")
-        message("  OR use Visual Studio generator (easier):")
-        message("    .\\configure.ps1")
+        message("  Option 2 - Open 'x64 Native Tools Command Prompt for VS 2026'")
+        message("    then: cmake -B build -G Ninja")
+        message("          cmake --build build")
+        message("")
+        message("  Option 3 - Build from the Visual Studio IDE (Build menu).")
         message("")
     else()
         message("SOLUTION:")
-        message("  Use the provided configuration script:")
-        message("  .\\configure.ps1")
+        message("  cmake --preset x64-release")
+        message("  cmake --build out/build/x64-release")
         message("")
     endif()
 
-    message("Quick Start:")
-    message("  .\\quick-build.ps1")
-    message("")
     message(FATAL_ERROR "Build halted: x86 architecture not supported")
 endif()
 
@@ -110,6 +105,7 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 # ========================================
 option(DISCO_BUILD_TESTS "Build test executables" ON)
 option(DISCO_BUILD_AUDIO "Build audio subsystem (miniaudio)" ON)
+option(DISCO_BUILD_UI    "Build wxWidgets UI (requires scripts/setup_wxwidgets.ps1)" ON)
 # Note: ASR and TTS will be provided by Lean JVE (Phase 1)
 # option(DISCO_BUILD_ASR "Build ASR subsystem" OFF) - Removed, use JVE
 # option(DISCO_BUILD_TTS "Build TTS subsystem" OFF) - Removed, use JVE
@@ -212,12 +208,24 @@ set(CONVERSATION_HEADERS
     src/conversation/conversation_subsystem.h
 )
 
+# Intent pipeline — requires UI_SOURCES (UIEvent factories); main exe only
+set(PIPELINE_SOURCES
+    src/conversation/PhraseResolver.cpp
+    src/conversation/IntentPipeline.cpp
+)
+set(PIPELINE_HEADERS
+    src/conversation/IntentResult.h
+    src/conversation/PhraseResolver.h
+    src/conversation/IntentPipeline.h
+)
+
 set(DCS_SOURCES
     src/dcs/dcs_connection.cpp
     src/dcs/dcs_state.cpp
     src/dcs/dcs_manager.cpp
     src/dcs/mock_dcs_connection.cpp
     src/dcs/control_definitions.cpp
+    src/dcs/DCSBIOSInterface.cpp
 )
 
 set(DCS_HEADERS
@@ -226,18 +234,36 @@ set(DCS_HEADERS
     src/dcs/dcs_manager.h
     src/dcs/mock_dcs_connection.h
     src/dcs/control_definitions.h
+    src/dcs/DCSBIOSInterface.h
 )
 
+# UI sources — framework-agnostic (always compiled)
 set(UI_SOURCES
-    src/ui/nuklear_ui.cpp
-    src/ui/ui_manager.cpp
+    src/ui/ui_event_queue.cpp
+    src/ui/disco_ui_state.cpp
 )
 
+# UI headers — listed for IDE discovery; wx-specific ones require wxWidgets
 set(UI_HEADERS
-    src/ui/nuklear_ui.h
-    src/ui/ui_manager.h
-    src/ui/nuklear.h
-    src/ui/nuklear_gdi.h
+    src/ui/ui_event_queue.h
+    src/ui/disco_ui_state.h
+    src/ui/UIEvents.h
+    src/ui/DiscoApp.h
+    src/ui/MainFrame.h
+    src/ui/MonitorPanel.h
+    src/ui/ChecklistPanel.h
+    src/ui/ConfigPanel.h
+    src/ui/DebugPanel.h
+)
+
+# UI wxWidgets-specific sources (compiled only when DISCO_WX_FOUND)
+set(UI_WX_SOURCES
+    src/ui/DiscoApp.cpp
+    src/ui/MainFrame.cpp
+    src/ui/MonitorPanel.cpp
+    src/ui/ChecklistPanel.cpp
+    src/ui/ConfigPanel.cpp
+    src/ui/DebugPanel.cpp
 )
 
 set(AUDIO_SOURCES
@@ -314,19 +340,37 @@ set(TTS_HEADERS
     src/tts/tts_manager.h
 )
 
-set(SEQUENCE_SOURCES
+# Legacy sequencing — old callback-based architecture; used ONLY by sequence_checklist_test
+set(SEQUENCE_LEGACY_SOURCES
     src/sequences/sequence.cpp
     src/sequences/sequence_runner.cpp
     src/sequences/checklist.cpp
     src/sequences/checklist_manager.cpp
 )
-
-set(SEQUENCE_HEADERS
+set(SEQUENCE_LEGACY_HEADERS
     src/sequences/sequence.h
     src/sequences/sequence_runner.h
     src/sequences/checklist.h
     src/sequences/checklist_manager.h
 )
+
+# New sequencing architecture — DCS-BIOS-aware; used by the main executable
+set(SEQUENCING_SOURCES
+    src/sequencing/SequenceDefinition.cpp
+    src/sequencing/ChecklistDefinition.cpp
+    src/sequencing/SequenceRunner.cpp
+    src/sequencing/ChecklistManager.cpp
+)
+set(SEQUENCING_HEADERS
+    src/sequencing/SequenceDefinition.h
+    src/sequencing/ChecklistDefinition.h
+    src/sequencing/SequenceRunner.h
+    src/sequencing/ChecklistManager.h
+)
+
+# Keep SEQUENCE_SOURCES pointing at legacy for any remaining references
+set(SEQUENCE_SOURCES  ${SEQUENCE_LEGACY_SOURCES})
+set(SEQUENCE_HEADERS  ${SEQUENCE_LEGACY_HEADERS})
 
 # Piper TTS engine removed - will be replaced by Lean JVE
 # Mock TTS engine remains for testing
@@ -341,6 +385,8 @@ add_executable(DiscoFlightAssistant
     ${CORE_HEADERS}
     ${CONVERSATION_SOURCES}
     ${CONVERSATION_HEADERS}
+    ${PIPELINE_SOURCES}
+    ${PIPELINE_HEADERS}
     ${DCS_SOURCES}
     ${DCS_HEADERS}
     ${UI_SOURCES}
@@ -355,10 +401,12 @@ add_executable(DiscoFlightAssistant
     ${AIRCRAFT_HEADERS}
     ${TTS_SOURCES}
     ${TTS_HEADERS}
-    ${SEQUENCE_SOURCES}
-    ${SEQUENCE_HEADERS}
+    ${SEQUENCING_SOURCES}
+    ${SEQUENCING_HEADERS}
     ${UTIL_HEADERS}
 )
+
+target_compile_definitions(DiscoFlightAssistant PRIVATE DISCO_HAS_DCS=1)
 
 # Conditionally add audio sources if enabled
 if(DISCO_BUILD_AUDIO AND MINIAUDIO_FOUND)
@@ -389,27 +437,61 @@ target_link_libraries(DiscoFlightAssistant PRIVATE
 
 # No audio library linking needed - miniaudio is header-only!
 
-# Link Windows libraries for UI and Audio
+# ── wxWidgets (Phase 4 UI) ───────────────────────────────────────────────────
+# Linked per-target so only DiscoFlightAssistant gets the wxWidgets headers and
+# link flags; test executables are unaffected.
+if(DISCO_BUILD_UI AND DISCO_WX_FOUND)
+    # ── wx-dependent source files (Sections 2-5) ──────────────────────────
+    target_sources(DiscoFlightAssistant PRIVATE
+        ${UI_WX_SOURCES}
+    )
+
+    # ── Include paths + compile definitions ─────────────────────────────
+    target_include_directories(DiscoFlightAssistant PRIVATE
+        ${wxWidgets_INCLUDE_DIRS})
+    target_compile_definitions(DiscoFlightAssistant PRIVATE
+        ${wxWidgets_DEFINITIONS}
+        $<$<CONFIG:Debug>:${wxWidgets_DEFINITIONS_DEBUG}>)
+
+    # ── Link libraries ───────────────────────────────────────────────
+    target_link_libraries(DiscoFlightAssistant PRIVATE
+        ${wxWidgets_LIBRARIES}
+        comctl32 rpcrt4 oleaut32 uuid)
+
+    # ── Linker subsystem ───────────────────────────────────────────────
+    # Release: /SUBSYSTEM:WINDOWS (no console window) — wxWidget_Plan.md §1.3
+    # Debug  : /SUBSYSTEM:CONSOLE (keep console for log output)
+    if(NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
+        set_target_properties(DiscoFlightAssistant PROPERTIES WIN32_EXECUTABLE TRUE)
+    endif()
+else()
+    # wxWidgets not available — compile the legacy console entry point so the
+    # project still links and runs while setup_wxwidgets.ps1 hasn't been run.
+    target_compile_definitions(DiscoFlightAssistant PRIVATE DISCO_NO_WX=1)
+endif()
+
+# ── Windows system libraries ─────────────────────────────────────────────────
 if(WIN32)
-    target_link_libraries(DiscoFlightAssistant PRIVATE gdi32 user32 msimg32 ws2_32)
-    # Add Windows multimedia libraries for miniaudio
+    # user32  — basic Win32 (always needed)
+    # ws2_32  — Winsock, used by DCS-BIOS UDP
+    # winmm   — multimedia timers (miniaudio) ← only when audio is enabled
+    # ole32   — COM (miniaudio + wxWidgets both need this)
+    target_link_libraries(DiscoFlightAssistant PRIVATE user32 ws2_32)
     if(DISCO_BUILD_AUDIO AND MINIAUDIO_FOUND)
         target_link_libraries(DiscoFlightAssistant PRIVATE winmm ole32)
+    elseif(DISCO_BUILD_UI AND DISCO_WX_FOUND)
+        # wxWidgets also needs ole32 when audio is not enabled
+        target_link_libraries(DiscoFlightAssistant PRIVATE ole32)
     endif()
 endif()
 
 # Compiler warnings
 if(MSVC)
-    target_compile_options(DiscoFlightAssistant PRIVATE 
+    target_compile_options(DiscoFlightAssistant PRIVATE
         /W4
         /wd4996  # Disable 'unsafe' function warnings (localtime, vsprintf, fopen)
-        /wd5054  # Disable enum bitwise operation warnings (nuklear)
-        /wd4244  # Disable conversion warnings (nuklear)
         /wd4100  # Disable unreferenced parameter warnings
         /wd4101  # Disable unreferenced local variable warnings
-        /wd4838  # Disable narrowing conversion warnings (nuklear)
-        /wd4505  # Disable unreferenced function warnings (nuklear)
-        /wd4701  # Disable potentially uninitialized variable warnings (nuklear)
     )
 else()
     target_compile_options(DiscoFlightAssistant PRIVATE -Wall -Wextra -Wpedantic)
@@ -418,6 +500,38 @@ endif()
 # Install
 install(TARGETS DiscoFlightAssistant DESTINATION bin)
 install(DIRECTORY data/ DESTINATION data)
+
+# ── Post-build: mirror data/ next to the exe so it runs from any directory ──
+add_custom_command(TARGET DiscoFlightAssistant POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_SOURCE_DIR}/data"
+        "$<TARGET_FILE_DIR:DiscoFlightAssistant>/data"
+    COMMENT "Syncing data/ → build output")
+
+add_custom_command(TARGET DiscoFlightAssistant POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory
+        "$<TARGET_FILE_DIR:DiscoFlightAssistant>/logs"
+    COMMENT "Creating logs/ in build output")
+
+# ── Post-build: copy Sherpa-ONNX DLLs next to the exe ───────────────────────
+# voice_engine is a static lib — its POST_BUILD copies go to lib/, not bin/.
+# We do the exe-side copy here so the runtime loader can find them.
+file(GLOB SHERPA_RUNTIME_DLLS
+    "${CMAKE_SOURCE_DIR}/voice_engine/external/sherpa-onnx/lib/*.dll")
+foreach(dll IN LISTS SHERPA_RUNTIME_DLLS)
+    add_custom_command(TARGET DiscoFlightAssistant POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${dll}" "$<TARGET_FILE_DIR:DiscoFlightAssistant>"
+        COMMENT "Copying Sherpa DLL: ${dll}")
+endforeach()
+
+if(EXISTS "${CMAKE_SOURCE_DIR}/voice_engine/external/espeak-ng/libespeak-ng.dll")
+    add_custom_command(TARGET DiscoFlightAssistant POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${CMAKE_SOURCE_DIR}/voice_engine/external/espeak-ng/libespeak-ng.dll"
+            "$<TARGET_FILE_DIR:DiscoFlightAssistant>"
+        COMMENT "Copying libespeak-ng.dll")
+endif()
 
 # Optional: Build conversation demo
 option(BUILD_DEMOS "Build demonstration programs" ON)
@@ -509,23 +623,7 @@ if(BUILD_DEMOS)
 
     install(TARGETS dcs_demo DESTINATION bin)
 
-    # UI demo
-    add_executable(ui_demo
-        tests/ui_demo.cpp
-        ${UI_SOURCES}
-        ${UI_HEADERS}
-    )
-
-    target_include_directories(ui_demo PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-
-    if(MSVC)
-        target_compile_options(ui_demo PRIVATE /W4)
-        target_link_libraries(ui_demo PRIVATE gdi32 user32 msimg32)
-    else()
-        target_compile_options(ui_demo PRIVATE -Wall -Wextra -Wpedantic)
-    endif()
-
-    install(TARGETS ui_demo DESTINATION bin)
+    # ui_demo removed — Nuklear Win32 demo replaced by wxWidgets
 
     # Audio demo
     if(DISCO_BUILD_AUDIO AND MINIAUDIO_FOUND)
@@ -537,6 +635,7 @@ if(BUILD_DEMOS)
             ${CONVERSATION_HEADERS}
             ${CORE_SOURCES}
             ${CORE_HEADERS}
+            ${UI_SOURCES}
         )
 
         target_include_directories(audio_demo PRIVATE 
@@ -563,6 +662,7 @@ if(BUILD_DEMOS)
             ${CONVERSATION_HEADERS}
             ${CORE_SOURCES}
             ${CORE_HEADERS}
+            ${UI_SOURCES}
         )
 
         target_include_directories(test_miniaudio PRIVATE 
@@ -640,6 +740,7 @@ if(BUILD_DEMOS)
             ${CONVERSATION_HEADERS}
             ${CORE_SOURCES}
             ${CORE_HEADERS}
+            ${UI_SOURCES}
         )
 
         target_include_directories(voice_integration_demo PRIVATE 
@@ -663,8 +764,8 @@ if(BUILD_DEMOS)
     # Sequence & Checklist Test - Phase 3 Verification
     add_executable(sequence_checklist_test
         tests/sequence_checklist_test.cpp
-        ${SEQUENCE_SOURCES}
-        ${SEQUENCE_HEADERS}
+        ${SEQUENCE_LEGACY_SOURCES}
+        ${SEQUENCE_LEGACY_HEADERS}
         ${CORE_SOURCES}
         ${CORE_HEADERS}
     )
@@ -682,6 +783,8 @@ if(BUILD_DEMOS)
 
     message(STATUS "  • sequence_checklist_test: ✓ Enabled")
 
+    # ui_architecture_test removed — Nuklear Phase 4 test; wxWidgets tests to be added
+
     # TTS demo - REMOVED (Piper TTS implementation deleted)
     # Will be replaced with JVE-based tests after integration
 
@@ -696,6 +799,7 @@ if(BUILD_DEMOS)
         ${CONVERSATION_HEADERS}
         ${AUDIO_SOURCES}
         ${AUDIO_HEADERS}
+        ${UI_SOURCES}
     )
 
     target_include_directories(tts_test PRIVATE 
@@ -815,7 +919,13 @@ message(STATUS "Install prefix:   ${CMAKE_INSTALL_PREFIX}")
 message(STATUS "")
 message(STATUS "Features:")
 message(STATUS "  • Core System:  ✓ Enabled")
-message(STATUS "  • UI Layer:     ✓ Enabled (Nuklear/GDI)")
+if(DISCO_BUILD_UI AND DISCO_WX_FOUND)
+    message(STATUS "  • UI Layer:     ✓ Ready (wxWidgets — awaiting Phase 4 panels)")
+elseif(DISCO_BUILD_UI)
+    message(STATUS "  • UI Layer:     ⊘ Pending — run: .\\scripts\\setup_wxwidgets.ps1")
+else()
+    message(STATUS "  • UI Layer:     ✗ Disabled (DISCO_BUILD_UI=OFF)")
+endif()
 message(STATUS "  • Conversation: ✓ Enabled")
 message(STATUS "  • DCS-BIOS:     ✓ Enabled")
 message(STATUS "  • AI Monitor:   ✓ Enabled")

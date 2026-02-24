@@ -1,14 +1,14 @@
-# Jester Voice Control System - Master Implementation Plan (JVE Edition)
+# Disco Flight Assistant - Master Implementation Plan (Voice Engine Edition)
 
 ## Document Overview
 
-This master plan coordinates the implementation of a voice-driven, multi-crew interaction system for DCS World. This updated version integrates the **Lean Jester Voice Engine (JVE)** as the core TTS/ASR solution, replacing the previous fragmented approach.
+This master plan coordinates the implementation of a voice-driven, multi-crew interaction system for DCS World. This updated version integrates the **Lean Disco Voice Engine (Voice Engine)** as the core TTS/ASR solution, replacing the previous fragmented approach.
 
 **Project Name:** Disco Voice Control System  
 **Target Platform:** Windows 11 (initial), Linux (future)  
 **Language:** Modern C++ (C++17 or later)  
 **Primary Aircraft:** F-4E Phantom II, F-14 Tomcat  
-**Voice Engine:** Lean JVE (custom ONNX-based solution)
+**Voice Engine:** Lean Voice Engine (custom ONNX-based solution)
 
 ## Key Changes from Previous Plan
 
@@ -16,13 +16,13 @@ This master plan coordinates the implementation of a voice-driven, multi-crew in
 
 **Voice Pipeline (Phases 1, 3, 4, 5):**
 - **OLD:** Separate subsystems for Audio, ASR, TTS, each with their own dependencies
-- **NEW:** Unified Lean JVE subsystem with single ONNX Runtime dependency
+- **NEW:** Unified Lean Voice Engine subsystem with single ONNX Runtime dependency
 - **Benefit:** Faster implementation, no dependency hell, proven architecture
 
 **Timeline:**
 - **OLD:** 21 weeks total
 - **NEW:** 18 weeks total (3 weeks saved on voice pipeline)
-- **Savings:** Weeks 3-5 condensed to Days 1-3 with JVE
+- **Savings:** Weeks 3-5 condensed to Days 1-3 with Voice Engine
 
 **Dependencies:**
 - **OLD:** PortAudio, Piper framework, sherpa-onnx, multiple transitive deps
@@ -35,12 +35,12 @@ This master plan coordinates the implementation of a voice-driven, multi-crew in
 2. **Offline First** - No cloud dependencies, fully local operation
 3. **Modularity** - Aircraft-agnostic core with pluggable modules
 4. **Immersion Over Automation** - Realistic crew interaction, not competitive advantage
-5. **Proven Technology** - Use validated JVE architecture (4th attempt success)
+5. **Proven Technology** - Use validated Voice Engine architecture (4th attempt success)
 
 ## Project Structure
 
 ```
-jester/
+Disco/
 ├── docs/                    # Documentation
 ├── src/
 │   ├── core/               # Application core & lifecycle
@@ -50,9 +50,9 @@ jester/
 │   ├── aircraft/           # Aircraft module system
 │   ├── sequencing/         # Task execution engine
 │   └── dcs/                # DCS-BIOS integration
-├── lean_jve/               # Lean Jester Voice Engine
+├── lean_Voice Engine/               # Lean Disco Voice Engine
 │   ├── include/
-│   │   └── lean_jve/
+│   │   └── lean_Voice Engine/
 │   │       ├── phonemizer.h
 │   │       ├── piper_tts_engine.h
 │   │       ├── whisper_asr_engine.h
@@ -73,7 +73,7 @@ jester/
 │   └── f14/                # F-14 Tomcat module
 ├── data/
 │   ├── config/             # User settings
-│   └── models/             # Symlink to lean_jve/models
+│   └── models/             # Symlink to lean_Voice Engine/models
 └── tests/                  # Unit & integration tests
 ```
 
@@ -92,23 +92,23 @@ jester/
 - Application launches and connects to DCS
 - UI displays basic aircraft state
 
-### Phase 1: Lean JVE Integration (Week 3) - CONDENSED FROM 3 WEEKS
-**Goal:** Get voice in and voice out working with proven JVE
+### Phase 1: Lean Voice Engine Integration (Week 3) - CONDENSED FROM 3 WEEKS
+**Goal:** Get voice in and voice out working with proven Voice Engine
 
 **Deliverables:**
-- Lean JVE as submodule/subdirectory
-- JVE initialization in application
-- TTS test: Jester says "Roger, gear down"
+- Lean Voice Engine as submodule/subdirectory
+- Voice Engine initialization in application
+- TTS test: Disco says "Roger, gear down"
 - ASR test: Transcribe pilot speech
 - Full loop test: Echo back what pilot says
 
 **Success Criteria:**
 - Speak into microphone, see transcription in UI
-- Jester responds with synthesized voice
+- Disco responds with synthesized voice
 - End-to-end latency <1 second
 
 **Implementation:**
-Follow `JVE_DETAILED_IMPLEMENTATION.md` (Days 1-3)
+Follow `Voice Engine_DETAILED_IMPLEMENTATION.md` (Days 1-3)
 
 **Changed Dependencies:**
 - ~~PortAudio~~ → miniaudio (header-only)
@@ -140,7 +140,7 @@ Follow `JVE_DETAILED_IMPLEMENTATION.md` (Days 1-3)
 - Basic crew personality (Disco responses)
 
 **Success Criteria:**
-- Command → Jester acknowledges → action executes
+- Command → Disco acknowledges → action executes
 - "Check" confirmations work
 - Can interrupt and correct commands
 
@@ -169,7 +169,7 @@ Follow `JVE_DETAILED_IMPLEMENTATION.md` (Days 1-3)
 
 **Success Criteria:**
 - "Run pre-flight checklist" initiates dialogue
-- Jester: "Canopy?" Pilot: "Closed and locked"
+- Disco: "Canopy?" Pilot: "Closed and locked"
 - Checklist tracks completion state
 
 ### Phase 6: Crew Command Mode (Weeks 12-13) - UNCHANGED
@@ -182,9 +182,9 @@ Follow `JVE_DETAILED_IMPLEMENTATION.md` (Days 1-3)
 - "Working on it" status updates
 
 **Success Criteria:**
-- "Jester, set up the radar for air-to-air"
-- Jester: "Roger, configuring radar" → executes sub-tasks
-- Can query status: "Jester, status?" → "Still working on radar, almost done"
+- "Disco, set up the radar for air-to-air"
+- Disco: "Roger, configuring radar" → executes sub-tasks
+- Can query status: "Disco, status?" → "Still working on radar, almost done"
 
 ### Phase 7: Training Mode (Weeks 14-15) - UNCHANGED
 **Goal:** Educational query system
@@ -195,8 +195,8 @@ Follow `JVE_DETAILED_IMPLEMENTATION.md` (Days 1-3)
 - Contextual help system
 
 **Success Criteria:**
-- "Jester, how do I set up the radar?"
-- Jester provides step-by-step explanation
+- "Disco, how do I set up the radar?"
+- Disco provides step-by-step explanation
 - Can follow up with clarifying questions
 
 ### Phase 8: F-14 Module (Weeks 16-17) - UNCHANGED
@@ -216,14 +216,14 @@ Follow `JVE_DETAILED_IMPLEMENTATION.md` (Days 1-3)
 **Goal:** Production readiness
 
 **Deliverables:**
-- Performance optimization (leverage JVE's efficient design)
+- Performance optimization (leverage Voice Engine's efficient design)
 - Error handling & recovery
 - User documentation
 - Configuration UI
 - Beta testing
 
 **Success Criteria:**
-- <500ms latency for command recognition (JVE target)
+- <500ms latency for command recognition (Voice Engine target)
 - Graceful handling of network disconnects
 - Clear user documentation
 - 5+ beta testers provide feedback
@@ -234,10 +234,10 @@ Each subsystem has its own detailed implementation plan:
 
 1. **[Core Application & Lifecycle](./subsystem_01_core.md)** - UNCHANGED
 2. **[UI Layer (Nuklear)](./subsystem_02_ui.md)** - UNCHANGED
-3. **~~Audio Subsystem~~** - **REPLACED BY JVE**
-4. **~~ASR Subsystem~~** - **REPLACED BY JVE**
-5. **~~TTS Subsystem~~** - **REPLACED BY JVE**
-6. **[Lean JVE Integration](./JVE_DETAILED_IMPLEMENTATION.md)** - **NEW**
+3. **~~Audio Subsystem~~** - **REPLACED BY Voice Engine**
+4. **~~ASR Subsystem~~** - **REPLACED BY Voice Engine**
+5. **~~TTS Subsystem~~** - **REPLACED BY Voice Engine**
+6. **[Lean Voice Engine Integration](./Voice Engine_DETAILED_IMPLEMENTATION.md)** - **NEW**
 7. **[Conversation & Intent Engine](./subsystem_06_conversation.md)** - MINOR UPDATES
 8. **[Mode Controllers](./subsystem_07_modes.md)** - UNCHANGED
 9. **[Aircraft Module System](./subsystem_08_aircraft.md)** - UNCHANGED
@@ -272,7 +272,7 @@ Each subsystem has its own detailed implementation plan:
 ### High-Risk Areas - NOW MITIGATED
 
 1. **~~ASR Latency~~ → RESOLVED**
-   - ✅ JVE uses optimized Whisper ONNX
+   - ✅ Voice Engine uses optimized Whisper ONNX
    - ✅ Proven <200ms ASR processing
    - ✅ GPU acceleration supported
    
@@ -302,26 +302,26 @@ Each subsystem has its own detailed implementation plan:
 
 ### Low-Risk Areas (REDUCED FROM HIGH)
 
-1. **~~Thread Synchronization~~** - Now handled by JVE
-   - JVE manages audio, ASR, TTS threads internally
+1. **~~Thread Synchronization~~** - Now handled by Voice Engine
+   - Voice Engine manages audio, ASR, TTS threads internally
    - Clean callback-based API
 
 ## Testing Strategy
 
 ### Unit Testing
 - Core logic (intent resolution, sequencing)
-- **JVE components (TTS, ASR, VAD)** - **NEW**
+- **Voice Engine components (TTS, ASR, VAD)** - **NEW**
 - Mock DCS-BIOS for aircraft module tests
 
 ### Integration Testing
-- **JVE → Intent → Mode Handler** - **UPDATED**
+- **Voice Engine → Intent → Mode Handler** - **UPDATED**
 - End-to-end command flow (voice → DCS action)
 - Mode transitions
 - Multi-step sequences
 - Conversation state management
 
 ### Manual Testing
-- **JVE standalone tests (test_tts, test_asr, test_full)** - **NEW**
+- **Voice Engine standalone tests (test_tts, test_asr, test_full)** - **NEW**
 - In-simulator testing with actual flights
 - Edge cases (background noise, accents)
 - User acceptance testing
@@ -330,10 +330,10 @@ Each subsystem has its own detailed implementation plan:
 
 ### Technical Metrics (UPDATED)
 
-- **Command recognition accuracy: >90%** (JVE target)
+- **Command recognition accuracy: >90%** (Voice Engine target)
 - **End-to-end latency: <500ms** (voice in → DCS action) - **IMPROVED FROM <500ms**
-- **ASR processing: <200ms** - **NEW (JVE validated)**
-- **TTS generation: <300ms** - **NEW (JVE validated)**
+- **ASR processing: <200ms** - **NEW (Voice Engine validated)**
+- **TTS generation: <300ms** - **NEW (Voice Engine validated)**
 - **Frame rate impact: <5%** (UI overlay)
 
 ### Immersion Metrics (Subjective)
@@ -349,14 +349,14 @@ Each subsystem has its own detailed implementation plan:
 3. **Aircraft Module Guide** - Creating new aircraft modules
 4. **API Reference** - Core interfaces and types
 5. **Contributing Guide** - For community contributors
-6. **JVE Integration Guide** - Using Lean JVE in other projects - **NEW**
+6. **Voice Engine Integration Guide** - Using Lean Voice Engine in other projects - **NEW**
 
 ## Timeline Summary (UPDATED)
 
 | Phase | Duration | Milestone | Change |
 |-------|----------|-----------|--------|
 | 0. Foundation | 2 weeks | DCS connectivity | UNCHANGED |
-| 1. Lean JVE | **1 week** | Voice I/O working | **REDUCED (was 3 weeks)** |
+| 1. Lean Voice Engine | **1 week** | Voice I/O working | **REDUCED (was 3 weeks)** |
 | 2. Basic Commands | 2 weeks | First operational mode | UNCHANGED |
 | 3. Conversation | 2 weeks | Interactive dialogue | UNCHANGED |
 | 4. Sequences | 2 weeks | Multi-step automation | UNCHANGED |
@@ -369,54 +369,54 @@ Each subsystem has its own detailed implementation plan:
 
 **Time Savings:** 3 weeks (14% faster)
 
-## Lean JVE Quick Start Integration
+## Lean Voice Engine Quick Start Integration
 
-### Week 3, Day 1: JVE Setup (2-3 hours)
+### Week 3, Day 1: Voice Engine Setup (2-3 hours)
 
 ```powershell
-# 1. Add JVE to project
-cd jester
-git submodule add <jve-repo> lean_jve
-# Or copy lean_jve folder
+# 1. Add Voice Engine to project
+cd Disco
+git submodule add <Voice Engine-repo> lean_Voice Engine
+# Or copy lean_Voice Engine folder
 
 # 2. Download dependencies
-cd lean_jve
+cd lean_Voice Engine
 .\scripts\download_all.ps1
 
 # 3. Update root CMakeLists.txt
-# Add: add_subdirectory(lean_jve)
-# Add: target_link_libraries(Disco_app lean_jve)
+# Add: add_subdirectory(lean_Voice Engine)
+# Add: target_link_libraries(Disco_app lean_Voice Engine)
 
 # 4. Build
 cmake -B build -G "Visual Studio 17 2022" -A x64
 cmake --build build --config Release
 ```
 
-### Week 3, Day 2: Test JVE (2-3 hours)
+### Week 3, Day 2: Test Voice Engine (2-3 hours)
 
 ```powershell
 # Test TTS
-.\lean_jve\build\Release\test_tts.exe
+.\lean_Voice Engine\build\Release\test_tts.exe
 # Expected: Hear "Roger, gear down"
 
 # Test ASR
-.\lean_jve\build\Release\test_asr.exe
+.\lean_Voice Engine\build\Release\test_asr.exe
 # Expected: Speak, see transcription
 
 # Test Full Loop
-.\lean_jve\build\Release\test_full.exe
+.\lean_Voice Engine\build\Release\test_full.exe
 # Expected: Say something, hear it back
 ```
 
-### Week 3, Day 3: Integrate JVE (2-3 hours)
+### Week 3, Day 3: Integrate Voice Engine (2-3 hours)
 
 ```cpp
 // In application.cpp
-#include "lean_jve/lean_voice_engine.h"
+#include "lean_Voice Engine/lean_voice_engine.h"
 
 bool Application::Initialize() {
-    // Initialize JVE
-    voiceEngine_ = std::make_unique<LeanJVE::LeanVoiceEngine>();
+    // Initialize Voice Engine
+    voiceEngine_ = std::make_unique<LeanVoice Engine::LeanVoiceEngine>();
     
     if (!voiceEngine_->Initialize("models")) {
         LOG_ERROR("Failed to initialize voice engine");
@@ -433,7 +433,7 @@ bool Application::Initialize() {
     return true;
 }
 
-void Application::HandleJesterResponse(const std::string& text) {
+void Application::HandleDiscoResponse(const std::string& text) {
     voiceEngine_->Speak(text, false);
 }
 ```
@@ -442,11 +442,11 @@ void Application::HandleJesterResponse(const std::string& text) {
 
 - Additional aircraft modules (community-driven)
 - Advanced language understanding (optional LLM integration)
-- Linux support (JVE already cross-platform)
+- Linux support (Voice Engine already cross-platform)
 - Multiplayer crew coordination
 - External hardware integration (button boxes, HOTAS bindings)
 - Steam Workshop integration (aircraft module distribution)
-- **JVE improvements:**
+- **Voice Engine improvements:**
   - Proper mel spectrogram for Whisper
   - Whisper tokenizer for better transcription
   - GPU acceleration
@@ -460,12 +460,12 @@ If you've already started with the old plan:
 ### If You're in Phase 0 (Foundation)
 - ✅ **No changes needed**
 - Continue as planned
-- JVE will integrate smoothly in Phase 1
+- Voice Engine will integrate smoothly in Phase 1
 
 ### If You're in Phase 1 (Old Audio/Speech)
-- ⚠️ **STOP** - Switch to JVE now
+- ⚠️ **STOP** - Switch to Voice Engine now
 - Remove: PortAudio, Piper framework, sherpa-onnx
-- Follow `JVE_DETAILED_IMPLEMENTATION.md`
+- Follow `Voice Engine_DETAILED_IMPLEMENTATION.md`
 - Save 2+ weeks of debugging
 
 ### If You're Past Phase 1
@@ -478,14 +478,14 @@ If you've already started with the old plan:
 
 ### Migration Checklist
 - [ ] Remove old voice dependencies
-- [ ] Add lean_jve subdirectory
+- [ ] Add lean_Voice Engine subdirectory
 - [ ] Update CMakeLists.txt
-- [ ] Run JVE download script
-- [ ] Update application.cpp to use JVE API
+- [ ] Run Voice Engine download script
+- [ ] Update application.cpp to use Voice Engine API
 - [ ] Test with test_tts, test_asr, test_full
 - [ ] Verify end-to-end in DCS
 
-## Why JVE Succeeds (Lessons Learned)
+## Why Voice Engine Succeeds (Lessons Learned)
 
 ### What We Tried Before
 
@@ -494,9 +494,9 @@ If you've already started with the old plan:
 3. **sherpa-onnx** - Dependency hell (Kaldi, OpenFST incompatible with CMake 4.x)
 4. **Vosk** - Would have failed (same Kaldi dependency)
 
-### Why JVE Works
+### Why Voice Engine Works
 
-| Aspect | Previous Attempts | Lean JVE |
+| Aspect | Previous Attempts | Lean Voice Engine |
 |--------|------------------|----------|
 | Dependencies | 5-10+ transitive | 1 (ONNX Runtime) |
 | Build process | CMake FetchContent chains | Prebuilt binaries |
@@ -508,10 +508,10 @@ If you've already started with the old plan:
 ## Next Steps
 
 1. ✅ **Read this master plan** - Understand the updated vision
-2. ✅ **Read JVE_DETAILED_IMPLEMENTATION.md** - Detailed JVE guide
-3. ✅ **Start coding** - Begin with Phase 0 if new, or integrate JVE if in Phase 1
+2. ✅ **Read Voice Engine_DETAILED_IMPLEMENTATION.md** - Detailed Voice Engine guide
+3. ✅ **Start coding** - Begin with Phase 0 if new, or integrate Voice Engine if in Phase 1
 4. 📋 **Track progress** - Use phases as milestones
-5. 🧪 **Test continuously** - JVE has built-in tests
+5. 🧪 **Test continuously** - Voice Engine has built-in tests
 
 ## Quick Reference
 
@@ -519,12 +519,12 @@ If you've already started with the old plan:
 
 ```
 OLD:
-jester/src/audio/      ❌ REMOVED
-jester/src/asr/        ❌ REMOVED
-jester/src/tts/        ❌ REMOVED
+Disco/src/audio/      ❌ REMOVED
+Disco/src/asr/        ❌ REMOVED
+Disco/src/tts/        ❌ REMOVED
 
 NEW:
-jester/lean_jve/       ✅ ADDED (unified voice engine)
+Disco/lean_Voice Engine/       ✅ ADDED (unified voice engine)
 ```
 
 ### API Changes
@@ -535,7 +535,7 @@ audioCapture->Start();
 asrEngine->SetCallback(...);
 ttsEngine->Synthesize(...);
 
-// NEW (unified JVE)
+// NEW (unified Voice Engine)
 voiceEngine->Initialize("models");
 voiceEngine->SetTranscriptCallback(...);
 voiceEngine->StartListening();
@@ -551,20 +551,20 @@ FetchContent_Declare(sherpa-onnx ...)
 FetchContent_Declare(piper ...)
 
 # NEW
-add_subdirectory(lean_jve)
-target_link_libraries(Disco_app lean_jve)
+add_subdirectory(lean_Voice Engine)
+target_link_libraries(Disco_app lean_Voice Engine)
 # That's it!
 ```
 
 ## Final Thoughts
 
-The switch to Lean JVE represents **lessons learned from three failed attempts**. Each failure taught us something:
+The switch to Lean Voice Engine represents **lessons learned from three failed attempts**. Each failure taught us something:
 
 1. **Piper failure** → Need custom phonemizer
 2. **SAPI failure** → Need high-quality TTS
 3. **sherpa-onnx failure** → Avoid dependency chains
 
-JVE embodies these lessons with:
+Voice Engine embodies these lessons with:
 - ✅ **Proven architecture** (tested and validated)
 - ✅ **Minimal dependencies** (ONNX Runtime + miniaudio)
 - ✅ **Clear implementation path** (detailed step-by-step guide)
@@ -574,16 +574,16 @@ JVE embodies these lessons with:
 **This is the solution that works.** Fourth time's the charm. 🎯
 
 The 18-week timeline is realistic if you:
-- Follow the JVE implementation guide closely
+- Follow the Voice Engine implementation guide closely
 - Use the prebuilt ONNX Runtime (no building from source)
-- Test JVE standalone before integration
+- Test Voice Engine standalone before integration
 - Work consistently (20-30 hours/week)
 
 **Good luck, and happy coding!** 🚀
 
 ---
 
-**Document Version:** 2.0 (JVE Edition)  
+**Document Version:** 2.0 (Voice Engine Edition)  
 **Last Updated:** February 14, 2026  
 **Status:** Ready for Implementation  
 **Previous Version:** 1.0 (deprecated, had fragmented voice approach)

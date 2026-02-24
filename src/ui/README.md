@@ -1,60 +1,62 @@
-# UI Layer (Nuklear) - Quick Start
+# UI Layer (wxWidgets) - Overview
 
-## Overview
+## Status
 
-The UI Layer provides visual feedback and controls using Nuklear, an immediate-mode GUI library. It displays system status without interfering with gameplay and contains zero business logic—it's purely for visualization.
+Nuklear has been removed. The UI layer is being rebuilt with **wxWidgets 3.2.x**
+per `docs/race-to-finish_2-18-2026/wxWidget_Plan.md`.
 
-## Quick Start
+## What Was Removed
 
-### Running the Demo
+| File | Reason |
+|---|---|
+| `nuklear.h` | Nuklear single-header library |
+| `nuklear_gdi.h` | Nuklear Win32 GDI rendering backend |
+| `nuklear_ui.h/cpp` | NuklearUI wrapper class |
+| `disco_window.h/cpp` | Nuklear 4-tab window implementation |
+| `ui_manager.h/cpp` | UIManager wrapping NuklearUI |
 
-```bash
-# Build
-cmake --build build
+## What Was Kept
 
-# Run UI demo
-./build/bin/ui_demo
+These files are **framework-agnostic** and carry over unchanged to wxWidgets:
+
+| File | Purpose |
+|---|---|
+| `ui_event_queue.h/cpp` | Thread-safe queue for posting UI events from background threads |
+| `disco_ui_state.h/cpp` | UI state struct updated by the main thread from the event queue |
+
+## Planned wxWidgets Files (Phase 4)
+
 ```
-
-### Basic Usage
-
-```cpp
-#include "ui/ui_manager.h"
-
-// Create UI manager
-UIManager ui_manager;
-
-// Initialize (pass window handle)
-HWND window = ...; // Your window handle
-ui_manager.Initialize(window, 800, 600);
-
-// Main loop
-while (running) {
-    // Update status
-    SystemStatus status;
-    status.dcs_connected = true;
-    status.asr_ready = true;
-    status.current_aircraft = "F-4E Phantom II";
-    
-    ui_manager.SetSystemStatus(status);
-    
-    // Render
-    ui_manager.Update();
-    ui_manager.Render();
-}
-
-ui_manager.Shutdown();
+src/ui/
+├── DiscoApp.h/cpp          ← wxApp subclass (entry point)
+├── MainFrame.h/cpp         ← wxFrame with wxNotebook, wxTimer drain loop
+├── MonitorPanel.h/cpp      ← Tab 1: aircraft status, transcript, mic pulse
+├── ChecklistPanel.h/cpp    ← Tab 2: checklist items with checkboxes
+├── ConfigPanel.h/cpp       ← Tab 3: mic/voice combos, PTT, volume sliders
+├── DebugPanel.h/cpp        ← Tab 4: BIOS stream, ASR confidence, intent trace
+├── ui_event_queue.h/cpp    ← (kept) thread-safe event queue
+└── disco_ui_state.h/cpp    ← (kept) UI state struct
 ```
 
 ## Architecture
 
 ```
-UIManager (High-level coordinator)
-└── NuklearUI (Nuklear wrapper)
-    ├── Main Window (system status)
-    ├── Minimal Overlay (in-flight HUD)
-    └── Settings Window (configuration)
+DiscoApp (wxApp)
+└── MainFrame (wxFrame, wxSTAY_ON_TOP)
+    ├── wxNotebook
+    │   ├── MonitorPanel   (wxPanel)
+    │   ├── ChecklistPanel (wxPanel + wxScrolledWindow)
+    │   ├── ConfigPanel    (wxPanel + wxFlexGridSizer)
+    │   └── DebugPanel     (wxPanel, --debug flag only)
+    └── wxTimer (33ms) → drains UIEventQueue on main thread
 ```
+
+## Threading Model
+
+Background threads (`VoiceManager`, `SequenceRunner`, `ChecklistManager`) push
+`UIEvent` structs onto `UIEventQueue`. The `wxTimer` in `MainFrame` drains the
+queue every 33 ms on the main thread. **Never call any `wxWindow` method from a
+background thread.**
 
 ## Components
 

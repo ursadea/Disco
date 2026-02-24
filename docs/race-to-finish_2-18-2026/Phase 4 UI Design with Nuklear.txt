@@ -1,0 +1,282 @@
+**Phase 4: UI Design with Nuklear**
+
+Nuklear is an immediate-mode GUI library --- ideal for a tool like this
+because it is lightweight, requires no external dependencies, and
+integrates cleanly into a game-adjacent C++ application. The design
+philosophy is \'set it and forget it\': the window should provide
+at-a-glance status and config, then stay out of the way.
+
+  -----------------------------------------------------------------------
+  **🎯 Goal:** A floating, always-on-top overlay window with 4 tabs:
+  Monitor (live status), Checklists (visual progress), Config (settings),
+  Debug (raw BIOS stream). The window must never freeze the audio
+  processing threads.
+
+  -----------------------------------------------------------------------
+
+**4.1 --- UI Architecture: Threading Rules**
+
+The single most important rule for the Nuklear UI: it must run on the
+main thread, and it must NEVER call directly into VoiceManager or
+SequenceRunner in a blocking way. All cross-thread communication happens
+through a thread-safe event queue.
+
++-----------------------------------------------------------------------+
+| // Main loop structure:                                               |
+|                                                                       |
+| while (running) {                                                     |
+|                                                                       |
+| PollWindowEvents();                                                   |
+|                                                                       |
+| ProcessUiEventQueue(); // drain commands queued by VoiceManager       |
+|                                                                       |
+| nk_begin(ctx, \'Disco\', \...);                                       |
+|                                                                       |
+| RenderMonitorTab();                                                   |
+|                                                                       |
+| RenderChecklistTab();                                                 |
+|                                                                       |
+| RenderConfigTab();                                                    |
+|                                                                       |
+| RenderDebugTab();                                                     |
+|                                                                       |
+| nk_end(ctx);                                                          |
+|                                                                       |
+| RenderFrame();                                                        |
+|                                                                       |
+| }                                                                     |
++-----------------------------------------------------------------------+
+
+**4.2 --- Tab 1: Monitor (Home Screen)**
+
+This is the default view. It shows the pilot everything they need to
+know at a glance without requiring any interaction.
+
+**4.2.1 --- Layout Specification**
+
+-   Header row: Large text showing detected aircraft module (e.g.,
+    \'F-4E PHANTOM II\'). Color: green when connected to DCS, amber when
+    searching, red when disconnected.
+
+-   Status row: Three indicator dots with labels --- \'DCS Connection\',
+    \'Mic Input\', \'TTS Engine\'. Each is a colored circle (green/red)
+    rendered with nk_fill_circle().
+
+-   Listening indicator: Animated microphone icon or pulsing circle. Use
+    a sine wave on alpha to create a breathing effect when actively
+    listening.
+
+-   Transcript log: Scrollable text area showing last 20 lines of
+    dialog. Format: \'\[You\] Gear down\' / \'\[Disco\] Gear is down,
+    confirmed.\' Use nk_list_view for performance.
+
+-   Active mode display: Small badge showing current mode (e.g., \'VOICE
+    ACTIVE\', \'PTT MODE\', \'SEQUENCE RUNNING\').
+
+**4.2.2 --- Nuklear Monitor Tab Code Sketch**
+
++-----------------------------------------------------------------------+
+| void RenderMonitorTab(nk_context\* ctx) {                             |
+|                                                                       |
+| // Aircraft display                                                   |
+|                                                                       |
+| nk_layout_row_dynamic(ctx, 40, 1);                                    |
+|                                                                       |
+| nk_label(ctx, g_state.activeAircraft.c_str(), NK_TEXT_CENTERED);      |
+|                                                                       |
+| // Status indicators                                                  |
+|                                                                       |
+| nk_layout_row_static(ctx, 20, 20, 3);                                 |
+|                                                                       |
+| struct nk_color dcsColor = g_state.dcsConnected ? nk_rgb(0,200,0) :   |
+| nk_rgb(200,0,0);                                                      |
+|                                                                       |
+| struct nk_color micColor = g_state.micActive ? nk_rgb(0,200,0) :      |
+| nk_rgb(200,0,0);                                                      |
+|                                                                       |
+| struct nk_color ttsColor = g_state.ttsReady ? nk_rgb(0,200,0) :       |
+| nk_rgb(200,0,0);                                                      |
+|                                                                       |
+| // Draw circles in canvas using nk_command_buffer                     |
+|                                                                       |
+| // Transcript scroll                                                  |
+|                                                                       |
+| nk_layout_row_dynamic(ctx, 300, 1);                                   |
+|                                                                       |
+| if (nk_group_begin(ctx, \'transcript\', NK_WINDOW_BORDER)) {          |
+|                                                                       |
+| for (auto& line : g_state.transcript) {                               |
+|                                                                       |
+| nk_layout_row_dynamic(ctx, 18, 1);                                    |
+|                                                                       |
+| nk_label(ctx, line.c_str(), NK_TEXT_LEFT);                            |
+|                                                                       |
+| }                                                                     |
+|                                                                       |
+| nk_group_end(ctx);                                                    |
+|                                                                       |
+| }                                                                     |
+|                                                                       |
+| }                                                                     |
++-----------------------------------------------------------------------+
+
+**4.3 --- Tab 2: Checklists**
+
+Visual representation of the active checklist. Items display as rows
+with a checkbox that animates to checked when the item is confirmed by
+voice. This gives the pilot a visual backup to the audio prompts.
+
++-----------------------------------------------------------------------+
+| void RenderChecklistTab(nk_context\* ctx) {                           |
+|                                                                       |
+| if (!g_state.checklistActive) {                                       |
+|                                                                       |
+| nk_label(ctx, \'No checklist running.\', NK_TEXT_CENTERED);           |
+|                                                                       |
+| nk_label(ctx, \'Say: run landing checklist\', NK_TEXT_CENTERED);      |
+|                                                                       |
+| return;                                                               |
+|                                                                       |
+| }                                                                     |
+|                                                                       |
+| auto& cl = g_state.activeChecklist;                                   |
+|                                                                       |
+| nk_label(ctx, cl.name.c_str(), NK_TEXT_CENTERED);                     |
+|                                                                       |
+| for (int i = 0; i \< cl.items.size(); ++i) {                          |
+|                                                                       |
+| nk_layout_row_template_begin(ctx, 25);                                |
+|                                                                       |
+| nk_layout_row_template_push_static(ctx, 30); // checkbox              |
+|                                                                       |
+| nk_layout_row_template_push_dynamic(ctx); // label                    |
+|                                                                       |
+| nk_layout_row_template_end(ctx);                                      |
+|                                                                       |
+| bool done = (i \< cl.currentIndex);                                   |
+|                                                                       |
+| bool active = (i == cl.currentIndex);                                 |
+|                                                                       |
+| nk_checkbox_label(ctx, \'\', &done);                                  |
+|                                                                       |
+| // Highlight current item                                             |
+|                                                                       |
+| if (active) {                                                         |
+|                                                                       |
+| // Use nk_style_push_color to set text color to yellow                |
+|                                                                       |
+| }                                                                     |
+|                                                                       |
+| nk_label(ctx, cl.items\[i\].challenge.c_str(), NK_TEXT_LEFT);         |
+|                                                                       |
+| }                                                                     |
+|                                                                       |
+| }                                                                     |
++-----------------------------------------------------------------------+
+
+**4.4 --- Tab 3: Config**
+
+The Config tab persists settings to a disco.ini or disco_config.json
+file on close. Settings must survive restarts without requiring the user
+to re-configure.
+
+-   Microphone selector: nk_combo() populated with device names from
+    miniaudio\'s ma_context_enumerate_devices(). Selecting a new device
+    calls VoiceManager::ChangeMicDevice() without restart.
+
+-   Voice model selector: nk_combo() listing available .onnx files from
+    the models/tts/ directory. Changing model reloads the TTS engine.
+
+-   Input mode toggle: nk_option_label() for \'Always Listening\' vs
+    \'Push to Talk\'. PTT key binding shows a nk_button that enters
+    \'press a key\' capture mode.
+
+-   Master volume sliders: nk_slider_float() for TTS volume and banter
+    volume independently.
+
+-   Banter toggle: nk_checkbox_label() to enable/disable
+    context-triggered banter entirely.
+
+-   Save button: Writes all config values to JSON file.
+
+**4.5 --- Tab 4: Debug**
+
+The debug tab is for development and troubleshooting. It should be the
+last tab, visually unobtrusive, and hidden or minimized in release
+builds unless a \--debug flag is passed.
+
+-   Raw BIOS integer stream: Scrolling list of the last 50 DCS-BIOS
+    messages received, shown as \'ID: VALUE\' pairs.
+
+-   ASR confidence display: Show the Sherpa ASR confidence score for the
+    last recognition alongside the recognized text. This helps diagnose
+    why certain commands are not being recognized.
+
+-   Intent resolution trace: Show \'Heard: gear down -\> Normalized:
+    gear down -\> Matched: GEAR_DOWN_CMD -\> BIOS: GEAR_LEVER=0\'.
+
+-   Manual command entry: A text input box allowing manual injection of
+    commands for testing without voice.
+
+-   Latency display: Rolling average of command-to-BIOS-ack latency in
+    milliseconds.
+
+**4.6 --- Phase 4 Task Table**
+
+  ----------------------------------------------------------------------------------
+  **\#**   **Task**                         **Owner**     **Est.      **Priority**
+                                                          Time**      
+  -------- -------------------------------- ------------- ----------- --------------
+  1        Set up Nuklear with your chosen  Dev           2 hrs       Critical
+           backend (SDL2 or Win32 GDI)                                
+
+  2        Create main window with 4-tab    Dev           1 hr        Critical
+           layout and always-on-top flag                              
+
+  3        Implement Monitor tab: aircraft  Dev           2 hrs       Critical
+           display, status dots, transcript                           
+           scroll                                                     
+
+  4        Add listening indicator          Dev           45 min      High
+           animation (pulsing alpha on mic                            
+           icon)                                                      
+
+  5        Implement Checklist tab: item    Dev           1.5 hrs     High
+           list with checkbox states +                                
+           current item highlight                                     
+
+  6        Implement Config tab: mic        Dev           2 hrs       High
+           selector, voice selector, PTT                              
+           toggle, volume sliders                                     
+
+  7        Implement config persistence     Dev           1 hr        High
+           (write/read disco_config.json on                           
+           close/open)                                                
+
+  8        Implement Debug tab: BIOS        Dev           2 hrs       Medium
+           stream, ASR confidence, intent                             
+           trace, manual entry                                        
+
+  9        Create UIEventQueue for          Dev           1 hr        Critical
+           thread-safe updates from                                   
+           VoiceManager to UI                                         
+
+  10       Wire VoiceManager transcript     Dev           45 min      High
+           events -\> UIEventQueue -\>                                
+           Monitor tab                                                
+
+  11       Wire ChecklistManager state      Dev           45 min      High
+           changes -\> Checklist tab                                  
+
+  12       Test: UI stays responsive during Dev           30 min      Critical
+           heavy ASR activity (no hitching)                           
+
+  13       Test: Config changes persist     Dev           20 min      High
+           across full application restart                            
+  ----------------------------------------------------------------------------------
+
+  -----------------------------------------------------------------------
+  **✅ Phase 4 Complete When:** All 4 tabs render without visual
+  artifacts. UI never freezes during active voice processing. Config
+  settings survive restart. Checklist visual state matches the audio
+  state.

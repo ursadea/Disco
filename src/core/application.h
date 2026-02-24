@@ -4,52 +4,124 @@
 #include "core/config_manager.h"
 #include "core/log_manager.h"
 #include "core/event_bus.h"
+#include "ui/ui_event_queue.h"
 #include <memory>
 #include <atomic>
 
+#ifdef DISCO_HAS_AUDIO
+#include "audio/voice_manager.h"
+#include "conversation/conversation_subsystem.h"
+#endif
+
 namespace disco {
+
+// Forward-declare to keep <winsock2.h> out of this header
+#ifdef DISCO_HAS_DCS
+class DCSBIOSInterface;
+#endif
+
+// Forward-declare sequencing managers so callers can hold pointers without
+// pulling in all sequencing headers.  GetSequenceRunner() /
+// GetChecklistManager() return nullptr when audio or DCS is unavailable.
+class SequenceRunner;
+class ChecklistManager;
+class IntentPipeline;
 
 class Application {
 public:
     Application(int argc, char** argv);
     ~Application();
-    
+
     // Prevent copying
     Application(const Application&) = delete;
     Application& operator=(const Application&) = delete;
-    
-    bool Initialize();
+
+    /// @param uiQueue  Optional UI event queue owned by DiscoApp.
+    ///                 Pass nullptr (default) when running headless / in unit tests.
+    bool Initialize(UIEventQueue* uiQueue = nullptr);
     int Run();
     void Shutdown();
     void RequestShutdown();
-    
+
+    /// Set state to RUNNING without entering the blocking MainLoop().
+    /// Called by DiscoApp::OnInit() — the wxWidgets event loop takes over
+    /// the main-loop role, so Run() must not be called.
+    void MarkAsRunning();
+
     // Service access
     ConfigManager& GetConfig() { return *config_; }
     LogManager& GetLogger() { return *logger_; }
     EventBus& GetEventBus() { return *event_bus_; }
-    
+
+#ifdef DISCO_HAS_AUDIO
+    // Voice pipeline accessors (nullptr until InitializeSubsystems succeeds)
+    VoiceManager*           GetVoiceManager()  { return voice_manager_.get(); }
+    ConversationSubsystem*  GetConversation()  { return conversation_.get(); }
+#endif
+
+    // DCS-BIOS accessor (nullptr when DCS init failed or not yet initialised)
+#ifdef DISCO_HAS_DCS
+    DCSBIOSInterface* GetDCSBIOS() { return dcsBios_.get(); }
+#endif
+
+    // Sequencing managers (nullptr when audio or DCS is unavailable)
+    SequenceRunner*   GetSequenceRunner();
+    ChecklistManager* GetChecklistManager();
+
+    // Intent pipeline — nullptr when audio or DCS is unavailable
+    IntentPipeline*   GetIntentPipeline();
+
     // State queries
     bool IsRunning() const { return state_ == ApplicationState::RUNNING; }
     ApplicationState GetState() const { return state_; }
-    
+
 private:
     void ParseCommandLine(int argc, char** argv);
     bool LoadConfiguration();
     bool InitializeLogging();
     bool InitializeSubsystems();
+#ifdef DISCO_HAS_DCS
+    bool InitializeDCS();
+#endif
+#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+    void InitializeSequencing();
+    void InitializeIntentPipeline();
+#endif
     void MainLoop();
     void ShutdownSubsystems();
-    
+
     ApplicationState state_;
     std::atomic<bool> shutdown_requested_;
-    
+
     // Command line args
     std::string config_path_;
-    
+
     // Core services
     std::unique_ptr<ConfigManager> config_;
     std::unique_ptr<LogManager> logger_;
     std::unique_ptr<EventBus> event_bus_;
+
+    // UI event queue — not owned; points to DiscoApp's queue when running with UI
+    UIEventQueue* ui_queue_{nullptr};
+
+#ifdef DISCO_HAS_AUDIO
+    // Voice pipeline (created in InitializeSubsystems)
+    std::unique_ptr<ConversationSubsystem> conversation_;
+    std::unique_ptr<VoiceManager>          voice_manager_;
+#endif
+
+    // DCS-BIOS interface (created in InitializeSubsystems; nullptr if init failed)
+#ifdef DISCO_HAS_DCS
+    std::unique_ptr<DCSBIOSInterface> dcsBios_;
+#endif
+
+    // Sequencing managers (created when both DCS and audio are available)
+#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+    std::unique_ptr<SequenceRunner>   sequenceRunner_;
+    std::unique_ptr<ChecklistManager> checklistManager_;
+    std::unique_ptr<IntentPipeline>   intentPipeline_;
+    std::string                       lastLoadedAircraft_;
+#endif
 };
 
 } // namespace disco

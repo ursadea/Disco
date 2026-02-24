@@ -1,0 +1,237 @@
+{
+    "aircraft": "F-4E-45MC",
+    "intents": [
+        {
+            "name": "gear_down",
+            "type": "DirectControl",
+            "control": "GEAR_HANDLE",
+            "value": "1",
+            "phrases": [
+                "gear down",
+                "lower the gear",
+                "put the gear down",
+                "landing gear down",
+                "drop the gear",
+                "wheels down"
+            ],
+            "response": "Gear coming down."
+        },
+        {
+            "name": "gear_up",
+            "type": "DirectControl",
+            "control": "GEAR_HANDLE",
+            "value": "0",
+            "phrases": [
+                "gear up",
+                "raise the gear",
+                "retract gear",
+                "wheels up",
+                "gear coming up"
+            ],
+            "response": "Gear up."
+        },
+        {
+            "name": "flaps_down",
+            "type": "DirectControl",
+            "control": "FLAP_LEVER",
+            "value": "1",
+            "phrases": [
+                "flaps down",
+                "flaps full",
+                "full flaps",
+                "flaps to full",
+                "put the flaps down"
+            ],
+            "response": "Flaps down."
+        },
+        {
+            "name": "flaps_half",
+            "type": "DirectControl",
+            "control": "FLAP_LEVER",
+            "value": "2",
+            "phrases": [
+                "flaps half",
+                "half flaps",
+                "flaps to half",
+                "flaps fifty percent"
+            ],
+            "response": "Flaps to half."
+        },
+        {
+            "name": "flaps_up",
+            "type": "DirectControl",
+            "control": "FLAP_LEVER",
+            "value": "0",
+            "phrases": [
+                "flaps up",
+                "retract flaps",
+                "flaps away",
+                "clean up flaps"
+            ],
+            "response": "Flaps up."
+        },
+        {
+            "name": "speed_brakes_open",
+            "type": "DirectControl",
+            "control": "SPEED_BRAKE",
+            "value": "1",
+            "phrases": [
+                "speed brakes out",
+                "speed brakes open",
+                "open speed brakes",
+                "boards out",
+                "deploy speed brakes"
+            ],
+            "response": "Speed brakes out."
+        },
+        {
+            "name": "speed_brakes_close",
+            "type": "DirectControl",
+            "control": "SPEED_BRAKE",
+            "value": "0",
+            "phrases": [
+                "speed brakes in",
+                "speed brakes closed",
+                "close speed brakes",
+                "boards in",
+                "retract speed brakes"
+            ],
+            "response": "Speed brakes in."
+        },
+        {
+            "name": "master_arm_on",
+            "type": "DirectControl",
+            "control": "MASTER_ARM",
+            "value": "1",
+            "phrases": [
+                "master arm on",
+                "arm the master arm",
+                "weapons hot",
+                "go hot",
+                "master arm hot"
+            ],
+            "response": "Master arm on. We're hot."
+        },
+        {
+            "name": "master_arm_safe",
+            "type": "DirectControl",
+            "control": "MASTER_ARM",
+            "value": "0",
+            "phrases": [
+                "master arm safe",
+                "safe the master arm",
+                "weapons safe",
+                "go safe",
+                "master arm off"
+            ],
+            "response": "Master arm safe."
+        },
+        {
+            "name": "hook_down",
+            "type": "DirectControl",
+            "control": "HOOK_HANDLE",
+            "value": "1",
+            "phrases": [
+                "hook down",
+                "drop the hook",
+                "tail hook down",
+                "lower the hook",
+                "arresting hook down"
+            ],
+            "response": "Hook coming down."
+        },
+        {
+            "name": "hook_up",
+            "type": "DirectControl",
+            "control": "HOOK_HANDLE",
+            "value": "0",
+            "phrases": [
+                "hook up",
+                "raise the hook",
+                "tail hook up",
+                "stow the hook"
+            ],
+            "response": "Hook up."
+        },
+        {
+            "name": "refuel_probe_extend",
+            "type": "DirectControl",
+            "control": "REFUEL_PROBE",
+            "value": "1",
+            "phrases": [
+                "extend probe",
+                "refuel probe out",
+                "probe out",
+                "open refueling probe"
+            ],
+            "response": "Probe extending."
+        },
+        {
+            "name": "refuel_probe_retract",
+            "type": "DirectControl",
+            "control": "REFUEL_PROBE",
+            "value": "0",
+            "phrases": [
+                "retract probe",
+                "refuel probe in",
+                "probe in",
+                "stow probe"
+            ],
+            "response": "Probe retracted."
+        },
+        {
+            "name": "nav_lights_on",
+            "type": "DirectControl",
+            "control": "NAV_LIGHTS",
+            "value": "1",
+            "phrases": [
+                "nav lights on",
+                "navigation lights on",
+                "exterior lights on",
+                "lights on"
+            ],
+            "response": "Navigation lights on."
+        },
+        {
+            "name": "nav_lights_off",
+            "type": "DirectControl",
+            "control": "NAV_LIGHTS",
+            "value": "0",
+            "phrases": [
+                "nav lights off",
+                "navigation lights off",
+                "exterior lights off",
+                "lights out"
+            ],
+            "response": "Navigation lights off."
+        },
+        {
+            "name": "rig_for_landing",
+            "type": "RunSequence",
+            "resource_id": "f4e_rig_for_landing",
+            "phrases": [
+                "rig for landing",
+                "configure for landing",
+                "set up for landing",
+                "landing config",
+                "landing configuration",
+                "prep for landing"
+            ],
+            "response": null
+        },
+        {
+            "name": "engine_start_checklist",
+            "type": "StartChecklist",
+            "resource_id": "f4e_engine_start",
+            "phrases": [
+                "engine start checklist",
+                "start checklist",
+                "run engine start",
+                "give me engine start",
+                "engine start",
+                "run the engine start checklist"
+            ],
+            "response": null
+        }
+    ]
+}

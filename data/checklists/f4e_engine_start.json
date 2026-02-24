@@ -1,0 +1,15 @@
+{
+    "id": "f4e_engine_start",
+    "name": "Engine Start Checklist",
+    "aircraft": "F-4E-45MC",
+    "preamble": "Engine start checklist. Acknowledge each item.",
+    "items": [
+        { "id": "item_battery",    "challenge": "Battery",           "response": "ON" },
+        { "id": "item_fuel_pump",  "challenge": "Fuel pumps",         "response": "ON" },
+        { "id": "item_throttle",   "challenge": "Throttles",          "response": "IDLE" },
+        { "id": "item_eng_left",   "challenge": "Engine start, left", "response": "STARTING" },
+        { "id": "item_monitor",    "challenge": "Monitor RPM",        "response": "CHECKED" },
+        { "id": "item_eng_right",  "challenge": "Engine start, right","response": "STARTING" },
+        { "id": "item_generators", "challenge": "Generators",         "response": "ON" }
+    ]
+}

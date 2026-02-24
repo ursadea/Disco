@@ -1,4 +1,4 @@
-# Lean Jester Voice Engine - Detailed Step-by-Step Implementation Guide
+# Voice Engine - Detailed Step-by-Step Implementation Guide
 
 **Version:** 1.0  
 **Status:** Ready for Implementation  
@@ -15,7 +15,7 @@
 5. [Detailed Component Implementation](#detailed-component-implementation)
 6. [Testing Procedures](#testing-procedures)
 7. [Troubleshooting Guide](#troubleshooting-guide)
-8. [Integration with Jester Application](#integration-with-jester-application)
+8. [Integration with Disco Application](#integration-with-Disco-application)
 
 ---
 
@@ -56,12 +56,12 @@ cl                     # Should show MSVC compiler (run from VS Developer Comman
 
 ```powershell
 # Create project directory
-New-Item -ItemType Directory -Path "lean_jve" | Out-Null
-Set-Location lean_jve
+New-Item -ItemType Directory -Path "lean_voice_engine" | Out-Null
+Set-Location lean_voice_engine
 
 # Create directory structure
 $dirs = @(
-    "include/lean_jve",
+    "include/lean_voice_engine",
     "src",
     "tests",
     "external/onnxruntime",
@@ -84,7 +84,7 @@ Write-Host "✓ Project structure created" -ForegroundColor Green
 **File: `scripts/download_all.ps1`**
 
 ```powershell
-Write-Host "Downloading Lean JVE Dependencies..." -ForegroundColor Green
+Write-Host "Downloading Lean voice_engine Dependencies..." -ForegroundColor Green
 Write-Host ""
 
 # Create directories (if not exists)
@@ -195,7 +195,7 @@ Write-Host "3. .\build\Release\test_tts.exe"
 
 ```powershell
 # Run the download script
-cd lean_jve
+cd lean_voice_engine
 .\scripts\download_all.ps1
 
 # This will download:
@@ -220,7 +220,7 @@ cd lean_jve
 
 ```cmake
 cmake_minimum_required(VERSION 3.20)
-project(LeanJVE VERSION 1.0.0 LANGUAGES CXX)
+project(Leanvoice_engine VERSION 1.0.0 LANGUAGES CXX)
 
 # C++17 required
 set(CMAKE_CXX_STANDARD 17)
@@ -254,9 +254,9 @@ if(NOT EXISTS "${MINIAUDIO_INCLUDE_DIR}/miniaudio.h")
 endif()
 
 # ==============================================================================
-# Lean JVE Library
+# Lean voice_engine Library
 # ==============================================================================
-add_library(lean_jve STATIC
+add_library(lean_voice_engine STATIC
     src/phonemizer.cpp
     src/piper_tts_engine.cpp
     src/whisper_asr_engine.cpp
@@ -265,13 +265,13 @@ add_library(lean_jve STATIC
     src/lean_voice_engine.cpp
 )
 
-target_include_directories(lean_jve PUBLIC
+target_include_directories(lean_voice_engine PUBLIC
     ${CMAKE_SOURCE_DIR}/include
     ${ONNXRUNTIME_INCLUDE_DIR}
     ${MINIAUDIO_INCLUDE_DIR}
 )
 
-target_link_libraries(lean_jve PUBLIC
+target_link_libraries(lean_voice_engine PUBLIC
     ${ONNXRUNTIME_LIB_DIR}/onnxruntime.lib
 )
 
@@ -282,15 +282,15 @@ enable_testing()
 
 # Test TTS
 add_executable(test_tts tests/test_tts.cpp)
-target_link_libraries(test_tts lean_jve)
+target_link_libraries(test_tts lean_voice_engine)
 
 # Test ASR
 add_executable(test_asr tests/test_asr.cpp)
-target_link_libraries(test_asr lean_jve)
+target_link_libraries(test_asr lean_voice_engine)
 
 # Test Full Loop
 add_executable(test_full tests/test_full.cpp)
-target_link_libraries(test_full lean_jve)
+target_link_libraries(test_full lean_voice_engine)
 
 # Copy ONNX Runtime DLL to output directory
 add_custom_command(TARGET test_tts POST_BUILD
@@ -314,12 +314,12 @@ add_custom_command(TARGET test_full POST_BUILD
 # ==============================================================================
 # Installation
 # ==============================================================================
-install(TARGETS lean_jve
+install(TARGETS lean_voice_engine
     ARCHIVE DESTINATION lib
     LIBRARY DESTINATION lib
 )
 
-install(DIRECTORY include/lean_jve
+install(DIRECTORY include/lean_voice_engine
     DESTINATION include
 )
 
@@ -331,7 +331,7 @@ install(FILES ${ONNXRUNTIME_DLL}
 # Status Messages
 # ==============================================================================
 message(STATUS "================================")
-message(STATUS "Lean JVE Configuration")
+message(STATUS "Lean voice_engine Configuration")
 message(STATUS "================================")
 message(STATUS "Build type: ${CMAKE_BUILD_TYPE}")
 message(STATUS "C++ Standard: ${CMAKE_CXX_STANDARD}")
@@ -343,7 +343,7 @@ message(STATUS "================================")
 **Checkpoint:** CMake configuration should succeed:
 ```powershell
 cmake -B build -G "Visual Studio 17 2022" -A x64
-# Should output: "Lean JVE configured successfully"
+# Should output: "Lean voice_engine configured successfully"
 ```
 
 ---
@@ -352,7 +352,7 @@ cmake -B build -G "Visual Studio 17 2022" -A x64
 
 #### Step 2.1: Phonemizer Header (15 minutes)
 
-**File: `include/lean_jve/phonemizer.h`**
+**File: `include/lean_voice_engine/phonemizer.h`**
 
 ```cpp
 #pragma once
@@ -362,7 +362,7 @@ cmake -B build -G "Visual Studio 17 2022" -A x64
 #include <unordered_map>
 #include <cstdint>
 
-namespace LeanJVE {
+namespace Leanvoice_engine {
 
 class Phonemizer {
 public:
@@ -392,7 +392,7 @@ private:
     std::string Normalize(const std::string& text);
 };
 
-} // namespace LeanJVE
+} // namespace Leanvoice_engine
 ```
 
 #### Step 2.2: Phonemizer Implementation (60 minutes)
@@ -400,7 +400,7 @@ private:
 **File: `src/phonemizer.cpp`**
 
 ```cpp
-#include "lean_jve/phonemizer.h"
+#include "lean_voice_engine/phonemizer.h"
 #include <fstream>
 #include <sstream>
 #include <algorithm>
@@ -469,7 +469,7 @@ std::unordered_map<char, int64_t> ParsePhonemeMap(const std::string& mapJson) {
 
 } // anonymous namespace
 
-namespace LeanJVE {
+namespace Leanvoice_engine {
 
 bool Phonemizer::LoadFromPiperConfig(const std::string& configPath) {
     std::ifstream file(configPath);
@@ -579,7 +579,7 @@ std::vector<int64_t> Phonemizer::TextToPhonemeIds(const std::string& text) {
     return ids;
 }
 
-} // namespace LeanJVE
+} // namespace Leanvoice_engine
 ```
 
 **Checkpoint:** Phonemizer compiles successfully
@@ -594,7 +594,7 @@ cmake --build build --config Release
 
 #### Step 3.1: TTS Engine Header (15 minutes)
 
-**File: `include/lean_jve/piper_tts_engine.h`**
+**File: `include/lean_voice_engine/piper_tts_engine.h`**
 
 ```cpp
 #pragma once
@@ -605,7 +605,7 @@ cmake --build build --config Release
 #include <memory>
 #include <onnxruntime_cxx_api.h>
 
-namespace LeanJVE {
+namespace Leanvoice_engine {
 
 class PiperTTSEngine {
 public:
@@ -635,7 +635,7 @@ private:
     int sampleRate_ = 22050;
 };
 
-} // namespace LeanJVE
+} // namespace Leanvoice_engine
 ```
 
 #### Step 3.2: TTS Engine Implementation (90 minutes)
@@ -643,11 +643,11 @@ private:
 **File: `src/piper_tts_engine.cpp`**
 
 ```cpp
-#include "lean_jve/piper_tts_engine.h"
+#include "lean_voice_engine/piper_tts_engine.h"
 #include <iostream>
 #include <stdexcept>
 
-namespace LeanJVE {
+namespace Leanvoice_engine {
 
 PiperTTSEngine::PiperTTSEngine() {
     // Create ONNX Runtime environment
@@ -754,7 +754,7 @@ std::vector<float> PiperTTSEngine::Synthesize(const std::string& text) {
     }
 }
 
-} // namespace LeanJVE
+} // namespace Leanvoice_engine
 ```
 
 **Checkpoint:** TTS engine compiles successfully
@@ -772,18 +772,18 @@ cmake --build build --config Release
 **File: `tests/test_tts.cpp`**
 
 ```cpp
-#include "lean_jve/piper_tts_engine.h"
-#include "lean_jve/audio_manager.h"
+#include "lean_voice_engine/piper_tts_engine.h"
+#include "lean_voice_engine/audio_manager.h"
 #include <iostream>
 #include <vector>
 
 int main() {
     std::cout << "==================================" << std::endl;
-    std::cout << "Lean JVE - TTS Test" << std::endl;
+    std::cout << "Lean voice_engine - TTS Test" << std::endl;
     std::cout << "==================================" << std::endl;
     
     // Initialize TTS engine
-    LeanJVE::PiperTTSEngine tts;
+    Leanvoice_engine::PiperTTSEngine tts;
     
     std::cout << "Loading TTS model..." << std::endl;
     if (!tts.Initialize("models/tts/en_US-lessac-medium.onnx",
@@ -863,7 +863,7 @@ cmake --build build --config Release
 
 #### Step 5.1: ASR Engine Header (15 minutes)
 
-**File: `include/lean_jve/whisper_asr_engine.h`**
+**File: `include/lean_voice_engine/whisper_asr_engine.h`**
 
 ```cpp
 #pragma once
@@ -873,7 +873,7 @@ cmake --build build --config Release
 #include <memory>
 #include <onnxruntime_cxx_api.h>
 
-namespace LeanJVE {
+namespace Leanvoice_engine {
 
 class WhisperASREngine {
 public:
@@ -903,7 +903,7 @@ private:
     std::string DecodeTokens(const std::vector<int64_t>& tokens);
 };
 
-} // namespace LeanJVE
+} // namespace Leanvoice_engine
 ```
 
 #### Step 5.2: ASR Engine Implementation (2-3 hours)
@@ -911,12 +911,12 @@ private:
 **File: `src/whisper_asr_engine.cpp`**
 
 ```cpp
-#include "lean_jve/whisper_asr_engine.h"
+#include "lean_voice_engine/whisper_asr_engine.h"
 #include <iostream>
 #include <cmath>
 #include <algorithm>
 
-namespace LeanJVE {
+namespace Leanvoice_engine {
 
 WhisperASREngine::WhisperASREngine() {
     env_ = std::make_unique<Ort::Env>(ORT_LOGGING_LEVEL_WARNING, "WhisperASR");
@@ -1059,7 +1059,7 @@ std::string WhisperASREngine::Transcribe(const std::vector<float>& audio) {
     }
 }
 
-} // namespace LeanJVE
+} // namespace Leanvoice_engine
 ```
 
 **Note:** The mel spectrogram and token decoder are simplified placeholders. For production:
@@ -1078,7 +1078,7 @@ cmake --build build --config Release
 
 #### Step 6.1: VAD Header (10 minutes)
 
-**File: `include/lean_jve/silero_vad.h`**
+**File: `include/lean_voice_engine/silero_vad.h`**
 
 ```cpp
 #pragma once
@@ -1087,7 +1087,7 @@ cmake --build build --config Release
 #include <memory>
 #include <onnxruntime_cxx_api.h>
 
-namespace LeanJVE {
+namespace Leanvoice_engine {
 
 class SileroVAD {
 public:
@@ -1119,7 +1119,7 @@ private:
     float lastProbability_ = 0.0f;
 };
 
-} // namespace LeanJVE
+} // namespace Leanvoice_engine
 ```
 
 #### Step 6.2: VAD Implementation (60 minutes)
@@ -1127,10 +1127,10 @@ private:
 **File: `src/silero_vad.cpp`**
 
 ```cpp
-#include "lean_jve/silero_vad.h"
+#include "lean_voice_engine/silero_vad.h"
 #include <iostream>
 
-namespace LeanJVE {
+namespace Leanvoice_engine {
 
 SileroVAD::SileroVAD() {
     env_ = std::make_unique<Ort::Env>(ORT_LOGGING_LEVEL_WARNING, "SileroVAD");
@@ -1262,7 +1262,7 @@ void SileroVAD::Reset() {
     lastProbability_ = 0.0f;
 }
 
-} // namespace LeanJVE
+} // namespace Leanvoice_engine
 ```
 
 **Checkpoint:** VAD compiles
@@ -1276,7 +1276,7 @@ cmake --build build --config Release
 
 #### Step 7.1: Audio Manager Header (15 minutes)
 
-**File: `include/lean_jve/audio_manager.h`**
+**File: `include/lean_voice_engine/audio_manager.h`**
 
 ```cpp
 #pragma once
@@ -1289,7 +1289,7 @@ cmake --build build --config Release
 #include <mutex>
 #include <queue>
 
-namespace LeanJVE {
+namespace Leanvoice_engine {
 
 class AudioManager {
 public:
@@ -1345,7 +1345,7 @@ private:
     void PlaybackCallback(float* pOutput, ma_uint32 frameCount);
 };
 
-} // namespace LeanJVE
+} // namespace Leanvoice_engine
 ```
 
 #### Step 7.2: Audio Manager Implementation (2 hours)
@@ -1353,11 +1353,11 @@ private:
 **File: `src/audio_manager.cpp`**
 
 ```cpp
-#include "lean_jve/audio_manager.h"
+#include "lean_voice_engine/audio_manager.h"
 #include <iostream>
 #include <algorithm>
 
-namespace LeanJVE {
+namespace Leanvoice_engine {
 
 AudioManager::AudioManager() {
     ma_device_config_init(&captureDevice_);
@@ -1536,7 +1536,7 @@ void AudioManager::PlaybackCallback(float* pOutput, ma_uint32 frameCount) {
     }
 }
 
-} // namespace LeanJVE
+} // namespace Leanvoice_engine
 ```
 
 **Checkpoint:** Audio manager compiles
@@ -1552,7 +1552,7 @@ cmake --build build --config Release
 
 #### Step 8.1: Main Engine Header (15 minutes)
 
-**File: `include/lean_jve/lean_voice_engine.h`**
+**File: `include/lean_voice_engine/lean_voice_engine.h`**
 
 ```cpp
 #pragma once
@@ -1568,7 +1568,7 @@ cmake --build build --config Release
 #include <vector>
 #include <mutex>
 
-namespace LeanJVE {
+namespace Leanvoice_engine {
 
 class LeanVoiceEngine {
 public:
@@ -1620,7 +1620,7 @@ private:
     void OnAudioCaptured(const std::vector<float>& audio);
 };
 
-} // namespace LeanJVE
+} // namespace Leanvoice_engine
 ```
 
 #### Step 8.2: Main Engine Implementation (90 minutes)
@@ -1628,12 +1628,12 @@ private:
 **File: `src/lean_voice_engine.cpp`**
 
 ```cpp
-#include "lean_jve/lean_voice_engine.h"
+#include "lean_voice_engine/lean_voice_engine.h"
 #include <iostream>
 #include <thread>
 #include <chrono>
 
-namespace LeanJVE {
+namespace Leanvoice_engine {
 
 LeanVoiceEngine::LeanVoiceEngine() = default;
 
@@ -1642,7 +1642,7 @@ LeanVoiceEngine::~LeanVoiceEngine() {
 }
 
 bool LeanVoiceEngine::Initialize(const std::string& modelsDir) {
-    std::cout << "Initializing Lean JVE..." << std::endl;
+    std::cout << "Initializing Lean voice_engine..." << std::endl;
     
     // Initialize TTS
     std::string ttsModel = modelsDir + "/tts/en_US-lessac-medium.onnx";
@@ -1676,7 +1676,7 @@ bool LeanVoiceEngine::Initialize(const std::string& modelsDir) {
     }
     
     isInitialized_ = true;
-    std::cout << "Lean JVE initialized successfully!" << std::endl;
+    std::cout << "Lean voice_engine initialized successfully!" << std::endl;
     
     return true;
 }
@@ -1688,7 +1688,7 @@ void LeanVoiceEngine::Shutdown() {
     audioManager_.Shutdown();
     
     isInitialized_ = false;
-    std::cout << "Lean JVE shut down" << std::endl;
+    std::cout << "Lean voice_engine shut down" << std::endl;
 }
 
 void LeanVoiceEngine::SetTranscriptCallback(TranscriptCallback callback) {
@@ -1802,7 +1802,7 @@ void LeanVoiceEngine::OnAudioCaptured(const std::vector<float>& audio) {
     }
 }
 
-} // namespace LeanJVE
+} // namespace Leanvoice_engine
 ```
 
 **Checkpoint:** Main engine compiles
@@ -1819,19 +1819,19 @@ cmake --build build --config Release
 **File: `tests/test_asr.cpp`**
 
 ```cpp
-#include "lean_jve/whisper_asr_engine.h"
-#include "lean_jve/audio_manager.h"
+#include "lean_voice_engine/whisper_asr_engine.h"
+#include "lean_voice_engine/audio_manager.h"
 #include <iostream>
 #include <thread>
 #include <chrono>
 
 int main() {
     std::cout << "==================================" << std::endl;
-    std::cout << "Lean JVE - ASR Test" << std::endl;
+    std::cout << "Lean voice_engine - ASR Test" << std::endl;
     std::cout << "==================================" << std::endl;
     
     // Initialize ASR
-    LeanJVE::WhisperASREngine asr;
+    Leanvoice_engine::WhisperASREngine asr;
     
     std::cout << "Loading ASR model..." << std::endl;
     if (!asr.Initialize("models/asr/whisper-base.onnx")) {
@@ -1840,7 +1840,7 @@ int main() {
     }
     
     // Initialize audio
-    LeanJVE::AudioManager audio;
+    Leanvoice_engine::AudioManager audio;
     
     std::cout << "Initializing audio..." << std::endl;
     if (!audio.Initialize()) {
@@ -1890,18 +1890,18 @@ int main() {
 **File: `tests/test_full.cpp`**
 
 ```cpp
-#include "lean_jve/lean_voice_engine.h"
+#include "lean_voice_engine/lean_voice_engine.h"
 #include <iostream>
 #include <thread>
 #include <chrono>
 
 int main() {
     std::cout << "==================================" << std::endl;
-    std::cout << "Lean JVE - Full Loop Test" << std::endl;
+    std::cout << "Lean voice_engine - Full Loop Test" << std::endl;
     std::cout << "==================================" << std::endl;
     
     // Initialize engine
-    LeanJVE::LeanVoiceEngine engine;
+    Leanvoice_engine::LeanVoiceEngine engine;
     
     std::cout << "Initializing engine..." << std::endl;
     if (!engine.Initialize("models")) {
@@ -1966,40 +1966,40 @@ Write-Host "`n=== Test 3: Full Loop ===" -ForegroundColor Cyan
 
 ---
 
-### Hour 5-6: Integration with Jester Application
+### Hour 5-6: Integration with Disco Application
 
-#### Step 10.1: Update Jester CMakeLists.txt (15 minutes)
+#### Step 10.1: Update Disco CMakeLists.txt (15 minutes)
 
-**File: `jester/CMakeLists.txt`** (add these lines)
+**File: `Disco/CMakeLists.txt`** (add these lines)
 
 ```cmake
-# Add Lean JVE subdirectory
-add_subdirectory(lean_jve)
+# Add Lean voice_engine subdirectory
+add_subdirectory(lean_voice_engine)
 
-# Link to Jester application
+# Link to Disco application
 target_link_libraries(Disco_app
     # ... existing libraries ...
-    lean_jve
+    lean_voice_engine
 )
 ```
 
-#### Step 10.2: Integrate into Jester Application (60 minutes)
+#### Step 10.2: Integrate into Disco Application (60 minutes)
 
-**File: `jester/src/core/application.cpp`** (modifications)
+**File: `Disco/src/core/application.cpp`** (modifications)
 
 ```cpp
-#include "lean_jve/lean_voice_engine.h"
+#include "lean_voice_engine/lean_voice_engine.h"
 
 class Application {
 private:
-    std::unique_ptr<LeanJVE::LeanVoiceEngine> voiceEngine_;
+    std::unique_ptr<Leanvoice_engine::LeanVoiceEngine> voiceEngine_;
     
 public:
     bool Initialize() {
         // ... other initialization ...
         
         // Initialize voice engine
-        voiceEngine_ = std::make_unique<LeanJVE::LeanVoiceEngine>();
+        voiceEngine_ = std::make_unique<Leanvoice_engine::LeanVoiceEngine>();
         
         if (!voiceEngine_->Initialize("models")) {
             LOG_ERROR("Failed to initialize voice engine");
@@ -2021,10 +2021,10 @@ public:
         return true;
     }
     
-    void HandleJesterResponse(const std::string& text) {
-        LOG_INFO("Jester: " + text);
+    void HandleDiscoResponse(const std::string& text) {
+        LOG_INFO("Disco: " + text);
         
-        // Make Jester speak
+        // Make Disco speak
         voiceEngine_->Speak(text, false);  // Non-blocking
     }
     
@@ -2041,13 +2041,13 @@ public:
 #### Step 10.3: Test in DCS (30 minutes)
 
 ```powershell
-# Build Jester with JVE
-cd jester
+# Build Disco with voice_engine
+cd Disco
 cmake -B build -G "Visual Studio 17 2022" -A x64
 cmake --build build --config Release
 
 # Run in DCS
-.\build\Release\jester_app.exe
+.\build\Release\Disco_app.exe
 
 # Test commands:
 # - "Gear down"
@@ -2094,7 +2094,7 @@ cmake --build build --config Release
 
 **DCS Integration:**
 - ✓ Commands trigger DCS actions
-- ✓ Jester responds appropriately
+- ✓ Disco responds appropriately
 - ✓ No interference with DCS performance
 
 ---
@@ -2192,26 +2192,26 @@ copy external\onnxruntime\onnxruntime-win-x64-1.17.0\lib\onnxruntime.dll build\R
 
 ---
 
-## Integration with Jester Application
+## Integration with Disco Application
 
-### Step 1: Add JVE as Subdirectory
+### Step 1: Add voice_engine as Subdirectory
 
 ```bash
-cd jester
-git submodule add <jve-repo-url> lean_jve
-# Or simply copy lean_jve folder into jester/
+cd Disco
+git submodule add <voice_engine-repo-url> lean_voice_engine
+# Or simply copy lean_voice_engine folder into Disco/
 ```
 
-### Step 2: Update Jester CMakeLists.txt
+### Step 2: Update Disco CMakeLists.txt
 
 ```cmake
 # After other subdirectories
-add_subdirectory(lean_jve)
+add_subdirectory(lean_voice_engine)
 
 # Link to main application
 target_link_libraries(Disco_app PRIVATE
     # ... existing libs ...
-    lean_jve
+    lean_voice_engine
 )
 ```
 
@@ -2219,13 +2219,13 @@ target_link_libraries(Disco_app PRIVATE
 
 ```cpp
 // In application.cpp
-#include "lean_jve/lean_voice_engine.h"
+#include "lean_voice_engine/lean_voice_engine.h"
 
 bool Application::Initialize() {
     // ... existing initialization ...
     
     // Initialize voice engine
-    voiceEngine_ = std::make_unique<LeanJVE::LeanVoiceEngine>();
+    voiceEngine_ = std::make_unique<Leanvoice_engine::LeanVoiceEngine>();
     
     if (!voiceEngine_->Initialize("models")) {
         LOG_ERROR("Failed to initialize voice engine");
@@ -2254,8 +2254,8 @@ void ConversationManager::ProcessUserSpeech(const std::string& text) {
     // Handle intent
     auto response = HandleIntent(intent);
     
-    // Make Jester respond
-    app_->GetVoiceEngine()->Speak(response.jesterResponse, false);
+    // Make Disco respond
+    app_->GetVoiceEngine()->Speak(response.DiscoResponse, false);
     
     // Execute action in DCS
     ExecuteAction(response.action);
@@ -2265,13 +2265,13 @@ void ConversationManager::ProcessUserSpeech(const std::string& text) {
 ### Step 5: Test End-to-End
 
 1. Launch DCS
-2. Start Jester application
+2. Start Disco application
 3. Say "Gear down"
 4. Expected flow:
    - Voice captured → VAD detects speech
    - ASR transcribes → "gear down"
    - Intent resolved → GEAR_DOWN command
-   - Jester responds → "Roger, gear down"
+   - Disco responds → "Roger, gear down"
    - DCS action → Landing gear extends
 
 ---
@@ -2311,7 +2311,7 @@ void ConversationManager::ProcessUserSpeech(const std::string& text) {
 
 ---
 
-## Next Steps After JVE Works
+## Next Steps After voice_engine Works
 
 1. **Improve ASR:**
    - Implement proper mel spectrogram
@@ -2344,11 +2344,11 @@ void ConversationManager::ProcessUserSpeech(const std::string& text) {
 
 After completing this guide, you should have:
 
-- [ ] Lean JVE compiles without errors
+- [ ] Lean voice_engine compiles without errors
 - [ ] TTS test produces clear, understandable speech
 - [ ] ASR test transcribes your voice (even if not perfect)
 - [ ] Full loop test echoes back your speech
-- [ ] JVE integrated into Jester application
+- [ ] voice_engine integrated into Disco application
 - [ ] End-to-end test works in DCS
 - [ ] Latency is acceptable (<1 second)
 - [ ] No crashes or memory leaks

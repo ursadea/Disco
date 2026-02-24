@@ -12,6 +12,13 @@ build/
 cmake-build-*/
 out/
 
+# ── third_party ──────────────────────────────────────────────────────────────
+# wxWidgets source tree (~500 MB) — built locally by scripts/setup_wxwidgets.ps1
+# Commit only the README so the directory is tracked by Git.
+third_party/wxWidgets/
+third_party/wxWidgets-*.zip
+!third_party/README.md
+
 # Downloaded AI models and voices (large files - auto-downloaded by scripts)
 # These should NEVER be committed - they're downloaded by lean_jve scripts
 *.bin
@@ -112,10 +119,12 @@ StyleCopReport.xml
 *_i.c
 *_p.c
 *_h.h
+*.dll
 *.ilk
 *.meta
 *.obj
 *.iobj
+*.lib
 *.pch
 *.pdb
 *.ipdb

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "util/thread_safe_queue.h"
+#include "ui/ui_event_queue.h"
 #include <thread>
 #include <atomic>
 #include <string>
@@ -78,6 +79,24 @@ public:
      * Optional - primarily for debugging/UI feedback.
      */
     void RegisterTranscriptCallback(TranscriptCallback callback);
+
+    /**
+     * @brief Register a (text, confidence) callback for the IntentPipeline.
+     * When set, this callback fires instead of the old ConversationManager
+     * ProcessSpeech() path.  Set before Initialize() if possible; the tiny
+     * race window after Initialize() is safe in practice (ASR needs real
+     * audio before firing).  Protected by callback_mutex_.
+     */
+    using SpeechCallback = std::function<void(const std::string&, float)>;
+    void SetSpeechCallback(SpeechCallback cb);
+
+    /**
+     * @brief Inject the UI event queue so VoiceManager can push transcript
+     * and TTS-state events to the UI.  Call this after construction, before
+     * Initialize().  The queue must outlive this VoiceManager instance.
+     * Thread-safe (pointer is read-only after initialization completes).
+     */
+    void SetUIEventQueue(UIEventQueue* queue);
     
 private:
     // Audio capture thread: mic -> queue
@@ -96,8 +115,9 @@ private:
     std::unique_ptr<DiscoTTS> tts_;
     std::unique_ptr<DiscoASR> asr_;
     
-    // Audio queue for captured samples
-    ThreadSafeQueue<float> audio_queue_;
+    // Audio queue: capture callback pushes whole buffers, ProcessingThread drains them.
+    // Using vector<float> batches avoids per-sample mutex contention (16k lock/unlock/s).
+    ThreadSafeQueue<std::vector<float>> audio_queue_;
     
     // Worker threads
     std::thread input_thread_;
@@ -106,13 +126,21 @@ private:
     // Thread control
     std::atomic<bool> running_{false};
     std::atomic<bool> is_speaking_{false};
-    
+
+    // Prevents concurrent Speak() calls (e.g. two rapid ASR results)
+    std::mutex speak_mutex_;
+
     // Optional transcript callback
     TranscriptCallback transcript_callback_;
+    // Optional IntentPipeline speech callback (text + confidence)
+    SpeechCallback     speech_callback_;
     std::mutex callback_mutex_;
-    
+
     // Microphone device index
     int mic_device_index_{-1};
+
+    // Optional UI event queue — nullptr if UI is not running
+    UIEventQueue* ui_queue_{nullptr};
 };
 
 } // namespace disco

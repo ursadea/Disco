@@ -1,0 +1,30 @@
+#pragma once
+#include <string>
+
+namespace disco {
+
+enum class IntentType {
+    Unknown,
+    DirectControl,   // Mode 1: single DCS-BIOS write
+    RunSequence,     // Mode 2: trigger a named sequence
+    StartChecklist,  // Mode 7: trigger a named checklist
+    QueryState,      // Mode 3: ask about a value (future)
+};
+
+struct IntentResult {
+    IntentType  type         = IntentType::Unknown;
+    float       score        = 0.0f;  // 0 = no match, 1 = exact
+
+    // For DirectControl:
+    std::string controlId;
+    std::string controlValue;
+
+    // For RunSequence / StartChecklist:
+    std::string resourceId;   // e.g. "f4e_rig_for_landing"
+
+    // Metadata for intent trace panel:
+    std::string intentName;   // human-readable name
+    std::string responseText; // optional TTS override; empty = default
+};
+
+} // namespace disco

@@ -1,0 +1,199 @@
+{
+    "aircraft": "F-14B",
+    "intents": [
+        {
+            "name": "gear_down",
+            "type": "DirectControl",
+            "control": "GEAR_HANDLE",
+            "value": "1",
+            "phrases": [
+                "gear down",
+                "lower the gear",
+                "landing gear down",
+                "drop the gear",
+                "wheels down"
+            ],
+            "response": "Gear coming down."
+        },
+        {
+            "name": "gear_up",
+            "type": "DirectControl",
+            "control": "GEAR_HANDLE",
+            "value": "0",
+            "phrases": [
+                "gear up",
+                "raise the gear",
+                "retract gear",
+                "wheels up"
+            ],
+            "response": "Gear up."
+        },
+        {
+            "name": "flaps_down",
+            "type": "DirectControl",
+            "control": "FLAP_HANDLE",
+            "value": "2",
+            "phrases": [
+                "flaps down",
+                "flaps full",
+                "full flaps",
+                "flaps to full"
+            ],
+            "response": "Flaps down."
+        },
+        {
+            "name": "flaps_up",
+            "type": "DirectControl",
+            "control": "FLAP_HANDLE",
+            "value": "0",
+            "phrases": [
+                "flaps up",
+                "retract flaps",
+                "clean up flaps"
+            ],
+            "response": "Flaps up."
+        },
+        {
+            "name": "wings_sweep_auto",
+            "type": "DirectControl",
+            "control": "WING_SWEEP_HANDLE",
+            "value": "0",
+            "phrases": [
+                "wings auto",
+                "wing sweep auto",
+                "wings to auto",
+                "put wings in auto"
+            ],
+            "response": "Wings to auto sweep."
+        },
+        {
+            "name": "wings_sweep_forward",
+            "type": "DirectControl",
+            "control": "WING_SWEEP_HANDLE",
+            "value": "1",
+            "phrases": [
+                "wings forward",
+                "sweep wings forward",
+                "wings to twenty degrees",
+                "full forward sweep"
+            ],
+            "response": "Wings sweeping forward."
+        },
+        {
+            "name": "wings_sweep_back",
+            "type": "DirectControl",
+            "control": "WING_SWEEP_HANDLE",
+            "value": "3",
+            "phrases": [
+                "wings back",
+                "sweep wings back",
+                "wings aft",
+                "full aft sweep",
+                "wings to sixty eight"
+            ],
+            "response": "Wings sweeping aft."
+        },
+        {
+            "name": "hook_down",
+            "type": "DirectControl",
+            "control": "HOOK_HANDLE",
+            "value": "1",
+            "phrases": [
+                "hook down",
+                "drop the hook",
+                "arresting hook down",
+                "lower the hook"
+            ],
+            "response": "Hook coming down."
+        },
+        {
+            "name": "hook_up",
+            "type": "DirectControl",
+            "control": "HOOK_HANDLE",
+            "value": "0",
+            "phrases": [
+                "hook up",
+                "raise the hook",
+                "stow the hook"
+            ],
+            "response": "Hook up."
+        },
+        {
+            "name": "speed_brakes_out",
+            "type": "DirectControl",
+            "control": "SPEED_BRAKE",
+            "value": "1",
+            "phrases": [
+                "speed brakes out",
+                "boards out",
+                "speed brakes open",
+                "deploy speed brakes"
+            ],
+            "response": "Speed brakes out."
+        },
+        {
+            "name": "speed_brakes_in",
+            "type": "DirectControl",
+            "control": "SPEED_BRAKE",
+            "value": "0",
+            "phrases": [
+                "speed brakes in",
+                "boards in",
+                "speed brakes closed",
+                "retract speed brakes"
+            ],
+            "response": "Speed brakes in."
+        },
+        {
+            "name": "master_arm_on",
+            "type": "DirectControl",
+            "control": "MASTER_ARM",
+            "value": "1",
+            "phrases": [
+                "master arm on",
+                "weapons hot",
+                "go hot",
+                "arm up"
+            ],
+            "response": "Master arm on."
+        },
+        {
+            "name": "master_arm_safe",
+            "type": "DirectControl",
+            "control": "MASTER_ARM",
+            "value": "0",
+            "phrases": [
+                "master arm safe",
+                "weapons safe",
+                "go safe",
+                "safe the master arm"
+            ],
+            "response": "Master arm safe."
+        },
+        {
+            "name": "rig_for_landing",
+            "type": "RunSequence",
+            "resource_id": "f14_rig_for_landing",
+            "phrases": [
+                "rig for landing",
+                "configure for landing",
+                "landing configuration",
+                "set up for landing",
+                "prep for landing"
+            ],
+            "response": null
+        },
+        {
+            "name": "carrier_landing_checklist",
+            "type": "StartChecklist",
+            "resource_id": "f14_carrier_landing",
+            "phrases": [
+                "carrier landing checklist",
+                "run the landing checklist",
+                "landing checklist",
+                "give me the carrier landing checklist"
+            ],
+            "response": null
+        }
+    ]
+}

@@ -1,0 +1,52 @@
+{
+    "id": "f4e_rig_for_landing",
+    "name": "Rig for Landing",
+    "aircraft": "F-4E-45MC",
+    "steps": [
+        {
+            "id": "step_flaps",
+            "description": "Flaps down",
+            "control": "FLAP_LEVER",
+            "value": "1",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 500,
+            "speak": "Flaps coming down."
+        },
+        {
+            "id": "step_hook",
+            "description": "Hook down",
+            "control": "HOOK_HANDLE",
+            "value": "1",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 300,
+            "speak": null
+        },
+        {
+            "id": "step_master_arm",
+            "description": "Master Arm safe",
+            "control": "MASTER_ARM",
+            "value": "0",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 200,
+            "speak": "Master arm safe."
+        },
+        {
+            "id": "step_radar",
+            "description": "Radar to standby",
+            "control": "RADAR_OPERATE",
+            "value": "0",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 200,
+            "speak": null
+        },
+        {
+            "id": "step_lights",
+            "description": "Exterior lights on",
+            "control": "EXT_LIGHTS",
+            "value": "1",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 200,
+            "speak": "Exterior lights on."
+        }
+    ]
+}

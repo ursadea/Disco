@@ -1,4 +1,4 @@
-# Jester Voice Control System - Master Implementation Plan
+# Disco Flight Assistant - Master Implementation Plan
 
 ## Document Overview
 
@@ -19,7 +19,7 @@ This master plan coordinates the implementation of a voice-driven, multi-crew in
 ## Project Structure
 
 ```
-jester/
+Disco/
 ├── docs/                    # Documentation
 ├── src/
 │   ├── core/               # Application core \& lifecycle
@@ -105,7 +105,7 @@ jester/
 
 **Success Criteria:**
 
-* Command → Jester acknowledges → action executes
+* Command → Disco acknowledges → action executes
 * "Check" confirmations work
 * Can interrupt and correct commands
 
@@ -156,9 +156,9 @@ jester/
 
 **Success Criteria:**
 
-* "Jester, set up the radar for air-to-air"
+* "Disco, set up the radar for air-to-air"
 * Disco: "Roger, configuring radar" → executes sub-tasks
-* Can query status: "Jester, status?" → "Still working on radar, almost done"
+* Can query status: "Disco, status?" → "Still working on radar, almost done"
 
 ### Phase 7: Training Mode (Weeks 16-17)
 
@@ -172,7 +172,7 @@ jester/
 
 **Success Criteria:**
 
-* "Jester, how do I set up the radar?"
+* "Disco, how do I set up the radar?"
 * Disco provides step-by-step explanation
 * Can follow up with clarifying questions
 

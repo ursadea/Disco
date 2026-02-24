@@ -1,0 +1,154 @@
+#include "conversation/PhraseResolver.h"
+#include <algorithm>
+#include <cctype>
+#include <fstream>
+#include <iostream>
+#include <sstream>
+#include <nlohmann/json.hpp>
+
+using json = nlohmann::json;
+
+namespace disco {
+
+bool PhraseResolver::LoadFromFile(const std::string& path) {
+    std::ifstream f(path);
+    if (!f.is_open()) {
+        std::cerr << "[PhraseResolver] Cannot open: " << path << "\n";
+        return false;
+    }
+
+    std::vector<PhraseEntry> loaded;
+
+    try {
+        json j = json::parse(f);
+        for (auto& entry : j.at("intents")) {
+            PhraseEntry e;
+            e.name         = entry.at("name").get<std::string>();
+            std::string t  = entry.at("type").get<std::string>();
+
+            if      (t == "DirectControl")  e.type = IntentType::DirectControl;
+            else if (t == "RunSequence")    e.type = IntentType::RunSequence;
+            else if (t == "StartChecklist") e.type = IntentType::StartChecklist;
+            else                            e.type = IntentType::Unknown;
+
+            e.controlId    = entry.value("control",     "");
+            e.controlValue = entry.value("value",        "");
+            e.resourceId   = entry.value("resource_id", "");
+
+            if (entry.contains("response") && !entry["response"].is_null()) {
+                e.responseText = entry["response"].get<std::string>();
+            }
+
+            for (auto& p : entry.at("phrases")) {
+                e.phrases.push_back(Normalize(p.get<std::string>()));
+            }
+
+            loaded.push_back(std::move(e));
+        }
+    }
+    catch (const std::exception& ex) {
+        std::cerr << "[PhraseResolver] Parse error in " << path
+                  << ": " << ex.what() << "\n";
+        return false;
+    }
+
+    std::lock_guard<std::mutex> lk(mutex_);
+    entries_ = std::move(loaded);
+    std::cout << "[PhraseResolver] Loaded " << entries_.size()
+              << " intents from " << path << "\n";
+    return true;
+}
+
+void PhraseResolver::Clear() {
+    std::lock_guard<std::mutex> lk(mutex_);
+    entries_.clear();
+}
+
+IntentResult PhraseResolver::Resolve(const std::string& text) const {
+    std::string normalized = Normalize(text);
+
+    IntentResult best;
+    best.score = 0.0f;
+
+    std::lock_guard<std::mutex> lk(mutex_);
+    for (const auto& entry : entries_) {
+        for (const auto& phrase : entry.phrases) {
+            float score = MatchScore(normalized, phrase);
+            if (score > best.score) {
+                best.score        = score;
+                best.intentName   = entry.name;
+                best.type         = entry.type;
+                best.controlId    = entry.controlId;
+                best.controlValue = entry.controlValue;
+                best.resourceId   = entry.resourceId;
+                best.responseText = entry.responseText;
+            }
+        }
+    }
+
+    // Require a minimum match quality to fire
+    if (best.score < 0.6f) {
+        best.type = IntentType::Unknown;
+    }
+
+    return best;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+
+std::string PhraseResolver::Normalize(const std::string& text) {
+    std::string out;
+    out.reserve(text.size());
+    bool lastWasSpace = false;
+
+    for (char c : text) {
+        if (std::isalnum(static_cast<unsigned char>(c))) {
+            out += static_cast<char>(
+                std::tolower(static_cast<unsigned char>(c)));
+            lastWasSpace = false;
+        } else if (!lastWasSpace && !out.empty()) {
+            out += ' ';
+            lastWasSpace = true;
+        }
+    }
+
+    // Trim trailing space
+    while (!out.empty() && out.back() == ' ') out.pop_back();
+    return out;
+}
+
+float PhraseResolver::MatchScore(const std::string& input,
+                                  const std::string& phrase) {
+    if (input == phrase)                              return 1.0f;
+    if (input.find(phrase) != std::string::npos)     return 0.95f;
+    if (phrase.find(input) != std::string::npos)     return 0.90f;
+
+    // Word-level Jaccard similarity
+    auto split = [](const std::string& s) {
+        std::vector<std::string> words;
+        std::istringstream iss(s);
+        std::string w;
+        while (iss >> w) words.push_back(w);
+        return words;
+    };
+
+    auto inputWords  = split(input);
+    auto phraseWords = split(phrase);
+    if (inputWords.empty() || phraseWords.empty()) return 0.0f;
+
+    int matches = 0;
+    for (const auto& pw : phraseWords) {
+        if (std::find(inputWords.begin(), inputWords.end(), pw)
+            != inputWords.end()) {
+            ++matches;
+        }
+    }
+
+    int total = static_cast<int>(
+        inputWords.size() + phraseWords.size() - matches);
+    if (total <= 0) return 0.0f;
+
+    return static_cast<float>(matches) / static_cast<float>(total);
+}
+
+} // namespace disco

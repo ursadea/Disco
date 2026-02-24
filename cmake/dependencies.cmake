@@ -96,6 +96,15 @@ endif()
 # This is now provided by the Lean JVE subsystem
 # See: docs/jve/JVE_DETAILED_IMPLEMENTATION.md
 
+# ========================================
+# wxWidgets (Phase 4 UI Framework)
+# ========================================
+# First, automatically download and build wxWidgets if missing
+include("${CMAKE_CURRENT_LIST_DIR}/DownloadAndBuildWxWidgets.cmake")
+
+# Then, find wxWidgets and configure it
+include("${CMAKE_CURRENT_LIST_DIR}/wxwidgets.cmake")
+
 message(STATUS "========================================")
 message(STATUS "Dependency configuration complete")
 message(STATUS "========================================")

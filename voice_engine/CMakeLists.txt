@@ -119,3 +119,35 @@ add_custom_command(TARGET test_asr POST_BUILD
         "${ZIPFORMER_DIR}"
         "$<TARGET_FILE_DIR:test_asr>/zipformer"
 )
+
+# ============================================================================
+# End-to-End Voice Test (ASR + TTS Interactive)
+# ============================================================================
+add_executable(test_e2e_voice tests/test_e2e_voice.cpp)
+target_link_libraries(test_e2e_voice PRIVATE disco_voice_engine)
+
+# Copy all Sherpa DLLs
+foreach(dll IN LISTS SHERPA_ALL_DLLS)
+    add_custom_command(TARGET test_e2e_voice POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${dll}" "$<TARGET_FILE_DIR:test_e2e_voice>"
+        COMMENT "Copying ${dll}"
+    )
+endforeach()
+
+# Copy VAD and Zipformer files for ASR
+add_custom_command(TARGET test_e2e_voice POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${ASR_MODEL_DIR}/silero_vad.onnx"
+        "$<TARGET_FILE_DIR:test_e2e_voice>/silero_vad.onnx"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${ZIPFORMER_DIR}"
+        "$<TARGET_FILE_DIR:test_e2e_voice>/zipformer"
+)
+
+# Copy espeak-ng-data for TTS
+add_custom_command(TARGET test_e2e_voice POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${JVE_MODEL_DIR}/espeak-ng-data"
+        "$<TARGET_FILE_DIR:test_e2e_voice>/espeak-ng-data"
+)

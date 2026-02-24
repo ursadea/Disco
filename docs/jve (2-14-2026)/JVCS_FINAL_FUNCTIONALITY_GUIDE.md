@@ -1,17 +1,17 @@
-# Jester Voice Engine (JVE)
+# Disco Voice Engine (voice_engine)
 
 ## Final Functionality & End-State Vision Document
 
 **Version:** 1.0\
 **Generated:** 2026-02-15 20:39:55 UTC\
-**Purpose:** Define the intended end-state functionality of JVE for AI
+**Purpose:** Define the intended end-state functionality of voice_engine for AI
 agents and developers.
 
 ------------------------------------------------------------------------
 
 # 1. Project Purpose
 
-JVE provides immersive, natural voice interaction with DCS World
+voice_engine provides immersive, natural voice interaction with DCS World
 aircraft via DCS-BIOS.
 
 The system enables: - Direct cockpit manipulation via voice - Task-level
@@ -191,7 +191,7 @@ Set interval - Set sight mode - Radar A/G mode
 -   "Arm Phoenix"
 -   "Set radar TWS"
 -   "Pulse Doppler search"
--   "Jester scan 40 miles"
+-   "Disco scan 40 miles"
 -   "Tune TACAN 74X"
 -   "Set bar scan 4"
 

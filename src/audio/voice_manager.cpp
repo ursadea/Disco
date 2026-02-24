@@ -80,7 +80,13 @@ bool VoiceManager::Initialize(const std::string& asr_model_dir,
     // ASR callback: when speech is recognized, send to ConversationManager
     auto asr_callback = [this](const std::string& text) {
         std::cout << "[VoiceManager] ASR: \"" << text << "\"\n";
-        
+
+        // Push transcript and ASR confidence to UI
+        if (ui_queue_) {
+            ui_queue_->Push(UIEvent::TranscriptUpdate("You", text));
+            ui_queue_->Push(UIEvent::ASRConfidence(text, 1.0f));
+        }
+
         // Notify transcript callback if registered (for UI)
         {
             std::lock_guard<std::mutex> lock(callback_mutex_);
@@ -88,11 +94,21 @@ bool VoiceManager::Initialize(const std::string& asr_model_dir,
                 transcript_callback_(text);
             }
         }
-        
-        // Send to conversation manager on a separate thread to avoid blocking ASR
-        std::thread([this, text]() {
+
+        // Route to intent pipeline or legacy conversation manager.
+        // Run synchronously on this thread (ProcessingThread).
+        // This is safe because the mic is muted via is_speaking_ during TTS
+        // playback, so no new audio arrives while we are processing.
+        SpeechCallback cb;
+        {
+            std::lock_guard<std::mutex> lock(callback_mutex_);
+            cb = speech_callback_;
+        }
+        if (cb) {
+            cb(text, 1.0f);
+        } else {
             conversation_manager_.ProcessSpeech(text);
-        }).detach();
+        }
     };
     
     if (!asr_->Initialize(asr_config, asr_callback)) {
@@ -160,22 +176,23 @@ void VoiceManager::InputThread() {
     config.capture.channels = 1;
     config.sampleRate       = 16000;  // Sherpa ASR requires 16kHz
     
-    // Data callback: invoked by miniaudio when audio samples are available
+    // Data callback: invoked by miniaudio when audio samples are available.
+    // Push the entire buffer as one batch to avoid per-sample mutex contention.
     config.dataCallback = [](ma_device* pDevice, void* pOutput, const void* pInput, ma_uint32 frameCount) {
         (void)pOutput;  // unused for capture
-        
+
         auto* self = static_cast<VoiceManager*>(pDevice->pUserData);
-        
+
         // CRITICAL: Do NOT push audio while TTS is speaking
         // This prevents the system from hearing its own voice and creating a feedback loop
         if (self->is_speaking_.load()) {
             return;
         }
-        
+
         const float* samples = static_cast<const float*>(pInput);
-        for (ma_uint32 i = 0; i < frameCount; ++i) {
-            self->audio_queue_.Push(samples[i]);
-        }
+        // Batch the entire callback buffer into a single queue entry
+        std::vector<float> buf(samples, samples + frameCount);
+        self->audio_queue_.Push(std::move(buf));
     };
     
     config.pUserData = this;
@@ -211,30 +228,35 @@ void VoiceManager::InputThread() {
 void VoiceManager::ProcessingThread() {
     std::cout << "[VoiceManager] Processing thread started\n";
 
-    constexpr int CHUNK_SIZE = 1600;  // 100ms at 16kHz
-    std::vector<float> chunk;
-    chunk.reserve(CHUNK_SIZE);
+    // Accumulate samples here until we have a meaningful chunk for the VAD.
+    // The VAD window is 512 samples; we send multiples of that.
+    static constexpr int FEED_SIZE = 1024;  // 64ms at 16kHz (2 x VAD window)
+    std::vector<float> accum;
+    accum.reserve(FEED_SIZE * 2);
 
     while (running_.load()) {
-        chunk.clear();
-
-        // Drain audio queue in chunks
-        for (int i = 0; i < CHUNK_SIZE; ++i) {
-            float sample = 0.0f;
-            if (audio_queue_.TryPop(sample)) {
-                chunk.push_back(sample);
-            }
+        // Drain all queued buffers into the accumulator
+        std::vector<float> batch;
+        while (audio_queue_.TryPop(batch)) {
+            accum.insert(accum.end(), batch.begin(), batch.end());
         }
 
-        if (chunk.empty()) {
+        if (accum.size() < static_cast<size_t>(FEED_SIZE)) {
+            // Not enough data yet — sleep briefly and retry
             std::this_thread::sleep_for(10ms);
             continue;
         }
 
-        // Feed audio to ASR engine
-        // The ASR callback will be invoked asynchronously when an utterance is complete
-        asr_->FeedAudio(chunk.data(), static_cast<int>(chunk.size()));
+        // Feed a FEED_SIZE chunk to ASR; keep the remainder in accum
+        asr_->FeedAudio(accum.data(), FEED_SIZE);
+        accum.erase(accum.begin(), accum.begin() + FEED_SIZE);
     }
+
+    // Flush any remaining audio so the last utterance is decoded
+    if (!accum.empty()) {
+        asr_->FeedAudio(accum.data(), static_cast<int>(accum.size()));
+    }
+    asr_->FlushUtterance();
 
     std::cout << "[VoiceManager] Processing thread stopped\n";
 }
@@ -248,8 +270,17 @@ void VoiceManager::Speak(const std::string& text) {
         return;
     }
 
+    // Prevent concurrent TTS calls (rapid ASR results, or external callers).
+    std::lock_guard<std::mutex> speak_guard(speak_mutex_);
+
     std::cout << "[VoiceManager] Speaking: \"" << text << "\"\n";
-    
+
+    // Notify UI that TTS is starting and append transcript line
+    if (ui_queue_) {
+        ui_queue_->Push(UIEvent::TranscriptUpdate("Disco", text));
+        ui_queue_->Push(UIEvent::TTSStateUpdate(true));
+    }
+
     // Set speaking flag to mute microphone input
     is_speaking_.store(true);
 
@@ -259,6 +290,7 @@ void VoiceManager::Speak(const std::string& text) {
     if (!audio_result.ok || audio_result.samples.empty()) {
         std::cerr << "[VoiceManager] TTS synthesis failed\n";
         is_speaking_.store(false);
+        if (ui_queue_) ui_queue_->Push(UIEvent::TTSStateUpdate(false));
         return;
     }
 
@@ -267,6 +299,7 @@ void VoiceManager::Speak(const std::string& text) {
 
     // Clear speaking flag to re-enable microphone
     is_speaking_.store(false);
+    if (ui_queue_) ui_queue_->Push(UIEvent::TTSStateUpdate(false));
 }
 
 // ============================================================================
@@ -347,6 +380,15 @@ void VoiceManager::PlayAudioBlocking(const std::vector<float>& samples, int samp
 void VoiceManager::RegisterTranscriptCallback(TranscriptCallback callback) {
     std::lock_guard<std::mutex> lock(callback_mutex_);
     transcript_callback_ = std::move(callback);
+}
+
+void VoiceManager::SetSpeechCallback(SpeechCallback cb) {
+    std::lock_guard<std::mutex> lock(callback_mutex_);
+    speech_callback_ = std::move(cb);
+}
+
+void VoiceManager::SetUIEventQueue(UIEventQueue* queue) {
+    ui_queue_ = queue;
 }
 
 } // namespace disco
