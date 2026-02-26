@@ -1,17 +1,17 @@
-# Disco Voice Engine (voice_engine)
+# Disco Flight Assistant
 
 ## Final Functionality & End-State Vision Document
 
 **Version:** 1.0\
 **Generated:** 2026-02-15 20:39:55 UTC\
-**Purpose:** Define the intended end-state functionality of voice_engine for AI
+**Purpose:** Define the intended end-state functionality of Disco for AI
 agents and developers.
 
 ------------------------------------------------------------------------
 
 # 1. Project Purpose
 
-voice_engine provides immersive, natural voice interaction with DCS World
+Disco provides immersive, natural voice interaction with DCS World
 aircraft via DCS-BIOS.
 
 The system enables: - Direct cockpit manipulation via voice - Task-level
