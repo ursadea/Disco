@@ -271,9 +271,15 @@ bool Application::InitializeDCS() {    const std::string exportAddr = config_->G
     // Register aircraft-name callback BEFORE Initialize() starts the thread.
     // The lambda checks intentPipeline_ for null — it may not be created yet
     // when this fires on the receiver thread during the first DCS frame.
+    // ALSO checks running_ to prevent post-shutdown invocations.
     dcsBios_->RegisterAddressCallback(0x0000,
         [this](uint16_t /*addr*/, uint16_t /*data*/) {
 #if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+            // Guard: do not process if shutting down
+            if (state_ == ApplicationState::SHUTTING_DOWN ||
+                state_ == ApplicationState::STOPPED) {
+                return;
+            }
             if (!intentPipeline_) return;
             std::string ac = dcsBios_->GetAircraftName();
             if (!ac.empty() && ac != lastLoadedAircraft_) {
@@ -446,6 +452,20 @@ void Application::Shutdown() {
 void Application::ShutdownSubsystems() {
     logger_->Info("Shutting down subsystems...");
 
+    // CRITICAL: Shutdown voice_manager FIRST, before DCS, to prevent
+    // DCS receiver callbacks from triggering voice operations after
+    // the ASR/TTS engines are destroyed.
+#ifdef DISCO_HAS_AUDIO
+    if (voice_manager_) {
+        logger_->Info("Stopping VoiceManager...");
+        voice_manager_->Shutdown();
+        voice_manager_.reset();
+        logger_->Info("VoiceManager stopped");
+    }
+    conversation_.reset();
+#endif
+
+    // Now safe to shutdown DCS - no callbacks can touch voice_manager
 #if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
     intentPipeline_.reset();
     if (sequenceRunner_)   { sequenceRunner_->Abort();  }
@@ -456,19 +476,11 @@ void Application::ShutdownSubsystems() {
 
 #ifdef DISCO_HAS_DCS
     if (dcsBios_) {
+        logger_->Info("Stopping DCSBIOSInterface...");
         dcsBios_->Shutdown();
         dcsBios_.reset();
         logger_->Info("DCSBIOSInterface stopped");
     }
-#endif
-
-#ifdef DISCO_HAS_AUDIO
-    if (voice_manager_) {
-        voice_manager_->Shutdown();
-        voice_manager_.reset();
-        logger_->Info("VoiceManager stopped");
-    }
-    conversation_.reset();
 #endif
 
     logger_->Info("Subsystems shutdown complete");

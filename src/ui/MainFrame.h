@@ -7,6 +7,7 @@
 #include "ui/UIEvents.h"
 #include "ui/ui_event_queue.h"
 #include "ui/disco_ui_state.h"
+#include "ui/disco_theme.h"
 
 // Forward-declare the panel classes; full headers included in MainFrame.cpp
 class MonitorPanel;   // global namespace (MonitorPanel.h has no namespace wrapper)
@@ -15,6 +16,9 @@ namespace disco {
 class ChecklistPanel;
 class ConfigPanel;
 class DebugPanel;
+class DiscoConnectionPanel;
+class DiscoModePanel;
+class DiscoSoundPanel;
 } // namespace disco
 
 namespace disco {
@@ -81,6 +85,14 @@ private:
     /// Immediate status message.
     void OnStatusEvent(wxCommandEvent& evt);
 
+    // ── Menu event handlers (Section 3) ──────────────────────────────────────
+    void OnMenuExit(wxCommandEvent& evt);
+    void OnMenuViewLight(wxCommandEvent& evt);
+    void OnMenuViewDark(wxCommandEvent& evt);
+    void OnMenuHelp(wxCommandEvent& evt);
+
+    void ApplyThemeToAll();
+
     // ── UIEvent routing ───────────────────────────────────────────────────────
 
     /// Dispatch a single UIEvent from the queue to the appropriate panel.
@@ -88,15 +100,26 @@ private:
     void DispatchUIEvent(const UIEvent& ev);
 
     // ── Child widgets ─────────────────────────────────────────────────────────
-    wxNotebook*     m_notebook       = nullptr;
-    MonitorPanel*   m_monitorPanel   = nullptr;
-    ChecklistPanel* m_checklistPanel = nullptr;
-    ConfigPanel*    m_configPanel    = nullptr;
-    DebugPanel*     m_debugPanel     = nullptr;
+    wxNotebook*            m_notebook          = nullptr;
+    // Spec panels (Sections 4–7)
+    DiscoConnectionPanel*  m_connectionPanel   = nullptr;
+    DiscoModePanel*        m_modePanel         = nullptr;
+    DiscoSoundPanel*       m_soundPanel        = nullptr;
+    // Legacy panels — kept for DispatchUIEvent routing (null when not created)
+    MonitorPanel*          m_monitorPanel      = nullptr;
+    ChecklistPanel*        m_checklistPanel    = nullptr;
+    ConfigPanel*           m_configPanel       = nullptr;
+    DebugPanel*            m_debugPanel        = nullptr;
 
     // ── Timer ─────────────────────────────────────────────────────────────────
     wxTimer*       m_updateTimer     = nullptr;
-    static constexpr int ID_UPDATE_TIMER = wxID_HIGHEST + 1;
+    static constexpr int ID_UPDATE_TIMER  = wxID_HIGHEST + 1;
+    // Menu item IDs (Section 3)
+    static constexpr int ID_FILE_EXIT     = wxID_HIGHEST + 2;
+    static constexpr int ID_VIEW_LIGHT    = wxID_HIGHEST + 3;
+    static constexpr int ID_VIEW_DARK     = wxID_HIGHEST + 4;
+    static constexpr int ID_HELP_COMMANDS = wxID_HIGHEST + 5;
+    static constexpr int ID_HELP_DOCS     = wxID_HIGHEST + 6;
 
     // ── State ─────────────────────────────────────────────────────────────────
 
@@ -105,6 +128,10 @@ private:
 
     /// Main-thread UI state mirror — updated as events are dispatched.
     DiscoUIState  m_state;
+
+    // ── Theme (Section 3.2 / Section 8) ──────────────────────────────────────
+    DiscoTheme m_theme;
+    bool       m_darkMode = false;
 };
 
 } // namespace disco

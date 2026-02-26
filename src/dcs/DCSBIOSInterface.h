@@ -115,6 +115,12 @@ private:
     // Connection watchdog — we declare disconnected after kTimeoutMs with no data
     std::chrono::steady_clock::time_point lastFrameTime_;
     static constexpr auto kTimeoutMs = std::chrono::milliseconds(2000);
+
+    // UI debug stream throttling (prevents queue blow-up under heavy BIOS traffic)
+    std::chrono::steady_clock::time_point lastDebugUiPush_{};
+    size_t droppedDebugLines_ = 0;
+    static constexpr size_t kMaxUiDebugBacklog = 2000;
+    static constexpr auto kDebugUiInterval = std::chrono::milliseconds(100);
 };
 
 } // namespace disco

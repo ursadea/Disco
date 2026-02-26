@@ -34,6 +34,21 @@ public:
     }
 
     /**
+     * @brief Push a value while bounding queue growth.
+     *
+     * If the queue already contains max_size items, the oldest item is dropped
+     * before pushing the new one. This is intended for high-frequency debug UI
+     * streams where recency is more important than completeness.
+     */
+    void PushBounded(T value, size_t max_size) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (max_size > 0 && queue_.size() >= max_size) {
+            queue_.pop();
+        }
+        queue_.push(std::move(value));
+    }
+
+    /**
      * @brief Try to pop a value from the queue.
      * @param out Output parameter to receive the value
      * @return true if a value was popped, false if queue was empty

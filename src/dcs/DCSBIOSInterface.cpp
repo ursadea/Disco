@@ -241,18 +241,27 @@ void DCSBIOSInterface::ProcessFrame(const uint8_t* buf, size_t len) {
         if (i + count > len) break;  // truncated — skip rest of datagram
 
         // ── Process integer data (2-byte pairs) ───────────────────────────────
-        {
-            std::lock_guard<std::mutex> lk(stateMutex_);
-            for (uint16_t j = 0; j + 1 < count; j += 2) {
-                uint16_t addr = static_cast<uint16_t>(address + j);
-                uint16_t data = static_cast<uint16_t>(buf[i + j])
-                              | (static_cast<uint16_t>(buf[i + j + 1]) << 8);
+        // IMPORTANT: invoke callbacks OUTSIDE stateMutex_ to avoid deadlocks.
+        // Some callbacks call back into DCSBIOSInterface (e.g. GetAircraftName)
+        // which also takes stateMutex_.
+        for (uint16_t j = 0; j + 1 < count; j += 2) {
+            uint16_t addr = static_cast<uint16_t>(address + j);
+            uint16_t data = static_cast<uint16_t>(buf[i + j])
+                          | (static_cast<uint16_t>(buf[i + j + 1]) << 8);
+
+            AddressCallback cb;
+            {
+                std::lock_guard<std::mutex> lk(stateMutex_);
                 state_[addr] = data;
 
                 auto it = callbacks_.find(addr);
                 if (it != callbacks_.end()) {
-                    it->second(addr, data);
+                    cb = it->second;
                 }
+            }
+
+            if (cb) {
+                cb(addr, data);
             }
         }
 
@@ -261,12 +270,26 @@ void DCSBIOSInterface::ProcessFrame(const uint8_t* buf, size_t len) {
             MaybeUpdateAircraftName(&buf[i], count);
         }
 
-        // ── Push raw frame info to DebugPanel ─────────────────────────────────
+        // ── Push throttled raw frame info to DebugPanel ───────────────────────
+        // Without throttling this can enqueue far more events than the UI drain
+        // loop can consume (especially when aircraft loads), which looks like a
+        // memory leak and can crash debug builds.
         {
-            UIEvent dbg;
-            dbg.type = UIEventType::BIOS_DEBUG_LINE;
-            dbg.text = "0x" + ToHex4(address) + " [" + std::to_string(count) + "b]";
-            uiQueue_.Push(dbg);
+            const auto now = std::chrono::steady_clock::now();
+            if (lastDebugUiPush_.time_since_epoch().count() == 0 ||
+                now - lastDebugUiPush_ >= kDebugUiInterval) {
+                UIEvent dbg;
+                dbg.type = UIEventType::BIOS_DEBUG_LINE;
+                dbg.text = "0x" + ToHex4(address) + " [" + std::to_string(count) + "b]";
+                if (droppedDebugLines_ > 0) {
+                    dbg.text += " (" + std::to_string(droppedDebugLines_) + " dropped)";
+                    droppedDebugLines_ = 0;
+                }
+                uiQueue_.PushBounded(std::move(dbg), kMaxUiDebugBacklog);
+                lastDebugUiPush_ = now;
+            } else {
+                ++droppedDebugLines_;
+            }
         }
 
         i += count;

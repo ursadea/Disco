@@ -68,7 +68,7 @@ bool DiscoApp::OnInit() {
             m_uiQueue,
             "Disco Flight Assistant",
             wxDefaultPosition,
-            wxSize(480, 600),
+            wxSize(640, 480),   // UI Spec §1: default 640 × 480
             showDebug);
     } catch (const std::exception& e) {
         wxMessageBox(

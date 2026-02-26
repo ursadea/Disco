@@ -1,0 +1,50 @@
+#pragma once
+
+#include <wx/wx.h>
+#include <wx/slider.h>
+#include "ui/disco_theme.h"
+
+// =============================================================================
+//  DiscoModePanel — Tab 1: operating mode enable/disable (UI Spec §6)
+// =============================================================================
+
+namespace disco {
+
+class DiscoModePanel : public wxPanel {
+public:
+    explicit DiscoModePanel(wxWindow* parent, wxWindowID id = wxID_ANY);
+
+    /// Apply per-element theme overrides after the recursive ApplyTheme pass.
+    void UpdateTheme(const DiscoTheme& theme);
+
+private:
+    // Mode checkboxes (Modes 1–7)
+    wxCheckBox* m_chkDirect   = nullptr;  // Mode 1 — Direct Pilot Control
+    wxCheckBox* m_chkSemiAuto = nullptr;  // Mode 2 — Pilot Semi-Automation
+    wxCheckBox* m_chkInfo     = nullptr;  // Mode 3 — Information Mode
+    wxCheckBox* m_chkEdu      = nullptr;  // Mode 4 — Educational Mode
+    wxCheckBox* m_chkWso      = nullptr;  // Mode 5 — Direct WSO/RIO Control
+    wxCheckBox* m_chkWsoAuto  = nullptr;  // Mode 6 — WSO/RIO Task Automation
+    wxCheckBox* m_chkBanter   = nullptr;  // Mode 7 — Banter Mode
+
+    // Banter intensity sub-row
+    wxStaticText* m_lessLabel    = nullptr;
+    wxSlider*     m_banterSlider = nullptr;
+    wxStaticText* m_moreLabel    = nullptr;
+
+    void OnBanterCheck(wxCommandEvent& evt);
+    void OnAnyCheck(wxCommandEvent& evt);
+    void OnBanterSlider(wxCommandEvent& evt);
+
+    void LoadPreferences();
+    void SavePreferences() const;
+
+    /// Helper: create one mode row and add it to vSizer.
+    /// Returns the created checkbox so the caller can store it.
+    wxCheckBox* AddModeRow(wxBoxSizer* vSizer,
+                            const wxString& label,
+                            const wxString& description,
+                            bool            defaultChecked);
+};
+
+} // namespace disco

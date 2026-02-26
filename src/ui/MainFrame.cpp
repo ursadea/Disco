@@ -6,6 +6,12 @@
 #include "ui/ChecklistPanel.h"
 #include "ui/ConfigPanel.h"
 #include "ui/DebugPanel.h"
+// Spec panels (Sections 4–7)
+#include "ui/DiscoConnectionPanel.h"
+#include "ui/DiscoModePanel.h"
+#include "ui/DiscoSoundPanel.h"
+
+#include <wx/config.h>
 
 // =============================================================================
 //  Define the custom cross-thread event types (ONE .cpp only — ODR).
@@ -31,24 +37,39 @@ MainFrame::MainFrame(UIEventQueue&  queue,
               wxDEFAULT_FRAME_STYLE | wxSTAY_ON_TOP)
     , m_uiQueue(queue)
 {
-    SetMinSize(wxSize(400, 500));
+    // Section 1: minimum window size 480 × 360 (UI Spec §1)
+    SetMinSize(wxSize(480, 360));
 
-    // ── Tab control ───────────────────────────────────────────────────────────
-    m_notebook = new wxNotebook(this, wxID_ANY);
+    // ── Menu bar (Section 3) ──────────────────────────────────────────────────
+    auto* menuBar  = new wxMenuBar();
 
-    m_monitorPanel   = new MonitorPanel(m_notebook);
-    m_checklistPanel = new ChecklistPanel(m_notebook);
-    m_configPanel    = new ConfigPanel(m_notebook);
-    m_debugPanel     = new DebugPanel(m_notebook);
+    auto* fileMenu = new wxMenu();
+    fileMenu->Append(ID_FILE_EXIT, "E&xit\tAlt+F4", "Exit the application");
+    menuBar->Append(fileMenu, "&File");
 
-    m_notebook->AddPage(m_monitorPanel,   "Monitor",   true);
-    m_notebook->AddPage(m_checklistPanel, "Checklist", false);
-    m_notebook->AddPage(m_configPanel,    "Config",    false);
+    auto* viewMenu = new wxMenu();
+    viewMenu->AppendRadioItem(ID_VIEW_LIGHT, "&Light Mode", "Apply Light color palette");
+    viewMenu->AppendRadioItem(ID_VIEW_DARK,  "&Dark Mode",  "Apply Dark color palette");
+    menuBar->Append(viewMenu, "&View");
 
-    // Debug tab is hidden in release builds unless --debug flag is passed
-    if (showDebugTab) {
-        m_notebook->AddPage(m_debugPanel, "Debug", false);
-    }
+    auto* helpMenu = new wxMenu();
+    helpMenu->Append(ID_HELP_COMMANDS, "&Commands",      "Show voice command reference");
+    helpMenu->Append(ID_HELP_DOCS,     "&Documentation", "Show full documentation");
+    menuBar->Append(helpMenu, "&Help");
+
+    SetMenuBar(menuBar);
+
+    // ── Tab control (Section 4) ───────────────────────────────────────────────
+    m_notebook = new wxNotebook(this, wxID_ANY,
+                                wxDefaultPosition, wxDefaultSize, wxNB_TOP);
+
+    m_connectionPanel = new DiscoConnectionPanel(m_notebook);
+    m_modePanel       = new DiscoModePanel(m_notebook);
+    m_soundPanel      = new DiscoSoundPanel(m_notebook);
+
+    m_notebook->AddPage(m_connectionPanel, "Connection", true);
+    m_notebook->AddPage(m_modePanel,       "Mode",       false);
+    m_notebook->AddPage(m_soundPanel,      "Sound",      false);
 
     auto* sizer = new wxBoxSizer(wxVERTICAL);
     sizer->Add(m_notebook, 1, wxEXPAND);
@@ -73,6 +94,26 @@ MainFrame::MainFrame(UIEventQueue&  queue,
     Bind(EVT_TRANSCRIPT_UPDATE, &MainFrame::OnTranscriptEvent, this);
     Bind(EVT_CHECKLIST_CHANGE,  &MainFrame::OnChecklistEvent,  this);
     Bind(EVT_STATUS_UPDATE,     &MainFrame::OnStatusEvent,     this);
+
+    // Menu events (Section 3)
+    Bind(wxEVT_MENU, &MainFrame::OnMenuExit,      this, ID_FILE_EXIT);
+    Bind(wxEVT_MENU, &MainFrame::OnMenuViewLight, this, ID_VIEW_LIGHT);
+    Bind(wxEVT_MENU, &MainFrame::OnMenuViewDark,  this, ID_VIEW_DARK);
+    Bind(wxEVT_MENU, &MainFrame::OnMenuHelp,      this, ID_HELP_COMMANDS);
+    Bind(wxEVT_MENU, &MainFrame::OnMenuHelp,      this, ID_HELP_DOCS);
+
+    // ── Load and apply theme preference (Section 3.2 / §11.6) ────────────────
+    {
+        wxConfig config("Disco", "DiscoFlightAssistant");
+        wxString themeStr;
+        config.Read("/theme", &themeStr, "light");
+        m_darkMode = (themeStr == "dark");
+    }
+    m_theme = m_darkMode ? MakeDarkTheme() : MakeLightTheme();
+    if (m_darkMode) {
+        GetMenuBar()->Check(ID_VIEW_DARK, true);
+    }
+    ApplyThemeToAll();
 
     // ── Start drain timer ─────────────────────────────────────────────────────
     m_updateTimer = new wxTimer(this, ID_UPDATE_TIMER);
@@ -110,7 +151,15 @@ void MainFrame::OnClose(wxCloseEvent& evt) {
 void MainFrame::OnUpdateTimer(wxTimerEvent& /*evt*/) {
     UIEvent ev;
     int processed = 0;
-    while (processed < 50 && m_uiQueue.TryPop(ev)) {
+    int maxPerTick = 50;
+    const size_t backlog = m_uiQueue.Size();
+    if (backlog > 2000) {
+        maxPerTick = 1000;
+    } else if (backlog > 500) {
+        maxPerTick = 250;
+    }
+
+    while (processed < maxPerTick && m_uiQueue.TryPop(ev)) {
         DispatchUIEvent(ev);
         ++processed;
     }
@@ -158,6 +207,11 @@ void MainFrame::DispatchUIEvent(const UIEvent& ev) {
 
         case UIEventType::DCS_CONNECTION_CHANGE:
             m_state.dcs_connected = ev.flag;
+            if (m_connectionPanel) {
+                m_connectionPanel->SetConnected(
+                    ev.flag,
+                    wxString::FromUTF8(ev.text));
+            }
             if (m_monitorPanel) {
                 m_monitorPanel->OnDCSConnectionChange(ev.flag);
                 // Aircraft name is packed into ev.text when non-empty
@@ -223,6 +277,48 @@ void MainFrame::OnChecklistEvent(wxCommandEvent& evt) {
 void MainFrame::OnStatusEvent(wxCommandEvent& evt) {
     if (m_monitorPanel)
         m_monitorPanel->OnStatusUpdate(evt.GetString());
+}
+
+// =============================================================================
+//  Menu event handlers (Section 3)
+// =============================================================================
+
+void MainFrame::OnMenuExit(wxCommandEvent& /*evt*/) {
+    Close(true);
+}
+
+void MainFrame::OnMenuViewLight(wxCommandEvent& /*evt*/) {
+    m_darkMode = false;
+    m_theme = MakeLightTheme();
+    wxConfig config("Disco", "DiscoFlightAssistant");
+    config.Write("/theme", wxString("light"));
+    ApplyThemeToAll();
+}
+
+void MainFrame::OnMenuViewDark(wxCommandEvent& /*evt*/) {
+    m_darkMode = true;
+    m_theme = MakeDarkTheme();
+    wxConfig config("Disco", "DiscoFlightAssistant");
+    config.Write("/theme", wxString("dark"));
+    ApplyThemeToAll();
+}
+
+void MainFrame::OnMenuHelp(wxCommandEvent& /*evt*/) {
+    wxMessageBox("Documentation coming soon.",
+                 "Disco Flight Assistant",
+                 wxOK | wxICON_INFORMATION, this);
+}
+
+// =============================================================================
+//  ApplyThemeToAll — applies active theme to this frame and all descendants,
+//  then calls UpdateTheme on spec panels for secondary-colour overrides (§8)
+// =============================================================================
+void MainFrame::ApplyThemeToAll() {
+    ApplyTheme(this, m_theme);
+    if (m_connectionPanel) m_connectionPanel->UpdateTheme(m_theme);
+    if (m_modePanel)       m_modePanel->UpdateTheme(m_theme);
+    if (m_soundPanel)      m_soundPanel->UpdateTheme(m_theme);
+    Update();
 }
 
 } // namespace disco

@@ -89,6 +89,33 @@ if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 8)
     message(STATUS "x64 architecture verified ✓")
 endif()
 
+# ========================================
+# Linker Architecture Safeguard (MSVC)
+# ========================================
+# If this build tree was previously configured from a non-x64 environment
+# the cache may contain /machine:X86 in the linker flags.  Detect and correct
+# that here with FORCE so the next cmake run also picks up the fix.
+if(MSVC AND CMAKE_SIZEOF_VOID_P EQUAL 8)
+    set(_lf_corrected FALSE)
+    foreach(_lf_var
+            CMAKE_EXE_LINKER_FLAGS
+            CMAKE_SHARED_LINKER_FLAGS
+            CMAKE_MODULE_LINKER_FLAGS)
+        if("${${_lf_var}}" MATCHES "/[Mm][Aa][Cc][Hh][Ii][Nn][Ee]:[Xx]86")
+            string(REGEX REPLACE
+                "/[Mm][Aa][Cc][Hh][Ii][Nn][Ee]:[Xx]86" "/machine:X64"
+                _lf_fixed "${${_lf_var}}")
+            set(${_lf_var} "${_lf_fixed}" CACHE STRING "" FORCE)
+            set(_lf_corrected TRUE)
+        endif()
+    endforeach()
+    if(_lf_corrected)
+        message(STATUS "  ✓ Stale /machine:X86 linker flag corrected to /machine:X64")
+    endif()
+    unset(_lf_var)
+    unset(_lf_fixed)
+    unset(_lf_corrected)
+endif()
 
 # C++ Standard
 set(CMAKE_CXX_STANDARD 20)
@@ -248,8 +275,12 @@ set(UI_HEADERS
     src/ui/ui_event_queue.h
     src/ui/disco_ui_state.h
     src/ui/UIEvents.h
+    src/ui/disco_theme.h
     src/ui/DiscoApp.h
     src/ui/MainFrame.h
+    src/ui/DiscoConnectionPanel.h
+    src/ui/DiscoModePanel.h
+    src/ui/DiscoSoundPanel.h
     src/ui/MonitorPanel.h
     src/ui/ChecklistPanel.h
     src/ui/ConfigPanel.h
@@ -260,6 +291,9 @@ set(UI_HEADERS
 set(UI_WX_SOURCES
     src/ui/DiscoApp.cpp
     src/ui/MainFrame.cpp
+    src/ui/DiscoConnectionPanel.cpp
+    src/ui/DiscoModePanel.cpp
+    src/ui/DiscoSoundPanel.cpp
     src/ui/MonitorPanel.cpp
     src/ui/ChecklistPanel.cpp
     src/ui/ConfigPanel.cpp
@@ -458,12 +492,17 @@ if(DISCO_BUILD_UI AND DISCO_WX_FOUND)
         ${wxWidgets_LIBRARIES}
         comctl32 rpcrt4 oleaut32 uuid)
 
-    # ── Linker subsystem ───────────────────────────────────────────────
-    # Release: /SUBSYSTEM:WINDOWS (no console window) — wxWidget_Plan.md §1.3
-    # Debug  : /SUBSYSTEM:CONSOLE (keep console for log output)
-    if(NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
-        set_target_properties(DiscoFlightAssistant PROPERTIES WIN32_EXECUTABLE TRUE)
-    endif()
+    # ── Linker subsystem ───────────────────────────────────────────────────────
+    # wxWidgets always provides WinMain(), not main(), so /SUBSYSTEM:WINDOWS is
+    # required for ALL build types — the CRT startup must call WinMainCRTStartup.
+    # Using /SUBSYSTEM:CONSOLE would require main() which wxWidgets does not
+    # supply and would cause LNK2019 at link time.
+    #
+    # Debug builds are debuggable via the VS debugger and its Output window
+    # without needing a separate console; log files in bin/logs/ are also
+    # available.  This matches the user requirement of debug builds behaving
+    # "similarly to release builds, only producing debug artifacts".
+    set_target_properties(DiscoFlightAssistant PROPERTIES WIN32_EXECUTABLE TRUE)
 else()
     # wxWidgets not available — compile the legacy console entry point so the
     # project still links and runs while setup_wxwidgets.ps1 hasn't been run.

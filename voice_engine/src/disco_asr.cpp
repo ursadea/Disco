@@ -173,18 +173,26 @@ void DiscoASR::Shutdown()
 {
     if (!initialized_) return;
 
+    std::cout << "[DiscoASR] Shutting down...\n";
+
     // Signal worker to stop
     workerRunning_ = false;
     queueCv_.notify_all();
 
+    // Wait for worker thread to exit BEFORE destroying ONNX sessions
     if (workerThread_.joinable()) {
         workerThread_.join();
     }
 
-    if (recognizer_) {
-        SherpaOnnxDestroyOfflineRecognizer(recognizer_);
-        recognizer_ = nullptr;
+    // Now safe to destroy ONNX sessions - no worker thread active
+    {
+        std::lock_guard<std::mutex> lock(sessionMutex_);
+        if (recognizer_) {
+            SherpaOnnxDestroyOfflineRecognizer(recognizer_);
+            recognizer_ = nullptr;
+        }
     }
+
     if (vad_) {
         SherpaOnnxDestroyVoiceActivityDetector(vad_);
         vad_ = nullptr;
@@ -230,7 +238,21 @@ void DiscoASR::WorkerLoop()
 // ============================================================================
 std::string DiscoASR::DecodeUtterance(const std::vector<float>& samples)
 {
+    // Early exit if shutting down
+    if (!workerRunning_.load() || !initialized_.load()) {
+        return "";
+    }
+
     auto t0 = std::chrono::steady_clock::now();
+
+    // Lock session mutex to prevent concurrent access during decode
+    std::lock_guard<std::mutex> lock(sessionMutex_);
+
+    // Double-check after acquiring lock (recognizer may have been destroyed)
+    if (!recognizer_) {
+        std::cerr << "[DiscoASR] Recognizer destroyed during decode.\n";
+        return "";
+    }
 
     // Create a stream, feed samples, decode
     SherpaOnnxOfflineStream* stream = const_cast<SherpaOnnxOfflineStream*>(

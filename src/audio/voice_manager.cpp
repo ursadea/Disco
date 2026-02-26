@@ -182,6 +182,9 @@ void VoiceManager::InputThread() {
         (void)pOutput;  // unused for capture
 
         auto* self = static_cast<VoiceManager*>(pDevice->pUserData);
+        if (!self || !self->running_.load()) {
+            return;  // Shutting down - ignore audio
+        }
 
         // CRITICAL: Do NOT push audio while TTS is speaking
         // This prevents the system from hearing its own voice and creating a feedback loop
@@ -248,15 +251,19 @@ void VoiceManager::ProcessingThread() {
         }
 
         // Feed a FEED_SIZE chunk to ASR; keep the remainder in accum
-        asr_->FeedAudio(accum.data(), FEED_SIZE);
+        if (asr_) {
+            asr_->FeedAudio(accum.data(), FEED_SIZE);
+        }
         accum.erase(accum.begin(), accum.begin() + FEED_SIZE);
     }
 
     // Flush any remaining audio so the last utterance is decoded
-    if (!accum.empty()) {
+    if (!accum.empty() && asr_) {
         asr_->FeedAudio(accum.data(), static_cast<int>(accum.size()));
     }
-    asr_->FlushUtterance();
+    if (asr_) {
+        asr_->FlushUtterance();
+    }
 
     std::cout << "[VoiceManager] Processing thread stopped\n";
 }

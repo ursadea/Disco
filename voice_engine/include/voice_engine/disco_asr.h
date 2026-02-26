@@ -122,6 +122,12 @@ private:
     AsrResultCallback                callback_;
     std::atomic<bool>                initialized_{false};
 
+    // ── Thread safety for ONNX sessions ───────────────────────────────
+    // Protects recognizer_ from concurrent access during decode and shutdown.
+    // ONNX Runtime internal threads are NOT thread-safe for concurrent
+    // session destruction.
+    std::mutex                       sessionMutex_;
+
     // Internal
     void WorkerLoop();
     std::string DecodeUtterance(const std::vector<float>& samples);
