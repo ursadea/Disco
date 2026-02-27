@@ -25,6 +25,8 @@ public:
     /// Update connection state and repaint.
     void SetConnected(bool connected);
 
+    bool IsConnected() const { return m_connected; }
+
 private:
     bool m_connected = false;
 

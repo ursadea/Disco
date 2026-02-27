@@ -19,6 +19,7 @@ class DebugPanel;
 class DiscoConnectionPanel;
 class DiscoModePanel;
 class DiscoSoundPanel;
+class DiscoDebugPanel;
 } // namespace disco
 
 namespace disco {
@@ -109,7 +110,7 @@ private:
     MonitorPanel*          m_monitorPanel      = nullptr;
     ChecklistPanel*        m_checklistPanel    = nullptr;
     ConfigPanel*           m_configPanel       = nullptr;
-    DebugPanel*            m_debugPanel        = nullptr;
+    DiscoDebugPanel*       m_debugPanel        = nullptr;
 
     // ── Timer ─────────────────────────────────────────────────────────────────
     wxTimer*       m_updateTimer     = nullptr;

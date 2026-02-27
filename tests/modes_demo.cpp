@@ -6,10 +6,17 @@
 #include "conversation/intent.h"
 #include <iostream>
 #include <memory>
+#include "demo_cli.h"
 
 using namespace disco;
 
-int main() {
+int main(int argc, char** argv) {
+    const auto opts = ParseDemoCliArgs(argc, argv);
+    if (opts.showHelp) {
+        PrintDemoCliHelp(argv[0], "Mode system functional demo.");
+        return 0;
+    }
+
     std::cout << "==============================================\n";
     std::cout << "Jester Mode System Demo\n";
     std::cout << "Testing Direct Control Mode (Mode 1)\n";

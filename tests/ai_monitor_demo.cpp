@@ -6,6 +6,7 @@
 #include <thread>
 #include <chrono>
 #include <iomanip>
+#include "demo_cli.h"
 
 using namespace disco;
 
@@ -29,7 +30,13 @@ void PrintCommandSafety(const AICrewMonitor& monitor, const std::string& command
               << (can_execute ? "✓ SAFE" : "✗ BLOCKED") << "\n";
 }
 
-int main() {
+int main(int argc, char** argv) {
+    const auto opts = ParseDemoCliArgs(argc, argv);
+    if (opts.showHelp) {
+        PrintDemoCliHelp(argv[0], "AI crew monitor functional demo.");
+        return 0;
+    }
+
     std::cout << "==============================================\n";
     std::cout << "Jester AI Crew Monitor Demo\n";
     std::cout << "==============================================\n\n";
@@ -61,6 +68,18 @@ int main() {
     if (!ai_monitor.Initialize()) {
         std::cerr << "Failed to initialize AI crew monitor\n";
         return 1;
+    }
+
+    if (opts.nonInteractive) {
+        std::cout << "Running non-interactive smoke path...\n";
+        auto state = ai_monitor.GetCurrentActivity();
+        PrintActivityState(state);
+        PrintCommandSafety(ai_monitor, "gear_down");
+        PrintCommandSafety(ai_monitor, "weapon_select");
+        ai_monitor.Shutdown();
+        dcs_manager.Shutdown();
+        std::cout << "Non-interactive run complete.\n";
+        return 0;
     }
     
     // Subscribe to AI activity changes
@@ -96,7 +115,12 @@ int main() {
     std::cout << "0. Quit\n\n";
     
     bool running = true;
+    const auto loopStart = std::chrono::steady_clock::now();
     while (running) {
+        if (TimedOut(opts, loopStart)) {
+            std::cout << "\nTimeout reached, exiting.\n";
+            break;
+        }
         std::cout << "Select option: ";
         std::string input;
         std::getline(std::cin, input);

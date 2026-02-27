@@ -5,8 +5,24 @@
 #include <iostream>
 #include <string>
 #include <thread>
+#include <filesystem>
+#include "demo_cli.h"
 
 using namespace disco;
+
+namespace {
+std::string ResolveRepoRelative(const std::string& rel) {
+    namespace fs = std::filesystem;
+    fs::path p = fs::current_path();
+    for (int i = 0; i < 8; ++i) {
+        fs::path c = p / rel;
+        if (fs::exists(c)) return c.string();
+        if (!p.has_parent_path()) break;
+        p = p.parent_path();
+    }
+    return rel;
+}
+}
 
 void PrintStateCallback(uint16_t address, uint16_t old_value, uint16_t new_value) {
     std::cout << ">>> STATE CHANGE: Address 0x" << std::hex << address 
@@ -14,7 +30,13 @@ void PrintStateCallback(uint16_t address, uint16_t old_value, uint16_t new_value
               << " to " << new_value << "\n";
 }
 
-int main() {
+int main(int argc, char** argv) {
+    const auto opts = ParseDemoCliArgs(argc, argv);
+    if (opts.showHelp) {
+        PrintDemoCliHelp(argv[0], "DCS integration functional demo.");
+        return 0;
+    }
+
     std::cout << "==============================================\n";
     std::cout << "DCS Integration Layer Demo\n";
     std::cout << "==============================================\n\n";
@@ -35,15 +57,20 @@ int main() {
     }
     
     // Ask user if they want to use mock or real DCS
-    std::cout << "Use mock DCS connection? (y/n): ";
-    std::string use_mock_str;
-    std::getline(std::cin, use_mock_str);
-    bool use_mock = (use_mock_str == "y" || use_mock_str == "Y" || use_mock_str == "yes");
+    bool use_mock = true;
+    if (!opts.nonInteractive) {
+        std::cout << "Use mock DCS connection? (y/n): ";
+        std::string use_mock_str;
+        std::getline(std::cin, use_mock_str);
+        use_mock = (use_mock_str == "y" || use_mock_str == "Y" || use_mock_str == "yes");
+    }
     
     // Load control definitions
     ControlDefinitions controls;
-    if (!controls.LoadFromFile("data/controls/f4e_controls.json")) {
+    const std::string controlDefPath = ResolveRepoRelative("data/controls/f4e_controls.json");
+    if (!controls.LoadFromFile(controlDefPath)) {
         std::cerr << "Warning: Failed to load control definitions: " << controls.GetLastError() << "\n";
+        std::cerr << "Resolved path: " << controlDefPath << "\n";
         std::cerr << "Continuing without validation...\n";
     } else {
         std::cout << "Loaded " << controls.GetControlCount() << " control definitions\n\n";
@@ -103,6 +130,13 @@ int main() {
         std::cout << "\n=== Current Aircraft State ===\n";
         dcs_manager.GetState().DumpState();
         
+        if (opts.nonInteractive) {
+            std::cout << "Non-interactive run complete.\n";
+            mock.Disconnect();
+            dcs_manager.Shutdown();
+            return 0;
+        }
+
         // Interactive mode
         std::cout << "\n=== Interactive Mode ===\n";
         std::cout << "Enter commands in format: CONTROL VALUE\n";
@@ -113,7 +147,12 @@ int main() {
         std::cout << "  quit (exit)\n\n";
         
         std::string line;
+        const auto loopStart = std::chrono::steady_clock::now();
         while (true) {
+            if (TimedOut(opts, loopStart)) {
+                std::cout << "\nTimeout reached, exiting.\n";
+                break;
+            }
             std::cout << "DCS> ";
             std::getline(std::cin, line);
             

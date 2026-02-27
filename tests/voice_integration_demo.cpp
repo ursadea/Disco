@@ -11,11 +11,33 @@
 #include <string>
 #include <thread>
 #include <chrono>
+#include <filesystem>
+#include "demo_cli.h"
 
 using namespace disco;
 using namespace std::chrono_literals;
 
-int main() {
+namespace {
+std::string ResolveRepoRelative(const std::string& rel) {
+    namespace fs = std::filesystem;
+    fs::path p = fs::current_path();
+    for (int i = 0; i < 8; ++i) {
+        fs::path c = p / rel;
+        if (fs::exists(c)) return c.string();
+        if (!p.has_parent_path()) break;
+        p = p.parent_path();
+    }
+    return rel;
+}
+}
+
+int main(int argc, char** argv) {
+    const auto opts = ParseDemoCliArgs(argc, argv);
+    if (opts.showHelp) {
+        PrintDemoCliHelp(argv[0], "Voice integration end-to-end demo.");
+        return 0;
+    }
+
     std::cout << "===============================================\n";
     std::cout << "  Disco Voice Integration Demo\n";
     std::cout << "===============================================\n\n";
@@ -33,9 +55,8 @@ int main() {
     // Create voice manager
     auto voice_mgr = std::make_unique<VoiceManager>(*conversation_mgr);
 
-    // Model paths (adjust these to your setup)
-    std::string asr_model_dir = "voice_engine/models/asr";
-    std::string tts_model_dir = "voice_engine/models/tts/vits-piper-en_US-joe-medium";
+    std::string asr_model_dir = ResolveRepoRelative("voice_engine/models/asr");
+    std::string tts_model_dir = ResolveRepoRelative("voice_engine/models/tts/vits-piper-en_US-joe-medium");
 
     std::cout << "Initializing voice engines...\n";
     std::cout << "ASR Models: " << asr_model_dir << "\n";
@@ -60,9 +81,21 @@ int main() {
     std::cout << "Press Ctrl+C to exit.\n\n";
     std::cout << "===============================================\n\n";
 
+    if (opts.nonInteractive) {
+        std::this_thread::sleep_for(2s);
+        std::cout << "Non-interactive run complete.\n";
+        voice_mgr->Shutdown();
+        return 0;
+    }
+
     // Run for a while or until interrupted
     try {
+        const auto loopStart = std::chrono::steady_clock::now();
         while (true) {
+            if (TimedOut(opts, loopStart)) {
+                std::cout << "\nTimeout reached, exiting.\n";
+                break;
+            }
             std::this_thread::sleep_for(1s);
             
             // Check if still running

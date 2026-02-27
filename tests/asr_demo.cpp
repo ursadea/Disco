@@ -7,6 +7,7 @@
 #include <chrono>
 #include <vector>
 #include <cmath>
+#include "demo_cli.h"
 
 using namespace disco;
 
@@ -27,7 +28,13 @@ std::vector<float> GenerateTestAudio(int duration_ms, int sample_rate = 16000) {
     return samples;
 }
 
-int main() {
+int main(int argc, char** argv) {
+    const auto opts = ParseDemoCliArgs(argc, argv);
+    if (opts.showHelp) {
+        PrintDemoCliHelp(argv[0], "ASR subsystem functional demo.");
+        return 0;
+    }
+
     std::cout << "==============================================\n";
     std::cout << "Jester ASR Subsystem Demo\n";
     std::cout << "==============================================\n\n";
@@ -47,6 +54,18 @@ int main() {
     if (!asr_manager.Initialize()) {
         std::cerr << "Failed to initialize ASR manager\n";
         return 1;
+    }
+
+    if (opts.nonInteractive) {
+        std::cout << "Running non-interactive smoke path...\n";
+        asr_manager.Activate();
+        auto audio = GenerateTestAudio(1200);
+        asr_manager.ProcessAudio(audio.data(), audio.size());
+        asr_manager.Deactivate();
+        std::this_thread::sleep_for(std::chrono::milliseconds(300));
+        asr_manager.Shutdown();
+        std::cout << "Non-interactive run complete.\n";
+        return 0;
     }
     
     // Subscribe to ASR events
@@ -96,7 +115,12 @@ int main() {
     std::cout << "0. Quit\n\n";
     
     bool running = true;
+    const auto loopStart = std::chrono::steady_clock::now();
     while (running) {
+        if (TimedOut(opts, loopStart)) {
+            std::cout << "\nTimeout reached, exiting.\n";
+            break;
+        }
         std::cout << "Select option: ";
         std::string input;
         std::getline(std::cin, input);

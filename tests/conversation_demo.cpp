@@ -3,8 +3,25 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <filesystem>
+#include <chrono>
+#include "demo_cli.h"
 
 using namespace disco;
+
+namespace {
+std::string ResolveRepoRelative(const std::string& rel) {
+    namespace fs = std::filesystem;
+    fs::path p = fs::current_path();
+    for (int i = 0; i < 8; ++i) {
+        fs::path c = p / rel;
+        if (fs::exists(c)) return c.string();
+        if (!p.has_parent_path()) break;
+        p = p.parent_path();
+    }
+    return rel;
+}
+}
 
 // Demo command handler
 void HandleCommandIntent(const Intent& intent) {
@@ -39,7 +56,13 @@ void TTSCallback(const std::string& text) {
     std::cout << "\n[TTS] >> " << text << " <<\n\n";
 }
 
-int main() {
+int main(int argc, char** argv) {
+    const auto opts = ParseDemoCliArgs(argc, argv);
+    if (opts.showHelp) {
+        PrintDemoCliHelp(argv[0], "Conversation subsystem demo.");
+        return 0;
+    }
+
     std::cout << "==============================================\n";
     std::cout << "Jester Conversation System Demo\n";
     std::cout << "==============================================\n\n";
@@ -53,11 +76,13 @@ int main() {
         return 1;
     }
     
-    // Load patterns (paths relative to working directory when run from build/bin/Release)
-    if (!conversation.LoadPatterns("../../../data/patterns/common_patterns.json",
-                                   "../../../data/patterns/f4e_commands.json")) {
+    const std::string commonPatterns = ResolveRepoRelative("data/patterns/common_patterns.json");
+    const std::string aircraftPatterns = ResolveRepoRelative("data/patterns/f4e_commands.json");
+
+    if (!conversation.LoadPatterns(commonPatterns, aircraftPatterns)) {
         std::cerr << "Failed to load patterns\n";
-        std::cerr << "Make sure to run from build/bin/Release or adjust paths\n";
+        std::cerr << "Resolved common path: " << commonPatterns << "\n";
+        std::cerr << "Resolved aircraft path: " << aircraftPatterns << "\n";
         return 1;
     }
     
@@ -100,13 +125,23 @@ int main() {
     
     // Print conversation history
     conversation.PrintHistory(10);
+
+    if (opts.nonInteractive) {
+        std::cout << "\nNon-interactive run complete.\n";
+        return 0;
+    }
     
     // Interactive mode
     std::cout << "\n=== Interactive Mode ===\n";
     std::cout << "Enter commands (or 'quit' to exit):\n\n";
     
     std::string input;
+    const auto loopStart = std::chrono::steady_clock::now();
     while (true) {
+        if (TimedOut(opts, loopStart)) {
+            std::cout << "\nTimeout reached, exiting.\n";
+            break;
+        }
         std::cout << "PILOT> ";
         std::getline(std::cin, input);
         

@@ -281,6 +281,7 @@ set(UI_HEADERS
     src/ui/DiscoConnectionPanel.h
     src/ui/DiscoModePanel.h
     src/ui/DiscoSoundPanel.h
+    src/ui/DiscoDebugPanel.h
     src/ui/MonitorPanel.h
     src/ui/ChecklistPanel.h
     src/ui/ConfigPanel.h
@@ -294,6 +295,7 @@ set(UI_WX_SOURCES
     src/ui/DiscoConnectionPanel.cpp
     src/ui/DiscoModePanel.cpp
     src/ui/DiscoSoundPanel.cpp
+    src/ui/DiscoDebugPanel.cpp
     src/ui/MonitorPanel.cpp
     src/ui/ChecklistPanel.cpp
     src/ui/ConfigPanel.cpp
@@ -692,33 +694,8 @@ if(BUILD_DEMOS)
 
         install(TARGETS audio_demo DESTINATION bin)
 
-        # miniaudio test program
-        add_executable(test_miniaudio
-            tests/test_miniaudio.cpp
-            ${AUDIO_SOURCES}
-            ${AUDIO_HEADERS}
-            ${CONVERSATION_SOURCES}
-            ${CONVERSATION_HEADERS}
-            ${CORE_SOURCES}
-            ${CORE_HEADERS}
-            ${UI_SOURCES}
-        )
-
-        target_include_directories(test_miniaudio PRIVATE 
-            ${CMAKE_CURRENT_SOURCE_DIR}/src
-            ${CMAKE_SOURCE_DIR}/external/miniaudio
-            ${CMAKE_CURRENT_SOURCE_DIR}/voice_engine/include)
-        target_link_libraries(test_miniaudio PRIVATE nlohmann_json::nlohmann_json disco_voice_engine)
-        target_compile_definitions(test_miniaudio PRIVATE DISCO_HAS_AUDIO=1)
-
-        if(MSVC)
-            target_compile_options(test_miniaudio PRIVATE /W4)
-        else()
-            target_compile_options(test_miniaudio PRIVATE -Wall -Wextra -Wpedantic)
-        endif()
-
         message(STATUS "  • audio_demo:       ✓ Enabled")
-        message(STATUS "  • test_miniaudio:   ✓ Enabled")
+        message(STATUS "  • test_miniaudio:   ⊘ Removed (covered by audio_demo)")
     else()
         message(STATUS "Skipping audio demos (audio subsystem not enabled)")
     endif()
@@ -824,62 +801,8 @@ if(BUILD_DEMOS)
 
     # ui_architecture_test removed — Nuklear Phase 4 test; wxWidgets tests to be added
 
-    # TTS demo - REMOVED (Piper TTS implementation deleted)
-    # Will be replaced with JVE-based tests after integration
-
-    # TTS Test Suite
-    add_executable(tts_test
-        tests/tts_test.cpp
-        ${TTS_SOURCES}
-        ${TTS_HEADERS}
-        ${CORE_SOURCES}
-        ${CORE_HEADERS}
-        ${CONVERSATION_SOURCES}
-        ${CONVERSATION_HEADERS}
-        ${AUDIO_SOURCES}
-        ${AUDIO_HEADERS}
-        ${UI_SOURCES}
-    )
-
-    target_include_directories(tts_test PRIVATE 
-        ${CMAKE_CURRENT_SOURCE_DIR}/src
-        ${CMAKE_CURRENT_SOURCE_DIR}/external/miniaudio
-        ${CMAKE_CURRENT_SOURCE_DIR}/voice_engine/include)
-    target_link_libraries(tts_test PRIVATE nlohmann_json::nlohmann_json disco_voice_engine)
-    target_compile_definitions(tts_test PRIVATE DISCO_HAS_AUDIO=1)
-
-    # Optionally link ONNX Runtime for Piper TTS tests
-    if(DISCO_BUILD_TTS AND ONNXRUNTIME_FOUND)
-        target_include_directories(tts_test PRIVATE ${ONNXRUNTIME_INCLUDE_DIR})
-        target_link_libraries(tts_test PRIVATE ${ONNXRUNTIME_LIB})
-        target_compile_definitions(tts_test PRIVATE DISCO_HAS_ONNX=1)
-
-        # Copy ONNX Runtime DLL to output directory on Windows
-        if(WIN32 AND EXISTS "${ONNXRUNTIME_DLL}")
-            add_custom_command(TARGET tts_test POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                    "${ONNXRUNTIME_DLL}"
-                    "$<TARGET_FILE_DIR:tts_test>"
-                COMMENT "Copying ONNX Runtime DLL to tts_test output directory"
-            )
-        endif()
-    endif()
-
-    if(MSVC)
-        target_compile_options(tts_test PRIVATE /W4)
-    else()
-        target_compile_options(tts_test PRIVATE -Wall -Wextra -Wpedantic)
-    endif()
-
-    install(TARGETS tts_test DESTINATION bin)
-
-    # Piper TTS tests - REMOVED (test files deleted)
-    # These tests were for the incomplete Piper TTS implementation:
-    #   - test_loadvoice
-    #   - simple_tts_audio_test  
-    #   - test_text_mode
-    #   - test_piper_debug
-    # Will be replaced with JVE-based tests after integration
+    # Legacy Piper/ONNX TTS tests removed.
+    # Current end-to-end TTS/ASR coverage lives under voice_engine/tests.
 endif()
 
 # ========================================
@@ -893,6 +816,9 @@ if(DISCO_BUILD_TESTS)
         tests/unit/test_pattern_matcher.cpp
         tests/unit/test_aircraft_module.cpp
         tests/unit/test_mode_system.cpp
+        tests/unit/test_thread_safe_queue.cpp
+        tests/unit/test_ui_event_queue.cpp
+        src/ui/ui_event_queue.cpp
         ${CONVERSATION_SOURCES}
         ${CONVERSATION_HEADERS}
         ${AIRCRAFT_SOURCES}

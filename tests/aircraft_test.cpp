@@ -7,6 +7,7 @@
 #include <string>
 #include <thread>
 #include <chrono>
+#include "demo_cli.h"
 
 using namespace disco;
 
@@ -101,7 +102,13 @@ void TestControlExecution(AircraftModule& aircraft) {
     }
 }
 
-int main() {
+int main(int argc, char** argv) {
+    const auto opts = ParseDemoCliArgs(argc, argv);
+    if (opts.showHelp) {
+        PrintDemoCliHelp(argv[0], "Aircraft module live integration demo.");
+        return 0;
+    }
+
     std::cout << "================================================\n";
     std::cout << "Jester Aircraft Module Test\n";
     std::cout << "Testing with LIVE DCS CONNECTION\n";
@@ -156,6 +163,12 @@ int main() {
     if (aircraft) {
         std::cout << "✓ Factory created: " << aircraft->GetAircraftName() << "\n\n";
     }
+
+    if (opts.nonInteractive) {
+        std::cout << "Non-interactive run complete.\n";
+        dcsManager.Disconnect();
+        return 0;
+    }
     
     // Interactive mode
     std::cout << "================================================\n";
@@ -172,7 +185,12 @@ int main() {
     std::cout << "  quit      - Exit\n\n";
     
     std::string input;
+    const auto loopStart = std::chrono::steady_clock::now();
     while (true) {
+        if (TimedOut(opts, loopStart)) {
+            std::cout << "\nTimeout reached, exiting.\n";
+            break;
+        }
         std::cout << "F-4E> ";
         std::getline(std::cin, input);
         

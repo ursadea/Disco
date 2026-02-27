@@ -265,32 +265,19 @@ void DCSBIOSInterface::ProcessFrame(const uint8_t* buf, size_t len) {
             }
         }
 
-        // ── Aircraft name lives at address 0x0000 ─────────────────────────────
-        if (address == 0x0000 && count >= 16) {
-            MaybeUpdateAircraftName(&buf[i], count);
+        // ── Aircraft name lives at address range [0x0000, 0x0018) ────────────
+        // DCS-BIOS may deliver this string in partial 2-byte/4-byte chunks,
+        // so process any overlapping chunk, not just a full 16-byte block.
+        constexpr uint16_t kAircraftNameAddr = 0x0000;
+        constexpr uint16_t kAircraftNameMaxLen = 24;
+        if (address < (kAircraftNameAddr + kAircraftNameMaxLen) &&
+            static_cast<uint32_t>(address) + count > kAircraftNameAddr) {
+            MaybeUpdateAircraftName(address, &buf[i], count);
         }
 
-        // ── Push throttled raw frame info to DebugPanel ───────────────────────
-        // Without throttling this can enqueue far more events than the UI drain
-        // loop can consume (especially when aircraft loads), which looks like a
-        // memory leak and can crash debug builds.
-        {
-            const auto now = std::chrono::steady_clock::now();
-            if (lastDebugUiPush_.time_since_epoch().count() == 0 ||
-                now - lastDebugUiPush_ >= kDebugUiInterval) {
-                UIEvent dbg;
-                dbg.type = UIEventType::BIOS_DEBUG_LINE;
-                dbg.text = "0x" + ToHex4(address) + " [" + std::to_string(count) + "b]";
-                if (droppedDebugLines_ > 0) {
-                    dbg.text += " (" + std::to_string(droppedDebugLines_) + " dropped)";
-                    droppedDebugLines_ = 0;
-                }
-                uiQueue_.PushBounded(std::move(dbg), kMaxUiDebugBacklog);
-                lastDebugUiPush_ = now;
-            } else {
-                ++droppedDebugLines_;
-            }
-        }
+        // IMPORTANT: Do not route inbound export stream frames to the Debug tab.
+        // The Debug DCS-BIOS textbox is reserved for outbound command traffic only
+        // (see SendControl()).
 
         i += count;
     }
@@ -300,25 +287,41 @@ void DCSBIOSInterface::ProcessFrame(const uint8_t* buf, size_t len) {
 //  Aircraft name extraction
 // ─────────────────────────────────────────────────────────────────────────────
 
-void DCSBIOSInterface::MaybeUpdateAircraftName(const uint8_t* data, uint16_t count) {
-    // Aircraft name is a null-terminated string up to 24 bytes at address 0x0000
+void DCSBIOSInterface::MaybeUpdateAircraftName(uint16_t address, const uint8_t* data, uint16_t count) {
+    constexpr uint16_t kAircraftNameAddr = 0x0000;
     constexpr uint16_t kMaxLen = 24;
-    uint16_t copyLen = std::min(count, kMaxLen);
-
-    char nameBuf[kMaxLen + 1] = {};
-    std::memcpy(nameBuf, data, copyLen);
-    std::string newName(nameBuf);
-
-    // Trim trailing whitespace / control chars
-    while (!newName.empty() && static_cast<unsigned char>(newName.back()) < 0x20) {
-        newName.pop_back();
-    }
-
-    if (newName.empty()) return;
 
     bool changed = false;
+    std::string newName;
+
     {
         std::lock_guard<std::mutex> lk(stateMutex_);
+
+        // Copy only bytes that overlap AircraftName range [0, 24).
+        for (uint16_t i = 0; i < count; ++i) {
+            const uint16_t abs = static_cast<uint16_t>(address + i);
+            if (abs >= kAircraftNameAddr && abs < (kAircraftNameAddr + kMaxLen)) {
+                aircraftNameBytes_[abs - kAircraftNameAddr] = static_cast<char>(data[i]);
+            }
+        }
+
+        // Enforce null-termination for safe string construction.
+        aircraftNameBytes_[kMaxLen] = '\0';
+
+        // Extract up to first NUL/control char.
+        size_t n = 0;
+        while (n < kMaxLen) {
+            const unsigned char c = static_cast<unsigned char>(aircraftNameBytes_[n]);
+            if (c == 0 || c < 0x20) break;
+            ++n;
+        }
+
+        if (n == 0) {
+            return;
+        }
+
+        newName.assign(aircraftNameBytes_.data(), n);
+
         if (aircraftName_ != newName) {
             aircraftName_ = newName;
             changed = true;
@@ -326,10 +329,9 @@ void DCSBIOSInterface::MaybeUpdateAircraftName(const uint8_t* data, uint16_t cou
     }
 
     if (changed) {
-        // Push as a connection-change event so MainFrame updates the aircraft label
         UIEvent ev;
         ev.type = UIEventType::DCS_CONNECTION_CHANGE;
-        ev.flag = true;   // still connected; just name updated
+        ev.flag = true;
         ev.text = newName;
         uiQueue_.Push(ev);
     }
@@ -382,7 +384,15 @@ bool DCSBIOSInterface::SendControl(const std::string& controlId,
                       msg.c_str(), static_cast<int>(msg.size()), 0,
                       reinterpret_cast<const sockaddr*>(&dest), sizeof(dest));
 
-    return sent == static_cast<int>(msg.size());
+    const bool ok = sent == static_cast<int>(msg.size());
+    if (ok) {
+        UIEvent ev;
+        ev.type = UIEventType::BIOS_DEBUG_LINE;
+        ev.text = controlId + " " + value;
+        uiQueue_.PushBounded(std::move(ev), kMaxUiDebugBacklog);
+    }
+
+    return ok;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

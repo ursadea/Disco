@@ -3,6 +3,35 @@
 #include <vector>
 #include <string>
 #include <chrono>
+#include <filesystem>
+
+namespace fs = std::filesystem;
+
+static std::string ResolveTtsModelDir() {
+    const fs::path cwd = fs::current_path();
+
+    // Prefer local copies next to the executable (post-build copy layout).
+    const fs::path local = cwd / "models" / "tts" / "vits-piper-en_US-joe-medium";
+    if (fs::exists(local / "en_US-joe-medium.onnx") ||
+        fs::exists(local / "model.onnx")) {
+        return local.string();
+    }
+
+    // Fallback: walk upward to locate repo-root voice_engine/models.
+    fs::path p = cwd;
+    for (int i = 0; i < 8; ++i) {
+        const fs::path candidate = p / "voice_engine" / "models" / "tts" / "vits-piper-en_US-joe-medium";
+        if (fs::exists(candidate / "en_US-joe-medium.onnx") ||
+            fs::exists(candidate / "model.onnx")) {
+            return candidate.string();
+        }
+        if (!p.has_parent_path()) break;
+        p = p.parent_path();
+    }
+
+    // Last-resort fallback (legacy behavior)
+    return "../../../voice_engine/models/tts/vits-piper-en_US-joe-medium";
+}
 
 int main() {
     std::cout << "============================================================\n";
@@ -11,9 +40,8 @@ int main() {
 
     disco::DiscoTTS tts;
 
-    // Path relative to working directory (build/bin/Release when run from there)
-    // Points to voice_engine/models/tts/vits-piper-en_US-joe-medium
-    const std::string modelDir = "../../../voice_engine/models/tts/vits-piper-en_US-joe-medium";
+    const std::string modelDir = ResolveTtsModelDir();
+    std::cout << "Model dir: " << modelDir << "\n";
 
     if (!tts.Initialize(modelDir, /*speakerId=*/0, /*speed=*/1.0f)) {
         std::cerr << "\nFailed to initialize TTS. Check paths above.\n";

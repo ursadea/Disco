@@ -24,6 +24,7 @@
 #include <string>
 #include <algorithm>  // for std::transform
 #include <cstring>    // for std::memcpy, std::memset
+#include <filesystem>
 
 // Prevent Windows.h min/max macros from interfering with std::min/max
 #ifndef NOMINMAX
@@ -40,6 +41,33 @@
 static disco::DiscoASR* g_asr = nullptr;
 static disco::DiscoTTS* g_tts = nullptr;
 static std::atomic<bool> g_is_speaking{false};
+
+namespace fs = std::filesystem;
+
+static std::string ResolveTtsModelDir() {
+    const fs::path cwd = fs::current_path();
+
+    // Prefer local copied model layout if present.
+    const fs::path local = cwd / "models" / "tts" / "vits-piper-en_US-joe-medium";
+    if (fs::exists(local / "en_US-joe-medium.onnx") ||
+        fs::exists(local / "model.onnx")) {
+        return local.string();
+    }
+
+    // Fallback: search upward for repository-relative model directory.
+    fs::path p = cwd;
+    for (int i = 0; i < 8; ++i) {
+        const fs::path candidate = p / "voice_engine" / "models" / "tts" / "vits-piper-en_US-joe-medium";
+        if (fs::exists(candidate / "en_US-joe-medium.onnx") ||
+            fs::exists(candidate / "model.onnx")) {
+            return candidate.string();
+        }
+        if (!p.has_parent_path()) break;
+        p = p.parent_path();
+    }
+
+    return "../../../voice_engine/models/tts/vits-piper-en_US-joe-medium";
+}
 
 // ============================================================================
 // Command Response Database
@@ -262,8 +290,9 @@ int main() {
     disco::DiscoTTS tts;
     g_tts = &tts;
 
-    std::string tts_model = "../../../voice_engine/models/tts/vits-piper-en_US-joe-medium";
+    std::string tts_model = ResolveTtsModelDir();
     std::cout << "[1/3] Initializing TTS...\n";
+    std::cout << "      Model dir: " << tts_model << "\n";
     if (!tts.Initialize(tts_model, 0, 1.0f)) {
         std::cerr << "FAILED: Could not initialize TTS\n";
         std::cerr << "Check that models exist at: " << tts_model << "\n";

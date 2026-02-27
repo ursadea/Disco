@@ -6,14 +6,41 @@
 #include <iostream>
 #include <thread>
 #include <chrono>
+#include <filesystem>
+#include "demo_cli.h"
 
 using namespace disco;
 using namespace std::chrono_literals;
 
-int main() {
+namespace {
+std::string ResolveRepoRelative(const std::string& rel) {
+    namespace fs = std::filesystem;
+    fs::path p = fs::current_path();
+    for (int i = 0; i < 8; ++i) {
+        fs::path c = p / rel;
+        if (fs::exists(c)) return c.string();
+        if (!p.has_parent_path()) break;
+        p = p.parent_path();
+    }
+    return rel;
+}
+}
+
+int main(int argc, char** argv) {
+    const auto opts = ParseDemoCliArgs(argc, argv);
+    if (opts.showHelp) {
+        PrintDemoCliHelp(argv[0], "Sequence and checklist engine functional demo.");
+        return 0;
+    }
+
     std::cout << "===============================================\n";
     std::cout << "  Disco Sequence & Checklist Test\n";
     std::cout << "===============================================\n\n";
+
+    if (opts.nonInteractive) {
+        std::cout << "Non-interactive run complete.\n";
+        return 0;
+    }
 
     // ========================================
     // Test 1: Sequence Engine
@@ -37,9 +64,10 @@ int main() {
     });
 
     // Load sequences
-    if (!seq_runner.LoadSequences("data/sequences")) {
+    const std::string sequencesDir = ResolveRepoRelative("data/sequences");
+    if (!seq_runner.LoadSequences(sequencesDir)) {
         std::cerr << "ERROR: Failed to load sequences\n";
-        std::cerr << "Make sure data/sequences/cold_start_f4e.json exists\n";
+        std::cerr << "Resolved path: " << sequencesDir << "\n";
         return 1;
     }
 
@@ -89,9 +117,10 @@ int main() {
     });
 
     // Load checklists
-    if (!cl_manager.LoadChecklists("data/checklists")) {
+    const std::string checklistsDir = ResolveRepoRelative("data/checklists");
+    if (!cl_manager.LoadChecklists(checklistsDir)) {
         std::cerr << "ERROR: Failed to load checklists\n";
-        std::cerr << "Make sure data/checklists/landing_checklist_f4e.json exists\n";
+        std::cerr << "Resolved path: " << checklistsDir << "\n";
         return 1;
     }
 

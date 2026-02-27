@@ -7,6 +7,7 @@
 #include <mutex>
 #include <chrono>
 #include <cstdint>
+#include <array>
 
 #include "ui/ui_event_queue.h"
 
@@ -76,7 +77,7 @@ private:
     void ReceiverThread();
     void ProcessFrame(const uint8_t* buf, size_t len);
     void UpdateConnectionStatus(bool connected);
-    void MaybeUpdateAircraftName(const uint8_t* data, uint16_t count);
+    void MaybeUpdateAircraftName(uint16_t address, const uint8_t* data, uint16_t count);
 
     // Returns a 4-digit uppercase hex string, e.g. 0x1A2B → "1A2B"
     static std::string ToHex4(uint16_t v);
@@ -87,6 +88,7 @@ private:
     mutable std::mutex stateMutex_;
     std::unordered_map<uint16_t, uint16_t> state_;
     std::string aircraftName_;
+    std::array<char, 25> aircraftNameBytes_{};
 
     std::atomic<bool> connected_{ false };
 
@@ -116,11 +118,8 @@ private:
     std::chrono::steady_clock::time_point lastFrameTime_;
     static constexpr auto kTimeoutMs = std::chrono::milliseconds(2000);
 
-    // UI debug stream throttling (prevents queue blow-up under heavy BIOS traffic)
-    std::chrono::steady_clock::time_point lastDebugUiPush_{};
-    size_t droppedDebugLines_ = 0;
+    // Keep debug UI backlog bounded for outbound command trace lines.
     static constexpr size_t kMaxUiDebugBacklog = 2000;
-    static constexpr auto kDebugUiInterval = std::chrono::milliseconds(100);
 };
 
 } // namespace disco

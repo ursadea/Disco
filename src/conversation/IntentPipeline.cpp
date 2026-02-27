@@ -186,15 +186,11 @@ void IntentPipeline::HandleStartChecklist(const IntentResult& result) {
 }
 
 void IntentPipeline::HandleUnknown(const std::string& rawText) {
-    // Only respond if the text appears to be directed at Disco
-    std::string lower = rawText;
-    std::transform(lower.begin(), lower.end(), lower.begin(),
-                   [](unsigned char c){ return static_cast<char>(std::tolower(c)); });
-
-    if (lower.find("disco") != std::string::npos) {
+    // Provide audible feedback for recognized speech that doesn't resolve to a
+    // mapped intent. This keeps the TTS path observable in debug sessions.
+    if (!rawText.empty()) {
         Speak("I didn't catch that. Say again?");
     }
-    // Otherwise stay silent — don't react to background speech
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

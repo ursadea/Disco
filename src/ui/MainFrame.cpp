@@ -10,6 +10,7 @@
 #include "ui/DiscoConnectionPanel.h"
 #include "ui/DiscoModePanel.h"
 #include "ui/DiscoSoundPanel.h"
+#include "ui/DiscoDebugPanel.h"
 
 #include <wx/config.h>
 
@@ -67,9 +68,12 @@ MainFrame::MainFrame(UIEventQueue&  queue,
     m_modePanel       = new DiscoModePanel(m_notebook);
     m_soundPanel      = new DiscoSoundPanel(m_notebook);
 
+    m_debugPanel      = new DiscoDebugPanel(m_notebook);
+
     m_notebook->AddPage(m_connectionPanel, "Connection", true);
     m_notebook->AddPage(m_modePanel,       "Mode",       false);
     m_notebook->AddPage(m_soundPanel,      "Sound",      false);
+    m_notebook->AddPage(m_debugPanel,      "Debug",      false);
 
     auto* sizer = new wxBoxSizer(wxVERTICAL);
     sizer->Add(m_notebook, 1, wxEXPAND);
@@ -227,32 +231,29 @@ void MainFrame::DispatchUIEvent(const UIEvent& ev) {
                 m_monitorPanel->OnASRResult(
                     wxString::FromUTF8(ev.text), ev.confidence);
             if (m_debugPanel)
-                m_debugPanel->OnASRConfidence(
-                    wxString::FromUTF8(ev.text), ev.confidence);
+                m_debugPanel->AppendReceived(wxString::FromUTF8(ev.text));
             break;
 
         case UIEventType::INTENT_RESOLVED:
             m_state.AddIntentTrace(ev.text);
-            if (m_debugPanel)
-                m_debugPanel->OnIntentResolved(wxString::FromUTF8(ev.text));
             break;
 
         case UIEventType::BIOS_DEBUG_LINE:
             m_state.AddBIOSMessage(ev.text);
             if (m_debugPanel)
-                m_debugPanel->AppendBiosLine(wxString::FromUTF8(ev.text));
+                m_debugPanel->AppendDCSBIOS(wxString::FromUTF8(ev.text));
             break;
 
         case UIEventType::LATENCY_UPDATE:
             m_state.average_latency_ms = ev.confidence;  // Reused field
-            if (m_debugPanel)
-                m_debugPanel->UpdateLatency(ev.confidence);
             break;
 
         case UIEventType::TTS_STATE_UPDATE:
             m_state.tts_ready = ev.speaking;
             if (m_monitorPanel)
                 m_monitorPanel->UpdateTTSStatus(ev.speaking);
+            if (m_debugPanel)
+                m_debugPanel->SetTTSActive(ev.speaking);
             break;
     }
 }
@@ -318,6 +319,7 @@ void MainFrame::ApplyThemeToAll() {
     if (m_connectionPanel) m_connectionPanel->UpdateTheme(m_theme);
     if (m_modePanel)       m_modePanel->UpdateTheme(m_theme);
     if (m_soundPanel)      m_soundPanel->UpdateTheme(m_theme);
+    if (m_debugPanel)      m_debugPanel->UpdateTheme(m_theme);
     Update();
 }
 

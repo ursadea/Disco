@@ -5,6 +5,7 @@
 #include <chrono>
 #include <vector>
 #include <cmath>
+#include "demo_cli.h"
 
 using namespace disco;
 
@@ -21,7 +22,13 @@ std::vector<float> GenerateTestTone(int sample_rate, float duration_seconds, flo
     return samples;
 }
 
-int main() {
+int main(int argc, char** argv) {
+    const auto opts = ParseDemoCliArgs(argc, argv);
+    if (opts.showHelp) {
+        PrintDemoCliHelp(argv[0], "Audio subsystem functional demo.");
+        return 0;
+    }
+
     std::cout << "==============================================\n";
     std::cout << "Jester Audio Subsystem Demo\n";
     std::cout << "==============================================\n\n";
@@ -39,6 +46,18 @@ int main() {
         std::cerr << "Failed to initialize audio manager\n";
         return 1;
     }
+
+    if (opts.nonInteractive) {
+        std::cout << "Running non-interactive smoke path (test tone)...\n";
+        auto test_tone = GenerateTestTone(audio_manager.GetSampleRate(), 0.5f, 440.0f);
+        audio_manager.PlayAudio(test_tone);
+        while (audio_manager.IsPlaying()) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        }
+        audio_manager.Shutdown();
+        std::cout << "Non-interactive run complete.\n";
+        return 0;
+    }
     
     std::cout << "\n=== Audio Demo Menu ===\n";
     std::cout << "1. List devices\n";
@@ -49,7 +68,12 @@ int main() {
     std::cout << "0. Quit\n\n";
     
     bool running = true;
+    const auto loopStart = std::chrono::steady_clock::now();
     while (running) {
+        if (TimedOut(opts, loopStart)) {
+            std::cout << "\nTimeout reached, exiting.\n";
+            break;
+        }
         std::cout << "Select option: ";
         std::string input;
         std::getline(std::cin, input);

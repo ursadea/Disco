@@ -23,6 +23,8 @@ struct DiscoTheme {
     wxColour border;
     wxColour line;
     wxColour tabBg;
+    wxColour textboxBg;
+    wxColour textDCS;
     wxColour lightOn;
     wxColour lightOff;
     wxColour disabled;
@@ -40,6 +42,8 @@ inline DiscoTheme MakeLightTheme() {
     t.border        = wxColour(0,   0,   0);
     t.line          = wxColour(170, 170, 170);
     t.tabBg         = wxColour(240, 240, 240);
+    t.textboxBg     = wxColour(245, 245, 245);
+    t.textDCS       = wxColour(0,   51,  153);
     t.lightOn       = wxColour(0,   204, 68);
     t.lightOff      = wxColour(204, 34,  0);
     t.disabled      = wxColour(170, 170, 170);
@@ -55,6 +59,8 @@ inline DiscoTheme MakeDarkTheme() {
     t.border        = wxColour(255, 255, 255);
     t.line          = wxColour(85,  85,  85);
     t.tabBg         = wxColour(45,  45,  45);
+    t.textboxBg     = wxColour(20,  20,  20);
+    t.textDCS       = wxColour(102, 170, 255);
     t.lightOn       = wxColour(0,   204, 68);
     t.lightOff      = wxColour(204, 34,  0);
     t.disabled      = wxColour(85,  85,  85);
