@@ -1,6 +1,7 @@
 #include "conversation/IntentPipeline.h"
 #include "sequencing/SequenceDefinition.h"
 #include "sequencing/ChecklistDefinition.h"
+#include "sequencing/ChecklistLibrary.h"
 
 #ifdef DISCO_HAS_DCS
 #  include "dcs/DCSBIOSInterface.h"
@@ -26,11 +27,13 @@ IntentPipeline::IntentPipeline(VoiceManager*     voice,
                                 DCSBIOSInterface* dcs,
                                 SequenceRunner*   seq,
                                 ChecklistManager* checklist,
+                                 ChecklistLibrary* checklistLibrary,
                                 UIEventQueue&     queue)
     : voice_(voice)
     , dcs_(dcs)
     , seq_(seq)
     , checklist_(checklist)
+    , checklistLibrary_(checklistLibrary)
     , uiQueue_(queue)
 {}
 
@@ -106,7 +109,19 @@ void IntentPipeline::Dispatch(const IntentResult& result,
     switch (result.type) {
     case IntentType::DirectControl:  HandleDirectControl(result);  break;
     case IntentType::RunSequence:    HandleRunSequence(result);    break;
-    case IntentType::StartChecklist: HandleStartChecklist(result); break;
+    case IntentType::StartChecklist:
+        if (checklistEnabled_) {
+            HandleStartChecklist(result);
+        } else {
+            Speak("Checklists are disabled. Enable them in the Mode tab.");
+        }
+        break;
+    case IntentType::AbortChecklist:
+        if (checklist_) {
+            checklist_->Abort();
+            Speak("Checklist aborted.");
+        }
+        break;
     default:                         HandleUnknown(rawText);       break;
     }
 }
@@ -167,15 +182,15 @@ void IntentPipeline::HandleStartChecklist(const IntentResult& result) {
         return;
     }
 
-    std::string path = "data/checklists/" + result.resourceId + ".json";
-    ChecklistDefinition def;
-    if (!ChecklistDefinition::LoadFromFile(path, def)) {
+    const ChecklistDefinition* def =
+        checklistLibrary_ ? checklistLibrary_->Find(result.resourceId) : nullptr;
+    if (!def) {
         Speak("I don't have that checklist.");
-        std::cerr << "[IntentPipeline] Failed to load: " << path << "\n";
+        std::cerr << "[IntentPipeline] Checklist id not found: " << result.resourceId << "\n";
         return;
     }
 
-    if (!checklist_->Start(def)) {
+    if (!checklist_->Start(*def)) {
         Speak("A checklist is already running. Abort first.");
         return;
     }

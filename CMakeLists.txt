@@ -394,12 +394,14 @@ set(SEQUENCE_LEGACY_HEADERS
 set(SEQUENCING_SOURCES
     src/sequencing/SequenceDefinition.cpp
     src/sequencing/ChecklistDefinition.cpp
+    src/sequencing/ChecklistLibrary.cpp
     src/sequencing/SequenceRunner.cpp
     src/sequencing/ChecklistManager.cpp
 )
 set(SEQUENCING_HEADERS
     src/sequencing/SequenceDefinition.h
     src/sequencing/ChecklistDefinition.h
+    src/sequencing/ChecklistLibrary.h
     src/sequencing/SequenceRunner.h
     src/sequencing/ChecklistManager.h
 )
@@ -818,6 +820,9 @@ if(DISCO_BUILD_TESTS)
         tests/unit/test_mode_system.cpp
         tests/unit/test_thread_safe_queue.cpp
         tests/unit/test_ui_event_queue.cpp
+        tests/unit/test_checklist_definition.cpp
+        tests/unit/test_checklist_library.cpp
+        tests/unit/test_checklist_manager.cpp
         src/ui/ui_event_queue.cpp
         ${CONVERSATION_SOURCES}
         ${CONVERSATION_HEADERS}
@@ -825,6 +830,8 @@ if(DISCO_BUILD_TESTS)
         ${AIRCRAFT_HEADERS}
         ${MODES_SOURCES}
         ${MODES_HEADERS}
+        ${SEQUENCING_SOURCES}
+        ${SEQUENCING_HEADERS}
         ${DCS_SOURCES}
         ${DCS_HEADERS}
         ${CORE_SOURCES}

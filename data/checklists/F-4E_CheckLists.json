@@ -1,0 +1,1693 @@
+{
+  "id": "f4e_master_checklist",
+  "name": "F-4E Master Checklist",
+  "aircraft": "F-4E-45MC",
+  "preamble": "F-4E master checklist. Respond check, set, or done to advance through actionable items.",
+  "items": [
+    {
+      "id": "section_before_start",
+      "challenge": "-- Before Start --",
+      "response": ""
+    },
+    {
+      "id": "before_start_1",
+      "challenge": "HELMET",
+      "response": "ON"
+    },
+    {
+      "id": "section_start_checklist",
+      "challenge": "-- Start Checklist --",
+      "response": ""
+    },
+    {
+      "id": "start_checklist_1",
+      "challenge": "EXT POWER",
+      "response": "CONNECT"
+    },
+    {
+      "id": "start_checklist_2",
+      "challenge": "L GEN/R GEN",
+      "response": "EXTERNAL"
+    },
+    {
+      "id": "start_checklist_3",
+      "challenge": "GND AIR SOURCE",
+      "response": "RH ENGINE"
+    },
+    {
+      "id": "start_checklist_4",
+      "challenge": "RH ENGINE MASTER",
+      "response": "ON"
+    },
+    {
+      "id": "start_checklist_5",
+      "challenge": "AIRFLOW",
+      "response": "START"
+    },
+    {
+      "id": "start_checklist_6",
+      "challenge": "WAIT FOR 10% RPM",
+      "response": ""
+    },
+    {
+      "id": "start_checklist_7",
+      "challenge": "RH IGNITION BUTTON",
+      "response": "PRESS & HOLD"
+    },
+    {
+      "id": "start_checklist_8",
+      "challenge": "RH THROTTLE",
+      "response": "ADV TO 50% -> IDLE"
+    },
+    {
+      "id": "start_checklist_9",
+      "challenge": "RH IGNITION BUTTON",
+      "response": "RELEASE"
+    },
+    {
+      "id": "start_checklist_10",
+      "challenge": "MONITOR ENGINE STABILIZATION ~65% RPM",
+      "response": ""
+    },
+    {
+      "id": "start_checklist_11",
+      "challenge": "AIRFLOW",
+      "response": "STOP"
+    },
+    {
+      "id": "start_checklist_12",
+      "challenge": "R GEN",
+      "response": "ON"
+    },
+    {
+      "id": "start_checklist_13",
+      "challenge": "GND AIR SOURCE",
+      "response": "LH ENGINE"
+    },
+    {
+      "id": "start_checklist_14",
+      "challenge": "LH ENGINE MASTER",
+      "response": "ON"
+    },
+    {
+      "id": "start_checklist_15",
+      "challenge": "AIRFLOW",
+      "response": "START"
+    },
+    {
+      "id": "start_checklist_16",
+      "challenge": "WAIT FOR 10% RPM",
+      "response": ""
+    },
+    {
+      "id": "start_checklist_17",
+      "challenge": "LH IGNITION BUTTON",
+      "response": "PRESS & HOLD"
+    },
+    {
+      "id": "start_checklist_18",
+      "challenge": "LH THROTTLE",
+      "response": "ADV TO 50% -> IDLE"
+    },
+    {
+      "id": "start_checklist_19",
+      "challenge": "LH IGNITION BUTTON",
+      "response": "RELEASE"
+    },
+    {
+      "id": "start_checklist_20",
+      "challenge": "MONITOR ENGINE STABILIZATION ~65% RPM",
+      "response": ""
+    },
+    {
+      "id": "start_checklist_21",
+      "challenge": "AIRFLOW",
+      "response": "STOP"
+    },
+    {
+      "id": "start_checklist_22",
+      "challenge": "L GEN",
+      "response": "ON"
+    },
+    {
+      "id": "start_checklist_23",
+      "challenge": "R GEN",
+      "response": "OFF -> ON"
+    },
+    {
+      "id": "section_start_checklist_optional_cartridges",
+      "challenge": "-- Start Checklist Optional Cartridges --",
+      "response": ""
+    },
+    {
+      "id": "start_checklist_optional_cartridges_1",
+      "challenge": "START CARTRIDGES",
+      "response": "LOAD"
+    },
+    {
+      "id": "start_checklist_optional_cartridges_2",
+      "challenge": "RH ENGINE MASTER",
+      "response": "ON"
+    },
+    {
+      "id": "start_checklist_optional_cartridges_3",
+      "challenge": "ENGINE START SW",
+      "response": "SEL.RH"
+    },
+    {
+      "id": "start_checklist_optional_cartridges_4",
+      "challenge": "WAIT FOR 10% RPM",
+      "response": ""
+    },
+    {
+      "id": "start_checklist_optional_cartridges_5",
+      "challenge": "RH IGNITION BUTTON",
+      "response": "PRESS & HOLD"
+    },
+    {
+      "id": "start_checklist_optional_cartridges_6",
+      "challenge": "RH THROTTLE",
+      "response": "ADV TO 50% -> IDLE"
+    },
+    {
+      "id": "start_checklist_optional_cartridges_7",
+      "challenge": "RH IGNITION BUTTON",
+      "response": "RELEASE"
+    },
+    {
+      "id": "start_checklist_optional_cartridges_8",
+      "challenge": "MONITOR ENGINE STABILIZATION ~65% RPM",
+      "response": ""
+    },
+    {
+      "id": "start_checklist_optional_cartridges_9",
+      "challenge": "R GEN",
+      "response": "ON"
+    },
+    {
+      "id": "start_checklist_optional_cartridges_10",
+      "challenge": "LH ENGINE MASTER",
+      "response": "ON"
+    },
+    {
+      "id": "start_checklist_optional_cartridges_11",
+      "challenge": "ENGINE START SW",
+      "response": "SEL.LH"
+    },
+    {
+      "id": "start_checklist_optional_cartridges_12",
+      "challenge": "WAIT FOR 10% RPM",
+      "response": ""
+    },
+    {
+      "id": "start_checklist_optional_cartridges_13",
+      "challenge": "LH IGNITION BUTTON",
+      "response": "PRESS & HOLD"
+    },
+    {
+      "id": "start_checklist_optional_cartridges_14",
+      "challenge": "LH THROTTLE",
+      "response": "ADV TO 50% -> IDLE"
+    },
+    {
+      "id": "start_checklist_optional_cartridges_15",
+      "challenge": "LH IGNITION BUTTON",
+      "response": "RELEASE"
+    },
+    {
+      "id": "start_checklist_optional_cartridges_16",
+      "challenge": "MONITOR ENGINE STABILIZATION ~65% RPM",
+      "response": ""
+    },
+    {
+      "id": "start_checklist_optional_cartridges_17",
+      "challenge": "L GEN",
+      "response": "ON"
+    },
+    {
+      "id": "start_checklist_optional_cartridges_18",
+      "challenge": "R GEN",
+      "response": "OFF -> ON"
+    },
+    {
+      "id": "section_after_start",
+      "challenge": "-- After Start --",
+      "response": ""
+    },
+    {
+      "id": "after_start_1",
+      "challenge": "IRS ALIGNMENT",
+      "response": "START"
+    },
+    {
+      "id": "after_start_2",
+      "challenge": "IRS ALIGNMENT TYPE",
+      "response": "SELECT"
+    },
+    {
+      "id": "after_start_3",
+      "challenge": "AIR SOURCE",
+      "response": "DISCONNECT"
+    },
+    {
+      "id": "after_start_4",
+      "challenge": "EXT POWER",
+      "response": "DISCONNECT"
+    },
+    {
+      "id": "after_start_5",
+      "challenge": "TACAN",
+      "response": "T/R & SET"
+    },
+    {
+      "id": "after_start_6",
+      "challenge": "RADIO",
+      "response": "T/R+G & SET"
+    },
+    {
+      "id": "after_start_7",
+      "challenge": "IFF",
+      "response": "STBY"
+    },
+    {
+      "id": "after_start_8",
+      "challenge": "RADIO ALT",
+      "response": "ON & SET"
+    },
+    {
+      "id": "after_start_9",
+      "challenge": "TRIM",
+      "response": "3 NOSE DN"
+    },
+    {
+      "id": "after_start_10",
+      "challenge": "FLAPS",
+      "response": "OUT & DN"
+    },
+    {
+      "id": "after_start_11",
+      "challenge": "OPTICAL SIGHT",
+      "response": "STBY or CAGE"
+    },
+    {
+      "id": "after_start_12",
+      "challenge": "RWR",
+      "response": "ON"
+    },
+    {
+      "id": "after_start_13",
+      "challenge": "DSCG SW",
+      "response": "RADAR"
+    },
+    {
+      "id": "after_start_14",
+      "challenge": "OXYGEN",
+      "response": "ON"
+    },
+    {
+      "id": "after_start_15",
+      "challenge": "PRESS. COMP. (CADC)",
+      "response": "RESET"
+    },
+    {
+      "id": "after_start_16",
+      "challenge": "ALTIMETER",
+      "response": "RESET & ADJUST."
+    },
+    {
+      "id": "after_start_17",
+      "challenge": "STBY ATTITUDE",
+      "response": "UNCAGE"
+    },
+    {
+      "id": "after_start_18",
+      "challenge": "WAIT FOR JESTER TO INFORM \"PRIMARY AND SYNC\"",
+      "response": ""
+    },
+    {
+      "id": "after_start_19",
+      "challenge": "ADI",
+      "response": "PRIM"
+    },
+    {
+      "id": "after_start_20",
+      "challenge": "COMPASS MODE KNOB",
+      "response": "SYNC FOR 3\""
+    },
+    {
+      "id": "after_start_21",
+      "challenge": "WHEEL CHOCKS",
+      "response": "REMOVED"
+    },
+    {
+      "id": "after_start_22",
+      "challenge": "TAXI LGTS",
+      "response": "ON"
+    },
+    {
+      "id": "section_takeoff",
+      "challenge": "-- Takeoff --",
+      "response": ""
+    },
+    {
+      "id": "takeoff_1",
+      "challenge": "EXT. LGTS",
+      "response": "AS REQ."
+    },
+    {
+      "id": "takeoff_2",
+      "challenge": "WARNING LGTS",
+      "response": "CHECK"
+    },
+    {
+      "id": "takeoff_3",
+      "challenge": "IFF",
+      "response": "AS REQ."
+    },
+    {
+      "id": "takeoff_4",
+      "challenge": "LDG LGTS",
+      "response": "ON"
+    },
+    {
+      "id": "takeoff_5",
+      "challenge": "EXTERNAL TRANSFER",
+      "response": "AS REQ."
+    },
+    {
+      "id": "takeoff_6",
+      "challenge": "SAS",
+      "response": "ALL 3 ON"
+    },
+    {
+      "id": "takeoff_7",
+      "challenge": "ANTI SKID",
+      "response": "ON"
+    },
+    {
+      "id": "takeoff_8",
+      "challenge": "PITOT HEAT",
+      "response": "ON"
+    },
+    {
+      "id": "takeoff_9",
+      "challenge": "HOLD BRAKES WITH POWER SET AT 85%",
+      "response": ""
+    },
+    {
+      "id": "takeoff_10",
+      "challenge": "BRAKES",
+      "response": "RELEASE"
+    },
+    {
+      "id": "takeoff_11",
+      "challenge": "POWER",
+      "response": "MIL"
+    },
+    {
+      "id": "takeoff_12",
+      "challenge": "AT ~30 KT",
+      "response": ""
+    },
+    {
+      "id": "takeoff_13",
+      "challenge": "POWER",
+      "response": "FULL"
+    },
+    {
+      "id": "takeoff_14",
+      "challenge": "AT 80 KT",
+      "response": ""
+    },
+    {
+      "id": "takeoff_15",
+      "challenge": "STICK",
+      "response": "FULL AFT"
+    },
+    {
+      "id": "takeoff_16",
+      "challenge": "WHEN NLG OFF THE RWY (KEEP ~10-12° PITCH)",
+      "response": ""
+    },
+    {
+      "id": "takeoff_17",
+      "challenge": "STICK",
+      "response": "EASY OFF"
+    },
+    {
+      "id": "takeoff_18",
+      "challenge": "LDG GEAR",
+      "response": "UP"
+    },
+    {
+      "id": "takeoff_19",
+      "challenge": "AT 190 KT",
+      "response": ""
+    },
+    {
+      "id": "takeoff_20",
+      "challenge": "FLAPS",
+      "response": "NORM"
+    },
+    {
+      "id": "takeoff_21",
+      "challenge": "AT 300-350 KT",
+      "response": ""
+    },
+    {
+      "id": "takeoff_22",
+      "challenge": "POWER",
+      "response": "MIL"
+    },
+    {
+      "id": "section_climb_fence_in",
+      "challenge": "-- Climb Fence In --",
+      "response": ""
+    },
+    {
+      "id": "climb_fence_in_1",
+      "challenge": "EXT. LGTS",
+      "response": "AS REQ."
+    },
+    {
+      "id": "climb_fence_in_2",
+      "challenge": "RIG CHECK",
+      "response": "PERFORMED"
+    },
+    {
+      "id": "climb_fence_in_3",
+      "challenge": "STAB AUG. ROLL",
+      "response": "OFF"
+    },
+    {
+      "id": "climb_fence_in_4",
+      "challenge": "EXTERNAL TRANSFER",
+      "response": "CHECK"
+    },
+    {
+      "id": "climb_fence_in_5",
+      "challenge": "RADAR",
+      "response": "AS REQ."
+    },
+    {
+      "id": "climb_fence_in_6",
+      "challenge": "MASTER/GUN ARM",
+      "response": "ARM"
+    },
+    {
+      "id": "climb_fence_in_7",
+      "challenge": "ARMAMENT/GUNSIGHT",
+      "response": "SET"
+    },
+    {
+      "id": "section_descent_fence_out",
+      "challenge": "-- Descent Fence Out --",
+      "response": ""
+    },
+    {
+      "id": "descent_fence_out_1",
+      "challenge": "MASTER/GUN ARM",
+      "response": "SAFE"
+    },
+    {
+      "id": "descent_fence_out_2",
+      "challenge": "ARMAMENT/GUNSIGHT",
+      "response": "AS REQ./OFF"
+    },
+    {
+      "id": "descent_fence_out_3",
+      "challenge": "RADAR",
+      "response": "AS REQ./STBY"
+    },
+    {
+      "id": "descent_fence_out_4",
+      "challenge": "RADIOS/NAVAIDS",
+      "response": "SET"
+    },
+    {
+      "id": "descent_fence_out_5",
+      "challenge": "ALTIMETER",
+      "response": "SET"
+    },
+    {
+      "id": "descent_fence_out_6",
+      "challenge": "STAB AUG. ROLL",
+      "response": "ON"
+    },
+    {
+      "id": "descent_fence_out_7",
+      "challenge": "ANTI SKID",
+      "response": "ON"
+    },
+    {
+      "id": "section_landing",
+      "challenge": "-- Landing --",
+      "response": ""
+    },
+    {
+      "id": "landing_1",
+      "challenge": "HYD PRESS",
+      "response": "CHECK"
+    },
+    {
+      "id": "landing_2",
+      "challenge": "LANDING LGT",
+      "response": "ON"
+    },
+    {
+      "id": "landing_3",
+      "challenge": "PEEL OFF",
+      "response": "300 KT"
+    },
+    {
+      "id": "landing_4",
+      "challenge": "AT <250KT",
+      "response": ""
+    },
+    {
+      "id": "landing_5",
+      "challenge": "LDG GEAR",
+      "response": "3 DN"
+    },
+    {
+      "id": "landing_6",
+      "challenge": "AT <210KT",
+      "response": ""
+    },
+    {
+      "id": "landing_7",
+      "challenge": "FLAPS",
+      "response": "OUT & DN"
+    },
+    {
+      "id": "landing_8",
+      "challenge": "DOWNWIND LEG MIN 180 KT",
+      "response": ""
+    },
+    {
+      "id": "landing_9",
+      "challenge": "ON FINAL",
+      "response": ""
+    },
+    {
+      "id": "landing_10",
+      "challenge": "APPROACH ANGLE 19 Units (USE INDEX)",
+      "response": ""
+    },
+    {
+      "id": "landing_11",
+      "challenge": "USE 17 Units IF O.E.I.",
+      "response": ""
+    },
+    {
+      "id": "landing_12",
+      "challenge": "AFTER NLG TOUCH DOWN",
+      "response": ""
+    },
+    {
+      "id": "landing_13",
+      "challenge": "CHUTE",
+      "response": "AS REQ."
+    },
+    {
+      "id": "landing_14",
+      "challenge": "BELOW 70 KT",
+      "response": ""
+    },
+    {
+      "id": "landing_15",
+      "challenge": "WHEEL BRAKE",
+      "response": "APPLY"
+    },
+    {
+      "id": "section_carrier_landing",
+      "challenge": "-- Carrier Landing --",
+      "response": ""
+    },
+    {
+      "id": "carrier_landing_1",
+      "challenge": "SAME AS ABOVE EXCEPT",
+      "response": ""
+    },
+    {
+      "id": "carrier_landing_2",
+      "challenge": "ANTI SKID",
+      "response": "OFF"
+    },
+    {
+      "id": "carrier_landing_3",
+      "challenge": "HOOK",
+      "response": "DOWN"
+    },
+    {
+      "id": "carrier_landing_4",
+      "challenge": "DO NOT DEPLOY CHUTE",
+      "response": ""
+    },
+    {
+      "id": "section_after_landing",
+      "challenge": "-- After Landing --",
+      "response": ""
+    },
+    {
+      "id": "after_landing_1",
+      "challenge": "LEAVING THE RUNWAY OR LDG AREA",
+      "response": ""
+    },
+    {
+      "id": "after_landing_2",
+      "challenge": "CHUTE",
+      "response": "JETTISON"
+    },
+    {
+      "id": "after_landing_3",
+      "challenge": "HOOK",
+      "response": "UP"
+    },
+    {
+      "id": "after_landing_4",
+      "challenge": "TAXI LGT",
+      "response": "ON"
+    },
+    {
+      "id": "after_landing_5",
+      "challenge": "FLAPS",
+      "response": "NORM"
+    },
+    {
+      "id": "after_landing_6",
+      "challenge": "WINGS",
+      "response": "FOLD"
+    },
+    {
+      "id": "after_landing_7",
+      "challenge": "EXT. LGTS",
+      "response": "AS REQ."
+    },
+    {
+      "id": "after_landing_8",
+      "challenge": "TRIM",
+      "response": "3 NOSE DN"
+    },
+    {
+      "id": "after_landing_9",
+      "challenge": "REFERENCE SEL SW",
+      "response": "STBY"
+    },
+    {
+      "id": "after_landing_10",
+      "challenge": "PITOT HEAT",
+      "response": "OFF"
+    },
+    {
+      "id": "after_landing_11",
+      "challenge": "NAVAIDS",
+      "response": "OFF"
+    },
+    {
+      "id": "after_landing_12",
+      "challenge": "ECM/ALE/RWR/APX-76",
+      "response": "OFF"
+    },
+    {
+      "id": "after_landing_13",
+      "challenge": "RADAR/CW PWR",
+      "response": "OFF"
+    },
+    {
+      "id": "after_landing_14",
+      "challenge": "RADAR ALTIMETER",
+      "response": "OFF"
+    },
+    {
+      "id": "after_landing_15",
+      "challenge": "IFF",
+      "response": "OFF"
+    },
+    {
+      "id": "section_shutdown",
+      "challenge": "-- Shutdown --",
+      "response": ""
+    },
+    {
+      "id": "shutdown_1",
+      "challenge": "WHEEL BRAKE",
+      "response": "APPLY"
+    },
+    {
+      "id": "shutdown_2",
+      "challenge": "CHOCKS",
+      "response": "PLACED"
+    },
+    {
+      "id": "shutdown_3",
+      "challenge": "ARMAMENT/GUNSIGHT",
+      "response": "OFF"
+    },
+    {
+      "id": "shutdown_4",
+      "challenge": "RADIOS",
+      "response": "OFF"
+    },
+    {
+      "id": "shutdown_5",
+      "challenge": "RH THROTTLE",
+      "response": "OFF"
+    },
+    {
+      "id": "shutdown_6",
+      "challenge": "LH THROTTLE",
+      "response": "OFF"
+    },
+    {
+      "id": "shutdown_7",
+      "challenge": "L/R GEN",
+      "response": "OFF"
+    },
+    {
+      "id": "shutdown_8",
+      "challenge": "LH/RH ENGINE MASTER",
+      "response": "OFF"
+    },
+    {
+      "id": "section_aa_refueling",
+      "challenge": "-- Aa Refueling --",
+      "response": ""
+    },
+    {
+      "id": "aa_refueling_1",
+      "challenge": "RADAR",
+      "response": "STBY"
+    },
+    {
+      "id": "aa_refueling_2",
+      "challenge": "MASTER ARM",
+      "response": "SAFE"
+    },
+    {
+      "id": "aa_refueling_3",
+      "challenge": "POS LIGHTS",
+      "response": "DIM"
+    },
+    {
+      "id": "aa_refueling_4",
+      "challenge": "VISOR",
+      "response": "DOWN"
+    },
+    {
+      "id": "aa_refueling_5",
+      "challenge": "AIR REFUEL SW",
+      "response": "OPEN"
+    },
+    {
+      "id": "aa_refueling_6",
+      "challenge": "A-A REFUEL",
+      "response": "PERFORM"
+    },
+    {
+      "id": "aa_refueling_7",
+      "challenge": "AIR REFUEL SW",
+      "response": "CLOSE"
+    },
+    {
+      "id": "aa_refueling_8",
+      "challenge": "RADAR",
+      "response": "AS REQ."
+    },
+    {
+      "id": "aa_refueling_9",
+      "challenge": "MASTER ARM",
+      "response": "AS REQ."
+    },
+    {
+      "id": "aa_refueling_10",
+      "challenge": "LIGHTS",
+      "response": "AS REQ."
+    },
+    {
+      "id": "section_fence_in_aa",
+      "challenge": "-- Fence In Aa --",
+      "response": ""
+    },
+    {
+      "id": "fence_in_aa_1",
+      "challenge": "EXT. LGTS",
+      "response": "AS REQ."
+    },
+    {
+      "id": "fence_in_aa_2",
+      "challenge": "RIG CHECK",
+      "response": "PERFORM."
+    },
+    {
+      "id": "fence_in_aa_3",
+      "challenge": "STAB AUG. ROLL",
+      "response": "OFF"
+    },
+    {
+      "id": "fence_in_aa_4",
+      "challenge": "SIGHT MODE",
+      "response": "A/A"
+    },
+    {
+      "id": "fence_in_aa_5",
+      "challenge": "MASTER/GUN ARM",
+      "response": "ARM"
+    },
+    {
+      "id": "fence_in_aa_6",
+      "challenge": "DROP TANKS BEFORE SELECTING MISSILES",
+      "response": ""
+    },
+    {
+      "id": "fence_in_aa_7",
+      "challenge": "STA SEL",
+      "response": "LO/RO"
+    },
+    {
+      "id": "fence_in_aa_8",
+      "challenge": "STA JETT. SEL",
+      "response": "STORES"
+    },
+    {
+      "id": "fence_in_aa_9",
+      "challenge": "STA JETTISON BUTTON",
+      "response": "PRESS"
+    },
+    {
+      "id": "fence_in_aa_10",
+      "challenge": "STA JETT. SEL",
+      "response": "OFF"
+    },
+    {
+      "id": "section_aim_7e_tuneup",
+      "challenge": "-- Aim 7E Tuneup --",
+      "response": ""
+    },
+    {
+      "id": "aim_7e_tuneup_1",
+      "challenge": "RADAR MISSILE PWR SW",
+      "response": "CW ON(4')"
+    },
+    {
+      "id": "aim_7e_tuneup_2",
+      "challenge": "RADAR MISSILE PWR SW",
+      "response": "STBY"
+    },
+    {
+      "id": "section_aim_7f_tuneup",
+      "challenge": "-- Aim 7F Tuneup --",
+      "response": ""
+    },
+    {
+      "id": "aim_7f_tuneup_1",
+      "challenge": "RADAR MISSILE PWR SW",
+      "response": "CW OFF(1')"
+    },
+    {
+      "id": "aim_7f_tuneup_2",
+      "challenge": "RADAR MISSILE PWR SW",
+      "response": "CW ON"
+    },
+    {
+      "id": "aim_7f_tuneup_3",
+      "challenge": "RADAR MISSILE PWR SW",
+      "response": "STBY"
+    },
+    {
+      "id": "section_aim_7_launch",
+      "challenge": "-- Aim 7 Launch --",
+      "response": ""
+    },
+    {
+      "id": "aim_7_launch_1",
+      "challenge": "RADAR MISSILE PWR SW",
+      "response": "CW ON"
+    },
+    {
+      "id": "aim_7_launch_2",
+      "challenge": "MISSILE INTERLOCK SW",
+      "response": "AS REQ."
+    },
+    {
+      "id": "aim_7_launch_3",
+      "challenge": "SIGHT MODE",
+      "response": "A/A"
+    },
+    {
+      "id": "aim_7_launch_4",
+      "challenge": "GUNS/MISSILE SW",
+      "response": "RADAR"
+    },
+    {
+      "id": "aim_7_launch_5",
+      "challenge": "MASTER ARM",
+      "response": "ARM"
+    },
+    {
+      "id": "aim_7_launch_6",
+      "challenge": "TGT LOCK",
+      "response": "ACCOMP."
+    },
+    {
+      "id": "aim_7_launch_7",
+      "challenge": "FOR ACM MODE",
+      "response": ""
+    },
+    {
+      "id": "aim_7_launch_8",
+      "challenge": "CAGE BUTTON",
+      "response": "PRESS"
+    },
+    {
+      "id": "aim_7_launch_9",
+      "challenge": "ALIGN TGT IN BORESIGHT",
+      "response": ""
+    },
+    {
+      "id": "aim_7_launch_10",
+      "challenge": "NSW STEERING BUTT.",
+      "response": "PRESS (CAA)"
+    },
+    {
+      "id": "aim_7_launch_11",
+      "challenge": "IN-RANGE LGTS",
+      "response": "ON"
+    },
+    {
+      "id": "aim_7_launch_12",
+      "challenge": "SHOOT LGTS",
+      "response": "ON"
+    },
+    {
+      "id": "aim_7_launch_13",
+      "challenge": "TRIGGER",
+      "response": "PRESS"
+    },
+    {
+      "id": "section_aim_9_launch",
+      "challenge": "-- Aim 9 Launch --",
+      "response": ""
+    },
+    {
+      "id": "aim_9_launch_1",
+      "challenge": "SIGHT MODE",
+      "response": "A/A"
+    },
+    {
+      "id": "aim_9_launch_2",
+      "challenge": "GUNS/MISSILE SW",
+      "response": "HEAT"
+    },
+    {
+      "id": "aim_9_launch_3",
+      "challenge": "MISSILE AURAL TONE",
+      "response": "ADJUST"
+    },
+    {
+      "id": "aim_9_launch_4",
+      "challenge": "MASTER ARM",
+      "response": "ARM"
+    },
+    {
+      "id": "aim_9_launch_5",
+      "challenge": "UNCAGE SEEKER",
+      "response": "ACCOMP."
+    },
+    {
+      "id": "aim_9_launch_6",
+      "challenge": "ARR BUTTON",
+      "response": "PRESS AND HOLD"
+    },
+    {
+      "id": "aim_9_launch_7",
+      "challenge": "FOR ACM MODE",
+      "response": ""
+    },
+    {
+      "id": "aim_9_launch_8",
+      "challenge": "CAGE BUTTON",
+      "response": "PRESS"
+    },
+    {
+      "id": "aim_9_launch_9",
+      "challenge": "ALIGN TGT IN BORESIGHT",
+      "response": ""
+    },
+    {
+      "id": "aim_9_launch_10",
+      "challenge": "NSW STEERING BUTT.",
+      "response": "PRESS (CAA)"
+    },
+    {
+      "id": "aim_9_launch_11",
+      "challenge": "MISSILE IS UNCAGE WHILE ARR BUTTON IS PRESSED AND HELD",
+      "response": ""
+    },
+    {
+      "id": "aim_9_launch_12",
+      "challenge": "SHOOT LGTS",
+      "response": "FLASHING"
+    },
+    {
+      "id": "aim_9_launch_13",
+      "challenge": "TRIGGER",
+      "response": "PRESS"
+    },
+    {
+      "id": "section_m61a1_or_gun_pod_suu23",
+      "challenge": "-- M61a1 Or Gun Pod Suu23 --",
+      "response": ""
+    },
+    {
+      "id": "m61a1_or_gun_pod_suu23_1",
+      "challenge": "SIGHT MODE",
+      "response": "A/A OR A/G"
+    },
+    {
+      "id": "m61a1_or_gun_pod_suu23_2",
+      "challenge": "GUNS/MISSILE SW",
+      "response": "GUN"
+    },
+    {
+      "id": "m61a1_or_gun_pod_suu23_3",
+      "challenge": "GUN ARM",
+      "response": "ARM"
+    },
+    {
+      "id": "m61a1_or_gun_pod_suu23_4",
+      "challenge": "MASTER ARM",
+      "response": "ARM"
+    },
+    {
+      "id": "m61a1_or_gun_pod_suu23_5",
+      "challenge": "FOR A/G SET DEPRESSION",
+      "response": ""
+    },
+    {
+      "id": "m61a1_or_gun_pod_suu23_6",
+      "challenge": "M61A1 DEP",
+      "response": "42"
+    },
+    {
+      "id": "m61a1_or_gun_pod_suu23_7",
+      "challenge": "GUN PODS DEP",
+      "response": "12 or 24(CTR)"
+    },
+    {
+      "id": "m61a1_or_gun_pod_suu23_8",
+      "challenge": "RATE SET",
+      "response": "HIGH/LOW"
+    },
+    {
+      "id": "m61a1_or_gun_pod_suu23_9",
+      "challenge": "DELIVERY MODE",
+      "response": "OFF"
+    },
+    {
+      "id": "m61a1_or_gun_pod_suu23_10",
+      "challenge": "WEAPON SEL KNOB",
+      "response": "NOT TV OR ARM"
+    },
+    {
+      "id": "m61a1_or_gun_pod_suu23_11",
+      "challenge": "FOR GUN PODS",
+      "response": "SEL. STAs"
+    },
+    {
+      "id": "m61a1_or_gun_pod_suu23_12",
+      "challenge": "TRIGGER",
+      "response": "PRESS"
+    },
+    {
+      "id": "section_agm_12_bullpup",
+      "challenge": "-- Agm 12 Bullpup --",
+      "response": ""
+    },
+    {
+      "id": "agm_12_bullpup_1",
+      "challenge": "SIGHT MODE",
+      "response": "A/G"
+    },
+    {
+      "id": "agm_12_bullpup_2",
+      "challenge": "WEAPON SEL",
+      "response": "AGM-12"
+    },
+    {
+      "id": "agm_12_bullpup_3",
+      "challenge": "DELIVERY MODE",
+      "response": "DIRECT"
+    },
+    {
+      "id": "agm_12_bullpup_4",
+      "challenge": "STA SEL",
+      "response": "JUST ONE SELECTED"
+    },
+    {
+      "id": "agm_12_bullpup_5",
+      "challenge": "PIPER",
+      "response": "OVER TGT"
+    },
+    {
+      "id": "agm_12_bullpup_6",
+      "challenge": "BOMB REL",
+      "response": "PRESS & HOLD"
+    },
+    {
+      "id": "agm_12_bullpup_7",
+      "challenge": "AFTER LAUNCH",
+      "response": ""
+    },
+    {
+      "id": "agm_12_bullpup_8",
+      "challenge": "WEAPON",
+      "response": "GUIDE TO TGT"
+    },
+    {
+      "id": "agm_12_bullpup_9",
+      "challenge": "FOR NEXT AGM-12s REPEAT FROM STA SEL.",
+      "response": ""
+    },
+    {
+      "id": "section_jester_context_action",
+      "challenge": "-- Jester Context Action --",
+      "response": ""
+    },
+    {
+      "id": "jester_context_action_1",
+      "challenge": "BVR SCAN: •",
+      "response": "SELECT NEXT TGT."
+    },
+    {
+      "id": "jester_context_action_2",
+      "challenge": "BVR SCAN: —",
+      "response": "LOCK SELECTED TGT."
+    },
+    {
+      "id": "jester_context_action_3",
+      "challenge": "BVR SCAN: ••",
+      "response": "RESET TGT SEL."
+    },
+    {
+      "id": "jester_context_action_4",
+      "challenge": "BVR LOCK: •, —",
+      "response": "DROP LOCK & KEEP TGT IN FOCUS."
+    },
+    {
+      "id": "jester_context_action_5",
+      "challenge": "BVR LOCK: ••",
+      "response": "DROP LOCK & FOCUS."
+    },
+    {
+      "id": "jester_context_action_6",
+      "challenge": "DOGFIGHT: •, —",
+      "response": "LOCK/UNLOCK TGT."
+    },
+    {
+      "id": "jester_context_action_7",
+      "challenge": "DOGFIGHT: ••",
+      "response": "EXIT CAGE MODE."
+    },
+    {
+      "id": "jester_context_action_8",
+      "challenge": "DIVE TOSS",
+      "response": "LOCK/UNLOCK GND RTN."
+    },
+    {
+      "id": "jester_context_action_9",
+      "challenge": "PAVE SPIKE",
+      "response": "LOCK/UNLOCK TGT NEXT TO RETICLE."
+    },
+    {
+      "id": "section_fence_in_ag",
+      "challenge": "-- Fence In Ag --",
+      "response": ""
+    },
+    {
+      "id": "fence_in_ag_1",
+      "challenge": "EXT. LGTS",
+      "response": "AS REQ."
+    },
+    {
+      "id": "fence_in_ag_2",
+      "challenge": "MASTER ARM",
+      "response": "ARM"
+    },
+    {
+      "id": "fence_in_ag_3",
+      "challenge": "ARMAMENT/GUNSIGHT",
+      "response": "A/G"
+    },
+    {
+      "id": "fence_in_ag_4",
+      "challenge": "DROP TANKS BEFORE SELECTING ARMAMENT",
+      "response": ""
+    },
+    {
+      "id": "fence_in_ag_5",
+      "challenge": "STA SEL",
+      "response": "LO/RO"
+    },
+    {
+      "id": "fence_in_ag_6",
+      "challenge": "STA JETTISON SEL",
+      "response": "STORES"
+    },
+    {
+      "id": "fence_in_ag_7",
+      "challenge": "STA JETTISON BUTTON",
+      "response": "PRESS"
+    },
+    {
+      "id": "fence_in_ag_8",
+      "challenge": "STA JETTISON SEL",
+      "response": "OFF"
+    },
+    {
+      "id": "fence_in_ag_9",
+      "challenge": "STA SEL",
+      "response": "AS REQ."
+    },
+    {
+      "id": "fence_in_ag_10",
+      "challenge": "WPN SEL",
+      "response": "AS REQ."
+    },
+    {
+      "id": "fence_in_ag_11",
+      "challenge": "DEPRESSION",
+      "response": "ADJUST"
+    },
+    {
+      "id": "section_armament_depression_table",
+      "challenge": "-- Armament Depression Table --",
+      "response": ""
+    },
+    {
+      "id": "armament_depression_table_1",
+      "challenge": "USE THE BOMB TABLE FOR PRECISE DEPRESSION",
+      "response": ""
+    },
+    {
+      "id": "armament_depression_table_2",
+      "challenge": "SUU-23 (LO+RO/CTR)",
+      "response": "12/24"
+    },
+    {
+      "id": "armament_depression_table_3",
+      "challenge": "MK5 2.75 Rockets",
+      "response": "23"
+    },
+    {
+      "id": "armament_depression_table_4",
+      "challenge": "M61A1 A/G",
+      "response": "42"
+    },
+    {
+      "id": "armament_depression_table_5",
+      "challenge": "AGM-62",
+      "response": "20"
+    },
+    {
+      "id": "armament_depression_table_6",
+      "challenge": "GBU-8 HOBOS",
+      "response": "20"
+    },
+    {
+      "id": "armament_depression_table_7",
+      "challenge": "AGM-12 Bullpup",
+      "response": "45"
+    },
+    {
+      "id": "armament_depression_table_8",
+      "challenge": "AGM-65 Maverick",
+      "response": "45"
+    },
+    {
+      "id": "armament_depression_table_9",
+      "challenge": "MK-82/MK-83",
+      "response": "80"
+    },
+    {
+      "id": "armament_depression_table_10",
+      "challenge": "MK-82 HD SNAKEYE",
+      "response": "106 (200ft agl LVL)"
+    },
+    {
+      "id": "armament_depression_table_11",
+      "challenge": "MK-84",
+      "response": "125"
+    },
+    {
+      "id": "armament_depression_table_12",
+      "challenge": "MK-20 ROCKEYE II",
+      "response": "169"
+    },
+    {
+      "id": "armament_depression_table_13",
+      "challenge": "Durandall",
+      "response": "180(10° DIVE)"
+    },
+    {
+      "id": "armament_depression_table_14",
+      "challenge": "GBU-52B",
+      "response": "196"
+    },
+    {
+      "id": "armament_depression_table_15",
+      "challenge": "DIVE OR POP-UP FINAL SPEED ~450KT",
+      "response": ""
+    },
+    {
+      "id": "armament_depression_table_16",
+      "challenge": "DIVE ANGLE ~30°",
+      "response": ""
+    },
+    {
+      "id": "section_agm_65_maverick",
+      "challenge": "-- Agm 65 Maverick --",
+      "response": ""
+    },
+    {
+      "id": "agm_65_maverick_1",
+      "challenge": "WEAPON SEL",
+      "response": "TV"
+    },
+    {
+      "id": "agm_65_maverick_2",
+      "challenge": "DEPRESSION",
+      "response": "ADJUST 45"
+    },
+    {
+      "id": "agm_65_maverick_3",
+      "challenge": "DELIVERY MODE",
+      "response": "DIRECT"
+    },
+    {
+      "id": "agm_65_maverick_4",
+      "challenge": "STA SEL",
+      "response": "AS REQ."
+    },
+    {
+      "id": "agm_65_maverick_5",
+      "challenge": "WAIT 3' FOR WARM UP",
+      "response": ""
+    },
+    {
+      "id": "agm_65_maverick_6",
+      "challenge": "WEAPON VIDEO",
+      "response": "TRIGGER PRESS"
+    },
+    {
+      "id": "agm_65_maverick_7",
+      "challenge": "PIPER POSITION",
+      "response": "OVER TGT"
+    },
+    {
+      "id": "agm_65_maverick_8",
+      "challenge": "AAR BUTTON",
+      "response": "PRESS & HOLD"
+    },
+    {
+      "id": "agm_65_maverick_9",
+      "challenge": "SEEKER",
+      "response": "SLEW OVER TGT"
+    },
+    {
+      "id": "agm_65_maverick_10",
+      "challenge": "AAR BUTTON",
+      "response": "RELEASE"
+    },
+    {
+      "id": "agm_65_maverick_11",
+      "challenge": "REPEAT AS REQUIRED TO LOCK DESIRED TGT",
+      "response": ""
+    },
+    {
+      "id": "agm_65_maverick_12",
+      "challenge": "BOMB REL",
+      "response": "PRESS & HOLD"
+    },
+    {
+      "id": "agm_65_maverick_13",
+      "challenge": "FOR NEXT MISSILES REPEAT FROM TRIGGER PRESS",
+      "response": ""
+    },
+    {
+      "id": "section_fence_out_ag",
+      "challenge": "-- Fence Out Ag --",
+      "response": ""
+    },
+    {
+      "id": "fence_out_ag_1",
+      "challenge": "MASTER/GUN ARM",
+      "response": "SAFE"
+    },
+    {
+      "id": "fence_out_ag_2",
+      "challenge": "ARMAMENT/GUNSIGHT",
+      "response": "STBY"
+    },
+    {
+      "id": "fence_out_ag_3",
+      "challenge": "RADAR",
+      "response": "AS REQ./STBY"
+    },
+    {
+      "id": "section_rockets",
+      "challenge": "-- Rockets --",
+      "response": ""
+    },
+    {
+      "id": "rockets_1",
+      "challenge": "ARMAMENT/GUNSIGHT",
+      "response": "A/G"
+    },
+    {
+      "id": "rockets_2",
+      "challenge": "DELIVERY MODE",
+      "response": "DIRECT"
+    },
+    {
+      "id": "rockets_3",
+      "challenge": "STA SEL",
+      "response": "AS REQ."
+    },
+    {
+      "id": "rockets_4",
+      "challenge": "DEPRESSION",
+      "response": "ADSJUST 00"
+    },
+    {
+      "id": "rockets_5",
+      "challenge": "WEAPON SEL",
+      "response": "ROCKETS"
+    },
+    {
+      "id": "rockets_6",
+      "challenge": "AWRU QTY",
+      "response": "SELECT"
+    },
+    {
+      "id": "rockets_7",
+      "challenge": "MASTER ARM",
+      "response": "ARM"
+    },
+    {
+      "id": "rockets_8",
+      "challenge": "BOMB REL",
+      "response": "PRESS & HOLD"
+    },
+    {
+      "id": "section_bomb_delivery_direct",
+      "challenge": "-- Bomb Delivery Direct --",
+      "response": ""
+    },
+    {
+      "id": "bomb_delivery_direct_1",
+      "challenge": "ARMAMENT/GUNSIGHT",
+      "response": "A/G"
+    },
+    {
+      "id": "bomb_delivery_direct_2",
+      "challenge": "DEPRESSION",
+      "response": "USE TABLE TO ADJUST"
+    },
+    {
+      "id": "bomb_delivery_direct_3",
+      "challenge": "DELIVERY MODE",
+      "response": "DIRECT"
+    },
+    {
+      "id": "bomb_delivery_direct_4",
+      "challenge": "WEAPON SEL",
+      "response": "BOMBS"
+    },
+    {
+      "id": "bomb_delivery_direct_5",
+      "challenge": "AWRU SET",
+      "response": ""
+    },
+    {
+      "id": "bomb_delivery_direct_6",
+      "challenge": "INTERVAL",
+      "response": "SET"
+    },
+    {
+      "id": "bomb_delivery_direct_7",
+      "challenge": "QTY KNOB",
+      "response": "SET"
+    },
+    {
+      "id": "bomb_delivery_direct_8",
+      "challenge": "NOSE/TAIL ARM SW",
+      "response": "AS REQ."
+    },
+    {
+      "id": "bomb_delivery_direct_9",
+      "challenge": "STA SEL",
+      "response": "SEL STA"
+    },
+    {
+      "id": "bomb_delivery_direct_10",
+      "challenge": "MASTER ARM",
+      "response": "ARM"
+    },
+    {
+      "id": "bomb_delivery_direct_11",
+      "challenge": "BOMB REL",
+      "response": "PRESS"
+    },
+    {
+      "id": "section_bomb_delivery_dive_toss_laydown",
+      "challenge": "-- Bomb Delivery Dive Toss Laydown --",
+      "response": ""
+    },
+    {
+      "id": "bomb_delivery_dive_toss_laydown_1",
+      "challenge": "ARMAMENT/GUNSIGHT",
+      "response": "A/G"
+    },
+    {
+      "id": "bomb_delivery_dive_toss_laydown_2",
+      "challenge": "DEPRESSION",
+      "response": "ADJUST 0"
+    },
+    {
+      "id": "bomb_delivery_dive_toss_laydown_3",
+      "challenge": "DELIVERY MODE",
+      "response": "DT/DL"
+    },
+    {
+      "id": "bomb_delivery_dive_toss_laydown_4",
+      "challenge": "BOMB TABLE",
+      "response": "SET"
+    },
+    {
+      "id": "bomb_delivery_dive_toss_laydown_5",
+      "challenge": "WEAPON SEL",
+      "response": "BOMBS"
+    },
+    {
+      "id": "bomb_delivery_dive_toss_laydown_6",
+      "challenge": "AWRU SET",
+      "response": ""
+    },
+    {
+      "id": "bomb_delivery_dive_toss_laydown_7",
+      "challenge": "INTERVAL",
+      "response": "SET"
+    },
+    {
+      "id": "bomb_delivery_dive_toss_laydown_8",
+      "challenge": "QTY KNOB",
+      "response": "SET"
+    },
+    {
+      "id": "bomb_delivery_dive_toss_laydown_9",
+      "challenge": "NOSE/TAIL ARM SW",
+      "response": "AS REQ."
+    },
+    {
+      "id": "bomb_delivery_dive_toss_laydown_10",
+      "challenge": "STA SEL",
+      "response": "SEL STA"
+    },
+    {
+      "id": "bomb_delivery_dive_toss_laydown_11",
+      "challenge": "MASTER ARM",
+      "response": "ARM"
+    },
+    {
+      "id": "bomb_delivery_dive_toss_laydown_12",
+      "challenge": "DIVE ON TGT (DT ONLY)",
+      "response": ""
+    },
+    {
+      "id": "bomb_delivery_dive_toss_laydown_13",
+      "challenge": "PIPER",
+      "response": "OVER TGT"
+    },
+    {
+      "id": "bomb_delivery_dive_toss_laydown_14",
+      "challenge": "TARGET LOCK",
+      "response": "OBTAIN"
+    },
+    {
+      "id": "bomb_delivery_dive_toss_laydown_15",
+      "challenge": "BOMB REL",
+      "response": "PRESS & HOLD"
+    },
+    {
+      "id": "bomb_delivery_dive_toss_laydown_16",
+      "challenge": "BOMB REL",
+      "response": "RELEASE"
+    },
+    {
+      "id": "section_agm_45_shrike",
+      "challenge": "-- Agm 45 Shrike --",
+      "response": ""
+    },
+    {
+      "id": "agm_45_shrike_1",
+      "challenge": "SIGHT MODE",
+      "response": "A/G"
+    },
+    {
+      "id": "agm_45_shrike_2",
+      "challenge": "STA SEL",
+      "response": "AS REQ."
+    },
+    {
+      "id": "agm_45_shrike_3",
+      "challenge": "DELIVERY MODE",
+      "response": "DIRECT"
+    },
+    {
+      "id": "agm_45_shrike_4",
+      "challenge": "WEAPON SEL",
+      "response": "ARM"
+    },
+    {
+      "id": "agm_45_shrike_5",
+      "challenge": "WAIT FOR THE MISSILE TRACKING TONE & RANGE",
+      "response": ""
+    },
+    {
+      "id": "agm_45_shrike_6",
+      "challenge": "PIPER",
+      "response": "OVER TGT"
+    },
+    {
+      "id": "agm_45_shrike_7",
+      "challenge": "BOMB REL",
+      "response": "PRESS"
+    },
+    {
+      "id": "agm_45_shrike_8",
+      "challenge": "BOMB REL PRESS AGAIN FOR MULTIPLE MISSILES",
+      "response": ""
+    }
+  ]
+}

@@ -8,6 +8,7 @@ enum class IntentType {
     DirectControl,   // Mode 1: single DCS-BIOS write
     RunSequence,     // Mode 2: trigger a named sequence
     StartChecklist,  // Mode 7: trigger a named checklist
+    AbortChecklist,  // Abort an active checklist
     QueryState,      // Mode 3: ask about a value (future)
 };
 

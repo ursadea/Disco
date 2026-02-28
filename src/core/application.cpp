@@ -5,6 +5,7 @@
 #if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
 #  include "sequencing/SequenceRunner.h"
 #  include "sequencing/ChecklistManager.h"
+#  include "sequencing/ChecklistLibrary.h"
 #  include "conversation/IntentPipeline.h"
 #endif
 #include <filesystem>
@@ -307,17 +308,26 @@ bool Application::InitializeDCS() {    const std::string exportAddr = config_->G
 
 #if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
 void Application::InitializeSequencing() {
+    namespace fs = std::filesystem;
+
+    checklistLibrary_ = std::make_unique<ChecklistLibrary>();
+    const std::string checklistDir =
+        (fs::path(GetExecutableDir()) / "data" / "checklists").string();
+    if (!checklistLibrary_->LoadDirectory(checklistDir)) {
+        logger_->Warning("ChecklistLibrary loaded zero checklists from: " + checklistDir);
+    }
+
     sequenceRunner_  = std::make_unique<SequenceRunner>(
         dcsBios_.get(), voice_manager_.get(), *ui_queue_);
     checklistManager_ = std::make_unique<ChecklistManager>(
         voice_manager_.get(), *ui_queue_);
-    logger_->Info("SequenceRunner and ChecklistManager initialized");
+    logger_->Info("SequenceRunner, ChecklistManager, and ChecklistLibrary initialized");
 }
 
 void Application::InitializeIntentPipeline() {
     intentPipeline_ = std::make_unique<IntentPipeline>(
         voice_manager_.get(), dcsBios_.get(),
-        sequenceRunner_.get(), checklistManager_.get(),
+        sequenceRunner_.get(), checklistManager_.get(), checklistLibrary_.get(),
         *ui_queue_);
 
     // Wire VoiceManager so every ASR transcript routes through the pipeline

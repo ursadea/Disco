@@ -66,12 +66,14 @@ MainFrame::MainFrame(UIEventQueue&  queue,
 
     m_connectionPanel = new DiscoConnectionPanel(m_notebook);
     m_modePanel       = new DiscoModePanel(m_notebook);
+    m_checklistPanel  = new ChecklistPanel(m_notebook);
     m_soundPanel      = new DiscoSoundPanel(m_notebook);
 
     m_debugPanel      = new DiscoDebugPanel(m_notebook);
 
     m_notebook->AddPage(m_connectionPanel, "Connection", true);
     m_notebook->AddPage(m_modePanel,       "Mode",       false);
+    m_notebook->AddPage(m_checklistPanel,  "Checklist",  false);
     m_notebook->AddPage(m_soundPanel,      "Sound",      false);
     m_notebook->AddPage(m_debugPanel,      "Debug",      false);
 

@@ -1,31 +1,37 @@
 #include "ui/DiscoModePanel.h"
 
+#include "ui/DiscoApp.h"
+#include "core/application.h"
+#include "conversation/IntentPipeline.h"
+
 #include <wx/config.h>
 
 // =============================================================================
 //  DiscoModePanel.cpp — UI Spec §6 (Mode tab)
 //
-//  Vertical sizer proportions (top-down, each unit ≡ 1% of panel height):
+//  Vertical sizer proportions (top-down, each unit ≡ ~0.9% of panel height):
 //
-//    9   — top space                     (100 → 91, above Mode 1 top)
-//    8   — Mode 1 row
+//    9   — top space
+//    8   — Mode 1 row  (Direct Pilot Control)
 //    3   — gap
-//    8   — Mode 2 row
+//    8   — Mode 2 row  (Pilot Semi-Automation)
 //    3   — gap
-//    8   — Mode 3 row
+//    8   — Mode 3 row  (Information Mode)
 //    3   — gap
-//    8   — Mode 4 row
+//    8   — Mode 4 row  (Educational Mode)
 //    3   — gap
-//    8   — Mode 5 row
+//    8   — Mode 5 row  (Direct WSO/RIO Control)
 //    3   — gap
-//    8   — Mode 6 row
-//    3   — gap  (28 → 25, gap before Banter row)
-//    8   — Mode 7 (Banter) row
-//    1   — gap  (17 → 16, gap before sub-row)
+//    8   — Mode 6 row  (WSO/RIO Task Automation)
+//    3   — gap
+//    8   — Mode 7 row  (Interactive Checklists)  ← NEW
+//    3   — gap
+//    8   — Mode 8 row  (Banter Mode)
+//    1   — gap (before Banter sub-row)
 //    8   — Banter sub-row
-//    8   — bottom space
+//    7   — bottom space
 //  ——————
-//   100
+//   111 total units
 //
 //  Each mode row is a horizontal sizer:
 //    [10% spacer | 30% checkbox | 2% gap | 58% description | 0% (no trailing)]
@@ -77,7 +83,7 @@ DiscoModePanel::DiscoModePanel(wxWindow* parent, wxWindowID id)
     // Top space (9%)
     vSizer->AddStretchSpacer(9);
 
-    // Modes 1–6 — each row + 3% gap
+    // Modes 1–8 — each row + 3% gap
     m_chkDirect   = AddModeRow(vSizer, "Direct Pilot Control",
                                 "Map voice commands directly to individual cockpit controls.",
                                 true);
@@ -108,7 +114,13 @@ DiscoModePanel::DiscoModePanel(wxWindow* parent, wxWindowID id)
                                 true);
     vSizer->AddStretchSpacer(3);
 
-    // Mode 7 — Banter (has intensity sub-row below it)
+    // Mode 7 — Interactive Checklists
+    m_chkChecklist = AddModeRow(vSizer, "Checklists",
+                                 "Provides interactive challenge-response checklists for F-4E procedures.",
+                                 true);
+    vSizer->AddStretchSpacer(3);
+
+    // Mode 8 — Banter (has intensity sub-row below it)
     m_chkBanter   = AddModeRow(vSizer, "Banter Mode",
                                 "Context-aware immersive crew commentary overlay.",
                                 true);
@@ -141,13 +153,14 @@ DiscoModePanel::DiscoModePanel(wxWindow* parent, wxWindowID id)
         vSizer->Add(subRow, 8, wxEXPAND);
     }
 
-    // Bottom space (8%)
-    vSizer->AddStretchSpacer(8);
+    // Bottom space (7%)
+    vSizer->AddStretchSpacer(7);
 
     SetSizer(vSizer);
 
     // Restore saved preferences
     LoadPreferences();
+    SyncChecklistEnabledToCore();
 
     // Sync slider enabled state to banter checkbox initial value
     const bool banterOn = m_chkBanter->GetValue();
@@ -179,11 +192,19 @@ void DiscoModePanel::OnBanterCheck(wxCommandEvent& evt) {
 }
 
 void DiscoModePanel::OnAnyCheck(wxCommandEvent& /*evt*/) {
+    SyncChecklistEnabledToCore();
     SavePreferences();
 }
 
 void DiscoModePanel::OnBanterSlider(wxCommandEvent& /*evt*/) {
     SavePreferences();
+}
+
+void DiscoModePanel::SyncChecklistEnabledToCore() {
+    auto* pipeline = wxGetApp().GetCoreApp().GetIntentPipeline();
+    if (pipeline) {
+        pipeline->SetChecklistEnabled(IsChecklistEnabled());
+    }
 }
 
 // =============================================================================
@@ -192,27 +213,29 @@ void DiscoModePanel::OnBanterSlider(wxCommandEvent& /*evt*/) {
 
 void DiscoModePanel::LoadPreferences() {
     wxConfig cfg("Disco", "DiscoFlightAssistant");
-    m_chkDirect->SetValue(  cfg.ReadBool("/modes/direct",    true));
-    m_chkSemiAuto->SetValue(cfg.ReadBool("/modes/semiauto",  true));
-    m_chkInfo->SetValue(    cfg.ReadBool("/modes/info",      false));
-    m_chkEdu->SetValue(     cfg.ReadBool("/modes/edu",       false));
-    m_chkWso->SetValue(     cfg.ReadBool("/modes/wso",       true));
-    m_chkWsoAuto->SetValue( cfg.ReadBool("/modes/wsoauto",   true));
-    m_chkBanter->SetValue(  cfg.ReadBool("/modes/banter",    true));
+    m_chkDirect->SetValue(    cfg.ReadBool("/modes/direct",     true));
+    m_chkSemiAuto->SetValue(  cfg.ReadBool("/modes/semiauto",   true));
+    m_chkInfo->SetValue(      cfg.ReadBool("/modes/info",       false));
+    m_chkEdu->SetValue(       cfg.ReadBool("/modes/edu",        false));
+    m_chkWso->SetValue(       cfg.ReadBool("/modes/wso",        true));
+    m_chkWsoAuto->SetValue(   cfg.ReadBool("/modes/wsoauto",    true));
+    m_chkChecklist->SetValue( cfg.ReadBool("/modes/checklist",  true));
+    m_chkBanter->SetValue(    cfg.ReadBool("/modes/banter",     true));
     m_banterSlider->SetValue(
         static_cast<int>(cfg.ReadLong("/modes/banterlevel", 50)));
 }
 
 void DiscoModePanel::SavePreferences() const {
     wxConfig cfg("Disco", "DiscoFlightAssistant");
-    cfg.Write("/modes/direct",       m_chkDirect->GetValue());
-    cfg.Write("/modes/semiauto",     m_chkSemiAuto->GetValue());
-    cfg.Write("/modes/info",         m_chkInfo->GetValue());
-    cfg.Write("/modes/edu",          m_chkEdu->GetValue());
-    cfg.Write("/modes/wso",          m_chkWso->GetValue());
-    cfg.Write("/modes/wsoauto",      m_chkWsoAuto->GetValue());
-    cfg.Write("/modes/banter",       m_chkBanter->GetValue());
-    cfg.Write("/modes/banterlevel",  static_cast<long>(m_banterSlider->GetValue()));
+    cfg.Write("/modes/direct",      m_chkDirect->GetValue());
+    cfg.Write("/modes/semiauto",    m_chkSemiAuto->GetValue());
+    cfg.Write("/modes/info",        m_chkInfo->GetValue());
+    cfg.Write("/modes/edu",         m_chkEdu->GetValue());
+    cfg.Write("/modes/wso",         m_chkWso->GetValue());
+    cfg.Write("/modes/wsoauto",     m_chkWsoAuto->GetValue());
+    cfg.Write("/modes/checklist",   m_chkChecklist->GetValue());
+    cfg.Write("/modes/banter",      m_chkBanter->GetValue());
+    cfg.Write("/modes/banterlevel", static_cast<long>(m_banterSlider->GetValue()));
 }
 
 // =============================================================================

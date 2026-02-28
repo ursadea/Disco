@@ -29,6 +29,7 @@ bool PhraseResolver::LoadFromFile(const std::string& path) {
             if      (t == "DirectControl")  e.type = IntentType::DirectControl;
             else if (t == "RunSequence")    e.type = IntentType::RunSequence;
             else if (t == "StartChecklist") e.type = IntentType::StartChecklist;
+            else if (t == "AbortChecklist") e.type = IntentType::AbortChecklist;
             else                            e.type = IntentType::Unknown;
 
             e.controlId    = entry.value("control",     "");

@@ -11,6 +11,7 @@ class VoiceManager;
 class DCSBIOSInterface;
 class SequenceRunner;
 class ChecklistManager;
+class ChecklistLibrary;
 
 // =============================================================================
 //  IntentPipeline — central ASR-to-action dispatcher
@@ -34,7 +35,11 @@ public:
                    DCSBIOSInterface* dcs,
                    SequenceRunner*   seq,
                    ChecklistManager* checklist,
+                   ChecklistLibrary* checklistLibrary,
                    UIEventQueue&     queue);
+
+    void SetChecklistEnabled(bool enabled) { checklistEnabled_ = enabled; }
+    bool IsChecklistEnabled() const { return checklistEnabled_; }
 
     // Load intent phrase table for the given aircraft string.
     // Maps e.g. "F-4E-45MC" → data/intents/f4e_intents.json.
@@ -62,7 +67,9 @@ private:
     DCSBIOSInterface* dcs_;
     SequenceRunner*   seq_;
     ChecklistManager* checklist_;
+    ChecklistLibrary* checklistLibrary_;
     UIEventQueue&     uiQueue_;
+    bool              checklistEnabled_ = true;
 
     PhraseResolver resolver_;
     std::string    currentAircraft_;

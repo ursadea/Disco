@@ -88,6 +88,12 @@ bool ChecklistManager::HandleInput(const std::string& text) {
         int idx = itemIndex_.load();
         if (idx >= static_cast<int>(current_.items.size())) return false;
 
+        if (current_.items[idx].response.empty()) {
+            // Narrative/informational step auto-advances in ReadCurrentItem().
+            // Consume incidental speech while it is being spoken.
+            return true;
+        }
+
         std::string lower = text;
         std::transform(lower.begin(), lower.end(), lower.begin(),
                        [](unsigned char c){ return static_cast<char>(std::tolower(c)); });
@@ -160,12 +166,33 @@ void ChecklistManager::ReadCurrentItem() {
     // Capture locals atomically so the detached thread doesn't race on current_
     int idx = itemIndex_.load();
     std::string challenge;
+    std::string expected;
     {
         std::lock_guard<std::mutex> lk(mutex_);
         if (idx >= static_cast<int>(current_.items.size())) return;
         challenge = current_.items[idx].challenge;
+        expected  = current_.items[idx].response;
     }
-    Speak(challenge + "?");
+
+    if (expected.empty()) {
+        // Narrative step — speak and auto-advance without requiring pilot ack.
+        Speak(challenge);
+        std::thread([this, idx] {
+            std::this_thread::sleep_for(std::chrono::milliseconds(1200));
+
+            {
+                std::lock_guard<std::mutex> lk(mutex_);
+                if (state_.load() != State::WaitingResponse) return;
+                if (itemIndex_.load() != idx) return;
+                itemIndex_ = idx + 1;
+                PushUIUpdate();
+            }
+
+            AdvanceOrComplete();
+        }).detach();
+    } else {
+        Speak(challenge + "?");
+    }
 }
 
 void ChecklistManager::AdvanceOrComplete() {

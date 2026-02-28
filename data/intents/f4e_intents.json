@@ -232,6 +232,29 @@
                 "run the engine start checklist"
             ],
             "response": null
+        },
+        {
+            "name": "f4e_master_checklist",
+            "type": "StartChecklist",
+            "resource_id": "f4e_master_checklist",
+            "phrases": [
+                "f4e checklist",
+                "master checklist",
+                "run f4e checklist",
+                "run the master checklist"
+            ],
+            "response": null
+        },
+        {
+            "name": "abort_checklist",
+            "type": "AbortChecklist",
+            "phrases": [
+                "abort checklist",
+                "stop checklist",
+                "cancel checklist",
+                "never mind the checklist"
+            ],
+            "response": "Checklist aborted."
         }
     ]
 }

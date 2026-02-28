@@ -17,15 +17,20 @@ public:
     /// Apply per-element theme overrides after the recursive ApplyTheme pass.
     void UpdateTheme(const DiscoTheme& theme);
 
+    bool IsChecklistEnabled() const {
+        return m_chkChecklist && m_chkChecklist->GetValue();
+    }
+
 private:
-    // Mode checkboxes (Modes 1–7)
+    // Mode checkboxes (Modes 1–8)
     wxCheckBox* m_chkDirect   = nullptr;  // Mode 1 — Direct Pilot Control
     wxCheckBox* m_chkSemiAuto = nullptr;  // Mode 2 — Pilot Semi-Automation
     wxCheckBox* m_chkInfo     = nullptr;  // Mode 3 — Information Mode
     wxCheckBox* m_chkEdu      = nullptr;  // Mode 4 — Educational Mode
     wxCheckBox* m_chkWso      = nullptr;  // Mode 5 — Direct WSO/RIO Control
     wxCheckBox* m_chkWsoAuto  = nullptr;  // Mode 6 — WSO/RIO Task Automation
-    wxCheckBox* m_chkBanter   = nullptr;  // Mode 7 — Banter Mode
+    wxCheckBox* m_chkChecklist= nullptr;  // Mode 7 — Interactive Checklists
+    wxCheckBox* m_chkBanter   = nullptr;  // Mode 8 — Banter Mode
 
     // Banter intensity sub-row
     wxStaticText* m_lessLabel    = nullptr;
@@ -35,6 +40,7 @@ private:
     void OnBanterCheck(wxCommandEvent& evt);
     void OnAnyCheck(wxCommandEvent& evt);
     void OnBanterSlider(wxCommandEvent& evt);
+    void SyncChecklistEnabledToCore();
 
     void LoadPreferences();
     void SavePreferences() const;

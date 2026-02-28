@@ -26,6 +26,7 @@ class DCSBIOSInterface;
 class SequenceRunner;
 class ChecklistManager;
 class IntentPipeline;
+class ChecklistLibrary;
 
 class Application {
 public:
@@ -119,6 +120,7 @@ private:
 #if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
     std::unique_ptr<SequenceRunner>   sequenceRunner_;
     std::unique_ptr<ChecklistManager> checklistManager_;
+    std::unique_ptr<ChecklistLibrary> checklistLibrary_;
     std::unique_ptr<IntentPipeline>   intentPipeline_;
     std::string                       lastLoadedAircraft_;
 #endif
