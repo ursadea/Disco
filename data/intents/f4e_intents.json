@@ -246,6 +246,146 @@
             "response": null
         },
         {
+            "name": "landing_master_checklist",
+            "type": "StartChecklist",
+            "resource_id": "f4e_master_checklist",
+            "phrases": [
+                "landing checklist",
+                "give me the landing checklist",
+                "lets do the landing checklist",
+                "let's do the landing checklist",
+                "run the landing checklist",
+                "start the landing checklist"
+            ],
+            "response": null
+        },
+        {
+            "name": "takeoff_master_checklist",
+            "type": "StartChecklist",
+            "resource_id": "f4e_master_checklist",
+            "phrases": [
+                "takeoff checklist",
+                "give me the takeoff checklist",
+                "lets do the takeoff checklist",
+                "let's do the takeoff checklist",
+                "run the takeoff checklist",
+                "before takeoff checklist"
+            ],
+            "response": null
+        },
+        {
+            "name": "shutdown_master_checklist",
+            "type": "StartChecklist",
+            "resource_id": "f4e_master_checklist",
+            "phrases": [
+                "shutdown checklist",
+                "give me the shutdown checklist",
+                "lets do the shutdown checklist",
+                "let's do the shutdown checklist",
+                "run the shutdown checklist",
+                "start shutdown checklist"
+            ],
+            "response": null
+        },
+        {
+            "name": "after_landing_master_checklist",
+            "type": "StartChecklist",
+            "resource_id": "f4e_master_checklist",
+            "phrases": [
+                "after landing checklist",
+                "post landing checklist",
+                "give me the after landing checklist",
+                "lets do the after landing checklist",
+                "let's do the after landing checklist",
+                "run post landing checklist"
+            ],
+            "response": null
+        },
+        {
+            "name": "before_start_master_checklist",
+            "type": "StartChecklist",
+            "resource_id": "f4e_master_checklist",
+            "phrases": [
+                "before start checklist",
+                "give me the before start checklist",
+                "lets do the before start checklist",
+                "let's do the before start checklist",
+                "run before start checklist",
+                "start before start checklist"
+            ],
+            "response": null
+        },
+        {
+            "name": "after_start_master_checklist",
+            "type": "StartChecklist",
+            "resource_id": "f4e_master_checklist",
+            "phrases": [
+                "after start checklist",
+                "give me the after start checklist",
+                "lets do the after start checklist",
+                "let's do the after start checklist",
+                "run after start checklist",
+                "start after start checklist"
+            ],
+            "response": null
+        },
+        {
+            "name": "fence_in_master_checklist",
+            "type": "StartChecklist",
+            "resource_id": "f4e_master_checklist",
+            "phrases": [
+                "fence in checklist",
+                "give me the fence in checklist",
+                "lets do the fence in checklist",
+                "let's do the fence in checklist",
+                "run fence in checklist",
+                "climb fence in checklist"
+            ],
+            "response": null
+        },
+        {
+            "name": "fence_out_master_checklist",
+            "type": "StartChecklist",
+            "resource_id": "f4e_master_checklist",
+            "phrases": [
+                "fence out checklist",
+                "give me the fence out checklist",
+                "lets do the fence out checklist",
+                "let's do the fence out checklist",
+                "run fence out checklist",
+                "descent fence out checklist"
+            ],
+            "response": null
+        },
+        {
+            "name": "carrier_landing_master_checklist",
+            "type": "StartChecklist",
+            "resource_id": "f4e_master_checklist",
+            "phrases": [
+                "carrier landing checklist",
+                "boat landing checklist",
+                "give me the carrier landing checklist",
+                "lets do the carrier landing checklist",
+                "let's do the carrier landing checklist",
+                "run carrier landing checklist"
+            ],
+            "response": null
+        },
+        {
+            "name": "air_refuel_master_checklist",
+            "type": "StartChecklist",
+            "resource_id": "f4e_master_checklist",
+            "phrases": [
+                "air refueling checklist",
+                "air refuel checklist",
+                "refueling checklist",
+                "give me the refueling checklist",
+                "lets do the air refueling checklist",
+                "let's do the air refueling checklist"
+            ],
+            "response": null
+        },
+        {
             "name": "abort_checklist",
             "type": "AbortChecklist",
             "phrases": [
