@@ -1,31 +1,28 @@
 {
   "id": "landing_checklist_f4e",
-  "display_name": "F-4E Landing Checklist",
-  "trigger_phrase": "landing checklist",
+  "name": "F-4E Landing Checklist",
+  "aircraft": "F-4E-45MC",
+  "preamble": "F-4E Landing Checklist. Acknowledge each item.",
   "items": [
     {
-      "challenge": "Gear?",
-      "valid_responses": ["Down", "Check", "Three green", "Gear down"],
-      "confirmation": "Gear, down.",
-      "timeout_sec": 10
+      "id": "landing_checklist_f4e_1",
+      "challenge": "Gear? Down",
+      "response": "Down"
     },
     {
-      "challenge": "Flaps?",
-      "valid_responses": ["Full", "Down", "Check", "Flaps full"],
-      "confirmation": "Flaps, full.",
-      "timeout_sec": 10
+      "id": "landing_checklist_f4e_2",
+      "challenge": "Flaps? Full",
+      "response": "Full"
     },
     {
-      "challenge": "Speed brakes?",
-      "valid_responses": ["In", "Check", "Closed"],
-      "confirmation": "Speed brakes, in.",
-      "timeout_sec": 10
+      "id": "landing_checklist_f4e_3",
+      "challenge": "Speed brakes? In",
+      "response": "In"
     },
     {
-      "challenge": "Harness?",
-      "valid_responses": ["Locked", "Check"],
-      "confirmation": "Harness, locked.",
-      "timeout_sec": 10
+      "id": "landing_checklist_f4e_4",
+      "challenge": "Harness? Locked",
+      "response": "Locked"
     }
   ]
 }
