@@ -1,7 +1,5 @@
 #include "modes/mode_handler.h"
 #include "modes/direct_control_mode.h"
-#include "dcs/dcs_manager.h"
-#include "core/config_manager.h"
 #include "aircraft/f4e_module.h"
 #include "conversation/intent.h"
 #include <iostream>
@@ -22,22 +20,14 @@ int main(int argc, char** argv) {
     std::cout << "Testing Direct Control Mode (Mode 1)\n";
     std::cout << "==============================================\n\n";
 
-    // Create config manager
-    ConfigManager configManager;
-    // Note: In a real app, you'd call configManager.Load("config.json")
-
-    // Create DCS manager
-    DCSManager dcsManager(configManager);
-    // Note: DCS manager will use mock connection if not connected
-
-    // Create F-4E aircraft module
-    F4EModule f4eModule(&dcsManager);
+    // Create F-4E aircraft module (no DCS in demo — validation only)
+    F4EModule f4eModule;
 
     // Create mode controller
     ModeController modeController;
 
-    // Register Direct Control Mode
-    auto directMode = std::make_unique<DirectControlMode>(dcsManager, &f4eModule);
+    // Register Direct Control Mode (nullptr DCS = validation-only, no actual send)
+    auto directMode = std::make_unique<DirectControlMode>(nullptr, &f4eModule);
     modeController.RegisterMode("direct_control", std::move(directMode));
     
     std::cout << "Modes registered: " << modeController.GetAvailableModes().size() << "\n";

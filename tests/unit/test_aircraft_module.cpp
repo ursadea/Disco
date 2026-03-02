@@ -9,7 +9,7 @@ protected:
     std::unique_ptr<F4EModule> f4e_;
     
     void SetUp() override {
-        f4e_ = std::make_unique<F4EModule>(nullptr);  // No DCS manager for unit tests
+        f4e_ = std::make_unique<F4EModule>();  // No DCS dependency in unit tests
     }
 };
 
@@ -105,19 +105,25 @@ TEST_F(AircraftModuleTest, HasControl) {
     EXPECT_FALSE(f4e_->HasControl("nonexistent_control"));
 }
 
-TEST_F(AircraftModuleTest, ExecuteControlWithoutDCS) {
-    // Without DCS manager, should still return true (mock execution)
-    EXPECT_TRUE(f4e_->ExecuteControl("gear", "DOWN"));
-    EXPECT_TRUE(f4e_->ExecuteControl("flaps", "FULL"));
+TEST_F(AircraftModuleTest, ValidateControl) {
+    // Valid controls and positions should return true
+    EXPECT_TRUE(f4e_->ValidateControl("gear", "DOWN"));
+    EXPECT_TRUE(f4e_->ValidateControl("flaps", "FULL"));
 }
 
-TEST_F(AircraftModuleTest, ExecuteInvalidControl) {
-    EXPECT_FALSE(f4e_->ExecuteControl("nonexistent", "DOWN"));
+TEST_F(AircraftModuleTest, ValidateInvalidControl) {
+    EXPECT_FALSE(f4e_->ValidateControl("nonexistent", "DOWN"));
 }
 
-TEST_F(AircraftModuleTest, ExecuteInvalidPosition) {
+TEST_F(AircraftModuleTest, ValidateInvalidPosition) {
     // Invalid position for gear
-    EXPECT_FALSE(f4e_->ExecuteControl("gear", "INVALID_POSITION"));
+    EXPECT_FALSE(f4e_->ValidateControl("gear", "INVALID_POSITION"));
+}
+
+TEST_F(AircraftModuleTest, GetDcsBiosId) {
+    EXPECT_EQ(f4e_->GetDcsBiosId("gear"), "GEAR_LEVER");
+    EXPECT_EQ(f4e_->GetDcsBiosId("flaps"), "FLAP_SWITCH");
+    EXPECT_TRUE(f4e_->GetDcsBiosId("nonexistent").empty());
 }
 
 TEST_F(AircraftModuleTest, ValidPositions) {

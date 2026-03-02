@@ -15,18 +15,15 @@
 
 namespace disco {
 
-// Forward-declare to keep <winsock2.h> out of this header
-#ifdef DISCO_HAS_DCS
-class DCSBIOSInterface;
-#endif
-
-// Forward-declare sequencing managers so callers can hold pointers without
+// Forward-declare sequencing managers
 // pulling in all sequencing headers.  GetSequenceRunner() /
 // GetChecklistManager() return nullptr when audio or DCS is unavailable.
 class SequenceRunner;
 class ChecklistManager;
 class IntentPipeline;
 class ChecklistLibrary;
+class ModeController;
+class AircraftModule;
 
 class Application {
 public:
@@ -60,17 +57,17 @@ public:
     ConversationSubsystem*  GetConversation()  { return conversation_.get(); }
 #endif
 
-    // DCS-BIOS accessor (nullptr when DCS init failed or not yet initialised)
-#ifdef DISCO_HAS_DCS
-    DCSBIOSInterface* GetDCSBIOS() { return dcsBios_.get(); }
-#endif
+    // TODO Phase 3: DiscoExportInterface* GetExportInterface();
 
-    // Sequencing managers (nullptr when audio or DCS is unavailable)
+    // Sequencing managers
     SequenceRunner*   GetSequenceRunner();
     ChecklistManager* GetChecklistManager();
 
     // Intent pipeline — nullptr when audio or DCS is unavailable
     IntentPipeline*   GetIntentPipeline();
+
+    // Mode controller — nullptr when audio or DCS is unavailable
+    ModeController*   GetModeController();
 
     // State queries
     bool IsRunning() const { return state_ == ApplicationState::RUNNING; }
@@ -81,9 +78,6 @@ private:
     bool LoadConfiguration();
     bool InitializeLogging();
     bool InitializeSubsystems();
-#ifdef DISCO_HAS_DCS
-    bool InitializeDCS();
-#endif
 #if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
     void InitializeSequencing();
     void InitializeIntentPipeline();
@@ -111,17 +105,16 @@ private:
     std::unique_ptr<VoiceManager>          voice_manager_;
 #endif
 
-    // DCS-BIOS interface (created in InitializeSubsystems; nullptr if init failed)
-#ifdef DISCO_HAS_DCS
-    std::unique_ptr<DCSBIOSInterface> dcsBios_;
-#endif
+    // TODO Phase 3: std::unique_ptr<DiscoExportInterface> exportInterface_;
 
-    // Sequencing managers (created when both DCS and audio are available)
+    // Sequencing managers
 #if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
     std::unique_ptr<SequenceRunner>   sequenceRunner_;
     std::unique_ptr<ChecklistManager> checklistManager_;
     std::unique_ptr<ChecklistLibrary> checklistLibrary_;
     std::unique_ptr<IntentPipeline>   intentPipeline_;
+    std::unique_ptr<ModeController>   modeController_;
+    std::unique_ptr<AircraftModule>   aircraftModule_;
     std::string                       lastLoadedAircraft_;
 #endif
 };

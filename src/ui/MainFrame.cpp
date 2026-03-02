@@ -187,6 +187,8 @@ void MainFrame::DispatchUIEvent(const UIEvent& ev) {
         case UIEventType::STATUS_UPDATE:
             if (m_monitorPanel)
                 m_monitorPanel->OnStatusUpdate(wxString::FromUTF8(ev.text));
+            if (m_debugPanel)
+                m_debugPanel->AppendReceived(wxString::FromUTF8("[STATUS] " + ev.text));
             break;
 
         case UIEventType::CHECKLIST_UPDATE:
@@ -240,10 +242,10 @@ void MainFrame::DispatchUIEvent(const UIEvent& ev) {
             m_state.AddIntentTrace(ev.text);
             break;
 
-        case UIEventType::BIOS_DEBUG_LINE:
-            m_state.AddBIOSMessage(ev.text);
+        case UIEventType::COMMAND_SENT:
+            m_state.AddCommandSent(ev.text);
             if (m_debugPanel)
-                m_debugPanel->AppendDCSBIOS(wxString::FromUTF8(ev.text));
+                m_debugPanel->AppendCommand(wxString::FromUTF8(ev.text));
             break;
 
         case UIEventType::LATENCY_UPDATE:

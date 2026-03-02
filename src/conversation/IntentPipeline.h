@@ -6,12 +6,12 @@
 
 namespace disco {
 
-// Forward-declarations keep DCS/audio/sequencing headers out of this header
+// Forward-declarations keep audio/sequencing headers out of this header
 class VoiceManager;
-class DCSBIOSInterface;
 class SequenceRunner;
 class ChecklistManager;
 class ChecklistLibrary;
+class ModeController;
 
 // =============================================================================
 //  IntentPipeline — central ASR-to-action dispatcher
@@ -20,7 +20,7 @@ class ChecklistLibrary;
 //    1. Active checklist  → ChecklistManager::HandleInput()
 //    2. Phrase resolution → PhraseResolver::Resolve()
 //    3. Dispatch:
-//         DirectControl  → DCSBIOSInterface::SendControl()
+//         DirectControl  → ModeController::HandleIntent() (via DirectControlMode)
 //         RunSequence    → SequenceRunner::Start()
 //         StartChecklist → ChecklistManager::Start()
 //         Unknown        → silence or "say again"
@@ -30,12 +30,12 @@ class ChecklistLibrary;
 // =============================================================================
 class IntentPipeline {
 public:
-    // voice, dcs, seq, checklist may all be nullptr.
+    // voice, seq, checklist, modeController may all be nullptr.
     IntentPipeline(VoiceManager*     voice,
-                   DCSBIOSInterface* dcs,
                    SequenceRunner*   seq,
                    ChecklistManager* checklist,
                    ChecklistLibrary* checklistLibrary,
+                   ModeController*   modeController,
                    UIEventQueue&     queue);
 
     void SetChecklistEnabled(bool enabled) { checklistEnabled_ = enabled; }
@@ -64,10 +64,10 @@ private:
     void Speak(const std::string& text);  // null-safe voice call
 
     VoiceManager*     voice_;
-    DCSBIOSInterface* dcs_;
     SequenceRunner*   seq_;
     ChecklistManager* checklist_;
     ChecklistLibrary* checklistLibrary_;
+    ModeController*   modeController_;
     UIEventQueue&     uiQueue_;
     bool              checklistEnabled_ = true;
 

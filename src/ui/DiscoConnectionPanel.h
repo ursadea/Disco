@@ -5,7 +5,7 @@
 #include "ui/disco_theme.h"
 
 // =============================================================================
-//  DiscoConnectionPanel — Tab 0: DCS-BIOS connection status (UI Spec §5)
+//  DiscoConnectionPanel — Tab 0: DCS connection status (UI Spec §5)
 // =============================================================================
 
 namespace disco {

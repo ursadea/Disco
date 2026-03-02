@@ -1,12 +1,13 @@
 #include "core/application.h"
-#ifdef DISCO_HAS_DCS
-#  include "dcs/DCSBIOSInterface.h"
-#endif
 #if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
 #  include "sequencing/SequenceRunner.h"
 #  include "sequencing/ChecklistManager.h"
 #  include "sequencing/ChecklistLibrary.h"
 #  include "conversation/IntentPipeline.h"
+#  include "modes/mode_handler.h"
+#  include "modes/direct_control_mode.h"
+#  include "aircraft/aircraft_module.h"
+#  include "aircraft/f4e_module.h"
 #endif
 #include <filesystem>
 #include <iostream>
@@ -236,16 +237,10 @@ bool Application::InitializeSubsystems() {
     logger_->Info("Audio disabled — voice pipeline skipped (DISCO_HAS_AUDIO not set)");
 #endif
 
-    // ── DCS-BIOS Interface ─────────────────────────────────────────────────────
-#ifdef DISCO_HAS_DCS
-    if (ui_queue_) {
-        InitializeDCS();  // non-fatal — handled inside
-    } else {
-        logger_->Info("No UIEventQueue — DCS-BIOS skipped (headless mode)");
-    }
-#endif
+    // ── Export Interface (Phase 3) — TODO: wire DiscoExportInterface here
+    // Until Phase 3, the app runs without a DCS connection.
 
-    // ── Sequencing managers ────────────────────────────────────────────────────
+    // ── Sequencing managers
 #if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
     if (ui_queue_) {
         InitializeSequencing();
@@ -256,51 +251,6 @@ bool Application::InitializeSubsystems() {
     logger_->Info("Subsystems initialized");
     return true;
 }
-
-#ifdef DISCO_HAS_DCS
-bool Application::InitializeDCS() {    const std::string exportAddr = config_->Get<std::string>(
-        "dcs.export_addr", "239.255.50.10");
-    const uint16_t exportPort = static_cast<uint16_t>(
-        config_->Get<int>("dcs.receive_port", 5010));
-    const std::string importAddr = config_->Get<std::string>(
-        "dcs.host", "127.0.0.1");
-    const uint16_t importPort = static_cast<uint16_t>(
-        config_->Get<int>("dcs.send_port", 7778));
-
-    dcsBios_ = std::make_unique<DCSBIOSInterface>(*ui_queue_);
-
-    // Register aircraft-name callback BEFORE Initialize() starts the thread.
-    // The lambda checks intentPipeline_ for null — it may not be created yet
-    // when this fires on the receiver thread during the first DCS frame.
-    // ALSO checks running_ to prevent post-shutdown invocations.
-    dcsBios_->RegisterAddressCallback(0x0000,
-        [this](uint16_t /*addr*/, uint16_t /*data*/) {
-#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
-            // Guard: do not process if shutting down
-            if (state_ == ApplicationState::SHUTTING_DOWN ||
-                state_ == ApplicationState::STOPPED) {
-                return;
-            }
-            if (!intentPipeline_) return;
-            std::string ac = dcsBios_->GetAircraftName();
-            if (!ac.empty() && ac != lastLoadedAircraft_) {
-                lastLoadedAircraft_ = ac;
-                intentPipeline_->LoadAircraftIntents(ac);
-                logger_->Info("IntentPipeline: reloaded intents for " + ac);
-            }
-#endif
-        });
-
-    if (!dcsBios_->Initialize(exportAddr, exportPort, importAddr, importPort)) {
-        logger_->Warning("DCSBIOSInterface init failed — DCS connectivity unavailable");
-        dcsBios_.reset();
-        return false;
-    }
-    logger_->Info("DCSBIOSInterface initialized (" + exportAddr
-                  + ":" + std::to_string(exportPort) + ")");
-    return true;
-}
-#endif
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  Sequencing managers
@@ -318,16 +268,28 @@ void Application::InitializeSequencing() {
     }
 
     sequenceRunner_  = std::make_unique<SequenceRunner>(
-        dcsBios_.get(), voice_manager_.get(), *ui_queue_);
+        voice_manager_.get(), *ui_queue_);
     checklistManager_ = std::make_unique<ChecklistManager>(
         voice_manager_.get(), *ui_queue_);
-    logger_->Info("SequenceRunner, ChecklistManager, and ChecklistLibrary initialized");
+
+    // Initialize mode system
+    modeController_ = std::make_unique<ModeController>();
+
+    // Create F-4E aircraft module
+    aircraftModule_ = std::make_unique<F4EModule>();
+
+    // Register Direct Control Mode (nullptr DCS until Phase 5 wires DiscoExportInterface)
+    auto directMode = std::make_unique<DirectControlMode>(nullptr, aircraftModule_.get());
+    modeController_->RegisterMode("direct_control", std::move(directMode));
+
+    logger_->Info("SequenceRunner, ChecklistManager, ChecklistLibrary, and ModeController initialized");
 }
 
 void Application::InitializeIntentPipeline() {
     intentPipeline_ = std::make_unique<IntentPipeline>(
-        voice_manager_.get(), dcsBios_.get(),
+        voice_manager_.get(),
         sequenceRunner_.get(), checklistManager_.get(), checklistLibrary_.get(),
+        modeController_.get(),
         *ui_queue_);
 
     // Wire VoiceManager so every ASR transcript routes through the pipeline
@@ -338,14 +300,8 @@ void Application::InitializeIntentPipeline() {
             });
     }
 
-    // Load intents for the current aircraft (may be empty at startup)
-    if (dcsBios_ && dcsBios_->IsConnected()) {
-        std::string ac = dcsBios_->GetAircraftName();
-        if (!ac.empty()) {
-            lastLoadedAircraft_ = ac;
-            intentPipeline_->LoadAircraftIntents(ac);
-        }
-    }
+    // Aircraft intents will be loaded when DiscoExportInterface reports an aircraft
+    // type in Phase 4. For now, no intents are pre-loaded at startup.
 
     logger_->Info("IntentPipeline initialized");
 }
@@ -370,6 +326,14 @@ ChecklistManager* Application::GetChecklistManager() {
 IntentPipeline* Application::GetIntentPipeline() {
 #if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
     return intentPipeline_.get();
+#else
+    return nullptr;
+#endif
+}
+
+ModeController* Application::GetModeController() {
+#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+    return modeController_.get();
 #else
     return nullptr;
 #endif
@@ -482,18 +446,10 @@ void Application::ShutdownSubsystems() {
     if (checklistManager_) { checklistManager_->Abort(); }
     sequenceRunner_.reset();
     checklistManager_.reset();
+    checklistLibrary_.reset();
 #endif
 
-#ifdef DISCO_HAS_DCS
-    if (dcsBios_) {
-        logger_->Info("Stopping DCSBIOSInterface...");
-        dcsBios_->Shutdown();
-        dcsBios_.reset();
-        logger_->Info("DCSBIOSInterface stopped");
-    }
-#endif
-
-    logger_->Info("Subsystems shutdown complete");
+logger_->Info("Subsystems shutdown complete");
 }
 
 } // namespace disco

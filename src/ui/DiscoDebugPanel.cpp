@@ -53,7 +53,7 @@ DiscoDebugPanel::DiscoDebugPanel(wxWindow* parent, wxWindowID id)
     mainSizer->Add(m_receivedText, 3, wxEXPAND | wxALL, 12);
 
     auto* dcsHdr = new wxBoxSizer(wxHORIZONTAL);
-    auto* dcsLbl = new wxStaticText(this, wxID_ANY, "DCS-BIOS Code");
+    auto* dcsLbl = new wxStaticText(this, wxID_ANY, "Commands");
     dcsLbl->SetFont(MakeSubHeaderFont());
     m_clearDcsBtn = new wxButton(this, ID_DEBUG_CLEAR_DCSBIOS, "Clear");
     m_clearDcsBtn->SetMinSize(wxSize(60, -1));
@@ -117,7 +117,7 @@ void DiscoDebugPanel::AppendReceived(const wxString& text) {
     m_receivedText->ShowPosition(m_receivedText->GetLastPosition());
 }
 
-void DiscoDebugPanel::AppendDCSBIOS(const wxString& text) {
+void DiscoDebugPanel::AppendCommand(const wxString& text) {
     if (!m_dcsText->IsEnabled()) return;
     m_dcsText->AppendText(GetTimestamp() + "  " + text + "\n");
     m_dcsText->ShowPosition(m_dcsText->GetLastPosition());

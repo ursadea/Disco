@@ -31,18 +31,18 @@ struct WeaponDefinition {
 };
 
 /**
- * @brief Defines a checklist
+ * @brief Catalog entry for a checklist (path reference, not the full definition)
  */
-struct ChecklistDefinition {
+struct AircraftChecklistRef {
     std::string name;              // Checklist name
     std::string jsonPath;          // Path to JSON definition
     std::string category;          // "normal", "emergency", "approach"
 };
 
 /**
- * @brief Defines a multi-step sequence
+ * @brief Catalog entry for a sequence (path reference, not the full definition)
  */
-struct SequenceDefinition {
+struct AircraftSequenceRef {
     std::string name;              // Sequence name (e.g., "Cold Start")
     std::string jsonPath;          // Path to JSON definition
     std::string category;          // "startup", "shutdown", "config"
@@ -53,29 +53,36 @@ struct SequenceDefinition {
  * 
  * Each aircraft type (F-4E, F-14, etc.) implements this interface
  * to provide aircraft-specific controls, weapons, procedures, etc.
+ * 
+ * AircraftModule is a pure catalog and validator — it has no DCS dependency.
+ * The caller (e.g. DirectControlMode) is responsible for sending commands to DCS.
  */
 class AircraftModule {
 public:
     virtual ~AircraftModule() = default;
-    
+
     // Identification
     virtual std::string GetAircraftName() const = 0;
     virtual std::string GetVariant() const = 0;
     virtual std::string GetModuleId() const = 0;  // e.g., "f4e", "f14b"
-    
+
     // Controls
     virtual const std::vector<ControlDefinition>& GetControls() const = 0;
-    virtual bool ExecuteControl(const std::string& name, const std::string& position) = 0;
+    // Validates name+position and updates internal state. Does NOT send to DCS.
+    // Returns false if the control or position is unknown.
+    virtual bool ValidateControl(const std::string& name, const std::string& position) = 0;
     virtual bool HasControl(const std::string& name) const = 0;
-    
+    // Returns the DCS-BIOS control ID for a named control, or empty string if unknown.
+    virtual std::string GetDcsBiosId(const std::string& name) const = 0;
+
     // Weapons
     virtual const std::vector<WeaponDefinition>& GetWeapons() const = 0;
     virtual bool SelectWeapon(const std::string& weapon) = 0;
     virtual bool HasWeapon(const std::string& weapon) const = 0;
-    
+
     // Procedures
-    virtual const std::vector<SequenceDefinition>& GetSequences() const = 0;
-    virtual const std::vector<ChecklistDefinition>& GetChecklists() const = 0;
+    virtual const std::vector<AircraftSequenceRef>& GetSequences() const = 0;
+    virtual const std::vector<AircraftChecklistRef>& GetChecklists() const = 0;
     
     // State
     virtual void UpdateState(const DCSState& state) = 0;

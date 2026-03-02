@@ -1,9 +1,6 @@
 #include "sequencing/SequenceRunner.h"
 #include "ui/ui_event_queue.h"
 
-#ifdef DISCO_HAS_DCS
-#  include "dcs/DCSBIOSInterface.h"
-#endif
 #ifdef DISCO_HAS_AUDIO
 #  include "audio/voice_manager.h"
 #endif
@@ -16,10 +13,9 @@ namespace disco {
 
 // ─────────────────────────────────────────────────────────────────────────────
 
-SequenceRunner::SequenceRunner(DCSBIOSInterface* dcs,
-                               VoiceManager*     voice,
+SequenceRunner::SequenceRunner(VoiceManager*     voice,
                                UIEventQueue&     queue)
-    : dcs_(dcs), voice_(voice), uiQueue_(queue)
+    : voice_(voice), uiQueue_(queue)
 {}
 
 SequenceRunner::~SequenceRunner() {
@@ -139,32 +135,20 @@ bool SequenceRunner::ExecuteStep(const SequenceStep& step) {
     }
     if (abortFlag_.load()) return true;  // let RunThread break cleanly
 
-    // Condition check against live DCS state
+    // Condition check — requires live DCS state.
+    // TODO Phase 5: re-enable via DiscoExportInterface when argument monitoring is wired.
     if (step.condition.has_value()) {
-        const auto& cond = step.condition.value();
-#ifdef DISCO_HAS_DCS
-        if (dcs_) {
-            uint16_t live = dcs_->GetIntegerValue(cond.address) & cond.mask;
-            if (live != cond.expected) {
-                if (cond.onFail == "abort") return false;
-                // "skip" — proceed without writing the control
-                return true;
-            }
-        }
-#else
-        // Without DCS, skip conditional steps rather than aborting
-        if (cond.onFail == "abort") return true;
-#endif
+        // Skip condition guard until Phase 5; treat as "condition met".
+        (void)step.condition;
     }
 
-    // Write DCS-BIOS control
-#ifdef DISCO_HAS_DCS
-    if (dcs_) {
-        dcs_->SendControl(step.controlId, step.value);
-        std::cout << "[SequenceRunner] SendControl(" << step.controlId
-                  << ", " << step.value << ")\n";
+    // Send cockpit command — requires DiscoExportInterface.
+    // TODO Phase 5: replace with dcs_->SendClick(deviceId, cmdId, value)
+    // For now, log the intended command without sending.
+    if (!step.controlId.empty()) {
+        std::cout << "[SequenceRunner] (Phase 5 pending) would send: "
+                  << step.controlId << " = " << step.value << "\n";
     }
-#endif
 
     // Optional TTS line
     if (!step.speak.empty()) {

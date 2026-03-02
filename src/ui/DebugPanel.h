@@ -5,7 +5,7 @@
 namespace disco {
 
 // =============================================================================
-//  DebugPanel — Tab 4: BIOS stream, ASR confidence, intent trace, manual cmd
+//  DebugPanel — Tab 4: command stream, ASR confidence, intent trace, manual cmd
 //  Full implementation: wxWidget_Plan.md Section 8
 //  Visibility: hidden unless --debug flag is passed at launch (§8.1)
 // =============================================================================
@@ -17,16 +17,16 @@ public:
     // ── Called by MainFrame::DispatchUIEvent (main thread only) ──────────────
     void OnASRConfidence(const wxString& text, float confidence);
     void OnIntentResolved(const wxString& trace);
-    void OnBIOSMessage(const wxString& message);
+    void OnCommandSent(const wxString& message);
 
     // ── Additional update methods (§8.2-8.6) ──────────────────────────────────
-    void AppendBiosLine(const wxString& line);
+    void AppendCommandLine(const wxString& line);
     void UpdateIntentTrace(const wxString& trace);
     void UpdateLatency(float latencyMs);
 
 private:
     // ── Widgets (§8.2-8.6) ────────────────────────────────────────────────────
-    wxTextCtrl*   m_biosStream    = nullptr;
+    wxTextCtrl*   m_commandStream = nullptr;
     wxStaticText* m_asrText       = nullptr;
     wxGauge*      m_asrScore      = nullptr;
     wxStaticText* m_asrConf       = nullptr;
@@ -38,14 +38,14 @@ private:
     // ── State ─────────────────────────────────────────────────────────────────
     std::vector<float> m_latencySamples;  // Rolling 10-sample average
     static constexpr size_t MAX_LATENCY_SAMPLES = 10;
-    static constexpr int MAX_BIOS_LINES = 50;
+    static constexpr int MAX_COMMAND_LINES = 50;
     static constexpr int MAX_INTENT_LINES = 20;
 
     // ── Event handlers ────────────────────────────────────────────────────────
     void OnSendCommand(wxCommandEvent& evt);
 
     // ── Helpers ───────────────────────────────────────────────────────────────
-    void TrimBiosStream();
+    void TrimCommandStream();
     void TrimIntentTrace();
     void UpdateLatencyDisplay();
 

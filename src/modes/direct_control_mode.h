@@ -2,11 +2,13 @@
 
 #include "modes/mode_handler.h"
 #include "aircraft/aircraft_module.h"
-#include "dcs/dcs_manager.h"
 #include <map>
 #include <string>
 
 namespace disco {
+
+// Forward declaration — defined in Phase 3 (src/dcs/DiscoExportInterface.h)
+class DiscoExportInterface;
 
 /**
  * @brief Mode 1: Direct Pilot Control
@@ -16,7 +18,7 @@ namespace disco {
  */
 class DirectControlMode : public ModeHandler {
 public:
-    DirectControlMode(DCSManager& dcsManager, AircraftModule* aircraftModule);
+    DirectControlMode(DiscoExportInterface* dcsInterface, AircraftModule* aircraftModule);
     ~DirectControlMode() override = default;
 
     std::string GetModeName() const override { return "direct_control"; }
@@ -32,7 +34,7 @@ public:
     void SetAircraftModule(AircraftModule* module) { aircraft_ = module; }
 
 private:
-    DCSManager& dcs_;
+    DiscoExportInterface* dcs_;
     AircraftModule* aircraft_;
 
     // Generate confirmation responses

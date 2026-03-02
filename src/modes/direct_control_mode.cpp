@@ -1,4 +1,6 @@
 #include "modes/direct_control_mode.h"
+// DiscoExportInterface will be included in Phase 3.
+// Until then dcs_ is always nullptr and SendControl is a no-op.
 #include <random>
 #include <sstream>
 #include <iostream>
@@ -6,11 +8,14 @@
 
 namespace disco {
 
-DirectControlMode::DirectControlMode(DCSManager& dcsManager, AircraftModule* aircraftModule)
-    : dcs_(dcsManager)
+DirectControlMode::DirectControlMode(DiscoExportInterface* dcsInterface, AircraftModule* aircraftModule)
+    : dcs_(dcsInterface)
     , aircraft_(aircraftModule) {
 
-    // Validate aircraft module pointer
+    // Validate pointers
+    if (!dcs_) {
+        std::cerr << "[DirectControlMode] WARNING: Initialized with null DCS interface!\n";
+    }
     if (!aircraft_) {
         std::cerr << "[DirectControlMode] WARNING: Initialized with null aircraft module!\n";
         std::cerr << "[DirectControlMode] Mode will not function until SetAircraftModule() is called.\n";
@@ -47,12 +52,11 @@ bool DirectControlMode::HandleIntent(const Intent& intent) {
 
     std::cout << "[DirectControlMode] Handling command: " << cmd.command_name << "\n";
 
-    // Extract parameters
+    // Extract and normalise position
     std::string position;
     if (cmd.parameters.count("position")) {
         position = cmd.parameters.at("position");
     } else if (cmd.parameters.count("action")) {
-        // Handle "action" parameter (e.g., "raise" → "up")
         std::string action = cmd.parameters.at("action");
         if (action == "raise" || action == "retract") {
             position = "UP";
@@ -68,7 +72,7 @@ bool DirectControlMode::HandleIntent(const Intent& intent) {
     }
 
     if (position.empty()) {
-        std::cout << "[DirectControlMode] WARNING: No position/state found for command: " 
+        std::cout << "[DirectControlMode] WARNING: No position/state found for command: "
                   << cmd.command_name << "\n";
         std::cout << "[DirectControlMode] Intent parameters: ";
         for (const auto& [key, value] : cmd.parameters) {
@@ -78,8 +82,25 @@ bool DirectControlMode::HandleIntent(const Intent& intent) {
         return false;
     }
 
-    // Execute via aircraft module
-    return aircraft_->ExecuteControl(cmd.command_name, position);
+    // Step 1: Validate through aircraft module (updates internal state)
+    if (!aircraft_->ValidateControl(cmd.command_name, position)) {
+        return false;
+    }
+
+    // Step 2: Send to DCS via DiscoExportInterface (Phase 5 will implement SendClick).
+    // Until Phase 5, dcs_ is always nullptr — validation succeeds, no actual send.
+    if (dcs_) {
+        // TODO Phase 5: replace with dcs_->SendClick(deviceId, cmdId, value)
+        // Requires cockpit command table lookup (DiscoCommandTable) to resolve
+        // aircraft control name → DCS device/command IDs.
+        std::cout << "[DirectControlMode] DCS send pending Phase 5 implementation\n";
+        return true;
+    }
+
+    // No DCS interface — validation was enough (unit tests / Phase 1-4 operation)
+    std::cout << "[DirectControlMode] Validated (no DCS send yet): "
+              << cmd.command_name << " = " << position << "\n";
+    return true;
 }
 
 std::string DirectControlMode::GenerateResponse(const Intent& intent) {

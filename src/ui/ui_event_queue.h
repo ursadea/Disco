@@ -22,7 +22,7 @@ enum class UIEventType {
     DCS_CONNECTION_CHANGE,  // DCS connection status
     ASR_CONFIDENCE,         // ASR recognition confidence
     INTENT_RESOLVED,        // Intent resolution trace
-    BIOS_DEBUG_LINE,        // BIOS raw message (§8.2)
+    COMMAND_SENT,           // Outbound command sent to DCS (replaces BIOS_DEBUG_LINE)
     LATENCY_UPDATE,         // Average latency metric (§8.6)
     TTS_STATE_UPDATE        // TTS speaking started/stopped
 };
@@ -51,7 +51,7 @@ struct UIEvent {
     static UIEvent DCSConnectionChange(bool connected);
     static UIEvent ASRConfidence(const std::string& text, float confidence);
     static UIEvent IntentResolved(const std::string& trace);
-    static UIEvent BiosDebugLine(const std::string& line);
+    static UIEvent CommandSent(const std::string& line);
     static UIEvent LatencyUpdate(float latencyMs);
     static UIEvent TTSStateUpdate(bool speaking);
 };

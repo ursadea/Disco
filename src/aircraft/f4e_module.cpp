@@ -5,14 +5,6 @@
 
 namespace disco {
 
-F4EModule::F4EModule(DCSManager* dcsManager)
-    : dcs_(dcsManager) {
-    InitializeControls();
-    InitializeWeapons();
-    InitializeSequences();
-    InitializeChecklists();
-}
-
 void F4EModule::InitializeControls() {
     // Landing gear
     controls_.push_back({
@@ -246,42 +238,31 @@ void F4EModule::InitializeChecklists() {
     });
 }
 
-bool F4EModule::ExecuteControl(const std::string& name, const std::string& position) {
+bool F4EModule::ValidateControl(const std::string& name, const std::string& position) {
     ControlDefinition* control = FindControl(name);
     if (!control) {
         std::cout << "[F4EModule] Control not found: " << name << "\n";
         return false;
     }
-    
+
     // Validate position
     auto it = std::find(control->validPositions.begin(),
                        control->validPositions.end(),
                        position);
     if (it == control->validPositions.end()) {
-        std::cout << "[F4EModule] Invalid position '" << position 
+        std::cout << "[F4EModule] Invalid position '" << position
                   << "' for control '" << name << "'\n";
         return false;
     }
-    
-    // Send to DCS if manager is available
-    if (dcs_) {
-        std::string upperPos = position;
-        std::transform(upperPos.begin(), upperPos.end(), upperPos.begin(), ::toupper);
-        
-        bool success = dcs_->ExecuteCommand(control->dcsbiosId, upperPos);
-        if (success) {
-            control->currentPosition = position;
-            std::cout << "[F4EModule] Executed: " << control->dcsbiosId 
-                      << " = " << upperPos << "\n";
-        }
-        return success;
-    }
-    
-    // No DCS manager - just update internal state
+
+    // Update internal state
     control->currentPosition = position;
-    std::cout << "[F4EModule] (No DCS) Would execute: " << control->dcsbiosId 
-              << " = " << position << "\n";
     return true;
+}
+
+std::string F4EModule::GetDcsBiosId(const std::string& name) const {
+    const ControlDefinition* control = FindControl(name);
+    return control ? control->dcsbiosId : std::string{};
 }
 
 bool F4EModule::HasControl(const std::string& name) const {
@@ -289,20 +270,12 @@ bool F4EModule::HasControl(const std::string& name) const {
 }
 
 bool F4EModule::SelectWeapon(const std::string& weapon) {
-    // Find weapon
     for (const auto& wpn : weapons_) {
         if (wpn.name == weapon) {
-            // Send weapon selection command to DCS
-            if (dcs_) {
-                // Implementation depends on DCS-BIOS weapon selection mechanism
-                std::cout << "[F4EModule] Selecting weapon: " << weapon << "\n";
-                // TODO: Implement actual weapon selection via DCS-BIOS
-                return true;
-            }
+            std::cout << "[F4EModule] Weapon selected (catalog): " << weapon << "\n";
             return true;
         }
     }
-    
     return false;
 }
 

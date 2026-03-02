@@ -2,17 +2,16 @@
 #include "sequencing/SequenceDefinition.h"
 #include "sequencing/ChecklistDefinition.h"
 #include "sequencing/ChecklistLibrary.h"
+#include "conversation/intent.h"
 
-#ifdef DISCO_HAS_DCS
-#  include "dcs/DCSBIOSInterface.h"
-#endif
 #ifdef DISCO_HAS_AUDIO
 #  include "audio/voice_manager.h"
 #endif
-// SequenceRunner / ChecklistManager are nullable — include under the same guard
+// SequenceRunner / ChecklistManager / ModeController are nullable
 #if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
 #  include "sequencing/SequenceRunner.h"
 #  include "sequencing/ChecklistManager.h"
+#  include "modes/mode_handler.h"
 #endif
 
 #include <algorithm>
@@ -24,16 +23,16 @@
 namespace disco {
 
 IntentPipeline::IntentPipeline(VoiceManager*     voice,
-                                DCSBIOSInterface* dcs,
                                 SequenceRunner*   seq,
                                 ChecklistManager* checklist,
                                  ChecklistLibrary* checklistLibrary,
+                                 ModeController*   modeController,
                                 UIEventQueue&     queue)
     : voice_(voice)
-    , dcs_(dcs)
     , seq_(seq)
     , checklist_(checklist)
     , checklistLibrary_(checklistLibrary)
+    , modeController_(modeController)
     , uiQueue_(queue)
 {}
 
@@ -127,14 +126,32 @@ void IntentPipeline::Dispatch(const IntentResult& result,
 }
 
 void IntentPipeline::HandleDirectControl(const IntentResult& result) {
-#ifdef DISCO_HAS_DCS
-    if (dcs_) {
-        dcs_->SendControl(result.controlId, result.controlValue);
-        std::cout << "[IntentPipeline] SendControl("
-                  << result.controlId << ", " << result.controlValue << ")\n";
+#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+    if (modeController_) {
+        auto cmdIntent = std::make_unique<CommandIntent>();
+        cmdIntent->command_name = result.controlId;
+        cmdIntent->confidence = result.score;
+        cmdIntent->parameters["position"] = result.controlValue;
+
+        bool handled = modeController_->HandleIntent(*cmdIntent);
+
+        std::string response;
+        if (!result.responseText.empty()) {
+            response = result.responseText;
+        } else if (handled) {
+            response = modeController_->GenerateResponse(*cmdIntent);
+        } else {
+            response = "Unable to execute that command.";
+        }
+
+        Speak(response);
+    } else {
+        // ModeController not available yet (Phase 5 pending)
+        Speak(result.responseText.empty() ? "Roger." : result.responseText);
     }
+#else
+    Speak("Direct control requires DCS and audio subsystems.");
 #endif
-    Speak(result.responseText.empty() ? "Roger." : result.responseText);
 
     // Mode badge
     UIEvent mev;

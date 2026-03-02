@@ -62,9 +62,9 @@ UIEvent UIEvent::IntentResolved(const std::string& trace) {
     return evt;
 }
 
-UIEvent UIEvent::BiosDebugLine(const std::string& line) {
+UIEvent UIEvent::CommandSent(const std::string& line) {
     UIEvent evt;
-    evt.type = UIEventType::BIOS_DEBUG_LINE;
+    evt.type = UIEventType::COMMAND_SENT;
     evt.text = line;
     return evt;
 }

@@ -252,7 +252,7 @@ set(DCS_SOURCES
     src/dcs/dcs_manager.cpp
     src/dcs/mock_dcs_connection.cpp
     src/dcs/control_definitions.cpp
-    src/dcs/DCSBIOSInterface.cpp
+    # DCSBIOSInterface.cpp removed — replaced by DiscoExportInterface (Phase 3)
 )
 
 set(DCS_HEADERS
@@ -261,7 +261,7 @@ set(DCS_HEADERS
     src/dcs/dcs_manager.h
     src/dcs/mock_dcs_connection.h
     src/dcs/control_definitions.h
-    src/dcs/DCSBIOSInterface.h
+    # DCSBIOSInterface.h removed — replaced by DiscoExportInterface (Phase 3)
 )
 
 # UI sources — framework-agnostic (always compiled)

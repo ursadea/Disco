@@ -89,22 +89,22 @@ struct DiscoUIState {
     // ========================================
     // Debug Tab
     // ========================================
-    std::deque<std::string> bios_stream;  // Last 50 BIOS messages
-    static constexpr size_t MAX_BIOS_LINES = 50;
-    
+    std::deque<std::string> command_stream;  // Last 50 outbound DCS commands
+    static constexpr size_t MAX_COMMAND_LINES = 50;
+
     std::string last_asr_text;
     float last_asr_confidence = 0.0f;
-    
+
     std::deque<std::string> intent_trace;  // Last 20 intent resolutions
     static constexpr size_t MAX_INTENT_LINES = 20;
-    
+
     std::string manual_command_input;
-    
+
     float average_latency_ms = 0.0f;
-    
+
     // Helper methods
     void AddTranscript(const std::string& line);
-    void AddBIOSMessage(const std::string& msg);
+    void AddCommandSent(const std::string& msg);  // was AddBIOSMessage
     void AddIntentTrace(const std::string& trace);
 };
 

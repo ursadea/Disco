@@ -22,7 +22,7 @@ public:
     explicit DiscoDebugPanel(wxWindow* parent, wxWindowID id = wxID_ANY);
 
     void AppendReceived(const wxString& text);
-    void AppendDCSBIOS(const wxString& text);
+    void AppendCommand(const wxString& text);
     void SetTTSActive(bool active);
     void UpdateTheme(const DiscoTheme& theme);
 

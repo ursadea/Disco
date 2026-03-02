@@ -75,12 +75,12 @@ DiscoConnectionPanel::DiscoConnectionPanel(wxWindow* parent, wxWindowID id)
 {
     // ── Element A — Section header "DCS-BIOS Connection" ─────────────────────
     auto* headerLabel = new wxStaticText(this, wxID_ANY,
-                                         "DCS-BIOS Connection",
+                                         "DCS Connection",
                                          wxDefaultPosition, wxDefaultSize,
                                          wxALIGN_CENTER | wxST_NO_AUTORESIZE);
     headerLabel->SetFont(MakeSectionHeaderFont());
 
-    // ── Elements C + D — Status light + text label ───────────────────────────
+    // ── Elements C + D — Status light + text label
     m_statusLight = new DiscoStatusLight(this);
 
     m_statusLabel = new wxStaticText(this, wxID_ANY, "Not Connected",
@@ -108,7 +108,7 @@ DiscoConnectionPanel::DiscoConnectionPanel(wxWindow* parent, wxWindowID id)
 
     // ── Element H — UDP port caption ─────────────────────────────────────────
     m_portLabel = new wxStaticText(this, wxID_ANY,
-                                   "UDP Port: 7778",
+                                   "Export Port: 7779  |  Command Port: 7780",
                                    wxDefaultPosition, wxDefaultSize,
                                    wxALIGN_CENTER | wxST_NO_AUTORESIZE);
     m_portLabel->SetFont(MakeCaptionFont());

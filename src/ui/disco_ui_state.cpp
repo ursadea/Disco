@@ -9,10 +9,10 @@ void DiscoUIState::AddTranscript(const std::string& line) {
     }
 }
 
-void DiscoUIState::AddBIOSMessage(const std::string& msg) {
-    bios_stream.push_back(msg);
-    while (bios_stream.size() > MAX_BIOS_LINES) {
-        bios_stream.pop_front();
+void DiscoUIState::AddCommandSent(const std::string& msg) {
+    command_stream.push_back(msg);
+    while (command_stream.size() > MAX_COMMAND_LINES) {
+        command_stream.pop_front();
     }
 }
 

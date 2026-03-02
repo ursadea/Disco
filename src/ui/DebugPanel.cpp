@@ -16,17 +16,17 @@ DebugPanel::DebugPanel(wxWindow* parent)
     wxBoxSizer* mainSizer = new wxBoxSizer(wxVERTICAL);
 
     // §8.2 BIOS Raw Stream
-    wxStaticText* biosLabel = new wxStaticText(this, wxID_ANY, "DCS-BIOS Stream:");
-    m_biosStream = new wxTextCtrl(this, wxID_ANY, "",
+    wxStaticText* biosLabel = new wxStaticText(this, wxID_ANY, "Commands:");
+    m_commandStream = new wxTextCtrl(this, wxID_ANY, "",
         wxDefaultPosition, wxSize(-1, 150),
         wxTE_MULTILINE | wxTE_READONLY | wxHSCROLL);
     wxFont monoFont(8, wxFONTFAMILY_TELETYPE, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_NORMAL);
-    m_biosStream->SetFont(monoFont);
-    m_biosStream->SetBackgroundColour(wxColour(20, 20, 20));
-    m_biosStream->SetForegroundColour(wxColour(150, 150, 150));
+    m_commandStream->SetFont(monoFont);
+    m_commandStream->SetBackgroundColour(wxColour(20, 20, 20));
+    m_commandStream->SetForegroundColour(wxColour(150, 150, 150));
 
     mainSizer->Add(biosLabel, 0, wxLEFT | wxTOP | wxRIGHT, 8);
-    mainSizer->Add(m_biosStream, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 8);
+    mainSizer->Add(m_commandStream, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 8);
 
     // §8.3 ASR Confidence Display
     wxStaticText* asrLabel = new wxStaticText(this, wxID_ANY, "ASR Confidence:");
@@ -96,31 +96,31 @@ void DebugPanel::OnIntentResolved(const wxString& trace) {
     UpdateIntentTrace(trace);
 }
 
-void DebugPanel::OnBIOSMessage(const wxString& message) {
-    AppendBiosLine(message);
+void DebugPanel::OnCommandSent(const wxString& message) {
+    AppendCommandLine(message);
 }
 
 // =============================================================================
 //  Update methods (§8.2-8.6)
 // =============================================================================
 
-void DebugPanel::AppendBiosLine(const wxString& line) {
-    if (!m_biosStream) return;
+void DebugPanel::AppendCommandLine(const wxString& line) {
+    if (!m_commandStream) return;
     
-    m_biosStream->AppendText(line + "\n");
-    m_biosStream->ShowPosition(m_biosStream->GetLastPosition());
+    m_commandStream->AppendText(line + "\n");
+    m_commandStream->ShowPosition(m_commandStream->GetLastPosition());
     
-    TrimBiosStream();
+    TrimCommandStream();
 }
 
-void DebugPanel::TrimBiosStream() {
-    if (!m_biosStream) return;
+void DebugPanel::TrimCommandStream() {
+    if (!m_commandStream) return;
     
-    int lineCount = m_biosStream->GetNumberOfLines();
-    if (lineCount > MAX_BIOS_LINES) {
-        int linesToRemove = lineCount - MAX_BIOS_LINES;
-        long pos = m_biosStream->XYToPosition(0, linesToRemove);
-        m_biosStream->Remove(0, pos);
+    int lineCount = m_commandStream->GetNumberOfLines();
+    if (lineCount > MAX_COMMAND_LINES) {
+        int linesToRemove = lineCount - MAX_COMMAND_LINES;
+        long pos = m_commandStream->XYToPosition(0, linesToRemove);
+        m_commandStream->Remove(0, pos);
     }
 }
 
