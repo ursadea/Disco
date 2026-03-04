@@ -1,4 +1,6 @@
 #include "core/application.h"
+#include "dcs/DiscoExportInterface.h"
+#include "dcs/DiscoCommandTable.h"
 #if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
 #  include "sequencing/SequenceRunner.h"
 #  include "sequencing/ChecklistManager.h"
@@ -237,8 +239,8 @@ bool Application::InitializeSubsystems() {
     logger_->Info("Audio disabled — voice pipeline skipped (DISCO_HAS_AUDIO not set)");
 #endif
 
-    // ── Export Interface (Phase 3) — TODO: wire DiscoExportInterface here
-    // Until Phase 3, the app runs without a DCS connection.
+    // ── Export Interface (Phase 3)
+    InitializeExportInterface();
 
     // ── Sequencing managers
 #if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
@@ -268,7 +270,7 @@ void Application::InitializeSequencing() {
     }
 
     sequenceRunner_  = std::make_unique<SequenceRunner>(
-        voice_manager_.get(), *ui_queue_);
+        voice_manager_.get(), *ui_queue_, exportInterface_.get());
     checklistManager_ = std::make_unique<ChecklistManager>(
         voice_manager_.get(), *ui_queue_);
 
@@ -278,8 +280,9 @@ void Application::InitializeSequencing() {
     // Create F-4E aircraft module
     aircraftModule_ = std::make_unique<F4EModule>();
 
-    // Register Direct Control Mode (nullptr DCS until Phase 5 wires DiscoExportInterface)
-    auto directMode = std::make_unique<DirectControlMode>(nullptr, aircraftModule_.get());
+    // Register Direct Control Mode with DiscoExportInterface and command table
+    auto directMode = std::make_unique<DirectControlMode>(
+        exportInterface_.get(), aircraftModule_.get(), commandTable_.get());
     modeController_->RegisterMode("direct_control", std::move(directMode));
 
     logger_->Info("SequenceRunner, ChecklistManager, ChecklistLibrary, and ModeController initialized");
@@ -423,6 +426,65 @@ void Application::Shutdown() {
     // Logger will auto-flush in destructor
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+//  DiscoExportInterface initialization — Phase 3
+// ─────────────────────────────────────────────────────────────────────────────
+
+bool Application::InitializeExportInterface() {
+    namespace fs = std::filesystem;
+
+    // Load command table
+    commandTable_ = std::make_unique<DiscoCommandTable>();
+    const std::string tablePath =
+        (fs::path(GetExecutableDir()) / "data" / "F4E_CommandTable.json").string();
+
+    if (!commandTable_->LoadFromFile(tablePath)) {
+        logger_->Warning("DiscoCommandTable not loaded — cockpit commands unavailable");
+        // Non-fatal: voice control still works; DCS commands will just fail silently
+    }
+
+    // Create Export Interface
+    exportInterface_ = std::make_unique<DiscoExportInterface>(ui_queue_);
+
+    // Start listening (7779 = receive, 7780 = send)
+    uint16_t recvPort = config_->Get<int>("dcs.export_port", 7779);
+    uint16_t sendPort = config_->Get<int>("dcs.command_port", 7780);
+
+    if (!exportInterface_->StartListening(recvPort, "127.0.0.1", sendPort)) {
+        logger_->Warning("DiscoExportInterface failed to start — DCS connection unavailable");
+        // Non-fatal: app runs without DCS
+        exportInterface_.reset();
+        return false;
+    }
+
+    logger_->Info("DiscoExportInterface listening on port " + std::to_string(recvPort) +
+                  ", sending to port " + std::to_string(sendPort));
+
+    // Register RWR argument monitoring callbacks (Phase 6)
+    // NOTE: Argument numbers are PLACEHOLDERS until Witchcraft discovery is complete.
+    //       See dcs_scripts/Disco/DiscoArguments.lua for the discovery procedure.
+    //       Once real argument numbers are known, update them here.
+
+    // Example placeholder registration (disabled until args are discovered):
+    /*
+    exportInterface_->RegisterArgument(
+        384,  // PILOT_APR37_MISSILE_LAUNCH_BUTTON arg (from draw_args.lua)
+        "rwr_launch",
+        [this](int argNum, float newVal, float oldVal) {
+            bool isOn = (newVal > 0.5f);
+            bool wasOn = (oldVal > 0.5f);
+            if (isOn && !wasOn) {
+                // RWR LAUNCH light illuminated
+                logger_->Info("RWR LAUNCH detected (arg " + std::to_string(argNum) + ")");
+                // TODO Phase 6: Call m_wsoResponder->OnLaunchDetected() when WSO AI is wired
+            }
+        });
+    */
+
+    logger_->Info("DiscoExportInterface initialized — awaiting DCS connection");
+    return true;
+}
+
 void Application::ShutdownSubsystems() {
     logger_->Info("Shutting down subsystems...");
 
@@ -448,6 +510,13 @@ void Application::ShutdownSubsystems() {
     checklistManager_.reset();
     checklistLibrary_.reset();
 #endif
+
+    // Shutdown Export Interface last (stops UDP receive thread)
+    if (exportInterface_) {
+        exportInterface_->Stop();
+        exportInterface_.reset();
+    }
+    commandTable_.reset();
 
 logger_->Info("Subsystems shutdown complete");
 }

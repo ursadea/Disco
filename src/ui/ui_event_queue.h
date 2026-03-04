@@ -48,7 +48,7 @@ struct UIEvent {
     static UIEvent ChecklistUpdate(int current_item, int total_items, const std::string& challenge);
     static UIEvent ChecklistStateChange(std::shared_ptr<ChecklistUIState> state);
     static UIEvent SequenceUpdate(const std::string& sequence_name, const std::string& step);
-    static UIEvent DCSConnectionChange(bool connected);
+    static UIEvent DCSConnectionChange(bool connected, const std::string& aircraft = {});
     static UIEvent ASRConfidence(const std::string& text, float confidence);
     static UIEvent IntentResolved(const std::string& trace);
     static UIEvent CommandSent(const std::string& line);

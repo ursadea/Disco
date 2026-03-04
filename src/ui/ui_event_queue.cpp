@@ -40,10 +40,11 @@ UIEvent UIEvent::SequenceUpdate(const std::string& sequence_name, const std::str
     return evt;
 }
 
-UIEvent UIEvent::DCSConnectionChange(bool connected) {
+UIEvent UIEvent::DCSConnectionChange(bool connected, const std::string& aircraft) {
     UIEvent evt;
     evt.type = UIEventType::DCS_CONNECTION_CHANGE;
     evt.flag = connected;
+    evt.text = aircraft;
     return evt;
 }
 

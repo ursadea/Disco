@@ -25,7 +25,27 @@ if (POLICY CMP0141)
   set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT "$<IF:$<AND:$<C_COMPILER_ID:MSVC>,$<CXX_COMPILER_ID:MSVC>>,$<$<CONFIG:Debug,RelWithDebInfo>:EditAndContinue>,$<$<CONFIG:Debug,RelWithDebInfo>:ProgramDatabase>>")
 endif()
 
+# ========================================
+# Generator Selection
+# ========================================
+# For Visual Studio IDE integration, use the Visual Studio generator
+# For command-line builds, use Ninja (but ensure x64 environment)
+if(NOT CMAKE_GENERATOR)
+    # Auto-select based on platform
+    if(MSVC_IDE)
+        # Inside Visual Studio IDE — CMAKE_GENERATOR will already be set
+        message(STATUS "Building with Visual Studio IDE generator")
+    elseif(WIN32 AND NOT DEFINED ENV{VCToolsRedistDir})
+        # Windows but no VS environment — use a default
+        message(STATUS "No CMAKE_GENERATOR specified; using Visual Studio for IDE integration")
+        message(STATUS "Tip: For command-line builds, use:")
+        message(STATUS "  cmake -B build -G \"Visual Studio 18 2025\" -A x64")
+        message(STATUS "  cmake --build build --config Release")
+    endif()
+endif()
+
 # Set default build type for single-config generators (Ninja, Makefiles, etc.)
+# Multi-config generators (Visual Studio) ignore CMAKE_BUILD_TYPE
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     message(STATUS "Setting build type to 'Release' as none was specified")
     set(CMAKE_BUILD_TYPE "Release" CACHE STRING "Choose the type of build" FORCE)
@@ -37,6 +57,18 @@ project("DiscoFlightAssistant"
     DESCRIPTION "Disco Flight Assistant - Voice Control for DCS World"
     LANGUAGES CXX
 )
+
+# ========================================
+# MSVC Runtime Library Configuration
+# ========================================
+# Explicitly set runtime library to dynamic CRT (/MD for Release, /MDd for Debug)
+# This ensures the linker properly includes the CRT import libraries.
+if(MSVC)
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
+    # Also set the older flag for compatibility
+    set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} /MD")
+    set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} /MDd")
+endif()
 
 # ========================================
 # x64 Architecture Verification
@@ -133,6 +165,7 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 option(DISCO_BUILD_TESTS "Build test executables" ON)
 option(DISCO_BUILD_AUDIO "Build audio subsystem (miniaudio)" ON)
 option(DISCO_BUILD_UI    "Build wxWidgets UI (requires scripts/setup_wxwidgets.ps1)" ON)
+option(DISCO_BUILD_LEGACY_DEMOS "Build legacy demonstration programs (uses old src/sequences API)" OFF)
 # Note: ASR and TTS will be provided by Lean JVE (Phase 1)
 # option(DISCO_BUILD_ASR "Build ASR subsystem" OFF) - Removed, use JVE
 # option(DISCO_BUILD_TTS "Build TTS subsystem" OFF) - Removed, use JVE
@@ -198,220 +231,15 @@ message(STATUS "Disco Voice Engine integrated: TTS + ASR available")
 # ========================================
 
 # ========================================
-# Source Files
+# Feature Libraries (Phase B Refactoring)
 # ========================================
-set(CORE_SOURCES
-    src/core/application.cpp
-    src/core/config_manager.cpp
-    src/core/log_manager.cpp
-    src/core/event_bus.cpp
-)
-
-set(CORE_HEADERS
-    src/core/application.h
-    src/core/config_manager.h
-    src/core/log_manager.h
-    src/core/event_bus.h
-    src/core/types.h
-)
-
-set(CONVERSATION_SOURCES
-    src/conversation/intent.cpp
-    src/conversation/pattern_matcher.cpp
-    src/conversation/conversation_context.cpp
-    src/conversation/intent_resolver.cpp
-    src/conversation/conversation_manager.cpp
-    src/conversation/pattern_loader.cpp
-    src/conversation/conversation_subsystem.cpp
-)
-
-set(CONVERSATION_HEADERS
-    src/conversation/intent.h
-    src/conversation/pattern_matcher.h
-    src/conversation/conversation_context.h
-    src/conversation/intent_resolver.h
-    src/conversation/conversation_manager.h
-    src/conversation/pattern_loader.h
-    src/conversation/conversation_subsystem.h
-)
-
-# Intent pipeline — requires UI_SOURCES (UIEvent factories); main exe only
-set(PIPELINE_SOURCES
-    src/conversation/PhraseResolver.cpp
-    src/conversation/IntentPipeline.cpp
-)
-set(PIPELINE_HEADERS
-    src/conversation/IntentResult.h
-    src/conversation/PhraseResolver.h
-    src/conversation/IntentPipeline.h
-)
-
-set(DCS_SOURCES
-    src/dcs/dcs_connection.cpp
-    src/dcs/dcs_state.cpp
-    src/dcs/dcs_manager.cpp
-    src/dcs/mock_dcs_connection.cpp
-    src/dcs/control_definitions.cpp
-    # DCSBIOSInterface.cpp removed — replaced by DiscoExportInterface (Phase 3)
-)
-
-set(DCS_HEADERS
-    src/dcs/dcs_connection.h
-    src/dcs/dcs_state.h
-    src/dcs/dcs_manager.h
-    src/dcs/mock_dcs_connection.h
-    src/dcs/control_definitions.h
-    # DCSBIOSInterface.h removed — replaced by DiscoExportInterface (Phase 3)
-)
-
-# UI sources — framework-agnostic (always compiled)
-set(UI_SOURCES
-    src/ui/ui_event_queue.cpp
-    src/ui/disco_ui_state.cpp
-)
-
-# UI headers — listed for IDE discovery; wx-specific ones require wxWidgets
-set(UI_HEADERS
-    src/ui/ui_event_queue.h
-    src/ui/disco_ui_state.h
-    src/ui/UIEvents.h
-    src/ui/disco_theme.h
-    src/ui/DiscoApp.h
-    src/ui/MainFrame.h
-    src/ui/DiscoConnectionPanel.h
-    src/ui/DiscoModePanel.h
-    src/ui/DiscoSoundPanel.h
-    src/ui/DiscoDebugPanel.h
-    src/ui/MonitorPanel.h
-    src/ui/ChecklistPanel.h
-    src/ui/ConfigPanel.h
-    src/ui/DebugPanel.h
-)
-
-# UI wxWidgets-specific sources (compiled only when DISCO_WX_FOUND)
-set(UI_WX_SOURCES
-    src/ui/DiscoApp.cpp
-    src/ui/MainFrame.cpp
-    src/ui/DiscoConnectionPanel.cpp
-    src/ui/DiscoModePanel.cpp
-    src/ui/DiscoSoundPanel.cpp
-    src/ui/DiscoDebugPanel.cpp
-    src/ui/MonitorPanel.cpp
-    src/ui/ChecklistPanel.cpp
-    src/ui/ConfigPanel.cpp
-    src/ui/DebugPanel.cpp
-)
-
-set(AUDIO_SOURCES
-    src/audio/miniaudio_impl.cpp       # MUST be first - compiles miniaudio
-    src/audio/audio_device_manager.cpp
-    src/audio/audio_input.cpp
-    src/audio/audio_output.cpp
-    src/audio/audio_manager.cpp
-    src/audio/voice_manager.cpp        # Phase 1: Voice integration
-)
-
-set(AUDIO_HEADERS
-    src/audio/audio_device_manager.h
-    src/audio/audio_input.h
-    src/audio/audio_output.h
-    src/audio/audio_manager.h
-    src/audio/voice_manager.h          # Phase 1: Voice integration
-)
-
-set(UTIL_HEADERS
-    src/util/thread_safe_queue.h      # Phase 1: Thread-safe queue for audio
-)
-
-set(ASR_SOURCES
-    src/asr/mock_asr_engine.cpp
-    src/asr/asr_manager.cpp
-)
-
-set(ASR_HEADERS
-    src/asr/asr_result.h
-    src/asr/asr_engine.h
-    src/asr/mock_asr_engine.h
-    src/asr/asr_manager.h
-)
-
-set(AI_MONITOR_SOURCES
-    src/ai_monitor/ai_crew_monitor.cpp
-)
-
-set(AI_MONITOR_HEADERS
-    src/ai_monitor/ai_activity_state.h
-    src/ai_monitor/ai_crew_monitor.h
-)
-
-set(MODES_SOURCES
-    src/modes/mode_handler.cpp
-    src/modes/direct_control_mode.cpp
-)
-
-set(MODES_HEADERS
-    src/modes/mode_handler.h
-    src/modes/direct_control_mode.h
-)
-
-set(AIRCRAFT_SOURCES
-    src/aircraft/aircraft_factory.cpp
-    src/aircraft/f4e_module.cpp
-)
-
-set(AIRCRAFT_HEADERS
-    src/aircraft/aircraft_module.h
-    src/aircraft/f4e_module.h
-)
-
-set(TTS_SOURCES
-    src/tts/mock_tts_engine.cpp
-    src/tts/tts_manager.cpp
-)
-
-set(TTS_HEADERS
-    src/tts/tts_result.h
-    src/tts/tts_engine.h
-    src/tts/mock_tts_engine.h
-    src/tts/tts_manager.h
-)
-
-# Legacy sequencing — old callback-based architecture; used ONLY by sequence_checklist_test
-set(SEQUENCE_LEGACY_SOURCES
-    src/sequences/sequence.cpp
-    src/sequences/sequence_runner.cpp
-    src/sequences/checklist.cpp
-    src/sequences/checklist_manager.cpp
-)
-set(SEQUENCE_LEGACY_HEADERS
-    src/sequences/sequence.h
-    src/sequences/sequence_runner.h
-    src/sequences/checklist.h
-    src/sequences/checklist_manager.h
-)
-
-# New sequencing architecture — DCS-BIOS-aware; used by the main executable
-set(SEQUENCING_SOURCES
-    src/sequencing/SequenceDefinition.cpp
-    src/sequencing/ChecklistDefinition.cpp
-    src/sequencing/ChecklistLibrary.cpp
-    src/sequencing/SequenceRunner.cpp
-    src/sequencing/ChecklistManager.cpp
-)
-set(SEQUENCING_HEADERS
-    src/sequencing/SequenceDefinition.h
-    src/sequencing/ChecklistDefinition.h
-    src/sequencing/ChecklistLibrary.h
-    src/sequencing/SequenceRunner.h
-    src/sequencing/ChecklistManager.h
-)
-
-# Keep SEQUENCE_SOURCES pointing at legacy for any remaining references
-set(SEQUENCE_SOURCES  ${SEQUENCE_LEGACY_SOURCES})
-set(SEQUENCE_HEADERS  ${SEQUENCE_LEGACY_HEADERS})
-
-# Piper TTS engine removed - will be replaced by Lean JVE
-# Mock TTS engine remains for testing
+# Split disco_core into feature-specific libraries for better dependency management:
+#   - disco_core_base:  Core infrastructure (logging, config, events)
+#   - disco_core_dcs:   DCS integration (requires ws2_32)
+#   - disco_core_voice: Audio/Voice features (requires disco_voice_engine)
+#   - disco_core_ui:    UI layer (requires wxWidgets)
+#   - disco_core:       Unified library linking all features (backward compatibility)
+include(cmake/feature_libraries.cmake)
 
 # ========================================
 # Main Executable
@@ -419,107 +247,43 @@ set(SEQUENCE_HEADERS  ${SEQUENCE_LEGACY_HEADERS})
 add_executable(DiscoFlightAssistant 
     "DiscoFlightAssistant.cpp" 
     "DiscoFlightAssistant.h"
-    ${CORE_SOURCES}
-    ${CORE_HEADERS}
-    ${CONVERSATION_SOURCES}
-    ${CONVERSATION_HEADERS}
-    ${PIPELINE_SOURCES}
-    ${PIPELINE_HEADERS}
-    ${DCS_SOURCES}
-    ${DCS_HEADERS}
-    ${UI_SOURCES}
-    ${UI_HEADERS}
-    ${ASR_SOURCES}
-    ${ASR_HEADERS}
-    ${AI_MONITOR_SOURCES}
-    ${AI_MONITOR_HEADERS}
-    ${MODES_SOURCES}
-    ${MODES_HEADERS}
-    ${AIRCRAFT_SOURCES}
-    ${AIRCRAFT_HEADERS}
-    ${TTS_SOURCES}
-    ${TTS_HEADERS}
-    ${SEQUENCING_SOURCES}
-    ${SEQUENCING_HEADERS}
-    ${UTIL_HEADERS}
 )
-
-target_compile_definitions(DiscoFlightAssistant PRIVATE DISCO_HAS_DCS=1)
-
-# Conditionally add audio sources if enabled
-if(DISCO_BUILD_AUDIO AND MINIAUDIO_FOUND)
-    target_sources(DiscoFlightAssistant PRIVATE
-        ${AUDIO_SOURCES}
-        ${AUDIO_HEADERS}
-    )
-    target_compile_definitions(DiscoFlightAssistant PRIVATE DISCO_HAS_AUDIO=1)
-
-    # Add miniaudio and voice_engine include directories
-    target_include_directories(DiscoFlightAssistant PRIVATE 
-        ${CMAKE_SOURCE_DIR}/external/miniaudio
-        ${CMAKE_CURRENT_SOURCE_DIR}/voice_engine/include)
-endif()
-
-# ONNX Runtime removed - will be provided by Disco Voice Engine
-# Voice Engine will handle model loading and inference
 
 target_include_directories(DiscoFlightAssistant PRIVATE 
     ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 
-# Link core libraries
-target_link_libraries(DiscoFlightAssistant PRIVATE 
-    nlohmann_json::nlohmann_json
-    disco_voice_engine  # Disco Voice Engine: TTS + ASR
-)
+# Link the unified disco_core library (which includes all feature libraries)
+target_link_libraries(DiscoFlightAssistant PRIVATE disco_core)
+
+# All dependencies (nlohmann_json, ws2_32, disco_voice_engine, wxWidgets)
+# are now transitively available via disco_core PUBLIC linkage
+
+# Set WIN32_EXECUTABLE if wxWidgets is enabled (requires WinMain entry point)
+if(DISCO_BUILD_UI AND DISCO_WX_FOUND)
+    set_target_properties(DiscoFlightAssistant PROPERTIES WIN32_EXECUTABLE TRUE)
+endif()
+
+if(MSVC)
+    # Explicitly add the MSVC runtime import libraries to ensure the linker
+    # resolves compiler/CRT helper symbols when mixing static libs built with
+    # different toolsets.  Use generator-expressions to pick the debug vs release
+    # import libs for the active configuration.
+    target_link_libraries(DiscoFlightAssistant PRIVATE
+        $<$<CONFIG:Debug>:vcruntimed.lib;ucrtd.lib>
+        $<$<CONFIG:Release>:vcruntime.lib;ucrt.lib>
+    )
+endif()
 
 # No audio library linking needed - miniaudio is header-only!
-
-# ── wxWidgets (Phase 4 UI) ───────────────────────────────────────────────────
-# Linked per-target so only DiscoFlightAssistant gets the wxWidgets headers and
-# link flags; test executables are unaffected.
-if(DISCO_BUILD_UI AND DISCO_WX_FOUND)
-    # ── wx-dependent source files (Sections 2-5) ──────────────────────────
-    target_sources(DiscoFlightAssistant PRIVATE
-        ${UI_WX_SOURCES}
-    )
-
-    # ── Include paths + compile definitions ─────────────────────────────
-    target_include_directories(DiscoFlightAssistant PRIVATE
-        ${wxWidgets_INCLUDE_DIRS})
-    target_compile_definitions(DiscoFlightAssistant PRIVATE
-        ${wxWidgets_DEFINITIONS}
-        $<$<CONFIG:Debug>:${wxWidgets_DEFINITIONS_DEBUG}>)
-
-    # ── Link libraries ───────────────────────────────────────────────
-    target_link_libraries(DiscoFlightAssistant PRIVATE
-        ${wxWidgets_LIBRARIES}
-        comctl32 rpcrt4 oleaut32 uuid)
-
-    # ── Linker subsystem ───────────────────────────────────────────────────────
-    # wxWidgets always provides WinMain(), not main(), so /SUBSYSTEM:WINDOWS is
-    # required for ALL build types — the CRT startup must call WinMainCRTStartup.
-    # Using /SUBSYSTEM:CONSOLE would require main() which wxWidgets does not
-    # supply and would cause LNK2019 at link time.
-    #
-    # Debug builds are debuggable via the VS debugger and its Output window
-    # without needing a separate console; log files in bin/logs/ are also
-    # available.  This matches the user requirement of debug builds behaving
-    # "similarly to release builds, only producing debug artifacts".
-    set_target_properties(DiscoFlightAssistant PROPERTIES WIN32_EXECUTABLE TRUE)
-else()
-    # wxWidgets not available — compile the legacy console entry point so the
-    # project still links and runs while setup_wxwidgets.ps1 hasn't been run.
-    target_compile_definitions(DiscoFlightAssistant PRIVATE DISCO_NO_WX=1)
-endif()
 
 # ── Windows system libraries ─────────────────────────────────────────────────
 if(WIN32)
     # user32  — basic Win32 (always needed)
-    # ws2_32  — Winsock, used by DCS-BIOS UDP
+    # ws2_32  — now transitive from disco_core_dcs
     # winmm   — multimedia timers (miniaudio) ← only when audio is enabled
     # ole32   — COM (miniaudio + wxWidgets both need this)
-    target_link_libraries(DiscoFlightAssistant PRIVATE user32 ws2_32)
+    target_link_libraries(DiscoFlightAssistant PRIVATE user32)
     if(DISCO_BUILD_AUDIO AND MINIAUDIO_FOUND)
         target_link_libraries(DiscoFlightAssistant PRIVATE winmm ole32)
     elseif(DISCO_BUILD_UI AND DISCO_WX_FOUND)
@@ -576,17 +340,15 @@ if(EXISTS "${CMAKE_SOURCE_DIR}/voice_engine/external/espeak-ng/libespeak-ng.dll"
         COMMENT "Copying libespeak-ng.dll")
 endif()
 
+
 # Optional: Build conversation demo
 option(BUILD_DEMOS "Build demonstration programs" ON)
 if(BUILD_DEMOS)
     add_executable(conversation_demo
         tests/conversation_demo.cpp
-        ${CONVERSATION_SOURCES}
-        ${CONVERSATION_HEADERS}
     )
-
     target_include_directories(conversation_demo PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-    target_link_libraries(conversation_demo PRIVATE nlohmann_json::nlohmann_json)
+    target_link_libraries(conversation_demo PRIVATE disco_core)
 
     if(MSVC)
         target_compile_options(conversation_demo PRIVATE /W4)
@@ -599,20 +361,9 @@ if(BUILD_DEMOS)
     # Modes demo
     add_executable(modes_demo
         tests/modes_demo.cpp
-        ${MODES_SOURCES}
-        ${MODES_HEADERS}
-        ${AIRCRAFT_SOURCES}
-        ${AIRCRAFT_HEADERS}
-        ${DCS_SOURCES}
-        ${DCS_HEADERS}
-        ${CONVERSATION_SOURCES}
-        ${CONVERSATION_HEADERS}
-        ${CORE_SOURCES}
-        ${CORE_HEADERS}
     )
-
     target_include_directories(modes_demo PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-    target_link_libraries(modes_demo PRIVATE nlohmann_json::nlohmann_json)
+    target_link_libraries(modes_demo PRIVATE disco_core)
 
     if(MSVC)
         target_compile_options(modes_demo PRIVATE /W4)
@@ -625,16 +376,9 @@ if(BUILD_DEMOS)
     # Aircraft module test (with live DCS connection)
     add_executable(aircraft_test
         tests/aircraft_test.cpp
-        ${AIRCRAFT_SOURCES}
-        ${AIRCRAFT_HEADERS}
-        ${DCS_SOURCES}
-        ${DCS_HEADERS}
-        ${CORE_SOURCES}
-        ${CORE_HEADERS}
     )
-
     target_include_directories(aircraft_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-    target_link_libraries(aircraft_test PRIVATE nlohmann_json::nlohmann_json ws2_32)
+    target_link_libraries(aircraft_test PRIVATE disco_core)
 
     if(MSVC)
         target_compile_options(aircraft_test PRIVATE /W4)
@@ -649,14 +393,9 @@ if(BUILD_DEMOS)
     # DCS integration demo
     add_executable(dcs_demo
         tests/dcs_demo.cpp
-        ${DCS_SOURCES}
-        ${DCS_HEADERS}
-        ${CORE_SOURCES}
-        ${CORE_HEADERS}
     )
-
     target_include_directories(dcs_demo PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-    target_link_libraries(dcs_demo PRIVATE nlohmann_json::nlohmann_json)
+    target_link_libraries(dcs_demo PRIVATE disco_core)
 
     if(MSVC)
         target_compile_options(dcs_demo PRIVATE /W4)
@@ -669,23 +408,16 @@ if(BUILD_DEMOS)
     # ui_demo removed — Nuklear Win32 demo replaced by wxWidgets
 
     # Audio demo
+
     if(DISCO_BUILD_AUDIO AND MINIAUDIO_FOUND)
         add_executable(audio_demo
             tests/audio_demo.cpp
-            ${AUDIO_SOURCES}
-            ${AUDIO_HEADERS}
-            ${CONVERSATION_SOURCES}
-            ${CONVERSATION_HEADERS}
-            ${CORE_SOURCES}
-            ${CORE_HEADERS}
-            ${UI_SOURCES}
         )
-
         target_include_directories(audio_demo PRIVATE 
             ${CMAKE_CURRENT_SOURCE_DIR}/src
             ${CMAKE_SOURCE_DIR}/external/miniaudio
             ${CMAKE_CURRENT_SOURCE_DIR}/voice_engine/include)
-        target_link_libraries(audio_demo PRIVATE nlohmann_json::nlohmann_json disco_voice_engine)
+        target_link_libraries(audio_demo PRIVATE disco_core)
         target_compile_definitions(audio_demo PRIVATE DISCO_HAS_AUDIO=1)
 
         if(MSVC)
@@ -703,16 +435,12 @@ if(BUILD_DEMOS)
     endif()
 
     # ASR demo
+
     add_executable(asr_demo
         tests/asr_demo.cpp
-        ${ASR_SOURCES}
-        ${ASR_HEADERS}
-        ${CORE_SOURCES}
-        ${CORE_HEADERS}
     )
-
     target_include_directories(asr_demo PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-    target_link_libraries(asr_demo PRIVATE nlohmann_json::nlohmann_json)
+    target_link_libraries(asr_demo PRIVATE disco_core)
 
     if(MSVC)
         target_compile_options(asr_demo PRIVATE /W4)
@@ -723,22 +451,12 @@ if(BUILD_DEMOS)
     install(TARGETS asr_demo DESTINATION bin)
 
     # AI Monitor demo
+
     add_executable(ai_monitor_demo
         tests/ai_monitor_demo.cpp
-        ${AI_MONITOR_SOURCES}
-        ${AI_MONITOR_HEADERS}
-        ${DCS_SOURCES}
-        ${DCS_HEADERS}
-        ${CORE_SOURCES}
-        ${CORE_HEADERS}
     )
-
     target_include_directories(ai_monitor_demo PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-    target_link_libraries(ai_monitor_demo PRIVATE nlohmann_json::nlohmann_json)
-
-    if(WIN32)
-        target_link_libraries(ai_monitor_demo PRIVATE ws2_32)
-    endif()
+    target_link_libraries(ai_monitor_demo PRIVATE disco_core)
 
     if(MSVC)
         target_compile_options(ai_monitor_demo PRIVATE /W4)
@@ -750,22 +468,15 @@ if(BUILD_DEMOS)
 
     # Voice Integration Demo - Phase 1 Complete Test
     if(DISCO_BUILD_AUDIO AND MINIAUDIO_FOUND)
+
         add_executable(voice_integration_demo
             tests/voice_integration_demo.cpp
-            ${AUDIO_SOURCES}
-            ${AUDIO_HEADERS}
-            ${CONVERSATION_SOURCES}
-            ${CONVERSATION_HEADERS}
-            ${CORE_SOURCES}
-            ${CORE_HEADERS}
-            ${UI_SOURCES}
         )
-
         target_include_directories(voice_integration_demo PRIVATE 
             ${CMAKE_CURRENT_SOURCE_DIR}/src
             ${CMAKE_SOURCE_DIR}/external/miniaudio
             ${CMAKE_CURRENT_SOURCE_DIR}/voice_engine/include)
-        target_link_libraries(voice_integration_demo PRIVATE nlohmann_json::nlohmann_json disco_voice_engine winmm ole32)
+        target_link_libraries(voice_integration_demo PRIVATE disco_core winmm ole32)
         target_compile_definitions(voice_integration_demo PRIVATE DISCO_HAS_AUDIO=1)
 
         if(MSVC)
@@ -780,26 +491,26 @@ if(BUILD_DEMOS)
     endif()
 
     # Sequence & Checklist Test - Phase 3 Verification
-    add_executable(sequence_checklist_test
-        tests/sequence_checklist_test.cpp
-        ${SEQUENCE_LEGACY_SOURCES}
-        ${SEQUENCE_LEGACY_HEADERS}
-        ${CORE_SOURCES}
-        ${CORE_HEADERS}
-    )
+    # LEGACY: Uses old src/sequences API - gated behind DISCO_BUILD_LEGACY_DEMOS
+    if(DISCO_BUILD_LEGACY_DEMOS)
+        add_executable(sequence_checklist_test
+            tests/sequence_checklist_test.cpp
+        )
+        target_include_directories(sequence_checklist_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+        target_link_libraries(sequence_checklist_test PRIVATE disco_core)
 
-    target_include_directories(sequence_checklist_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-    target_link_libraries(sequence_checklist_test PRIVATE nlohmann_json::nlohmann_json)
+        if(MSVC)
+            target_compile_options(sequence_checklist_test PRIVATE /W4)
+        else()
+            target_compile_options(sequence_checklist_test PRIVATE -Wall -Wextra -Wpedantic)
+        endif()
 
-    if(MSVC)
-        target_compile_options(sequence_checklist_test PRIVATE /W4)
+        install(TARGETS sequence_checklist_test DESTINATION bin)
+
+        message(STATUS "  • sequence_checklist_test: ✓ Enabled (LEGACY)")
     else()
-        target_compile_options(sequence_checklist_test PRIVATE -Wall -Wextra -Wpedantic)
+        message(STATUS "  • sequence_checklist_test: ⊘ Disabled (set DISCO_BUILD_LEGACY_DEMOS=ON to enable)")
     endif()
-
-    install(TARGETS sequence_checklist_test DESTINATION bin)
-
-    message(STATUS "  • sequence_checklist_test: ✓ Enabled")
 
     # ui_architecture_test removed — Nuklear Phase 4 test; wxWidgets tests to be added
 
@@ -814,6 +525,7 @@ if(DISCO_BUILD_TESTS)
     message(STATUS "")
     message(STATUS "Configuring unit tests...")
 
+
     add_executable(disco_tests
         tests/unit/test_pattern_matcher.cpp
         tests/unit/test_aircraft_module.cpp
@@ -823,31 +535,9 @@ if(DISCO_BUILD_TESTS)
         tests/unit/test_checklist_definition.cpp
         tests/unit/test_checklist_library.cpp
         tests/unit/test_checklist_manager.cpp
-        src/ui/ui_event_queue.cpp
-        ${CONVERSATION_SOURCES}
-        ${CONVERSATION_HEADERS}
-        ${AIRCRAFT_SOURCES}
-        ${AIRCRAFT_HEADERS}
-        ${MODES_SOURCES}
-        ${MODES_HEADERS}
-        ${SEQUENCING_SOURCES}
-        ${SEQUENCING_HEADERS}
-        ${DCS_SOURCES}
-        ${DCS_HEADERS}
-        ${CORE_SOURCES}
-        ${CORE_HEADERS}
     )
-
     target_include_directories(disco_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-
-    target_link_libraries(disco_tests PRIVATE
-        gtest_main
-        nlohmann_json::nlohmann_json
-    )
-
-    if(WIN32)
-        target_link_libraries(disco_tests PRIVATE ws2_32)
-    endif()
+    target_link_libraries(disco_tests PRIVATE disco_core gtest_main)
 
     if(MSVC)
         target_compile_options(disco_tests PRIVATE /W4
@@ -904,24 +594,14 @@ message(STATUS "  • AI Monitor:   ✓ Enabled")
 
 if(DISCO_BUILD_AUDIO AND MINIAUDIO_FOUND)
     message(STATUS "  • Audio:        ✓ Enabled (miniaudio)")
-elseif(DISCO_BUILD_AUDIO AND RTAUDIO_FOUND)
-    message(STATUS "  • Audio:        ✓ Enabled (RtAudio)")
 else()
     message(STATUS "  • Audio:        ✗ Disabled")
 endif()
 
-if(DISCO_BUILD_ASR)
-    message(STATUS "  • ASR:          ⊘ Planned (Whisper.cpp)")
+if(DISCO_BUILD_AUDIO AND MINIAUDIO_FOUND)
+    message(STATUS "  • Voice Engine: ✓ Enabled (Sherpa-ONNX: TTS + ASR)")
 else()
-    message(STATUS "  • ASR:          ✓ Enabled (Mock)")
-endif()
-
-if(DISCO_BUILD_TTS AND ONNXRUNTIME_FOUND)
-    message(STATUS "  • TTS:          ✓ Enabled (Piper/ONNX)")
-elseif(DISCO_BUILD_TTS)
-    message(STATUS "  • TTS:          ⊘ ONNX Runtime not found")
-else()
-    message(STATUS "  • TTS:          ✓ Enabled (Mock)")
+    message(STATUS "  • Voice Engine: ⊘ Disabled (requires DISCO_BUILD_AUDIO=ON)")
 endif()
 
 if(DISCO_BUILD_TESTS)

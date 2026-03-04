@@ -24,6 +24,8 @@ class IntentPipeline;
 class ChecklistLibrary;
 class ModeController;
 class AircraftModule;
+class DiscoExportInterface;
+class DiscoCommandTable;
 
 class Application {
 public:
@@ -57,7 +59,9 @@ public:
     ConversationSubsystem*  GetConversation()  { return conversation_.get(); }
 #endif
 
-    // TODO Phase 3: DiscoExportInterface* GetExportInterface();
+    // DCS Export Interface (Phase 3+) — nullptr until InitializeExportInterface() succeeds
+    DiscoExportInterface* GetExportInterface()  { return exportInterface_.get(); }
+    DiscoCommandTable*    GetCommandTable()      { return commandTable_.get(); }
 
     // Sequencing managers
     SequenceRunner*   GetSequenceRunner();
@@ -78,6 +82,7 @@ private:
     bool LoadConfiguration();
     bool InitializeLogging();
     bool InitializeSubsystems();
+    bool InitializeExportInterface();
 #if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
     void InitializeSequencing();
     void InitializeIntentPipeline();
@@ -105,7 +110,9 @@ private:
     std::unique_ptr<VoiceManager>          voice_manager_;
 #endif
 
-    // TODO Phase 3: std::unique_ptr<DiscoExportInterface> exportInterface_;
+    // DCS Export Interface
+    std::unique_ptr<DiscoExportInterface> exportInterface_;
+    std::unique_ptr<DiscoCommandTable>    commandTable_;
 
     // Sequencing managers
 #if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)

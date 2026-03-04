@@ -1,16 +1,21 @@
 #include "modes/direct_control_mode.h"
-// DiscoExportInterface will be included in Phase 3.
-// Until then dcs_ is always nullptr and SendControl is a no-op.
+#include "dcs/DiscoExportInterface.h"
+#include "dcs/DiscoCommandTable.h"
 #include <random>
 #include <sstream>
 #include <iostream>
 #include <algorithm>
+#include <thread>
+#include <chrono>
 
 namespace disco {
 
-DirectControlMode::DirectControlMode(DiscoExportInterface* dcsInterface, AircraftModule* aircraftModule)
+DirectControlMode::DirectControlMode(DiscoExportInterface* dcsInterface, 
+                                     AircraftModule* aircraftModule,
+                                     DiscoCommandTable* commandTable)
     : dcs_(dcsInterface)
-    , aircraft_(aircraftModule) {
+    , aircraft_(aircraftModule)
+    , commandTable_(commandTable) {
 
     // Validate pointers
     if (!dcs_) {
@@ -87,19 +92,39 @@ bool DirectControlMode::HandleIntent(const Intent& intent) {
         return false;
     }
 
-    // Step 2: Send to DCS via DiscoExportInterface (Phase 5 will implement SendClick).
-    // Until Phase 5, dcs_ is always nullptr — validation succeeds, no actual send.
-    if (dcs_) {
-        // TODO Phase 5: replace with dcs_->SendClick(deviceId, cmdId, value)
-        // Requires cockpit command table lookup (DiscoCommandTable) to resolve
-        // aircraft control name → DCS device/command IDs.
-        std::cout << "[DirectControlMode] DCS send pending Phase 5 implementation\n";
+    // Step 2: Send to DCS via DiscoExportInterface (Phase 5)
+    if (dcs_ && commandTable_) {
+        // Build action name: "{CONTROL}_{POSITION}" e.g. "GEAR_DOWN", "FLAPS_FULL"
+        std::string controlUpper = cmd.command_name;
+        std::transform(controlUpper.begin(), controlUpper.end(), 
+                      controlUpper.begin(), ::toupper);
+        std::string actionName = controlUpper + "_" + position;
+
+        auto action = commandTable_->FindAction(actionName);
+        if (!action) {
+            std::cout << "[DirectControlMode] No command table entry for: " << actionName << "\n";
+            // Non-fatal — validation succeeded; just no DCS send
+            return true;
+        }
+
+        std::cout << "[DirectControlMode] Sending " << action->size() 
+                  << " click(s) for " << actionName << "\n";
+
+        for (const auto& click : *action) {
+            dcs_->SendClick(click.deviceId, click.cmdId, click.value, click.description);
+            // Inter-click delay for multi-step actions (e.g. guarded switches)
+            if (&click != &action->back()) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(50));
+            }
+        }
         return true;
     }
 
-    // No DCS interface — validation was enough (unit tests / Phase 1-4 operation)
-    std::cout << "[DirectControlMode] Validated (no DCS send yet): "
-              << cmd.command_name << " = " << position << "\n";
+    if (!dcs_) {
+        std::cout << "[DirectControlMode] No DCS interface — validated only\n";
+    } else if (!commandTable_) {
+        std::cout << "[DirectControlMode] No command table — cannot send to DCS\n";
+    }
     return true;
 }
 

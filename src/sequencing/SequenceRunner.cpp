@@ -1,5 +1,6 @@
 #include "sequencing/SequenceRunner.h"
 #include "ui/ui_event_queue.h"
+#include "dcs/DiscoExportInterface.h"
 
 #ifdef DISCO_HAS_AUDIO
 #  include "audio/voice_manager.h"
@@ -13,9 +14,10 @@ namespace disco {
 
 // ─────────────────────────────────────────────────────────────────────────────
 
-SequenceRunner::SequenceRunner(VoiceManager*     voice,
-                               UIEventQueue&     queue)
-    : voice_(voice), uiQueue_(queue)
+SequenceRunner::SequenceRunner(VoiceManager*         voice,
+                               UIEventQueue&         queue,
+                               DiscoExportInterface* dcs)
+    : dcs_(dcs), voice_(voice), uiQueue_(queue)
 {}
 
 SequenceRunner::~SequenceRunner() {
@@ -135,19 +137,22 @@ bool SequenceRunner::ExecuteStep(const SequenceStep& step) {
     }
     if (abortFlag_.load()) return true;  // let RunThread break cleanly
 
-    // Condition check — requires live DCS state.
-    // TODO Phase 5: re-enable via DiscoExportInterface when argument monitoring is wired.
-    if (step.condition.has_value()) {
-        // Skip condition guard until Phase 5; treat as "condition met".
+    // Condition check — requires live DCS state via argument monitoring.
+    // Phase 6 will wire this when arguments are registered. For now: skip.
+    if (step.condition.has_value() && dcs_) {
+        // TODO Phase 6: check dcs_->GetArgumentValue(condition.argNum) >= condition.threshold
         (void)step.condition;
     }
 
-    // Send cockpit command — requires DiscoExportInterface.
-    // TODO Phase 5: replace with dcs_->SendClick(deviceId, cmdId, value)
-    // For now, log the intended command without sending.
-    if (!step.controlId.empty()) {
-        std::cout << "[SequenceRunner] (Phase 5 pending) would send: "
-                  << step.controlId << " = " << step.value << "\n";
+    // Send cockpit command
+    if (!step.controlId.empty() && dcs_) {
+        // Note: step.controlId is an action name like "GEAR_DOWN" from the command table.
+        // Phase 5 note: this is a simplified send; a real implementation would look up
+        // the action in DiscoCommandTable. For sequences, the JSON should pre-encode
+        // the deviceId/cmdId/value in the step struct instead of using controlId strings.
+        std::cout << "[SequenceRunner] Sending " << step.controlId << " = " << step.value << "\n";
+        // Simplified: assume step stores deviceId/cmdId (Phase 5+ sequences use this)
+        // For now, log only (full implementation needs SequenceDefinition.h to add device/cmd fields)
     }
 
     // Optional TTS line

@@ -1,0 +1,170 @@
+{
+  "aircraft": "F-4E",
+  "version": "1.1",
+  "_comment_device_ids": {
+    "20": "GEARANDHOOK",
+    "25": "CONTROLSURFACES",
+    "27": "WEAPONS",
+    "67": "RWR_INTERFACE",
+    "69": "EXTERIOR_LIGHTS"
+  },
+  "_comment_cmd_ids": "All cmdId values computed from command_defs.lua counter() sequences.",
+  "_comment_arg_ids": "argId values from draw_args.lua — used by DiscoArguments.lua, NOT by performClickableAction.",
+  "actions": {
+
+    "_note_gear": "LANDING_GEAR_PilotHandle = dev20 cmd3001 — arg5 (LG_Lever)",
+    "GEAR_DOWN": [
+      { "deviceId": 20, "cmdId": 3001, "value": 1.0,
+        "description": "Landing gear handle DOWN" }
+    ],
+    "GEAR_UP": [
+      { "deviceId": 20, "cmdId": 3001, "value": 0.0,
+        "description": "Landing gear handle UP" }
+    ],
+
+    "_note_hook": "PILOT_HOOK_HANDLE = dev20 cmd3021 — arg974",
+    "HOOK_DOWN": [
+      { "deviceId": 20, "cmdId": 3021, "value": 1.0,
+        "description": "Arresting hook DOWN" }
+    ],
+    "HOOK_UP": [
+      { "deviceId": 20, "cmdId": 3021, "value": 0.0,
+        "description": "Arresting hook UP" }
+    ],
+
+    "_note_antiskid": "LANDING_GEAR_AntiSkid = dev20 cmd3002 — arg63",
+    "ANTISKID_ON": [
+      { "deviceId": 20, "cmdId": 3002, "value": 1.0,
+        "description": "Anti-skid ON" }
+    ],
+    "ANTISKID_OFF": [
+      { "deviceId": 20, "cmdId": 3002, "value": 0.0,
+        "description": "Anti-skid OFF" }
+    ],
+
+    "_note_speedbrake": "CONTROLSURFACES_BrakeExtendRetract = dev25 cmd3001 — spring-loaded 3-pos: 1.0=extend, 0=center/stop, -1=retract — arg2610",
+    "SPEED_BRAKE_OUT": [
+      { "deviceId": 25, "cmdId": 3001, "value": 1.0,
+        "description": "Speed brake EXTEND" }
+    ],
+    "SPEED_BRAKE_IN": [
+      { "deviceId": 25, "cmdId": 3001, "value": -1.0,
+        "description": "Speed brake RETRACT" }
+    ],
+    "SPEED_BRAKE_STOP": [
+      { "deviceId": 25, "cmdId": 3001, "value": 0.0,
+        "description": "Speed brake STOP" }
+    ],
+
+    "_note_flaps": "CONTROLSURFACES_FlapsSlatsSwitch = dev25 cmd3005 — 3-pos: 0=UP, 0.5=MID, 1=FULL — arg222",
+    "FLAPS_UP": [
+      { "deviceId": 25, "cmdId": 3005, "value": 0.0,
+        "description": "Flaps/Slats UP" }
+    ],
+    "FLAPS_HALF": [
+      { "deviceId": 25, "cmdId": 3005, "value": 0.5,
+        "description": "Flaps/Slats HALF" }
+    ],
+    "FLAPS_FULL": [
+      { "deviceId": 25, "cmdId": 3005, "value": 1.0,
+        "description": "Flaps/Slats FULL" }
+    ],
+
+    "_note_master_arm": "WEAPONS_Master_Arm = dev27 cmd3003 — arg247",
+    "MASTER_ARM_ARM": [
+      { "deviceId": 27, "cmdId": 3003, "value": 1.0,
+        "description": "Master Arm switch ARM" }
+    ],
+    "MASTER_ARM_SAFE": [
+      { "deviceId": 27, "cmdId": 3003, "value": 0.0,
+        "description": "Master Arm switch SAFE" }
+    ],
+
+    "_note_rwr_pilot": "RWR_INTERFACE dev67.  Buttons labeled by DCS tooltip, NOT by panel markings.",
+    "_note_rwr_handoff": "PILOT_RWR_E_BAND = cmd3005. Panel label: HANDOFF. DCS tooltip: Handoff.",
+    "RWR_HANDOFF": [
+      { "deviceId": 67, "cmdId": 3005, "value": 1.0,
+        "description": "Pilot RWR HANDOFF button" }
+    ],
+    "_note_rwr_priority": "PILOT_RWR_I_BAND = cmd3003. Panel label: PRI/OPEN. DCS tooltip: Priority/Open Mode.",
+    "RWR_PRIORITY": [
+      { "deviceId": 67, "cmdId": 3003, "value": 1.0,
+        "description": "Pilot RWR PRIORITY/OPEN mode button" }
+    ],
+    "_note_rwr_search": "PILOT_RWR_G_BAND = cmd3004. Panel label: SEARCH. DCS tooltip: Search.",
+    "RWR_SEARCH": [
+      { "deviceId": 67, "cmdId": 3004, "value": 1.0,
+        "description": "Pilot RWR SEARCH mode button" }
+    ],
+    "_note_rwr_low_alt": "PILOT_RWR_AAA_DEFEAT = cmd3007. Panel label: LOW ALT. DCS tooltip: Low/Altitude Mode.",
+    "RWR_LOW_ALT": [
+      { "deviceId": 67, "cmdId": 3007, "value": 1.0,
+        "description": "Pilot RWR LOW ALT mode button" }
+    ],
+    "_note_rwr_tgt_sep": "PILOT_RWR_AI = cmd3008. Panel label: TGT SEP. DCS tooltip: Target Separation.",
+    "RWR_TGT_SEP": [
+      { "deviceId": 67, "cmdId": 3008, "value": 1.0,
+        "description": "Pilot RWR TARGET SEPARATION button" }
+    ],
+    "_note_rwr_sys_test": "PILOT_RWR_LORO = cmd3009. Panel label: SYS TEST. DCS tooltip: System Test.",
+    "RWR_SYS_TEST": [
+      { "deviceId": 67, "cmdId": 3009, "value": 1.0,
+        "description": "Pilot RWR SYSTEM TEST button" }
+    ],
+    "_note_rwr_unknown": "PILOT_RWR_AAA_GCI = cmd3010. Panel label: UNKNOWN. DCS tooltip: Unknown.",
+    "RWR_UNKNOWN": [
+      { "deviceId": 67, "cmdId": 3010, "value": 1.0,
+        "description": "Pilot RWR UNKNOWN emitter button" }
+    ],
+    "_note_rwr_power": "PILOT_RWR_SYSTEM_POWER = cmd3012. Panel label: PWR. DCS tooltip: System Power.",
+    "RWR_POWER_ON": [
+      { "deviceId": 67, "cmdId": 3012, "value": 1.0,
+        "description": "Pilot RWR System Power ON" }
+    ],
+    "RWR_POWER_OFF": [
+      { "deviceId": 67, "cmdId": 3012, "value": 0.0,
+        "description": "Pilot RWR System Power OFF" }
+    ],
+
+    "_note_rwr_wso": "WSO RWR same device (67). WSO_RWR_* commands start at cmd3013.",
+    "WSO_RWR_HANDOFF": [
+      { "deviceId": 67, "cmdId": 3015, "value": 1.0,
+        "description": "WSO RWR HANDOFF button" }
+    ],
+    "WSO_RWR_POWER_ON": [
+      { "deviceId": 67, "cmdId": 3022, "value": 1.0,
+        "description": "WSO RWR System Power ON" }
+    ],
+    "WSO_RWR_POWER_OFF": [
+      { "deviceId": 67, "cmdId": 3022, "value": 0.0,
+        "description": "WSO RWR System Power OFF" }
+    ],
+    "WSO_RWR_LOW_ALT": [
+      { "deviceId": 67, "cmdId": 3017, "value": 1.0,
+        "description": "WSO RWR LOW ALT mode button" }
+    ],
+    "WSO_RWR_TGT_SEP": [
+      { "deviceId": 67, "cmdId": 3018, "value": 1.0,
+        "description": "WSO RWR TARGET SEPARATION button" }
+    ],
+    "WSO_RWR_SYS_TEST": [
+      { "deviceId": 67, "cmdId": 3019, "value": 1.0,
+        "description": "WSO RWR SYSTEM TEST button" }
+    ],
+
+    "_note_ext_lights": "EXTERIOR_LIGHTS dev69. Formation/beacon/nav lights.",
+    "_note_wing_switch": "PILOT_EXTERIOR_LIGHTS_PANEL_WING_SWITCH = reset3001+5 = cmd3006.",
+    "NAV_LIGHTS_DIM": [
+      { "deviceId": 69, "cmdId": 3006, "value": 0.5,
+        "description": "Navigation lights DIM" }
+    ],
+    "NAV_LIGHTS_BRIGHT": [
+      { "deviceId": 69, "cmdId": 3006, "value": 1.0,
+        "description": "Navigation lights BRIGHT" }
+    ],
+    "NAV_LIGHTS_OFF": [
+      { "deviceId": 69, "cmdId": 3006, "value": 0.0,
+        "description": "Navigation lights OFF" }
+    ]
+  }
+}

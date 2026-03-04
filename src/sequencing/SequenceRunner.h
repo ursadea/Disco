@@ -29,7 +29,8 @@ public:
     enum class State { Idle, Running, Paused, Completed, Aborted };
 
     // dcs / voice may be nullptr (steps requiring them are silently skipped).
-    SequenceRunner(VoiceManager* voice, UIEventQueue& queue);
+    SequenceRunner(VoiceManager* voice, UIEventQueue& queue, 
+                   DiscoExportInterface* dcs = nullptr);
     ~SequenceRunner();
 
     // Non-copyable, non-movable
@@ -60,9 +61,9 @@ private:
     bool ExecuteStep(const SequenceStep& step);
     void PushUIUpdate();
 
-    // TODO Phase 5: DiscoExportInterface* dcs_ = nullptr;  (wired when SendClick is available)
-    VoiceManager*     voice_;
-    UIEventQueue&     uiQueue_;
+    DiscoExportInterface* dcs_;       // Phase 5: wired for click commands
+    VoiceManager*         voice_;
+    UIEventQueue&         uiQueue_;
 
     SequenceDefinition current_;
     std::atomic<int>   stepIndex_{ 0 };
