@@ -16,7 +16,7 @@ int main(int argc, char** argv) {
     }
 
     std::cout << "==============================================\n";
-    std::cout << "Jester Mode System Demo\n";
+    std::cout << "Disco Mode System Demo\n";
     std::cout << "Testing Direct Control Mode (Mode 1)\n";
     std::cout << "==============================================\n\n";
 

@@ -13,6 +13,7 @@ namespace disco {
 // Forward-declarations keep DCS/audio headers out of this header
 // DiscoExportInterface is defined in Phase 3 (src/dcs/DiscoExportInterface.h)
 class DiscoExportInterface;
+class DiscoCommandTable;
 class VoiceManager;
 
 // =============================================================================
@@ -28,9 +29,10 @@ class SequenceRunner {
 public:
     enum class State { Idle, Running, Paused, Completed, Aborted };
 
-    // dcs / voice may be nullptr (steps requiring them are silently skipped).
+    // dcs / voice / commandTable may be nullptr (steps requiring them are silently skipped).
     SequenceRunner(VoiceManager* voice, UIEventQueue& queue, 
-                   DiscoExportInterface* dcs = nullptr);
+                   DiscoExportInterface* dcs = nullptr,
+                   DiscoCommandTable* commandTable = nullptr);
     ~SequenceRunner();
 
     // Non-copyable, non-movable
@@ -62,6 +64,7 @@ private:
     void PushUIUpdate();
 
     DiscoExportInterface* dcs_;       // Phase 5: wired for click commands
+    DiscoCommandTable*    commandTable_;  // Command table for action lookup
     VoiceManager*         voice_;
     UIEventQueue&         uiQueue_;
 

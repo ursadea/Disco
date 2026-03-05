@@ -82,7 +82,7 @@ target_compile_definitions(disco_core_dcs PUBLIC DISCO_HAS_DCS=1)
 # ========================================
 # disco_core_voice - Audio/Voice Features
 # ========================================
-# Audio device management, ASR, TTS, voice manager
+# Audio device management, voice manager (wraps disco_voice_engine)
 set(DISCO_CORE_VOICE_SOURCES
     src/audio/miniaudio_impl.cpp
     src/audio/audio_device_manager.cpp
@@ -90,12 +90,6 @@ set(DISCO_CORE_VOICE_SOURCES
     src/audio/audio_output.cpp
     src/audio/audio_manager.cpp
     src/audio/voice_manager.cpp
-    
-    src/asr/mock_asr_engine.cpp
-    src/asr/asr_manager.cpp
-    
-    src/tts/mock_tts_engine.cpp
-    src/tts/tts_manager.cpp
 )
 
 set(DISCO_CORE_VOICE_HEADERS
@@ -104,16 +98,6 @@ set(DISCO_CORE_VOICE_HEADERS
     src/audio/audio_output.h
     src/audio/audio_manager.h
     src/audio/voice_manager.h
-    
-    src/asr/asr_result.h
-    src/asr/asr_engine.h
-    src/asr/mock_asr_engine.h
-    src/asr/asr_manager.h
-    
-    src/tts/tts_result.h
-    src/tts/tts_engine.h
-    src/tts/mock_tts_engine.h
-    src/tts/tts_manager.h
 )
 
 if(DISCO_BUILD_AUDIO AND MINIAUDIO_FOUND)

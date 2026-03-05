@@ -1,8 +1,8 @@
 // Test program for Sequence and Checklist engines
 // Verifies Phase 3 implementation
 
-#include "sequences/sequence_runner.h"
-#include "sequences/checklist_manager.h"
+#include "sequencing/SequenceRunner.h"
+#include "sequencing/ChecklistManager.h"
 #include <iostream>
 #include <thread>
 #include <chrono>

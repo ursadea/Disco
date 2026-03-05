@@ -36,7 +36,7 @@ int main(int argc, char** argv) {
     }
 
     std::cout << "==============================================\n";
-    std::cout << "Jester ASR Subsystem Demo\n";
+    std::cout << "Disco ASR Subsystem Demo\n";
     std::cout << "==============================================\n\n";
     
     // Create core components

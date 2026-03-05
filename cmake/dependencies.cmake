@@ -66,9 +66,9 @@ endif()
 # ========================================
 # Future: Whisper.cpp (ASR Engine)
 # ========================================
-if(JESTER_BUILD_ASR)
+if(DISCO_BUILD_ASR)
     message(STATUS "Configuring Whisper.cpp...")
-    
+
     # Placeholder for future implementation
     # FetchContent_Declare(
     #     whisper
@@ -80,12 +80,12 @@ if(JESTER_BUILD_ASR)
     # set(WHISPER_BUILD_TESTS OFF CACHE BOOL "" FORCE)
     # set(WHISPER_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
     # 
-    # if(JESTER_USE_GPU)
+    # if(DISCO_USE_GPU)
     #     set(WHISPER_CUBLAS ON CACHE BOOL "" FORCE)
     # endif()
     # 
     # FetchContent_MakeAvailable(whisper)
-    
+
     message(STATUS "  ⊘ Whisper.cpp not yet implemented")
 endif()
 

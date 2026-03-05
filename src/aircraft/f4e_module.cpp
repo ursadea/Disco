@@ -5,6 +5,13 @@
 
 namespace disco {
 
+F4EModule::F4EModule() {
+    InitializeControls();
+    InitializeWeapons();
+    InitializeSequences();
+    InitializeChecklists();
+}
+
 void F4EModule::InitializeControls() {
     // Landing gear
     controls_.push_back({

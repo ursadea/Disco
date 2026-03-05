@@ -71,8 +71,8 @@ void Application::ParseCommandLine(int argc, char** argv) {
             config_path_ = argv[++i];
         }
         else if (arg == "--help" || arg == "-h") {
-            std::cout << "Jester Voice Control System\n"
-                     << "Usage: jester [options]\n"
+            std::cout << "Disco Flight Assistant\n"
+                     << "Usage: DiscoFlightAssistant [options]\n"
                      << "Options:\n"
                      << "  --config <path>  Path to configuration file\n"
                      << "  --help, -h       Show this help message\n";
@@ -85,7 +85,7 @@ bool Application::Initialize(UIEventQueue* uiQueue) {
     ui_queue_ = uiQueue;
     state_ = ApplicationState::INITIALIZING;
 
-    std::cout << "Jester Voice Control System v1.0.0\n";
+    std::cout << "Disco Flight Assistant v1.0.0\n";
     std::cout << "Initializing...\n";
 
     // 1. Initialize logging first (so we can log everything else)
@@ -96,7 +96,7 @@ bool Application::Initialize(UIEventQueue* uiQueue) {
     }
 
     logger_->Info("===========================================");
-    logger_->Info("Jester Voice Control System Starting");
+    logger_->Info("Disco Flight Assistant Starting");
     logger_->Info("===========================================");
     logger_->Info("Build: " + std::string(__DATE__) + " " + std::string(__TIME__));
     logger_->Info("C++ Standard: " + std::to_string(__cplusplus));
@@ -134,7 +134,7 @@ bool Application::InitializeLogging() {
         // Resolve log path relative to exe so it works from any working dir
         namespace fs = std::filesystem;
         std::string logPath =
-            (fs::path(GetExecutableDir()) / "logs" / "jester.log").string();
+            (fs::path(GetExecutableDir()) / "logs" / "disco.log").string();
         logger_ = std::make_unique<LogManager>(logPath, LogLevel::INFO);
         return true;
     }
@@ -270,7 +270,7 @@ void Application::InitializeSequencing() {
     }
 
     sequenceRunner_  = std::make_unique<SequenceRunner>(
-        voice_manager_.get(), *ui_queue_, exportInterface_.get());
+        voice_manager_.get(), *ui_queue_, exportInterface_.get(), commandTable_.get());
     checklistManager_ = std::make_unique<ChecklistManager>(
         voice_manager_.get(), *ui_queue_);
 
@@ -401,7 +401,7 @@ void Application::Shutdown() {
     }
     
     logger_->Info("===========================================");
-    logger_->Info("Jester Voice Control System Shutting Down");
+    logger_->Info("Disco Flight Assistant Shutting Down");
     logger_->Info("===========================================");
     
     state_ = ApplicationState::SHUTTING_DOWN;

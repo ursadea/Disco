@@ -30,7 +30,7 @@ int main(int argc, char** argv) {
     }
 
     std::cout << "==============================================\n";
-    std::cout << "Jester Audio Subsystem Demo\n";
+    std::cout << "Disco Audio Subsystem Demo\n";
     std::cout << "==============================================\n\n";
     
     // Create config

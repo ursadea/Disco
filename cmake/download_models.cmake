@@ -1,5 +1,5 @@
 # ========================================
-# Jester Voice Control System
+# Disco Flight Assistant
 # Model and Voice Download
 # ========================================
 
@@ -19,7 +19,7 @@ file(MAKE_DIRECTORY "${CMAKE_SOURCE_DIR}/data/config")
 # ========================================
 # Future: Whisper ASR Model
 # ========================================
-if(JESTER_BUILD_ASR AND JESTER_DOWNLOAD_MODELS)
+if(DISCO_BUILD_ASR AND DISCO_DOWNLOAD_MODELS)
     message(STATUS "Checking Whisper ASR model...")
     
     set(WHISPER_MODEL_FILE "${CMAKE_SOURCE_DIR}/data/models/whisper-base.bin")
@@ -45,7 +45,7 @@ endif()
 # ========================================
 # Future: Piper TTS Voice
 # ========================================
-if(JESTER_BUILD_TTS AND JESTER_DOWNLOAD_MODELS)
+if(DISCO_BUILD_TTS AND DISCO_DOWNLOAD_MODELS)
     message(STATUS "Checking Piper TTS voice...")
     
     set(PIPER_VOICE_FILE "${CMAKE_SOURCE_DIR}/data/voices/en_US-joe-medium.onnx")

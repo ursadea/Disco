@@ -51,7 +51,7 @@ struct QueryIntent : public Intent {
         STATE,       // "What's my fuel state?"
         PROCEDURE,   // "How do I start the engines?"
         CAPABILITY,  // "Can I fire AIM-7 in this mode?"
-        STATUS       // "Jester, status?"
+        STATUS       // "Disco, status?"
     };
     
     QueryType query_type;

@@ -434,21 +434,25 @@ if(BUILD_DEMOS)
         message(STATUS "Skipping audio demos (audio subsystem not enabled)")
     endif()
 
-    # ASR demo
+    # ASR demo - LEGACY (uses archived asr_manager)
+    if(DISCO_BUILD_LEGACY_DEMOS)
+        add_executable(asr_demo
+            tests/asr_demo.cpp
+        )
+        target_include_directories(asr_demo PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+        target_link_libraries(asr_demo PRIVATE disco_core)
 
-    add_executable(asr_demo
-        tests/asr_demo.cpp
-    )
-    target_include_directories(asr_demo PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-    target_link_libraries(asr_demo PRIVATE disco_core)
+        if(MSVC)
+            target_compile_options(asr_demo PRIVATE /W4)
+        else()
+            target_compile_options(asr_demo PRIVATE -Wall -Wextra -Wpedantic)
+        endif()
 
-    if(MSVC)
-        target_compile_options(asr_demo PRIVATE /W4)
+        install(TARGETS asr_demo DESTINATION bin)
+        message(STATUS "  • asr_demo: ✓ Enabled (LEGACY)")
     else()
-        target_compile_options(asr_demo PRIVATE -Wall -Wextra -Wpedantic)
+        message(STATUS "  • asr_demo: ⊘ Disabled (uses legacy asr_manager, set DISCO_BUILD_LEGACY_DEMOS=ON)")
     endif()
-
-    install(TARGETS asr_demo DESTINATION bin)
 
     # AI Monitor demo
 
@@ -535,6 +539,7 @@ if(DISCO_BUILD_TESTS)
         tests/unit/test_checklist_definition.cpp
         tests/unit/test_checklist_library.cpp
         tests/unit/test_checklist_manager.cpp
+        tests/unit/test_naming_alignment.cpp
     )
     target_include_directories(disco_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
     target_link_libraries(disco_tests PRIVATE disco_core gtest_main)
@@ -553,6 +558,26 @@ if(DISCO_BUILD_TESTS)
     message(STATUS "  ✓ Unit tests configured")
     message(STATUS "  ✓ Test executable: disco_tests")
     message(STATUS "  ✓ Run with: ctest or ./build/bin/Release/disco_tests.exe")
+
+    # Integration tests for core modes
+    add_executable(disco_integration_tests
+        tests/integration/test_mode1_direct_control.cpp
+        tests/integration/test_mode2_sequences.cpp
+        tests/integration/test_mode7_checklists.cpp
+    )
+    target_include_directories(disco_integration_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_link_libraries(disco_integration_tests PRIVATE disco_core gtest_main)
+
+    if(MSVC)
+        target_compile_options(disco_integration_tests PRIVATE /W4 /wd4100)
+    else()
+        target_compile_options(disco_integration_tests PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+
+    gtest_discover_tests(disco_integration_tests)
+
+    message(STATUS "  ✓ Integration tests configured")
+    message(STATUS "  ✓ Test executable: disco_integration_tests")
 endif()
 
 # ========================================

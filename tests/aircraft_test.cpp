@@ -109,7 +109,7 @@ int main(int argc, char** argv) {
     }
 
     std::cout << "================================================\n";
-    std::cout << "Jester Aircraft Module Test\n";
+    std::cout << "Disco Aircraft Module Test\n";
     std::cout << "================================================\n\n";
 
     // Create F-4E module (no DCS — catalog/validation only)

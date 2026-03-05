@@ -1,6 +1,7 @@
 #include "sequencing/SequenceRunner.h"
 #include "ui/ui_event_queue.h"
 #include "dcs/DiscoExportInterface.h"
+#include "dcs/DiscoCommandTable.h"
 
 #ifdef DISCO_HAS_AUDIO
 #  include "audio/voice_manager.h"
@@ -16,8 +17,9 @@ namespace disco {
 
 SequenceRunner::SequenceRunner(VoiceManager*         voice,
                                UIEventQueue&         queue,
-                               DiscoExportInterface* dcs)
-    : dcs_(dcs), voice_(voice), uiQueue_(queue)
+                               DiscoExportInterface* dcs,
+                               DiscoCommandTable*    commandTable)
+    : dcs_(dcs), commandTable_(commandTable), voice_(voice), uiQueue_(queue)
 {}
 
 SequenceRunner::~SequenceRunner() {
@@ -145,14 +147,36 @@ bool SequenceRunner::ExecuteStep(const SequenceStep& step) {
     }
 
     // Send cockpit command
-    if (!step.controlId.empty() && dcs_) {
-        // Note: step.controlId is an action name like "GEAR_DOWN" from the command table.
-        // Phase 5 note: this is a simplified send; a real implementation would look up
-        // the action in DiscoCommandTable. For sequences, the JSON should pre-encode
-        // the deviceId/cmdId/value in the step struct instead of using controlId strings.
-        std::cout << "[SequenceRunner] Sending " << step.controlId << " = " << step.value << "\n";
-        // Simplified: assume step stores deviceId/cmdId (Phase 5+ sequences use this)
-        // For now, log only (full implementation needs SequenceDefinition.h to add device/cmd fields)
+    if (!step.controlId.empty() && dcs_ && commandTable_) {
+        // Look up the action in the command table
+        // step.controlId should be an action name like "GEAR_DOWN"
+        auto action = commandTable_->FindAction(step.controlId);
+
+        if (action.has_value()) {
+            std::cout << "[SequenceRunner] Executing " << step.controlId 
+                      << " (" << action->size() << " click(s))\n";
+
+            // Send each click in the action
+            for (const auto& click : *action) {
+                dcs_->SendClick(click.deviceId, click.cmdId, click.value, click.description);
+
+                // Small delay between multi-step actions (e.g., guarded switches)
+                if (&click != &action->back()) {
+                    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+                }
+            }
+        } else {
+            std::cerr << "[SequenceRunner] WARNING: Action not found in command table: " 
+                      << step.controlId << "\n";
+            // Non-fatal - continue sequence
+        }
+    } else if (!step.controlId.empty()) {
+        // Log if DCS or command table not available
+        if (!dcs_) {
+            std::cout << "[SequenceRunner] No DCS interface - would send: " << step.controlId << "\n";
+        } else if (!commandTable_) {
+            std::cout << "[SequenceRunner] No command table - cannot execute: " << step.controlId << "\n";
+        }
     }
 
     // Optional TTS line

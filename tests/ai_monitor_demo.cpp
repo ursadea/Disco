@@ -38,7 +38,7 @@ int main(int argc, char** argv) {
     }
 
     std::cout << "==============================================\n";
-    std::cout << "Jester AI Crew Monitor Demo\n";
+    std::cout << "Disco AI Crew Monitor Demo\n";
     std::cout << "==============================================\n\n";
     
     // Create core components
@@ -167,7 +167,7 @@ int main(int argc, char** argv) {
                 std::cout << "      (fire warnings, hydraulic failures, etc.)\n";
                 std::cout << "\nIn production:\n";
                 std::cout << "  - All commands would be blocked\n";
-                std::cout << "  - Real Jester takes full control\n";
+                std::cout << "  - Real AI takes full control\n";
                 std::cout << "  - Our system only provides status updates\n";
                 std::cout << "\n";
                 break;
@@ -181,7 +181,7 @@ int main(int argc, char** argv) {
                 std::cout << "\nIn production:\n";
                 std::cout << "  - Simple commands (gear, flaps) still allowed\n";
                 std::cout << "  - Complex commands (radar, weapons) blocked\n";
-                std::cout << "  - Real Jester maintains tactical control\n";
+                std::cout << "  - Real AI maintains tactical control\n";
                 std::cout << "\n";
                 break;
             }
@@ -273,7 +273,7 @@ int main(int argc, char** argv) {
     std::cout << "  ✓ Priority-based control handoff\n";
     std::cout << "  ✓ Event-driven notifications\n";
     std::cout << "\nThis ensures our voice system never interferes\n";
-    std::cout << "with Real Jester's critical safety functions!\n";
+    std::cout << "with Real AI's critical safety functions!\n";
     std::cout << "\nDemo complete!\n";
     
     return 0;

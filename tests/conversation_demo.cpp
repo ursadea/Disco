@@ -64,7 +64,7 @@ int main(int argc, char** argv) {
     }
 
     std::cout << "==============================================\n";
-    std::cout << "Jester Conversation System Demo\n";
+    std::cout << "Disco Conversation System Demo\n";
     std::cout << "==============================================\n\n";
     
     // Create conversation subsystem

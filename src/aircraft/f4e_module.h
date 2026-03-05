@@ -18,7 +18,7 @@ namespace disco {
  */
 class F4EModule : public AircraftModule {
 public:
-    F4EModule() = default;
+    F4EModule();
     ~F4EModule() override = default;
 
     // Identification
