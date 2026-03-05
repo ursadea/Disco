@@ -1,0 +1,74 @@
+{
+    "aircraft": "F-4E-45MC",
+    "intents": [
+        {
+            "name": "query_fuel",
+            "type": "QueryState",
+            "subject": "fuel",
+            "phrases": [
+                "what's my fuel",
+                "how much fuel",
+                "fuel state",
+                "check fuel",
+                "fuel remaining",
+                "how much gas do we have"
+            ],
+            "response": ""
+        },
+        {
+            "name": "query_speed",
+            "type": "QueryState",
+            "subject": "speed",
+            "phrases": [
+                "what's my speed",
+                "how fast are we going",
+                "airspeed",
+                "what's our velocity",
+                "speed check",
+                "how fast"
+            ],
+            "response": ""
+        },
+        {
+            "name": "query_altitude",
+            "type": "QueryState",
+            "subject": "altitude",
+            "phrases": [
+                "what's my altitude",
+                "how high are we",
+                "altitude check",
+                "what's our alt",
+                "angels",
+                "how high"
+            ],
+            "response": ""
+        },
+        {
+            "name": "query_heading",
+            "type": "QueryState",
+            "subject": "heading",
+            "phrases": [
+                "what's my heading",
+                "what heading",
+                "which way are we going",
+                "heading check",
+                "what's our course"
+            ],
+            "response": ""
+        },
+        {
+            "name": "query_status",
+            "type": "QueryState",
+            "subject": "status",
+            "phrases": [
+                "give me a status",
+                "status report",
+                "situation",
+                "where are we",
+                "what's our status",
+                "report"
+            ],
+            "response": ""
+        }
+    ]
+}

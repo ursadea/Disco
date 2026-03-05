@@ -30,11 +30,17 @@ bool PhraseResolver::LoadFromFile(const std::string& path) {
             else if (t == "RunSequence")    e.type = IntentType::RunSequence;
             else if (t == "StartChecklist") e.type = IntentType::StartChecklist;
             else if (t == "AbortChecklist") e.type = IntentType::AbortChecklist;
+            else if (t == "QueryState")     e.type = IntentType::QueryState;
             else                            e.type = IntentType::Unknown;
 
             e.controlId    = entry.value("control",     "");
             e.controlValue = entry.value("value",        "");
             e.resourceId   = entry.value("resource_id", "");
+
+            // For QueryState, resourceId holds the subject (e.g., "fuel", "speed")
+            if (e.type == IntentType::QueryState && entry.contains("subject")) {
+                e.resourceId = entry["subject"].get<std::string>();
+            }
 
             if (entry.contains("response") && !entry["response"].is_null()) {
                 e.responseText = entry["response"].get<std::string>();

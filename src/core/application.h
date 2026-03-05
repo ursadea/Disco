@@ -23,6 +23,7 @@ class ChecklistManager;
 class IntentPipeline;
 class ChecklistLibrary;
 class ModeController;
+class InformationMode;
 class AircraftModule;
 class DiscoExportInterface;
 class DiscoCommandTable;
@@ -121,6 +122,7 @@ private:
     std::unique_ptr<ChecklistLibrary> checklistLibrary_;
     std::unique_ptr<IntentPipeline>   intentPipeline_;
     std::unique_ptr<ModeController>   modeController_;
+    std::unique_ptr<InformationMode>  informationMode_;
     std::unique_ptr<AircraftModule>   aircraftModule_;
     std::string                       lastLoadedAircraft_;
 #endif

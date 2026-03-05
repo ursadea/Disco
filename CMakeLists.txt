@@ -564,6 +564,7 @@ if(DISCO_BUILD_TESTS)
         tests/integration/test_mode1_direct_control.cpp
         tests/integration/test_mode2_sequences.cpp
         tests/integration/test_mode7_checklists.cpp
+        tests/integration/test_information_mode.cpp
     )
     target_include_directories(disco_integration_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
     target_link_libraries(disco_integration_tests PRIVATE disco_core gtest_main)

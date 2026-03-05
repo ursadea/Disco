@@ -285,7 +285,10 @@ void Application::InitializeSequencing() {
         exportInterface_.get(), aircraftModule_.get(), commandTable_.get());
     modeController_->RegisterMode("direct_control", std::move(directMode));
 
-    logger_->Info("SequenceRunner, ChecklistManager, ChecklistLibrary, and ModeController initialized");
+    // Create Information Mode
+    informationMode_ = std::make_unique<InformationMode>(exportInterface_.get());
+
+    logger_->Info("SequenceRunner, ChecklistManager, ChecklistLibrary, ModeController, and InformationMode initialized");
 }
 
 void Application::InitializeIntentPipeline() {
@@ -293,6 +296,7 @@ void Application::InitializeIntentPipeline() {
         voice_manager_.get(),
         sequenceRunner_.get(), checklistManager_.get(), checklistLibrary_.get(),
         modeController_.get(),
+        informationMode_.get(),
         *ui_queue_);
 
     // Wire VoiceManager so every ASR transcript routes through the pipeline

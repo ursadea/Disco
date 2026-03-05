@@ -3,6 +3,7 @@
 #include "sequencing/ChecklistDefinition.h"
 #include "sequencing/ChecklistLibrary.h"
 #include "conversation/intent.h"
+#include "modes/information_mode.h"
 
 #ifdef DISCO_HAS_AUDIO
 #  include "audio/voice_manager.h"
@@ -27,12 +28,14 @@ IntentPipeline::IntentPipeline(VoiceManager*     voice,
                                 ChecklistManager* checklist,
                                  ChecklistLibrary* checklistLibrary,
                                  ModeController*   modeController,
+                                 InformationMode*  informationMode,
                                 UIEventQueue&     queue)
     : voice_(voice)
     , seq_(seq)
     , checklist_(checklist)
     , checklistLibrary_(checklistLibrary)
     , modeController_(modeController)
+    , informationMode_(informationMode)
     , uiQueue_(queue)
 {}
 
@@ -121,6 +124,7 @@ void IntentPipeline::Dispatch(const IntentResult& result,
             Speak("Checklist aborted.");
         }
         break;
+    case IntentType::QueryState:     HandleQueryState(result);     break;
     default:                         HandleUnknown(rawText);       break;
     }
 }
@@ -215,6 +219,23 @@ void IntentPipeline::HandleStartChecklist(const IntentResult& result) {
 #else
     Speak("Checklists require DCS and audio subsystems.");
 #endif
+}
+
+void IntentPipeline::HandleQueryState(const IntentResult& result) {
+    if (!informationMode_) {
+        Speak("Information mode is not available.");
+        return;
+    }
+
+    // The resourceId contains the query subject (e.g., "fuel", "speed", "altitude")
+    std::string response = informationMode_->ProcessQuery(result.resourceId);
+    Speak(response);
+
+    // UI update
+    UIEvent mev;
+    mev.type = UIEventType::SEQUENCE_UPDATE;
+    mev.text = "INFO";
+    uiQueue_.Push(mev);
 }
 
 void IntentPipeline::HandleUnknown(const std::string& rawText) {

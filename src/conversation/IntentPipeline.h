@@ -12,6 +12,7 @@ class SequenceRunner;
 class ChecklistManager;
 class ChecklistLibrary;
 class ModeController;
+class InformationMode;
 
 // =============================================================================
 //  IntentPipeline — central ASR-to-action dispatcher
@@ -30,12 +31,13 @@ class ModeController;
 // =============================================================================
 class IntentPipeline {
 public:
-    // voice, seq, checklist, modeController may all be nullptr.
+    // voice, seq, checklist, modeController, informationMode may all be nullptr.
     IntentPipeline(VoiceManager*     voice,
                    SequenceRunner*   seq,
                    ChecklistManager* checklist,
                    ChecklistLibrary* checklistLibrary,
                    ModeController*   modeController,
+                   InformationMode*  informationMode,
                    UIEventQueue&     queue);
 
     void SetChecklistEnabled(bool enabled) { checklistEnabled_ = enabled; }
@@ -59,6 +61,7 @@ private:
     void HandleDirectControl(const IntentResult& result);
     void HandleRunSequence(const IntentResult& result);
     void HandleStartChecklist(const IntentResult& result);
+    void HandleQueryState(const IntentResult& result);
     void HandleUnknown(const std::string& rawText);
     void PushTrace(const IntentResult& result, const std::string& raw);
     void Speak(const std::string& text);  // null-safe voice call
@@ -68,6 +71,7 @@ private:
     ChecklistManager* checklist_;
     ChecklistLibrary* checklistLibrary_;
     ModeController*   modeController_;
+    InformationMode*  informationMode_;
     UIEventQueue&     uiQueue_;
     bool              checklistEnabled_ = true;
 
