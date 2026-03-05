@@ -165,6 +165,66 @@
     "NAV_LIGHTS_OFF": [
       { "deviceId": 69, "cmdId": 3006, "value": 0.0,
         "description": "Navigation lights OFF" }
+    ],
+
+    "_note_canopy": "CANOPY_HANDLE dev20 - placeholder for canopy control",
+    "CANOPY_OPEN": [
+      { "deviceId": 20, "cmdId": 3010, "value": 1.0,
+        "description": "Canopy OPEN" }
+    ],
+    "CANOPY_CLOSE": [
+      { "deviceId": 20, "cmdId": 3010, "value": 0.0,
+        "description": "Canopy CLOSE" }
+    ],
+
+    "_note_landing_lights": "LANDING_LIGHT_SW dev69 - placeholder",
+    "LANDING_LIGHT_ON": [
+      { "deviceId": 69, "cmdId": 3001, "value": 1.0,
+        "description": "Landing lights ON" }
+    ],
+    "LANDING_LIGHT_OFF": [
+      { "deviceId": 69, "cmdId": 3001, "value": 0.0,
+        "description": "Landing lights OFF" }
+    ],
+
+    "_note_position_lights": "POSITION_LIGHTS_SW dev69 - placeholder",
+    "POSITION_LIGHTS_ON": [
+      { "deviceId": 69, "cmdId": 3002, "value": 1.0,
+        "description": "Position lights ON" }
+    ],
+    "POSITION_LIGHTS_OFF": [
+      { "deviceId": 69, "cmdId": 3002, "value": 0.0,
+        "description": "Position lights OFF" }
+    ],
+
+    "_note_taxi_lights": "TAXI_LIGHT_SW dev69 - placeholder",
+    "TAXI_LIGHT_ON": [
+      { "deviceId": 69, "cmdId": 3003, "value": 1.0,
+        "description": "Taxi lights ON" }
+    ],
+    "TAXI_LIGHT_OFF": [
+      { "deviceId": 69, "cmdId": 3003, "value": 0.0,
+        "description": "Taxi lights OFF" }
+    ],
+
+    "_note_flaps_alias": "Alias entries for FLAP_SWITCH naming",
+    "FLAP_SWITCH_UP": [
+      { "deviceId": 25, "cmdId": 3005, "value": 0.0,
+        "description": "Flaps/Slats UP (alias)" }
+    ],
+    "FLAP_SWITCH_HALF": [
+      { "deviceId": 25, "cmdId": 3005, "value": 0.5,
+        "description": "Flaps/Slats HALF (alias)" }
+    ],
+    "FLAP_SWITCH_FULL": [
+      { "deviceId": 25, "cmdId": 3005, "value": 1.0,
+        "description": "Flaps/Slats FULL (alias)" }
+    ],
+
+    "_note_speed_brake_hold": "SPEED_BRAKE_SWITCH HOLD position",
+    "SPEED_BRAKE_HOLD": [
+      { "deviceId": 25, "cmdId": 3001, "value": 0.0,
+        "description": "Speed brake HOLD (center position)" }
     ]
   }
 }
