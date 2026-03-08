@@ -11,16 +11,6 @@ The DCS Integration Layer provides communication with DCS World via DCS-BIOS pro
 
 ## Quick Start
 
-### Running the Demo
-
-```bash
-# Build
-cmake --build build
-
-# Run DCS demo
-./build/bin/dcs_demo
-```
-
 ### Basic Usage
 
 ```cpp
@@ -202,7 +192,6 @@ private:
 - `src/dcs/mock_dcs_connection.h/cpp` - Mock for testing
 - `src/dcs/control_definitions.h/cpp` - Control validation
 - `data/controls/f4e_controls.json` - F-4E control definitions
-- `tests/dcs_demo.cpp` - Interactive demo
 
 ## Performance
 

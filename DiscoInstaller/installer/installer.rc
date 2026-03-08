@@ -1,0 +1,37 @@
+#include <windows.h>
+
+// Icon resource (placeholder - actual icon file needs to be created)
+// IDI_ICON ICON "resources/installer_icon.ico"
+
+// Version information
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION     1,0,0,0
+PRODUCTVERSION  1,0,0,0
+FILEFLAGSMASK   0x3fL
+FILEFLAGS       0x0L
+FILEOS          VOS_NT_WINDOWS32
+FILETYPE        VFT_APP
+FILESUBTYPE     VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904E4"
+        BEGIN
+            VALUE "CompanyName",      "Disco Flight Assistant"
+            VALUE "FileDescription",  "Disco Flight Assistant Installer"
+            VALUE "FileVersion",      "1.0.0.0"
+            VALUE "InternalName",     "DiscoInstaller"
+            VALUE "LegalCopyright",   "Copyright (C) 2025"
+            VALUE "OriginalFilename", "DiscoInstaller.exe"
+            VALUE "ProductName",      "Disco Flight Assistant"
+            VALUE "ProductVersion",   "1.0.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1252
+    END
+END
+
+// Manifest (embedded via linker, but can also be in .rc)
+// 1 RT_MANIFEST "InstallerApp.manifest"

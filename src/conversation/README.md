@@ -2,16 +2,6 @@
 
 ## Quick Start
 
-### Running the Demo
-
-```bash
-# Build
-cmake --build build
-
-# Run the conversation demo
-./build/bin/conversation_demo
-```
-
 ### Basic Usage
 
 ```cpp
@@ -142,21 +132,6 @@ Example:
 }
 ```
 
-## Testing
-
-Run the interactive demo:
-
-```bash
-./build/bin/conversation_demo
-```
-
-Try these commands:
-- "gear down"
-- "what's my fuel"
-- "roger"
-- "lights on"
-- "help"
-
 ## Integration
 
 ### With ASR (Future)
@@ -191,7 +166,6 @@ conversation.RegisterIntentHandler(Intent::Type::COMMAND,
 
 - `src/conversation/*.h/cpp` - Core conversation engine
 - `data/patterns/*.json` - Pattern definitions
-- `tests/conversation_demo.cpp` - Interactive demo
 
 ## Performance
 

@@ -163,12 +163,9 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 # Build Options
 # ========================================
 option(DISCO_BUILD_TESTS "Build test executables" ON)
+option(DISCO_RUN_TESTS_ON_BUILD "Run all CTest tests as part of full build" ON)
 option(DISCO_BUILD_AUDIO "Build audio subsystem (miniaudio)" ON)
 option(DISCO_BUILD_UI    "Build wxWidgets UI (requires scripts/setup_wxwidgets.ps1)" ON)
-option(DISCO_BUILD_LEGACY_DEMOS "Build legacy demonstration programs (uses old src/sequences API)" OFF)
-# Note: ASR and TTS will be provided by Lean JVE (Phase 1)
-# option(DISCO_BUILD_ASR "Build ASR subsystem" OFF) - Removed, use JVE
-# option(DISCO_BUILD_TTS "Build TTS subsystem" OFF) - Removed, use JVE
 option(DISCO_DOWNLOAD_MODELS "Automatically download AI models" ON)
 option(DISCO_USE_GPU "Enable GPU acceleration (CUDA/DirectML)" OFF)
 
@@ -341,187 +338,6 @@ if(EXISTS "${CMAKE_SOURCE_DIR}/voice_engine/external/espeak-ng/libespeak-ng.dll"
 endif()
 
 
-# Optional: Build conversation demo
-option(BUILD_DEMOS "Build demonstration programs" ON)
-if(BUILD_DEMOS)
-    add_executable(conversation_demo
-        tests/conversation_demo.cpp
-    )
-    target_include_directories(conversation_demo PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-    target_link_libraries(conversation_demo PRIVATE disco_core)
-
-    if(MSVC)
-        target_compile_options(conversation_demo PRIVATE /W4)
-    else()
-        target_compile_options(conversation_demo PRIVATE -Wall -Wextra -Wpedantic)
-    endif()
-
-    install(TARGETS conversation_demo DESTINATION bin)
-
-    # Modes demo
-    add_executable(modes_demo
-        tests/modes_demo.cpp
-    )
-    target_include_directories(modes_demo PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-    target_link_libraries(modes_demo PRIVATE disco_core)
-
-    if(MSVC)
-        target_compile_options(modes_demo PRIVATE /W4)
-    else()
-        target_compile_options(modes_demo PRIVATE -Wall -Wextra -Wpedantic)
-    endif()
-
-    install(TARGETS modes_demo DESTINATION bin)
-
-    # Aircraft module test (with live DCS connection)
-    add_executable(aircraft_test
-        tests/aircraft_test.cpp
-    )
-    target_include_directories(aircraft_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-    target_link_libraries(aircraft_test PRIVATE disco_core)
-
-    if(MSVC)
-        target_compile_options(aircraft_test PRIVATE /W4)
-    else()
-        target_compile_options(aircraft_test PRIVATE -Wall -Wextra -Wpedantic)
-    endif()
-
-    install(TARGETS aircraft_test DESTINATION bin)
-
-    # DCS demo
-
-    # DCS integration demo
-    add_executable(dcs_demo
-        tests/dcs_demo.cpp
-    )
-    target_include_directories(dcs_demo PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-    target_link_libraries(dcs_demo PRIVATE disco_core)
-
-    if(MSVC)
-        target_compile_options(dcs_demo PRIVATE /W4)
-    else()
-        target_compile_options(dcs_demo PRIVATE -Wall -Wextra -Wpedantic)
-    endif()
-
-    install(TARGETS dcs_demo DESTINATION bin)
-
-    # ui_demo removed — Nuklear Win32 demo replaced by wxWidgets
-
-    # Audio demo
-
-    if(DISCO_BUILD_AUDIO AND MINIAUDIO_FOUND)
-        add_executable(audio_demo
-            tests/audio_demo.cpp
-        )
-        target_include_directories(audio_demo PRIVATE 
-            ${CMAKE_CURRENT_SOURCE_DIR}/src
-            ${CMAKE_SOURCE_DIR}/external/miniaudio
-            ${CMAKE_CURRENT_SOURCE_DIR}/voice_engine/include)
-        target_link_libraries(audio_demo PRIVATE disco_core)
-        target_compile_definitions(audio_demo PRIVATE DISCO_HAS_AUDIO=1)
-
-        if(MSVC)
-            target_compile_options(audio_demo PRIVATE /W4)
-        else()
-            target_compile_options(audio_demo PRIVATE -Wall -Wextra -Wpedantic)
-        endif()
-
-        install(TARGETS audio_demo DESTINATION bin)
-
-        message(STATUS "  • audio_demo:       ✓ Enabled")
-        message(STATUS "  • test_miniaudio:   ⊘ Removed (covered by audio_demo)")
-    else()
-        message(STATUS "Skipping audio demos (audio subsystem not enabled)")
-    endif()
-
-    # ASR demo - LEGACY (uses archived asr_manager)
-    if(DISCO_BUILD_LEGACY_DEMOS)
-        add_executable(asr_demo
-            tests/asr_demo.cpp
-        )
-        target_include_directories(asr_demo PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-        target_link_libraries(asr_demo PRIVATE disco_core)
-
-        if(MSVC)
-            target_compile_options(asr_demo PRIVATE /W4)
-        else()
-            target_compile_options(asr_demo PRIVATE -Wall -Wextra -Wpedantic)
-        endif()
-
-        install(TARGETS asr_demo DESTINATION bin)
-        message(STATUS "  • asr_demo: ✓ Enabled (LEGACY)")
-    else()
-        message(STATUS "  • asr_demo: ⊘ Disabled (uses legacy asr_manager, set DISCO_BUILD_LEGACY_DEMOS=ON)")
-    endif()
-
-    # AI Monitor demo
-
-    add_executable(ai_monitor_demo
-        tests/ai_monitor_demo.cpp
-    )
-    target_include_directories(ai_monitor_demo PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-    target_link_libraries(ai_monitor_demo PRIVATE disco_core)
-
-    if(MSVC)
-        target_compile_options(ai_monitor_demo PRIVATE /W4)
-    else()
-        target_compile_options(ai_monitor_demo PRIVATE -Wall -Wextra -Wpedantic)
-    endif()
-
-    install(TARGETS ai_monitor_demo DESTINATION bin)
-
-    # Voice Integration Demo - Phase 1 Complete Test
-    if(DISCO_BUILD_AUDIO AND MINIAUDIO_FOUND)
-
-        add_executable(voice_integration_demo
-            tests/voice_integration_demo.cpp
-        )
-        target_include_directories(voice_integration_demo PRIVATE 
-            ${CMAKE_CURRENT_SOURCE_DIR}/src
-            ${CMAKE_SOURCE_DIR}/external/miniaudio
-            ${CMAKE_CURRENT_SOURCE_DIR}/voice_engine/include)
-        target_link_libraries(voice_integration_demo PRIVATE disco_core winmm ole32)
-        target_compile_definitions(voice_integration_demo PRIVATE DISCO_HAS_AUDIO=1)
-
-        if(MSVC)
-            target_compile_options(voice_integration_demo PRIVATE /W4)
-        else()
-            target_compile_options(voice_integration_demo PRIVATE -Wall -Wextra -Wpedantic)
-        endif()
-
-        install(TARGETS voice_integration_demo DESTINATION bin)
-
-        message(STATUS "  • voice_integration_demo: ✓ Enabled")
-    endif()
-
-    # Sequence & Checklist Test - Phase 3 Verification
-    # LEGACY: Uses old src/sequences API - gated behind DISCO_BUILD_LEGACY_DEMOS
-    if(DISCO_BUILD_LEGACY_DEMOS)
-        add_executable(sequence_checklist_test
-            tests/sequence_checklist_test.cpp
-        )
-        target_include_directories(sequence_checklist_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-        target_link_libraries(sequence_checklist_test PRIVATE disco_core)
-
-        if(MSVC)
-            target_compile_options(sequence_checklist_test PRIVATE /W4)
-        else()
-            target_compile_options(sequence_checklist_test PRIVATE -Wall -Wextra -Wpedantic)
-        endif()
-
-        install(TARGETS sequence_checklist_test DESTINATION bin)
-
-        message(STATUS "  • sequence_checklist_test: ✓ Enabled (LEGACY)")
-    else()
-        message(STATUS "  • sequence_checklist_test: ⊘ Disabled (set DISCO_BUILD_LEGACY_DEMOS=ON to enable)")
-    endif()
-
-    # ui_architecture_test removed — Nuklear Phase 4 test; wxWidgets tests to be added
-
-    # Legacy Piper/ONNX TTS tests removed.
-    # Current end-to-end TTS/ASR coverage lives under voice_engine/tests.
-endif()
-
 # ========================================
 # Unit Tests (Google Test)
 # ========================================
@@ -579,6 +395,22 @@ if(DISCO_BUILD_TESTS)
 
     message(STATUS "  ✓ Integration tests configured")
     message(STATUS "  ✓ Test executable: disco_integration_tests")
+
+    if(DISCO_RUN_TESTS_ON_BUILD)
+        add_custom_target(disco_run_all_tests ALL
+            COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure -C $<CONFIG>
+            DEPENDS disco_tests disco_integration_tests
+            WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+            COMMENT "Running all Disco CTest tests as part of full build")
+        message(STATUS "  ✓ Full-build test execution enabled (DISCO_RUN_TESTS_ON_BUILD=ON)")
+    else()
+        add_custom_target(disco_run_all_tests
+            COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure -C $<CONFIG>
+            DEPENDS disco_tests disco_integration_tests
+            WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+            COMMENT "Running all Disco CTest tests")
+        message(STATUS "  ⊘ Full-build test execution disabled (DISCO_RUN_TESTS_ON_BUILD=OFF)")
+    endif()
 endif()
 
 # ========================================
@@ -586,6 +418,73 @@ endif()
 # ========================================
 if(DISCO_DOWNLOAD_MODELS)
     include(cmake/download_models.cmake)
+endif()
+
+# ========================================
+# Build Contract Verification
+# ========================================
+add_custom_target(disco_verify_build_contract
+    COMMAND ${CMAKE_COMMAND} -E echo "Verifying Disco build contract..."
+    COMMAND ${CMAKE_COMMAND} -E echo "  - x64 only"
+    COMMAND ${CMAKE_COMMAND} -E echo "  - tests enabled: ${DISCO_BUILD_TESTS}"
+    COMMAND ${CMAKE_COMMAND} -E echo "  - installer enabled: ${DISCO_BUILD_INSTALLER}"
+    COMMAND ${CMAKE_COMMAND} -E echo "  - run tests on build: ${DISCO_RUN_TESTS_ON_BUILD}"
+    COMMENT "Checking top-level build contract")
+
+if(DISCO_BUILD_TESTS)
+    add_dependencies(disco_verify_build_contract disco_tests disco_integration_tests)
+endif()
+
+if(DISCO_BUILD_INSTALLER)
+    add_dependencies(disco_verify_build_contract DiscoInstaller DiscoUninstaller)
+endif()
+
+# ========================================
+# Full Build Meta-Target
+# ========================================
+# Explicit aggregate target for IDE/CI usage.
+# Includes app + installer + tests + contract verification.
+add_custom_target(disco_full_build
+    COMMENT "Building full Disco stack (app + installer + tests + contract checks)")
+
+add_dependencies(disco_full_build
+    DiscoFlightAssistant
+    disco_verify_build_contract)
+
+if(DISCO_BUILD_INSTALLER)
+    add_dependencies(disco_full_build
+        DiscoInstaller
+        DiscoUninstaller
+        disco_installer_verify_contract)
+endif()
+
+if(DISCO_BUILD_TESTS)
+    add_dependencies(disco_full_build
+        disco_tests
+        disco_integration_tests
+        disco_run_all_tests)
+endif()
+
+# ========================================
+# Installer & Uninstaller
+# ========================================
+# Build the installer/uninstaller as part of the main project
+# This ensures "Build All" includes the installer, and "Clean All" cleans it
+option(DISCO_BUILD_INSTALLER "Build the installer and uninstaller" ON)
+
+if(DISCO_BUILD_INSTALLER)
+    message(STATUS "")
+    message(STATUS "══════════════════════════════════════════")
+    message(STATUS "  Configuring Installer & Uninstaller")
+    message(STATUS "══════════════════════════════════════════")
+
+    add_subdirectory(DiscoInstaller)
+
+    message(STATUS "  ✓ DiscoInstaller configured")
+    message(STATUS "  ✓ DiscoUninstaller configured")
+    message(STATUS "")
+else()
+    message(STATUS "  ⊘ Installer disabled (DISCO_BUILD_INSTALLER=OFF)")
 endif()
 
 # ========================================
@@ -634,6 +533,18 @@ if(DISCO_BUILD_TESTS)
     message(STATUS "  • Tests:        ✓ Enabled")
 else()
     message(STATUS "  • Tests:        ✗ Disabled")
+endif()
+
+if(DISCO_RUN_TESTS_ON_BUILD)
+    message(STATUS "  • Test Runner:  ✓ Runs in full build")
+else()
+    message(STATUS "  • Test Runner:  ⊘ Manual (target: disco_run_all_tests)")
+endif()
+
+if(DISCO_BUILD_INSTALLER)
+    message(STATUS "  • Installer:    ✓ Enabled")
+else()
+    message(STATUS "  • Installer:    ✗ Disabled")
 endif()
 
 message(STATUS "")

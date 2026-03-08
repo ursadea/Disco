@@ -38,22 +38,6 @@ cmake -B lean_jve/build -G "Visual Studio 18 2026" -A x64 -S lean_jve
 cmake --build lean_jve/build --config Release
 ```
 
-### 3. Test
-
-**Test TTS:**
-```powershell
-cd lean_jve/build/Release
-.\test_tts.exe
-# Generates test_1.wav through test_7.wav with aviation commands
-```
-
-**Test ASR:**
-```powershell
-cd lean_jve/build/Release
-.\test_asr.exe
-# Microphone mode: speak aviation commands, press ENTER to quit
-```
-
 ## Usage Examples
 
 ### Text-to-Speech
@@ -138,8 +122,6 @@ target_link_libraries(JesterVoiceControlSystem PRIVATE lean_jve)
 - `include/lean_jve/jester_asr.h` - ASR API  
 - `src/jester_tts.cpp` - TTS implementation
 - `src/jester_asr.cpp` - ASR implementation
-- `tests/test_tts.cpp` - TTS test program
-- `tests/test_asr.cpp` - ASR test program
 - `scripts/00_download_sherpa.ps1` - Download Sherpa-ONNX
 - `scripts/01_download_model.ps1` - Download TTS model
 - `scripts/02_download_vad.ps1` - Download VAD model
@@ -147,7 +129,6 @@ target_link_libraries(JesterVoiceControlSystem PRIVATE lean_jve)
 
 ## Documentation
 
-- `ASR_IMPLEMENTATION_COMPLETE.md` - Complete integration guide
 - See main project docs for detailed architecture
 
 ## License
@@ -373,7 +354,6 @@ lean_jve/
 ├── src/
 │   └── pure_onnx_tts.cpp          # TTS engine implementation
 ├── tests/
-│   └── test_tts.cpp               # Test suite with WAV output
 ├── external/
 │   ├── onnxruntime/               # ONNX Runtime 1.17.1 (downloaded)
 │   │   ├── include/

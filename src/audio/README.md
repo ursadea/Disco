@@ -29,16 +29,6 @@ brew install portaudio
 
 ## Quick Start
 
-### Running the Demo
-
-```bash
-# Build
-cmake --build build
-
-# Run audio demo (if PortAudio found)
-./build/bin/audio_demo
-```
-
 ### Basic Usage
 
 ```cpp
@@ -319,7 +309,6 @@ float level = clamp((db + 60.0f) / 60.0f, 0.0f, 1.0f);
 - `src/audio/audio_input.h/cpp` - Microphone capture
 - `src/audio/audio_output.h/cpp` - Speaker playback
 - `src/audio/audio_manager.h/cpp` - High-level coordinator
-- `tests/audio_demo.cpp` - Interactive demonstration
 
 ## Next Steps
 

@@ -96,25 +96,6 @@ std::cout << "Can Interrupt: " << (state.CanInterrupt() ? "Yes" : "No") << "\n";
 std::cout << "Emergency: " << (state.IsEmergency() ? "YES" : "No") << "\n";
 ```
 
-## Running the Demo
-
-```bash
-# Build
-cmake --build build
-
-# Run AI Monitor demo
-./build/bin/ai_monitor_demo
-```
-
-### Demo Features
-
-1. **View AI Activity** - Current state display
-2. **Test Command Safety** - Check if commands are safe
-3. **Simulate Emergency** - See emergency blocking
-4. **Simulate Tactical** - See tactical filtering
-5. **Toggle AI Priority** - Enable/disable safety
-6. **Real-Time Monitor** - Live activity monitoring
-
 ## Command Safety Checking
 
 ### Safe Commands (Always Allowed)
@@ -355,7 +336,6 @@ This allows:
 
 - `src/ai_monitor/ai_activity_state.h` - Activity state structure
 - `src/ai_monitor/ai_crew_monitor.h/cpp` - Monitor implementation
-- `tests/ai_monitor_demo.cpp` - Interactive demo
 - `src/core/types.h` - Added AI event types
 
 ## Next Steps

@@ -1,24 +1,142 @@
-# Disco Flight Assistant - Copilot Instructions
+# Disco Flight Assistant - GitHub Copilot Instructions
 
-## Tech Stack & Environment
-* Always write C++ code adhering to the C++20 standard.
-* Assume an x64 architecture target (32-bit/x86 is not supported).
-* CMake is the build system (minimum version 3.20), using Ninja and Visual Studio 2026 toolchain.
-* Primary third-party libraries include nlohmann/json, wxWidgets (optional UI), GTest, and miniaudio.
-* Voice features use Sherpa-ONNX, Piper models, and Zipformer.
+## Project Overview
+C++20 voice-controlled DCS assistant. **MIGRATION IN PROGRESS**: "Jester" → "Disco" naming, consolidating duplicate subsystems.
 
-## Naming Conventions & Deprecations (STRICT)
-* **Product Naming:** The project is "Disco". Never use the legacy string "Jester" in logs, help strings, or comments.
-* **Macros:** Always use `DISCO_` prefixes for macros and options (e.g., `DISCO_BUILD_TESTS`, `DISCO_BUILD_AUDIO`). 
-* Never use or generate `JESTER_` macros; these are deprecated and cause silent branch failures.
+## Critical Rules - ALWAYS Follow
 
-## Architectural Rules (Modern vs Legacy)
-The codebase is currently transitioning. Always prefer the modern implementations:
-* **Sequencing:** Always use the new engine in `src/sequencing/` (SequenceDefinition, SequenceRunner). 
-* Never include or reference headers from the legacy `src/sequences/` directory.
-* **Checklists:** Use the modern Format-A-like structure (id, name, items array with challenge/response) processed by `ChecklistDefinition`.
-* **DCS Integration:** Prefer the `DiscoExportInterface` and `DiscoCommandTable` (JSON telemetry + CLICK commands) over the older DCSConnection/DCSManager stack.
-* **Voice/Audio:** Use `src/audio/voice_manager.*` which wraps `voice_engine`. Do not use the legacy `src/asr` or `src/tts` paths.
+### 1. Naming Convention
+- **ALWAYS** "Disco" / `DISCO_*` — **NEVER** "Jester" / `JESTER_*`
+- Classes: `DiscoExportInterface`, `DiscoCommandTable`
+- Macros: `DISCO_BUILD_TESTS`, `DISCO_BUILD_AUDIO`, `DISCO_BUILD_UI`
+- Namespace: `namespace disco`
 
-## Code Implementation Details
-* **Aircraft Modules:** When creating or modifying Aircraft modules (e.g., `F4EModule`), ensure that initialization methods (like `InitializeControls`) are explicitly called in the constructor. Do not default constructors if internal vectors require initialization.
+### 2. Use NEW Implementations (Not Legacy)
+
+| Component | ✅ USE | ❌ AVOID |
+|-----------|--------|----------|
+| Sequences/Checklists | `src/sequencing/*` | `src/sequences/*` |
+| Voice | `src/audio/voice_manager.*` | `src/asr/*`, `src/tts/*` |
+| DCS Integration | `DiscoExportInterface` + `DiscoCommandTable` | `DCSConnection/Manager/State` |
+| Intent Pipeline | `PhraseResolver` + `IntentPipeline` | (PatternMatcher exists but prefer phrase) |
+
+### 3. Build Dependencies - CRITICAL
+
+**Always link these when using disco_core:**
+```cmake
+target_link_libraries(your_target PRIVATE
+    disco_core
+    ws2_32                # Required for DCS network (DiscoExportInterface)
+    disco_voice_engine    # Required if using voice_manager (DISCO_BUILD_AUDIO)
+)
+```
+**Missing these causes unresolved symbol errors.**
+
+### 4. Aircraft Module Initialization Bug - MUST FIX
+
+```cpp
+// ❌ CRITICAL BUG (current F4EModule):
+class F4EModule : public AircraftModule {
+    F4EModule() = default;  // Init methods never called!
+};
+
+// ✅ REQUIRED PATTERN:
+class F4EModule : public AircraftModule {
+    F4EModule() {
+        InitializeControls();    // MUST call in constructor
+        InitializeWeapons();
+        InitializeChecklists();
+    }
+};
+```
+
+### 5. Resource Naming Alignment - CRITICAL
+
+Control IDs MUST match exactly across ALL three layers:
+1. Intent JSON: `"controlId": "LANDing_GEAR_DOWN"`
+2. Command Table JSON: `"LANDING_GEAR_DOWN": {device, code, value}`
+3. Aircraft C++: `controls_["LANDING_GEAR_DOWN"] = ...`
+
+Use `UPPERCASE_WITH_UNDERSCORES` for all control/action names.
+
+### 6. Data Format Standards
+
+**Checklist (REQUIRED format):**
+```json
+{"id": "...", "name": "...", "items": [{"challenge": "...", "response": "..."}]}
+```
+
+**Legacy format (DON'T USE):** `{"checklist": "...", "steps": [...]}`
+
+### 7. Code Standards
+
+- C++20, MSVC, x64 ONLY (never x86)
+- Headers: `#pragma once`
+- Logging: `DISCO_LOG_INFO/ERROR/DEBUG()` (never cout/cerr)
+- Feature guards: `#ifdef DISCO_BUILD_AUDIO`, `#ifdef DISCO_BUILD_UI`
+- **No scripts (.bat/.ps1/.py) are allowed in the build system; only CMake is allowed.** Full build must include installer components and tests.
+
+### 8. Common Anti-Patterns to AVOID
+
+```cpp
+// ❌ Wrong macro naming
+#ifdef JESTER_BUILD_AUDIO
+
+// ❌ Legacy includes
+#include "sequences/sequence_runner.h"
+#include "asr/ASRManager.h"
+
+// ❌ Missing dependencies
+target_link_libraries(demo PRIVATE disco_core)  // Missing ws2_32!
+
+// ❌ Generic naming
+class ExportInterface { };
+
+// ❌ Mismatched control IDs
+// Intent: "gear_down", CommandTable: "LANDING_GEAR_DOWN", Aircraft: "LandingGear"
+
+// ✅ Correct patterns
+#ifdef DISCO_BUILD_AUDIO
+#include "sequencing/SequenceRunner.h"
+#include "audio/voice_manager.h"
+target_link_libraries(demo PRIVATE disco_core ws2_32 disco_voice_engine)
+class DiscoExportInterface { };
+// All layers use: "LANDING_GEAR_DOWN"
+```
+
+## File Organization Quick Reference
+```
+src/
+├── core/          # App lifecycle
+├── sequencing/    # ✅ NEW checklists/sequences
+├── sequences/     # ❌ LEGACY - avoid
+├── dcs/          # Use DiscoExportInterface
+├── audio/        # Use voice_manager.*
+├── modes/        # Aircraft modules - FIX initialization!
+└── conversation/ # Use PhraseResolver
+
+data/
+├── intents/      # Intent patterns
+├── checklists/   # Modern format only
+├── sequences/    # Action sequences
+└── aircraft/     # *_CommandTable.json
+```
+
+## Known Issues - Don't Replicate
+1. F4EModule constructor doesn't call Init methods
+2. disco_core doesn't propagate ws2_32/disco_voice_engine
+3. DISCO_*/JESTER_* macro naming drift
+4. Control ID naming misalignment
+
+## Installer DCS Detection
+- Prioritize registry-based detection for DCS, including Steam keys under HKCU/HKLM Eagle Dynamics DCS and OpenBeta paths.
+- Avoid relying solely on filesystem heuristics.
+
+## When Suggesting Code
+1. Check: New or legacy subsystem? (use NEW only)
+2. Check: Link ws2_32 + disco_voice_engine?
+3. Check: DISCO_* naming everywhere?
+4. Check: Aircraft Init methods called in constructor?
+5. Check: Control IDs match across all layers?
+
+For detailed subsystem instructions, see `.github/instructions/*.md`
