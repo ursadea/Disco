@@ -132,6 +132,9 @@ data/
 - Prioritize registry-based detection for DCS, including Steam keys under HKCU/HKLM Eagle Dynamics DCS and OpenBeta paths.
 - Avoid relying solely on filesystem heuristics.
 
+## Installer Payload Work
+- Use `miniz` from `external/miniz` (miniz.h and miniz.c/miniz.cpp) located at `C:\Users\conbe\DevProjects\repos\Disco\external\miniz` for installer payload work.
+
 ## When Suggesting Code
 1. Check: New or legacy subsystem? (use NEW only)
 2. Check: Link ws2_32 + disco_voice_engine?

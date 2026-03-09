@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(DiscoInstaller VERSION 1.0.0 LANGUAGES C CXX)
+project(DiscoInstaller VERSION 1.0.0 LANGUAGES C CXX RC)
 
 # C++20 standard (match main Disco project)
 set(CMAKE_CXX_STANDARD 20)
@@ -20,6 +20,42 @@ if(MSVC)
 
     # Windows subsystem (no console window)
     set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /SUBSYSTEM:WINDOWS")
+endif()
+
+# ============================================================================
+# Payload Embedding Configuration
+# Add here: payload packaging tool selection and top-level enable/disable switch
+# ============================================================================
+option(DISCO_EMBED_PAYLOAD "Embed packaged installer payload into installer resources" ON)
+
+set(VCREDIST_PATH "" CACHE FILEPATH
+    "Path to vc_redist.x64.exe. Leave empty to omit from installer payload.")
+
+if(DISCO_EMBED_PAYLOAD)
+    # Add here: 7-Zip detection used by payload packaging custom commands
+    find_program(SEVENZIP_EXECUTABLE
+        NAMES 7z
+        PATHS
+            "C:/Program Files/7-Zip"
+            "C:/Program Files (x86)/7-Zip"
+        DOC "Path to 7-Zip command line executable"
+    )
+
+    if(NOT SEVENZIP_EXECUTABLE)
+        message(FATAL_ERROR
+            "7-Zip (7z.exe) was not found.\n"
+            "The Disco Flight Assistant installer build requires 7-Zip to package "
+            "the payload archive.\n\n"
+            "Install 7-Zip from: https://www.7-zip.org\n"
+            "Expected location: C:/Program Files/7-Zip/7z.exe\n"
+            "Alternatively, add 7z.exe to your system PATH.\n"
+            "After installing, re-run CMake configuration."
+        )
+    endif()
+
+    message(STATUS "Found 7-Zip: ${SEVENZIP_EXECUTABLE}")
+else()
+    message(STATUS "DISCO_EMBED_PAYLOAD=OFF: Skipping payload embedding (development build)")
 endif()
 
 # ============================================================================
@@ -105,6 +141,13 @@ set(SHARED_LOGGING_HEADERS
     installer/logging/RollbackManager.h
 )
 
+set(DISCO_EXPORT_LUA_SOURCE
+    ${CMAKE_SOURCE_DIR}/dcs_scripts/Disco/DiscoExport.lua)
+
+if(NOT EXISTS ${DISCO_EXPORT_LUA_SOURCE})
+    message(FATAL_ERROR "Installer contract violation: DiscoExport.lua not found at ${DISCO_EXPORT_LUA_SOURCE}")
+endif()
+
 # ============================================================================
 # DiscoInstaller.exe
 # ============================================================================
@@ -145,15 +188,9 @@ set(INSTALLER_HEADERS
     ${SHARED_LOGGING_HEADERS}
 )
 
-# Resource file for installer
-set(INSTALLER_RESOURCES
-    installer/installer.rc
-)
-
 add_executable(DiscoInstaller WIN32
     ${INSTALLER_SOURCES}
     ${INSTALLER_HEADERS}
-    ${INSTALLER_RESOURCES}
 )
 
 target_include_directories(DiscoInstaller PRIVATE
@@ -170,6 +207,170 @@ target_link_libraries(DiscoInstaller PRIVATE
     oleaut32        # Required for COM automation
     netapi32        # Required for firewall rules
 )
+
+if(DISCO_EMBED_PAYLOAD)
+    # ========================================================================
+    # STEP 1 — Create staging directory structure
+    # Create a deterministic staging tree in the build directory. Each payload
+    # category gets its own subfolder so later steps can copy and zip without
+    # needing any external scripts.
+    # ========================================================================
+    add_custom_command(
+        OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/staging/.stamp_dirs
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/bin
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/data
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/config
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/redist
+        COMMAND ${CMAKE_COMMAND} -E touch ${CMAKE_CURRENT_BINARY_DIR}/staging/.stamp_dirs
+        COMMENT "Creating installer staging directories"
+        VERBATIM
+    )
+
+    # ========================================================================
+    # STEP 2 — Copy files into staging
+    # Stage all install payload files using only cmake -E copy/copy_directory.
+    # The stamp file makes CMake track the restaging boundary explicitly.
+    # ========================================================================
+    set(_installer_stage_file_commands
+        COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:DiscoFlightAssistant> ${CMAKE_CURRENT_BINARY_DIR}/staging/bin/DiscoFlightAssistant.exe
+        COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:DiscoUninstaller> ${CMAKE_CURRENT_BINARY_DIR}/staging/bin/DiscoUninstaller.exe
+        COMMAND ${CMAKE_COMMAND} -E copy ${DISCO_EXPORT_LUA_SOURCE} ${CMAKE_CURRENT_BINARY_DIR}/staging/bin/DiscoExport.lua
+        COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/data ${CMAKE_CURRENT_BINARY_DIR}/staging/data
+    )
+
+    set(_installer_stage_file_depends
+        ${CMAKE_CURRENT_BINARY_DIR}/staging/.stamp_dirs
+        DiscoFlightAssistant
+        DiscoUninstaller
+        disco_voice_engine
+        ${DISCO_EXPORT_LUA_SOURCE}
+    )
+
+    # Copy runtime DLLs from build output to staging/bin
+    # Explicit list to ensure build-time evaluation (file(GLOB) runs at configure time)
+    list(APPEND _installer_stage_file_commands
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different 
+            "${CMAKE_BINARY_DIR}/bin/cargs.dll" 
+            "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/cargs.dll"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different 
+            "${CMAKE_BINARY_DIR}/bin/libespeak-ng.dll" 
+            "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/libespeak-ng.dll"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different 
+            "${CMAKE_BINARY_DIR}/bin/onnxruntime.dll" 
+            "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/onnxruntime.dll"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different 
+            "${CMAKE_BINARY_DIR}/bin/onnxruntime_providers_shared.dll" 
+            "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/onnxruntime_providers_shared.dll"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different 
+            "${CMAKE_BINARY_DIR}/bin/sherpa-onnx-c-api.dll" 
+            "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/sherpa-onnx-c-api.dll"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different 
+            "${CMAKE_BINARY_DIR}/bin/sherpa-onnx-cxx-api.dll" 
+            "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/sherpa-onnx-cxx-api.dll"
+    )
+
+    if(EXISTS ${CMAKE_SOURCE_DIR}/config)
+        list(APPEND _installer_stage_file_commands
+            COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/config ${CMAKE_CURRENT_BINARY_DIR}/staging/config
+        )
+        list(APPEND _installer_stage_file_depends ${CMAKE_SOURCE_DIR}/config)
+    endif()
+
+    if(NOT "${VCREDIST_PATH}" STREQUAL "")
+        if(NOT EXISTS "${VCREDIST_PATH}")
+            message(FATAL_ERROR
+                "VCREDIST_PATH is set to '${VCREDIST_PATH}' but the file does not exist.\n"
+                "Either correct the path or leave VCREDIST_PATH empty to omit VCRedist."
+            )
+        endif()
+        list(APPEND _installer_stage_file_commands
+            COMMAND ${CMAKE_COMMAND} -E copy ${VCREDIST_PATH} ${CMAKE_CURRENT_BINARY_DIR}/staging/redist/vc_redist.x64.exe
+        )
+        list(APPEND _installer_stage_file_depends ${VCREDIST_PATH})
+    else()
+        message(STATUS "VCREDIST_PATH not set: VCRedist will not be bundled in the installer.")
+    endif()
+
+    add_custom_command(
+        OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/staging/.stamp_files
+        COMMAND ${CMAKE_COMMAND} -E remove_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/bin
+        COMMAND ${CMAKE_COMMAND} -E remove_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/data
+        COMMAND ${CMAKE_COMMAND} -E remove_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/config
+        COMMAND ${CMAKE_COMMAND} -E remove_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/redist
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/bin
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/data
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/config
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/redist
+        ${_installer_stage_file_commands}
+        COMMAND ${CMAKE_COMMAND} -E touch ${CMAKE_CURRENT_BINARY_DIR}/staging/.stamp_files
+        DEPENDS ${_installer_stage_file_depends}
+        COMMENT "Copying payload files to staging directory"
+        VERBATIM
+    )
+
+    # ========================================================================
+    # STEP 3 — Compress staging/ into payload.zip using 7-Zip
+    # Use zip format specifically so the runtime extractor can read it with
+    # miniz. The staging folder itself is not included in the archive root.
+    # ========================================================================
+    add_custom_command(
+        OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/payload.zip
+        COMMAND ${CMAKE_COMMAND} -E remove -f ${CMAKE_CURRENT_BINARY_DIR}/payload.zip
+        COMMAND ${SEVENZIP_EXECUTABLE} a -tzip -mx=5 -mmt=on -bso0 -bsp0 -bse1 ${CMAKE_CURRENT_BINARY_DIR}/payload.zip ${CMAKE_CURRENT_BINARY_DIR}/staging/*
+        WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+        DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/staging/.stamp_files
+        COMMENT "Compressing payload into payload.zip"
+        VERBATIM
+    )
+
+    # ========================================================================
+    # STEP 4 — Compile installer.rc to installer.res
+    # We compile the .rc file explicitly so payload.zip exists before rc.exe is
+    # invoked. The .rc file is NOT added directly as a normal target source.
+    # ========================================================================
+    add_custom_command(
+        OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/installer.res
+        COMMAND ${CMAKE_RC_COMPILER}
+            /nologo
+            /I "${CMAKE_CURRENT_SOURCE_DIR}/installer"
+            /I "${CMAKE_CURRENT_BINARY_DIR}"
+            /fo "${CMAKE_CURRENT_BINARY_DIR}/installer.res"
+            "${CMAKE_CURRENT_SOURCE_DIR}/installer/installer.rc"
+        DEPENDS
+            ${CMAKE_CURRENT_BINARY_DIR}/payload.zip
+            ${CMAKE_CURRENT_SOURCE_DIR}/installer/installer.rc
+            ${CMAKE_CURRENT_SOURCE_DIR}/installer/resource.h
+        COMMENT "Compiling installer resources (embedding payload.zip)"
+        VERBATIM
+    )
+
+    # ========================================================================
+    # STEP 5 — Link installer.res into DiscoInstaller.exe
+    # Represent resource compilation as its own target, then make the installer
+    # depend on it and link the compiled .res as an input.
+    # ========================================================================
+    add_custom_target(InstallerResources
+        DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/installer.res
+    )
+
+    add_dependencies(DiscoInstaller InstallerResources)
+
+    set_source_files_properties(
+        ${CMAKE_CURRENT_BINARY_DIR}/installer.res
+        PROPERTIES
+            GENERATED TRUE
+            EXTERNAL_OBJECT TRUE
+    )
+
+    target_sources(DiscoInstaller PRIVATE
+        ${CMAKE_CURRENT_BINARY_DIR}/installer.res
+    )
+else()
+    message(STATUS
+        "DISCO_EMBED_PAYLOAD=OFF: Building installer without embedded payload.\n"
+        "The installer will not be distributable. For development use only."
+    )
+endif()
 
 # Embed manifest for UAC elevation
 if(MSVC)

@@ -2,6 +2,8 @@
 #include "logging/InstallLogger.h"
 #include "logging/RollbackManager.h"
 #include "RegistryManager.h"
+#include "FileOperations.h"
+#include "PayloadExtractor.h"
 #include "ShortcutManager.h"
 #include "FirewallManager.h"
 #include "dcs/DCSIntegration.h"
@@ -57,7 +59,7 @@ bool InstallEngine::RunBackup() {
 
 bool InstallEngine::RunFileInstallation() {
     if (m_progressCb) {
-        m_progressCb(35, L"Installing application files...");
+        m_progressCb(2, L"Extracting installer payload...");
     }
 
     if (m_cancelRequested) {
@@ -65,8 +67,67 @@ bool InstallEngine::RunFileInstallation() {
     }
 
     m_logger.Log(L"[PHASE] RunFileInstallation ---------------------------------");
-    // TODO: Wire payload extraction + file copy in next phase.
-    m_logger.Log(L"File installation phase complete (current build uses staged binaries)");
+
+    const std::wstring payloadRoot = PayloadExtractor::Extract();
+    if (payloadRoot.empty()) {
+        m_logger.LogError(L"Payload extraction failed: " + PayloadExtractor::GetLastError());
+        return false;
+    }
+
+    if (m_progressCb) {
+        m_progressCb(5, L"Installer payload extracted");
+        m_progressCb(35, L"Installing application files...");
+    }
+
+    m_logger.Log(L"Payload extracted to: " + payloadRoot);
+    m_rollback.Push([payloadRoot]() { PayloadExtractor::Cleanup(payloadRoot); });
+
+    FileOperations fileOps(m_rollback, m_logger);
+
+    auto pathExists = [](const std::wstring& path) {
+        DWORD attrs = GetFileAttributesW(path.c_str());
+        return attrs != INVALID_FILE_ATTRIBUTES;
+    };
+
+    if (!fileOps.CreateDir(m_config.installPath)) {
+        m_logger.LogError(L"Failed to create install root: " + m_config.installPath);
+        return false;
+    }
+
+    const std::wstring payloadBin = payloadRoot + L"\\bin";
+    const std::wstring payloadData = payloadRoot + L"\\data";
+    const std::wstring payloadConfig = payloadRoot + L"\\config";
+    const std::wstring payloadRedist = payloadRoot + L"\\redist";
+
+    if (pathExists(payloadBin)) {
+        if (!fileOps.CopyDirTree(payloadBin, m_config.installPath + L"\\bin")) {
+            m_logger.LogError(L"Failed to copy payload bin directory from: " + payloadBin);
+            return false;
+        }
+    }
+
+    if (pathExists(payloadData)) {
+        if (!fileOps.CopyDirTree(payloadData, m_config.installPath + L"\\data")) {
+            m_logger.LogError(L"Failed to copy payload data directory from: " + payloadData);
+            return false;
+        }
+    }
+
+    if (pathExists(payloadConfig)) {
+        if (!fileOps.CopyDirTree(payloadConfig, m_config.installPath + L"\\config")) {
+            m_logger.LogError(L"Failed to copy payload config directory from: " + payloadConfig);
+            return false;
+        }
+    }
+
+    if (pathExists(payloadRedist)) {
+        if (!fileOps.CopyDirTree(payloadRedist, m_config.installPath + L"\\redist")) {
+            m_logger.LogError(L"Failed to copy payload redist directory from: " + payloadRedist);
+            return false;
+        }
+    }
+
+    m_logger.Log(L"File installation phase complete");
     return true;
 }
 
@@ -170,7 +231,7 @@ bool InstallEngine::RunSystemIntegration() {
     });
 
     // 6. DisplayIcon
-    std::wstring iconPath = m_config.installPath + L"\\bin\\Disco.exe,0";
+    std::wstring iconPath = m_config.installPath + L"\\bin\\DiscoFlightAssistant.exe,0";
     if (!RegistryManager::WriteString(HKEY_LOCAL_MACHINE, baseKey,
                                        L"DisplayIcon", iconPath)) {
         m_logger.LogWin32Error(L"Registry WriteString DisplayIcon", GetLastError());
@@ -235,7 +296,7 @@ bool InstallEngine::RunSystemIntegration() {
         m_progressCb(70, L"Creating shortcuts...");
     }
 
-    std::wstring exePath = m_config.installPath + L"\\bin\\Disco.exe";
+    std::wstring exePath = m_config.installPath + L"\\bin\\DiscoFlightAssistant.exe";
 
     // Get Start Menu Programs folder
     PWSTR startMenuPath = nullptr;
