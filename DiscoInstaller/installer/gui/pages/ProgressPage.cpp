@@ -163,8 +163,8 @@ void ProgressPage::StartInstallation() {
         }
     });
 
-    // Detach thread to let it run independently
-    m_workerThread.detach();
+    // Do NOT detach — the destructor joins the thread on early close to
+    // prevent use-after-free on m_engine and page members.
 }
 
 void ProgressPage::OnProgress(int percent, const wxString& msg) {

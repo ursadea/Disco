@@ -20,6 +20,10 @@ public:
     void LogWin32Error(const std::wstring& context, unsigned long errorCode);
     void LogException(const char* what);
 
+    // Must be called by InstallEngine before any files are logged so that
+    // WriteLogFile() records the correct installDir directly from config.
+    void SetInstallPath(const std::wstring& installPath);
+
     // Called by FileOperations for every file copied
     void LogInstalledFile(const std::wstring& filePath);
 
@@ -57,6 +61,7 @@ public:
 private:
     std::wstring              m_logFilePath;       // JSON log (install_log.json)
     std::wstring              m_diagLogPath;        // Plain-text log on Desktop
+    std::wstring              m_installPath;        // Recorded directly from InstallerConfig
     std::wofstream            m_diagFile;           // Kept open for incremental writes
     std::vector<std::wstring> m_installedFiles;
     std::vector<std::wstring> m_exportLuaPaths;

@@ -218,7 +218,6 @@ if(DISCO_EMBED_PAYLOAD)
     add_custom_command(
         OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/staging/.stamp_dirs
         COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/bin
-        COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/data
         COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/config
         COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/redist
         COMMAND ${CMAKE_COMMAND} -E touch ${CMAKE_CURRENT_BINARY_DIR}/staging/.stamp_dirs
@@ -235,7 +234,7 @@ if(DISCO_EMBED_PAYLOAD)
         COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:DiscoFlightAssistant> ${CMAKE_CURRENT_BINARY_DIR}/staging/bin/DiscoFlightAssistant.exe
         COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:DiscoUninstaller> ${CMAKE_CURRENT_BINARY_DIR}/staging/bin/DiscoUninstaller.exe
         COMMAND ${CMAKE_COMMAND} -E copy ${DISCO_EXPORT_LUA_SOURCE} ${CMAKE_CURRENT_BINARY_DIR}/staging/bin/DiscoExport.lua
-        COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/data ${CMAKE_CURRENT_BINARY_DIR}/staging/data
+        COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/data ${CMAKE_CURRENT_BINARY_DIR}/staging/bin/data
     )
 
     set(_installer_stage_file_depends
@@ -294,14 +293,17 @@ if(DISCO_EMBED_PAYLOAD)
     add_custom_command(
         OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/staging/.stamp_files
         COMMAND ${CMAKE_COMMAND} -E remove_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/bin
-        COMMAND ${CMAKE_COMMAND} -E remove_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/data
         COMMAND ${CMAKE_COMMAND} -E remove_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/config
         COMMAND ${CMAKE_COMMAND} -E remove_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/redist
         COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/bin
-        COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/data
         COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/config
         COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/redist
         ${_installer_stage_file_commands}
+        # Remove development/VCS files that must not be shipped to end users.
+        # copy_directory copies everything including .gitignore; delete them here.
+        COMMAND ${CMAKE_COMMAND}
+            -D "STAGING_DIR=${CMAKE_CURRENT_BINARY_DIR}/staging"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/RemoveUnwantedFiles.cmake"
         COMMAND ${CMAKE_COMMAND} -E touch ${CMAKE_CURRENT_BINARY_DIR}/staging/.stamp_files
         DEPENDS ${_installer_stage_file_depends}
         COMMENT "Copying payload files to staging directory"

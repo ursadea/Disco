@@ -283,6 +283,11 @@ std::wstring InstallLogger::GetDiagnosticLogPath() {
     return std::wstring(tempPath) + L"DiscoInstaller_Diagnostic.log";
 }
 
+void InstallLogger::SetInstallPath(const std::wstring& installPath) {
+    std::lock_guard<std::mutex> lock(m_mutex);
+    m_installPath = installPath;
+}
+
 void InstallLogger::Log(const std::wstring& msg) {
     std::lock_guard<std::mutex> lock(m_mutex);
     std::wstring entry = GetTimestamp() + msg;
@@ -380,26 +385,9 @@ void InstallLogger::WriteLogFile() {
     writer.WriteString(GetIsoTimestamp());
     writer.WriteComma();
 
-    // Install directory (extract from first installed file if available)
+    // Install directory — recorded directly by InstallEngine via SetInstallPath()
     writer.WriteKey(L"installDir");
-    if (!m_installedFiles.empty()) {
-        // Extract directory from first file
-        std::wstring firstFile = m_installedFiles[0];
-        size_t lastSlash = firstFile.find_last_of(L'\\');
-        if (lastSlash != std::wstring::npos) {
-            // Go up two levels (from bin/file to root)
-            std::wstring dir = firstFile.substr(0, lastSlash);
-            lastSlash = dir.find_last_of(L'\\');
-            if (lastSlash != std::wstring::npos) {
-                dir = dir.substr(0, lastSlash);
-            }
-            writer.WriteString(dir);
-        } else {
-            writer.WriteString(L"");
-        }
-    } else {
-        writer.WriteString(L"");
-    }
+    writer.WriteString(m_installPath);
     writer.WriteComma();
 
     // Installed files

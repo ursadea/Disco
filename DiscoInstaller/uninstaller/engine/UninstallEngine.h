@@ -45,5 +45,6 @@ private:
     std::vector<std::wstring> m_modifiedExportLuaPaths;
     std::wstring m_installDir;
     std::vector<std::wstring> m_shortcuts;
+    std::vector<std::wstring> m_registryKeys;
     std::wstring m_firewallRule;
 };

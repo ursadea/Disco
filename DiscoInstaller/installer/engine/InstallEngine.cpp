@@ -59,7 +59,7 @@ bool InstallEngine::RunBackup() {
 
 bool InstallEngine::RunFileInstallation() {
     if (m_progressCb) {
-        m_progressCb(2, L"Extracting installer payload...");
+        m_progressCb(20, L"Extracting installer payload...");
     }
 
     if (m_cancelRequested) {
@@ -75,11 +75,12 @@ bool InstallEngine::RunFileInstallation() {
     }
 
     if (m_progressCb) {
-        m_progressCb(5, L"Installer payload extracted");
+        m_progressCb(25, L"Installer payload extracted");
         m_progressCb(35, L"Installing application files...");
     }
 
     m_logger.Log(L"Payload extracted to: " + payloadRoot);
+    m_logger.SetInstallPath(m_config.installPath);
     m_rollback.Push([payloadRoot]() { PayloadExtractor::Cleanup(payloadRoot); });
 
     FileOperations fileOps(m_rollback, m_logger);
@@ -94,8 +95,7 @@ bool InstallEngine::RunFileInstallation() {
         return false;
     }
 
-    const std::wstring payloadBin = payloadRoot + L"\\bin";
-    const std::wstring payloadData = payloadRoot + L"\\data";
+    const std::wstring payloadBin    = payloadRoot + L"\\bin";
     const std::wstring payloadConfig = payloadRoot + L"\\config";
     const std::wstring payloadRedist = payloadRoot + L"\\redist";
 
@@ -106,11 +106,18 @@ bool InstallEngine::RunFileInstallation() {
         }
     }
 
-    if (pathExists(payloadData)) {
-        if (!fileOps.CopyDirTree(payloadData, m_config.installPath + L"\\data")) {
-            m_logger.LogError(L"Failed to copy payload data directory from: " + payloadData);
+    // Create logs/ inside the now-existing bin/ directory and grant the
+    // built-in Users group (S-1-5-32-545) write access so Disco Flight
+    // Assistant can log at runtime without requiring administrator rights.
+    {
+        const std::wstring logsDir = m_config.installPath + L"\\bin\\logs";
+        if (!fileOps.CreateDir(logsDir)) {
+            m_logger.LogError(L"Failed to create logs directory: " + logsDir);
             return false;
         }
+        std::wstring cmd =
+            L"icacls \"" + logsDir + L"\" /grant *S-1-5-32-545:(OI)(CI)W /T /Q";
+        _wsystem(cmd.c_str());
     }
 
     if (pathExists(payloadConfig)) {

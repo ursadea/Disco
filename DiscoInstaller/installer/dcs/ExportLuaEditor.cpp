@@ -6,6 +6,54 @@
 #include <windows.h>
 #include <shlwapi.h>
 
+// ============================================================================
+// UTF-8 ↔ wide string helpers
+// ============================================================================
+
+static std::string WideToUtf8(const std::wstring& wide) {
+    if (wide.empty()) return {};
+    int len = WideCharToMultiByte(CP_UTF8, 0, wide.c_str(), -1, nullptr, 0, nullptr, nullptr);
+    if (len <= 0) return {};
+    std::string result(len - 1, '\0');
+    WideCharToMultiByte(CP_UTF8, 0, wide.c_str(), -1, &result[0], len, nullptr, nullptr);
+    return result;
+}
+
+static std::wstring Utf8ToWide(const std::string& utf8) {
+    if (utf8.empty()) return {};
+    int len = MultiByteToWideChar(CP_UTF8, 0, utf8.c_str(), -1, nullptr, 0);
+    if (len <= 0) return {};
+    std::wstring result(len - 1, L'\0');
+    MultiByteToWideChar(CP_UTF8, 0, utf8.c_str(), -1, &result[0], len);
+    return result;
+}
+
+// Read a file as a wide string, handling UTF-8 (with or without BOM).
+static bool ReadFileAsWide(const std::wstring& path, std::wstring& out) {
+    std::ifstream f(WideToUtf8(path), std::ios::binary);
+    if (!f.is_open()) return false;
+    std::string bytes((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+    f.close();
+    // Strip UTF-8 BOM if present
+    if (bytes.size() >= 3 &&
+        static_cast<unsigned char>(bytes[0]) == 0xEF &&
+        static_cast<unsigned char>(bytes[1]) == 0xBB &&
+        static_cast<unsigned char>(bytes[2]) == 0xBF) {
+        bytes.erase(0, 3);
+    }
+    out = Utf8ToWide(bytes);
+    return true;
+}
+
+// Write a wide string to a file as UTF-8 (no BOM).
+static bool WriteFileAsUtf8(const std::wstring& path, const std::wstring& content) {
+    std::string utf8 = WideToUtf8(content);
+    std::ofstream f(WideToUtf8(path), std::ios::binary);
+    if (!f.is_open()) return false;
+    f.write(utf8.c_str(), static_cast<std::streamsize>(utf8.size()));
+    return f.good();
+}
+
 const wchar_t* ExportLuaEditor::DISCO_SECTION_BEGIN = L"-- [BEGIN] Disco Flight Assistant";
 const wchar_t* ExportLuaEditor::DISCO_SECTION_END   = L"-- [END] Disco Flight Assistant";
 
@@ -14,31 +62,17 @@ ExportLuaEditor::ExportLuaEditor(InstallLogger& logger)
 }
 
 ExportLuaEditor::FileState ExportLuaEditor::Analyze(const std::wstring& exportLuaPath) {
-    // Check if file exists
     if (!PathFileExistsW(exportLuaPath.c_str())) {
         return FileState::DoesNotExist;
     }
 
-    // Try to read the file
-    std::wifstream file(exportLuaPath, std::ios::binary);
-    if (!file.is_open()) {
+    std::wstring content;
+    if (!ReadFileAsWide(exportLuaPath, content)) {
         m_logger.LogError(L"Failed to open Export.lua for analysis: " + exportLuaPath);
         return FileState::ExistsCorrupted;
     }
 
-    // Read entire file content
-    std::wstring content((std::istreambuf_iterator<wchar_t>(file)),
-                         std::istreambuf_iterator<wchar_t>());
-    file.close();
-
-    // Check for UTF-8 BOM and handle it
-    if (!content.empty() && content[0] == 0xFEFF) {
-        content.erase(0, 1); // Remove BOM
-    }
-
-    // Check for Disco section
     if (content.find(DISCO_SECTION_BEGIN) != std::wstring::npos) {
-        // Verify that END marker also exists
         if (content.find(DISCO_SECTION_END) != std::wstring::npos) {
             return FileState::ExistsWithDiscoEntry;
         } else {
@@ -47,7 +81,6 @@ ExportLuaEditor::FileState ExportLuaEditor::Analyze(const std::wstring& exportLu
         }
     }
 
-    // File exists but no Disco entry
     return FileState::ExistsNoDiscoEntry;
 }
 
@@ -97,95 +130,57 @@ bool ExportLuaEditor::Install(const std::wstring& exportLuaPath,
             CreateDirectoryW(scriptsDir.c_str(), nullptr);
         }
 
-        // Create new file with header and Disco entry
-        std::wofstream file(exportLuaPath, std::ios::binary);
-        if (!file.is_open()) {
+        std::wstring newContent = L"-- DCS World Export.lua\n"
+                                  L"-- Created by Disco Flight Assistant installer\n"
+                                  L"\n" + entry;
+        if (!WriteFileAsUtf8(exportLuaPath, newContent)) {
             m_logger.LogError(L"Failed to create Export.lua: " + exportLuaPath);
             return false;
         }
-
-        file << L"-- DCS World Export.lua\n";
-        file << L"-- Created by Disco Flight Assistant installer\n";
-        file << L"\n";
-        file << entry;
-        file.close();
 
         m_logger.Log(L"Created new Export.lua with Disco entry");
         return ValidateLuaSyntax(exportLuaPath);
     }
 
     if (state == FileState::ExistsNoDiscoEntry) {
-        // Read existing content
-        std::wifstream fileIn(exportLuaPath, std::ios::binary);
-        if (!fileIn.is_open()) {
+        std::wstring content;
+        if (!ReadFileAsWide(exportLuaPath, content)) {
             m_logger.LogError(L"Failed to open Export.lua for appending: " + exportLuaPath);
             return false;
         }
 
-        std::wstring content((std::istreambuf_iterator<wchar_t>(fileIn)),
-                             std::istreambuf_iterator<wchar_t>());
-        fileIn.close();
+        if (!content.empty() && content.back() != L'\n') content += L'\n';
+        content += L'\n';
+        content += entry;
 
-        // Remove UTF-8 BOM if present
-        if (!content.empty() && content[0] == 0xFEFF) {
-            content.erase(0, 1);
-        }
-
-        // Append Disco entry with blank line separator
-        std::wofstream fileOut(exportLuaPath, std::ios::binary);
-        if (!fileOut.is_open()) {
+        if (!WriteFileAsUtf8(exportLuaPath, content)) {
             m_logger.LogError(L"Failed to write Export.lua: " + exportLuaPath);
             return false;
         }
-
-        fileOut << content;
-        if (!content.empty() && content.back() != L'\n') {
-            fileOut << L"\n";
-        }
-        fileOut << L"\n";
-        fileOut << entry;
-        fileOut.close();
 
         m_logger.Log(L"Appended Disco entry to existing Export.lua");
         return ValidateLuaSyntax(exportLuaPath);
     }
 
     if (state == FileState::ExistsWithDiscoEntry) {
-        // Read existing content
-        std::wifstream fileIn(exportLuaPath, std::ios::binary);
-        if (!fileIn.is_open()) {
+        std::wstring content;
+        if (!ReadFileAsWide(exportLuaPath, content)) {
             m_logger.LogError(L"Failed to open Export.lua for updating: " + exportLuaPath);
             return false;
         }
 
-        std::wstring content((std::istreambuf_iterator<wchar_t>(fileIn)),
-                             std::istreambuf_iterator<wchar_t>());
-        fileIn.close();
-
-        // Remove UTF-8 BOM if present
-        if (!content.empty() && content[0] == 0xFEFF) {
-            content.erase(0, 1);
-        }
-
-        // Find and replace Disco section
         size_t beginPos, endPos;
         if (!FindDiscoSection(content, beginPos, endPos)) {
             m_logger.LogError(L"Failed to locate Disco section markers");
             return false;
         }
 
-        // Replace the section (from BEGIN to END inclusive)
         content.replace(beginPos, endPos - beginPos, entry);
 
-        // Write updated content
-        std::wofstream fileOut(exportLuaPath, std::ios::binary);
-        if (!fileOut.is_open()) {
+        if (!WriteFileAsUtf8(exportLuaPath, content)) {
             m_logger.LogError(L"Failed to write updated Export.lua: " + exportLuaPath);
             return false;
         }
-
-        fileOut << content;
-        fileOut.close();
 
         m_logger.Log(L"Updated existing Disco entry in Export.lua");
         return ValidateLuaSyntax(exportLuaPath);
@@ -215,19 +210,10 @@ bool ExportLuaEditor::Remove(const std::wstring& exportLuaPath) {
     }
 
     // Read existing content
-    std::wifstream fileIn(exportLuaPath, std::ios::binary);
-    if (!fileIn.is_open()) {
+    std::wstring content;
+    if (!ReadFileAsWide(exportLuaPath, content)) {
         m_logger.LogError(L"Failed to open Export.lua for removal: " + exportLuaPath);
         return false;
-    }
-
-    std::wstring content((std::istreambuf_iterator<wchar_t>(fileIn)),
-                         std::istreambuf_iterator<wchar_t>());
-    fileIn.close();
-
-    // Remove UTF-8 BOM if present
-    if (!content.empty() && content[0] == 0xFEFF) {
-        content.erase(0, 1);
     }
 
     // Find Disco section
@@ -237,43 +223,28 @@ bool ExportLuaEditor::Remove(const std::wstring& exportLuaPath) {
         return false;
     }
 
-    // Remove the section
     content.erase(beginPos, endPos - beginPos);
 
-    // Clean up extra blank lines (max 2 consecutive newlines)
+    // Collapse excessive blank lines
     size_t pos = 0;
     while ((pos = content.find(L"\n\n\n", pos)) != std::wstring::npos) {
         content.replace(pos, 3, L"\n\n");
     }
 
-    // Write cleaned content
-    std::wofstream fileOut(exportLuaPath, std::ios::binary);
-    if (!fileOut.is_open()) {
+    if (!WriteFileAsUtf8(exportLuaPath, content)) {
         m_logger.LogError(L"Failed to write Export.lua after removal: " + exportLuaPath);
         return false;
     }
-
-    fileOut << content;
-    fileOut.close();
 
     m_logger.Log(L"Removed Disco entry from Export.lua");
     return ValidateLuaSyntax(exportLuaPath);
 }
 
 bool ExportLuaEditor::ValidateLuaSyntax(const std::wstring& exportLuaPath) {
-    std::wifstream file(exportLuaPath, std::ios::binary);
-    if (!file.is_open()) {
+    std::wstring content;
+    if (!ReadFileAsWide(exportLuaPath, content)) {
         m_logger.LogError(L"Failed to open Export.lua for validation: " + exportLuaPath);
         return false;
-    }
-
-    std::wstring content((std::istreambuf_iterator<wchar_t>(file)),
-                         std::istreambuf_iterator<wchar_t>());
-    file.close();
-
-    // Remove UTF-8 BOM if present
-    if (!content.empty() && content[0] == 0xFEFF) {
-        content.erase(0, 1);
     }
 
     // Rule 1: If Disco entry exists, verify sentinel markers match
@@ -334,10 +305,14 @@ std::wstring ExportLuaEditor::GenerateDiscoEntry(const std::wstring& installPath
          << std::setw(2) << st.wMonth << L"-"
          << std::setw(2) << st.wDay;
 
-    // Build the exact entry format
+    // Build the exact entry format.
+    // The first line MUST start with exactly DISCO_SECTION_BEGIN so that
+    // Analyze() / FindDiscoSection() can find it on subsequent installs.
+    // Version and date are appended after a space so a prefix search still
+    // matches, but here we write only the bare constant — no trailing metadata
+    // that would break exact-match detection.
     std::wstringstream entry;
-    entry << L"-- [BEGIN] Disco Flight Assistant v" << version 
-          << L" (installed " << date.str() << L")\n";
+    entry << DISCO_SECTION_BEGIN << L"\n";
     entry << L"local DiscoExportPath = [[" << installPath << L"\\bin\\DiscoExport.lua]]\n";
     entry << L"if lfs.attributes(DiscoExportPath, \"mode\") == \"file\" then\n";
     entry << L"    local ok, err = pcall(dofile, DiscoExportPath)\n";

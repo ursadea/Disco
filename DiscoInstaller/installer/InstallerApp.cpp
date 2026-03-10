@@ -200,7 +200,8 @@ bool InstallerApp::OnInit() {
             m_rollback->Rollback(*m_logger);
         }
 
-        // Cleanup
+        // Cleanup — must happen before process exit so the log is flushed
+        // and CoUninitialize is called on the correct thread.
         delete m_rollback;
         m_rollback = nullptr;
 
@@ -210,8 +211,11 @@ bool InstallerApp::OnInit() {
 
         CoUninitialize();
 
-        // Exit with appropriate code
-        ExitProcess(success ? 0 : 1);
+        // Use wxExit() so the wx framework can clean up properly.
+        // This invokes OnExit() which is a no-op at this point (resources
+        // already freed above) and then terminates the process.
+        wxExit();
+        return false;
     }
 
     // ========================================================================
