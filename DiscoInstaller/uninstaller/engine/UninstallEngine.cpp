@@ -150,20 +150,34 @@ bool UninstallEngine::RemoveFirewallRules() {
 bool UninstallEngine::RemoveRegistry() {
     if (m_progressCb) m_progressCb(80, L"Removing registry entries...");
 
+    bool allOk = true;
+
+    // Delete the dedicated application key written by the installer for log discovery
+    const std::wstring appKey = L"SOFTWARE\\Disco Flight Assistant";
+    LSTATUS appStatus = RegDeleteKeyExW(HKEY_LOCAL_MACHINE, appKey.c_str(),
+                                        KEY_WOW64_64KEY, 0);
+    if (appStatus == ERROR_SUCCESS || appStatus == ERROR_FILE_NOT_FOUND) {
+        m_logger.Log(L"Removed application registry key");
+    } else {
+        m_logger.LogError(L"Failed to remove application registry key: HKLM\\" + appKey
+                          + L" (error " + std::to_wstring(appStatus) + L")");
+        allOk = false;
+    }
+
+    // Delete the standard Windows uninstall key
     const std::wstring uninstallKey =
         L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Disco Flight Assistant";
-
-    // Delete the entire uninstall subkey and all its values
     LSTATUS status = RegDeleteKeyExW(HKEY_LOCAL_MACHINE, uninstallKey.c_str(),
                                      KEY_WOW64_64KEY, 0);
     if (status == ERROR_SUCCESS || status == ERROR_FILE_NOT_FOUND) {
         m_logger.Log(L"Removed uninstall registry key");
-        return true;
+    } else {
+        m_logger.LogError(L"Failed to remove registry key: HKLM\\" + uninstallKey
+                          + L" (error " + std::to_wstring(status) + L")");
+        allOk = false;
     }
 
-    m_logger.LogError(L"Failed to remove registry key: HKLM\\" + uninstallKey
-                      + L" (error " + std::to_wstring(status) + L")");
-    return false;
+    return allOk;
 }
 
 bool UninstallEngine::Verify() {

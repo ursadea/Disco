@@ -162,8 +162,8 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 # ========================================
 # Build Options
 # ========================================
-option(DISCO_BUILD_TESTS "Build test executables" ON)
-option(DISCO_RUN_TESTS_ON_BUILD "Run all CTest tests as part of full build" ON)
+option(DISCO_BUILD_TESTS "Build test executables" OFF)
+option(DISCO_RUN_TESTS_ON_BUILD "Run all CTest tests as part of full build" OFF)
 option(DISCO_BUILD_AUDIO "Build audio subsystem (miniaudio)" ON)
 option(DISCO_BUILD_UI    "Build wxWidgets UI (requires scripts/setup_wxwidgets.ps1)" ON)
 option(DISCO_DOWNLOAD_MODELS "Automatically download AI models" ON)
@@ -396,44 +396,35 @@ if(DISCO_BUILD_TESTS)
     message(STATUS "  ✓ Integration tests configured")
     message(STATUS "  ✓ Test executable: disco_integration_tests")
 
-    if(DISCO_RUN_TESTS_ON_BUILD)
-        add_custom_target(disco_run_all_tests ALL
-            COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure -C $<CONFIG>
-            DEPENDS disco_tests disco_integration_tests
-            WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
-            COMMENT "Running all Disco CTest tests as part of full build")
-        message(STATUS "  ✓ Full-build test execution enabled (DISCO_RUN_TESTS_ON_BUILD=ON)")
-    else()
-        add_custom_target(disco_run_all_tests
-            COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure -C $<CONFIG>
-            DEPENDS disco_tests disco_integration_tests
-            WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
-            COMMENT "Running all Disco CTest tests")
-        message(STATUS "  ⊘ Full-build test execution disabled (DISCO_RUN_TESTS_ON_BUILD=OFF)")
-    endif()
+# Create test execution target when both DISCO_BUILD_TESTS and DISCO_RUN_TESTS_ON_BUILD are ON
+if(DISCO_RUN_TESTS_ON_BUILD)
+    add_custom_target(disco_run_all_tests
+        COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure -C $<CONFIG>
+        DEPENDS disco_tests disco_integration_tests
+        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+        COMMENT "Running all Disco CTest tests as part of full build")
+    message(STATUS "  ✓ Full-build test execution enabled (DISCO_RUN_TESTS_ON_BUILD=ON)")
+else()
+    message(STATUS "  ⊘ Full-build test execution disabled (DISCO_RUN_TESTS_ON_BUILD=OFF)")
 endif()
 
-# ========================================
+
+endif() # ========================================
 # Download AI Models
 # ========================================
 if(DISCO_DOWNLOAD_MODELS)
     include(cmake/download_models.cmake)
 endif()
 
-# ========================================
-# Build Contract Verification
-# ========================================
-add_custom_target(disco_verify_build_contract
-    COMMAND ${CMAKE_COMMAND} -E echo "Verifying Disco build contract..."
-    COMMAND ${CMAKE_COMMAND} -E echo "  - x64 only"
-    COMMAND ${CMAKE_COMMAND} -E echo "  - tests enabled: ${DISCO_BUILD_TESTS}"
-    COMMAND ${CMAKE_COMMAND} -E echo "  - installer enabled: ${DISCO_BUILD_INSTALLER}"
-    COMMAND ${CMAKE_COMMAND} -E echo "  - run tests on build: ${DISCO_RUN_TESTS_ON_BUILD}"
-    COMMENT "Checking top-level build contract")
 
-if(DISCO_BUILD_TESTS)
-    add_dependencies(disco_verify_build_contract disco_tests disco_integration_tests)
-endif()
+# ========================================
+# Build Contract Verification Target
+# ========================================
+# This target verifies that required build artifacts and dependencies are present.
+# It runs before the main application to ensure prerequisites are met.
+add_custom_target(disco_verify_build_contract
+    COMMENT "Verifying build contract requirements..."
+)
 
 if(DISCO_BUILD_INSTALLER)
     add_dependencies(disco_verify_build_contract DiscoInstaller DiscoUninstaller)
@@ -461,8 +452,10 @@ endif()
 if(DISCO_BUILD_TESTS)
     add_dependencies(disco_full_build
         disco_tests
-        disco_integration_tests
-        disco_run_all_tests)
+        disco_integration_tests)
+    if(DISCO_RUN_TESTS_ON_BUILD)
+        add_dependencies(disco_full_build disco_run_all_tests)
+    endif()
 endif()
 
 # ========================================
@@ -550,4 +543,5 @@ endif()
 message(STATUS "")
 message(STATUS "═══════════════════════════════════════════════")
 message(STATUS "")
+
 

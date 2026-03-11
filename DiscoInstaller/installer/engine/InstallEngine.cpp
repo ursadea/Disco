@@ -185,7 +185,19 @@ bool InstallEngine::RunSystemIntegration() {
         L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Disco Flight Assistant";
     m_logger.Log(L"Writing uninstall registry key: HKLM\\" + baseKey);
 
-    // 1. InstallPath
+    // Dedicated application key — read by the uninstaller to locate install_log.json
+    const std::wstring appKey = L"SOFTWARE\\Disco Flight Assistant";
+    if (!RegistryManager::WriteString(HKEY_LOCAL_MACHINE, appKey,
+                                       L"InstallPath", m_config.installPath)) {
+        m_logger.LogWin32Error(L"Registry WriteString app InstallPath", GetLastError());
+        return false;
+    }
+    m_logger.LogRegistryKey(appKey + L"\\InstallPath");
+    m_rollback.Push([appKey]() {
+        RegistryManager::DeleteValue(HKEY_LOCAL_MACHINE, appKey, L"InstallPath");
+    });
+
+    // 1. InstallPath (uninstall key)
     if (!RegistryManager::WriteString(HKEY_LOCAL_MACHINE, baseKey,
                                        L"InstallPath", m_config.installPath)) {
         m_logger.LogWin32Error(L"Registry WriteString InstallPath", GetLastError());

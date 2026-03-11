@@ -421,12 +421,36 @@ void InstallLogger::WriteLogFile() {
 
     writer.EndObject();
 
-    // Write to file
-    std::wofstream file(m_logFilePath);
-    if (file.is_open()) {
-        file << writer.ToString();
-        file << L"\n"; // Final newline
-        file.close();
+    const std::wstring json = writer.ToString() + L"\n";
+
+    // Always write the temp/diagnostic JSON log (used for post-mortem debugging).
+    {
+        std::wofstream file(m_logFilePath);
+        if (file.is_open()) {
+            file << json;
+        }
+    }
+
+    // Also write install_log.json to the install directory so the uninstaller
+    // can find it.  The uninstaller looks in three places (see UninstallerApp.cpp):
+    //   1. <installPath>\install_log.json          ← written here
+    //   2. default path C:\Program Files\...       ← covered by (1)
+    //   3. <uninstaller_exe_dir>\install_log.json  ← covered by (1) when bin\ is the exe dir
+    // We must not hold m_mutex while opening files; it is already held by the
+    // caller, but all member reads are done at this point so the lock is fine.
+    if (!m_installPath.empty()) {
+        std::wstring installLog = m_installPath + L"\\install_log.json";
+        std::wofstream installFile(installLog);
+        if (installFile.is_open()) {
+            installFile << json;
+        } else {
+            // Non-fatal: write a note to the diagnostic log only
+            if (m_diagFile.is_open()) {
+                m_diagFile << L"[WARNING] Could not write install_log.json to: "
+                           << installLog << L"\n";
+                m_diagFile.flush();
+            }
+        }
     }
 }
 
