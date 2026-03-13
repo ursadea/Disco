@@ -65,46 +65,65 @@ bool UninstallEngine::RemoveDCSIntegration() {
 }
 
 bool UninstallEngine::RemoveFiles() {
-    if (m_progressCb) m_progressCb(30, L"Removing installed files...");
+     if (m_progressCb) m_progressCb(30, L"Removing installed files...");
 
-    // Delete individual tracked files
-    bool allOk = true;
-    for (const auto& filePath : m_installedFiles) {
-        if (!PathFileExistsW(filePath.c_str())) continue;
+     // Get the path of the currently running uninstaller executable
+     wchar_t exePath[MAX_PATH];
+     GetModuleFileNameW(nullptr, exePath, MAX_PATH);
+     std::wstring uninstallerPath = exePath;
 
-        if (!DeleteFileW(filePath.c_str())) {
-            // If locked, schedule deletion on reboot
-            if (!MoveFileExW(filePath.c_str(), nullptr, MOVEFILE_DELAY_UNTIL_REBOOT)) {
-                m_logger.LogError(L"Failed to delete file: " + filePath);
-                allOk = false;
-            } else {
-                m_logger.Log(L"Scheduled for reboot deletion: " + filePath);
-            }
-        } else {
-            m_logger.Log(L"Deleted: " + filePath);
-        }
-    }
+     bool allOk = true;
 
-    // Remove the entire install directory tree if it still exists and is empty enough
-    if (!m_installDir.empty() && PathFileExistsW(m_installDir.c_str())) {
-        // Use SHFileOperationW to recursively delete the directory
-        std::wstring from = m_installDir + L'\0'; // double-null terminated
-        SHFILEOPSTRUCTW op = {};
-        op.wFunc  = FO_DELETE;
-        op.pFrom  = from.c_str();
-        op.fFlags = FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_SILENT;
-        int shResult = SHFileOperationW(&op);
-        if (shResult != 0) {
-            m_logger.LogError(L"SHFileOperation failed to remove install dir (code "
-                              + std::to_wstring(shResult) + L"): " + m_installDir);
-            allOk = false;
-        } else {
-            m_logger.Log(L"Removed install directory: " + m_installDir);
-        }
-    }
+     // Delete individual tracked files, skipping the uninstaller executable
+     for (const auto& filePath : m_installedFiles) {
+         if (!PathFileExistsW(filePath.c_str())) continue;
 
-    return allOk;
-}
+         // Skip the uninstaller executable
+         if (filePath == uninstallerPath) {
+             m_logger.Log(L"Skipping uninstaller executable: " + filePath);
+             continue;
+         }
+
+         if (!DeleteFileW(filePath.c_str())) {
+             // If locked, schedule deletion on reboot
+             if (!MoveFileExW(filePath.c_str(), nullptr, MOVEFILE_DELAY_UNTIL_REBOOT)) {
+                 m_logger.LogError(L"Failed to delete file: " + filePath);
+                 allOk = false;
+             } else {
+                 m_logger.Log(L"Scheduled for reboot deletion: " + filePath);
+             }
+         } else {
+             m_logger.Log(L"Deleted: " + filePath);
+         }
+     }
+
+     // In Complete mode, we do not remove the install directory here.
+     // It will be removed by the self-deletion batch file after the uninstaller exits.
+     if (m_mode == UninstallMode::Complete) {
+         m_logger.Log(L"Complete mode: skipping install directory removal; will be handled by self-deletion batch file.");
+         return allOk;
+     }
+
+     // For KeepUserData mode, we try to remove the install directory if it exists.
+     if (!m_installDir.empty() && PathFileExistsW(m_installDir.c_str())) {
+         // Use SHFileOperationW to recursively delete the directory
+         std::wstring from = m_installDir + L'\0'; // double-null terminated
+         SHFILEOPSTRUCTW op = {};
+         op.wFunc  = FO_DELETE;
+         op.pFrom  = from.c_str();
+         op.fFlags = FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_SILENT;
+         int shResult = SHFileOperationW(&op);
+         if (shResult != 0) {
+             m_logger.LogError(L"SHFileOperation failed to remove install dir (code "
+                               + std::to_wstring(shResult) + L"): " + m_installDir);
+             allOk = false;
+         } else {
+             m_logger.Log(L"Removed install directory: " + m_installDir);
+         }
+     }
+
+     return allOk;
+ }
 
 bool UninstallEngine::RemoveShortcuts() {
     if (m_progressCb) m_progressCb(50, L"Removing shortcuts...");

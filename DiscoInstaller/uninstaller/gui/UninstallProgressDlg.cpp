@@ -260,40 +260,51 @@ void UninstallProgressDlg::OnCancel(wxCommandEvent& evt) {
 }
 
 void UninstallProgressDlg::ScheduleSelfDeletion() {
-    // Batch file trick for self-deletion
-    // Create a batch file that waits for the uninstaller to exit, then deletes it
+     // Batch file trick for self-deletion
+     // Create a batch file that waits for the uninstaller to exit, then deletes it
+     // and the entire installation directory
 
-    wchar_t tempPath[MAX_PATH];
-    GetTempPathW(MAX_PATH, tempPath);
-    std::wstring batchPath = std::wstring(tempPath) + L"disco_uninstall_cleanup.bat";
+     wchar_t tempPath[MAX_PATH];
+     GetTempPathW(MAX_PATH, tempPath);
+     std::wstring batchPath = std::wstring(tempPath) + L"disco_uninstall_cleanup.bat";
 
-    // Get uninstaller executable path
-    wchar_t exePath[MAX_PATH];
-    GetModuleFileNameW(nullptr, exePath, MAX_PATH);
+     // Get uninstaller executable path
+     wchar_t exePath[MAX_PATH];
+     GetModuleFileNameW(nullptr, exePath, MAX_PATH);
+     std::wstring uninstallerPath = exePath;
 
-    // Create batch file
-    std::wofstream batch(batchPath);
-    if (batch.is_open()) {
-        batch << L"@echo off\n";
-        batch << L"timeout /t 2 /nobreak >nul\n";
-        batch << L"del /f /q \"" << exePath << L"\"\n";
-        batch << L"del /f /q \"%~f0\"\n"; // Delete self
-        batch.close();
+     // Get installation directory from engine
+     std::wstring installDir = m_engine->GetInstallDir();
 
-        // Launch batch file detached
-        STARTUPINFOW si = { sizeof(si) };
-        PROCESS_INFORMATION pi;
-        si.dwFlags = STARTF_USESHOWWINDOW;
-        si.wShowWindow = SW_HIDE;
+     // Create batch file
+     std::wofstream batch(batchPath);
+     if (batch.is_open()) {
+         batch << L"@echo off\n";
+         batch << L"timeout /t 2 /nobreak >nul\n";
+         batch << L"del /f /q \"" << uninstallerPath << L"\"\n";
+         if (!installDir.empty()) {
+             batch << L"rmdir /s /q \"" << installDir << L"\"\n";
+         }
+         batch << L"del /f /q \"%~f0\"\n"; // Delete self
+         batch.close();
 
-        CreateProcessW(nullptr, const_cast<LPWSTR>(batchPath.c_str()),
-                       nullptr, nullptr, FALSE,
-                       CREATE_NO_WINDOW | DETACHED_PROCESS,
-                       nullptr, nullptr, &si, &pi);
+         // Launch batch file detached
+         STARTUPINFOW si = { sizeof(si) };
+         PROCESS_INFORMATION pi;
+         si.dwFlags = STARTF_USESHOWWINDOW;
+         si.wShowWindow = SW_HIDE;
 
-        CloseHandle(pi.hProcess);
-        CloseHandle(pi.hThread);
+         CreateProcessW(nullptr, const_cast<LPWSTR>(batchPath.c_str()),
+                        nullptr, nullptr, FALSE,
+                        CREATE_NO_WINDOW | DETACHED_PROCESS,
+                        nullptr, nullptr, &si, &pi);
 
-        m_logOutput->AppendText(L"\nScheduled uninstaller self-deletion.\n");
-    }
-}
+         CloseHandle(pi.hProcess);
+         CloseHandle(pi.hThread);
+
+         m_logOutput->AppendText(L"\nScheduled uninstaller self-deletion.\n");
+         if (!installDir.empty()) {
+             m_logOutput->AppendText(L"Scheduled removal of install directory: " + installDir + L"\n");
+         }
+     }
+ }

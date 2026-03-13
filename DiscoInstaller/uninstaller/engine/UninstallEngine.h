@@ -30,6 +30,9 @@ public:
     bool RemoveRegistry();
     bool Verify();
 
+    // Getter for install directory (used by uninstaller for self-deletion)
+    const std::wstring& GetInstallDir() const { return m_installDir; }
+
     using ProgressCallback = std::function<void(int percent, const std::wstring& statusMsg)>;
     void SetProgressCallback(ProgressCallback cb);
     void RequestCancel();
