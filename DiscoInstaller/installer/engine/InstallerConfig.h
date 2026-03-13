@@ -53,4 +53,7 @@ struct InstallerConfig {
     // Install state
     bool          installationComplete = false;
     bool          rollbackPerformed    = false;
+
+    // Post-install action selected by the user on the completion page
+    bool          launchApplication    = true;
 };

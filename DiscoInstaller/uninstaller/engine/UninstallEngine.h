@@ -23,6 +23,7 @@ public:
     explicit UninstallEngine(UninstallMode mode, InstallLogger& logger);
 
     bool LoadInstallLog(const std::wstring& logPath);
+    bool LaunchCleanupBatch();
     bool RemoveDCSIntegration();
     bool RemoveFiles();
     bool RemoveShortcuts();

@@ -43,5 +43,4 @@ private:
     void OnProgress(int percent, const wxString& msg);
     void OnUninstallComplete(bool success, const wxString& errorMsg = wxEmptyString);
     void OnCancel(wxCommandEvent& evt);
-    void ScheduleSelfDeletion();
 };

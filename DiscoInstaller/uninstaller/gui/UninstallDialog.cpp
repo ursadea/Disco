@@ -12,7 +12,7 @@
 
 UninstallDialog::UninstallDialog(wxWindow* parent, const std::wstring& logPath)
     : wxDialog(parent, wxID_ANY, L"Disco Flight Assistant - Uninstall",
-               wxDefaultPosition, wxSize(500, 400)),
+               wxDefaultPosition, wxDefaultSize),
       m_logPath(logPath) {
 
     // Main sizer
@@ -91,6 +91,8 @@ UninstallDialog::UninstallDialog(wxWindow* parent, const std::wstring& logPath)
     mainSizer->Add(buttonSizer, 0, wxALIGN_RIGHT | wxALL, 15);
 
     SetSizer(mainSizer);
+    mainSizer->Fit(this);
+    SetMinSize(GetSize());
     Centre();
 
     // Load installation info

@@ -44,6 +44,102 @@ bool UninstallEngine::LoadInstallLog(const std::wstring& logPath) {
     return true;
 }
 
+bool UninstallEngine::LaunchCleanupBatch() {
+    if (m_mode != UninstallMode::Complete || m_installDir.empty()) {
+        return true;
+    }
+
+    // Build the batch file path in %Temp%
+    wchar_t tempPathBuf[MAX_PATH];
+    GetTempPathW(MAX_PATH, tempPathBuf);
+    std::wstring batchPath = std::wstring(tempPathBuf) + L"disco_uninstall_cleanup.bat";
+
+    // Convert install directory to ANSI for use in the batch file content.
+    // Batch files on Windows are processed in the system ANSI code page.
+    int ansiLen = WideCharToMultiByte(CP_ACP, 0, m_installDir.c_str(), -1,
+                                      nullptr, 0, nullptr, nullptr);
+    std::string installDirA(static_cast<size_t>(ansiLen - 1), '\0');
+    WideCharToMultiByte(CP_ACP, 0, m_installDir.c_str(), -1,
+                        installDirA.data(), ansiLen, nullptr, nullptr);
+
+    // The batch loops until DiscoUninstaller.exe is no longer in the process list,
+    // then kills any running DiscoFlightAssistant.exe (which holds disco.log open),
+    // and retries rmdir until the install directory is gone or the retry limit is
+    // reached. A retry loop is essential: a single rmdir attempt silently aborts
+    // on the first locked file and leaves the entire directory tree intact.
+    std::string batchContent =
+        "@echo off\r\n"
+        "set RETRIES=0\r\n"
+        ":waitloop\r\n"
+        "set /a RETRIES+=1\r\n"
+        "if %RETRIES% gtr 60 goto cleanup\r\n"
+        "tasklist /FI \"IMAGENAME eq DiscoUninstaller.exe\" 2>NUL"
+            " | find /I \"DiscoUninstaller.exe\" >NUL\r\n"
+        "if %ERRORLEVEL%==0 (\r\n"
+        "    timeout /t 1 /nobreak >nul\r\n"
+        "    goto waitloop\r\n"
+        ")\r\n"
+        ":cleanup\r\n"
+        "taskkill /F /IM DiscoFlightAssistant.exe 2>NUL\r\n"
+        "timeout /t 1 /nobreak >nul\r\n"
+        "set RMRETRIES=0\r\n"
+        ":rmloop\r\n"
+        "set /a RMRETRIES+=1\r\n"
+        "if %RMRETRIES% gtr 10 goto done\r\n"
+        "rmdir /s /q \"" + installDirA + "\"\r\n"
+        "if exist \"" + installDirA + "\" (\r\n"
+        "    timeout /t 2 /nobreak >nul\r\n"
+        "    goto rmloop\r\n"
+        ")\r\n"
+        ":done\r\n"
+        "del /f /q \"%~f0\"\r\n";
+
+    // Write the batch file via Win32 so we control the exact bytes (no BOM, ANSI)
+    HANDLE hFile = CreateFileW(batchPath.c_str(), GENERIC_WRITE, 0, nullptr,
+                               CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (hFile == INVALID_HANDLE_VALUE) {
+        m_logger.LogError(L"Failed to create cleanup batch file: " + batchPath
+                          + L" (error " + std::to_wstring(GetLastError()) + L")");
+        return false;
+    }
+
+    DWORD written = 0;
+    BOOL ok = WriteFile(hFile, batchContent.c_str(),
+                        static_cast<DWORD>(batchContent.size()), &written, nullptr);
+    CloseHandle(hFile);
+
+    if (!ok || written != static_cast<DWORD>(batchContent.size())) {
+        m_logger.LogError(L"Failed to write cleanup batch file: " + batchPath);
+        return false;
+    }
+
+    // Launch the batch detached and hidden; it will wait for this process to exit.
+    // Double outer quotes ("" ... "") are required by cmd.exe /C so that a batch
+    // path containing spaces (e.g. a %TEMP% under a username with a space) is
+    // passed correctly: cmd strips the outermost pair, leaving a quoted path.
+    std::wstring cmdLine = L"cmd.exe /C \"\"" + batchPath + L"\"\"";
+    STARTUPINFOW si = {};
+    si.cb = sizeof(si);
+    si.dwFlags = STARTF_USESHOWWINDOW;
+    si.wShowWindow = SW_HIDE;
+    PROCESS_INFORMATION pi = {};
+
+    if (!CreateProcessW(nullptr, cmdLine.data(), nullptr, nullptr, FALSE,
+                        CREATE_NO_WINDOW | DETACHED_PROCESS,
+                        nullptr, nullptr, &si, &pi)) {
+        m_logger.LogError(L"Failed to launch cleanup batch process (error "
+                          + std::to_wstring(GetLastError()) + L")");
+        return false;
+    }
+
+    CloseHandle(pi.hProcess);
+    CloseHandle(pi.hThread);
+
+    m_logger.Log(L"Cleanup batch launched: " + batchPath);
+    m_logger.Log(L"Install directory scheduled for removal after process exit: " + m_installDir);
+    return true;
+}
+
 bool UninstallEngine::RemoveDCSIntegration() {
     if (m_progressCb) m_progressCb(10, L"Removing DCS integration...");
 
@@ -64,66 +160,104 @@ bool UninstallEngine::RemoveDCSIntegration() {
     return allOk;
 }
 
+static void RecursiveCleanDir(const std::wstring& dir,
+                              const std::wstring& skipFile,
+                              InstallLogger& logger)
+{
+    WIN32_FIND_DATAW ffd = {};
+    HANDLE hFind = FindFirstFileW((dir + L"\\*").c_str(), &ffd);
+    if (hFind == INVALID_HANDLE_VALUE) return;
+
+    std::vector<std::wstring> subdirs;
+    do {
+        if (wcscmp(ffd.cFileName, L".") == 0 || wcscmp(ffd.cFileName, L"..") == 0) continue;
+        std::wstring fullPath = dir + L"\\" + ffd.cFileName;
+        if (ffd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
+            subdirs.push_back(fullPath);
+        } else {
+            if (_wcsicmp(fullPath.c_str(), skipFile.c_str()) == 0) {
+                logger.Log(L"Skipping (cleanup batch removes after exit): " + fullPath);
+                continue;
+            }
+            if (DeleteFileW(fullPath.c_str())) {
+                logger.Log(L"Deleted: " + fullPath);
+            } else {
+                DWORD err = GetLastError();
+                if (!MoveFileExW(fullPath.c_str(), nullptr, MOVEFILE_DELAY_UNTIL_REBOOT))
+                    logger.LogError(L"Failed to delete: " + fullPath + L" (error " + std::to_wstring(err) + L")");
+                else
+                    logger.Log(L"Scheduled for reboot deletion: " + fullPath);
+            }
+        }
+    } while (FindNextFileW(hFind, &ffd));
+    FindClose(hFind);
+
+    for (const auto& subdir : subdirs) {
+        RecursiveCleanDir(subdir, skipFile, logger);
+        if (RemoveDirectoryW(subdir.c_str()))
+            logger.Log(L"Removed directory: " + subdir);
+    }
+}
+
 bool UninstallEngine::RemoveFiles() {
-     if (m_progressCb) m_progressCb(30, L"Removing installed files...");
+    if (m_progressCb) m_progressCb(30, L"Removing installed files...");
 
-     // Get the path of the currently running uninstaller executable
-     wchar_t exePath[MAX_PATH];
-     GetModuleFileNameW(nullptr, exePath, MAX_PATH);
-     std::wstring uninstallerPath = exePath;
+    wchar_t exePathBuf[MAX_PATH] = {};
+    GetModuleFileNameW(nullptr, exePathBuf, MAX_PATH);
+    std::wstring uninstallerPath = exePathBuf;
 
-     bool allOk = true;
+    bool allOk = true;
 
-     // Delete individual tracked files, skipping the uninstaller executable
-     for (const auto& filePath : m_installedFiles) {
-         if (!PathFileExistsW(filePath.c_str())) continue;
+    if (m_mode == UninstallMode::Complete) {
+        // Scan the actual directory tree to catch untracked files (runtime logs, etc.)
+        if (!m_installDir.empty() && PathFileExistsW(m_installDir.c_str())) {
+            RecursiveCleanDir(m_installDir, uninstallerPath, m_logger);
+            // Remove the root install dir itself (succeeds only if nothing locked remains)
+            if (RemoveDirectoryW(m_installDir.c_str()))
+                m_logger.Log(L"Removed install directory: " + m_installDir);
+            else
+                m_logger.Log(L"Install directory not yet empty; cleanup batch will remove it after process exit.");
+        }
+        return allOk;
+    }
 
-         // Skip the uninstaller executable
-         if (filePath == uninstallerPath) {
-             m_logger.Log(L"Skipping uninstaller executable: " + filePath);
-             continue;
-         }
+    // KeepUserData / DCSIntegrationOnly: delete only tracked files
+    for (const auto& filePath : m_installedFiles) {
+        if (!PathFileExistsW(filePath.c_str())) continue;
+        if (_wcsicmp(filePath.c_str(), uninstallerPath.c_str()) == 0) {
+            m_logger.Log(L"Skipping uninstaller executable: " + filePath);
+            continue;
+        }
+        if (!DeleteFileW(filePath.c_str())) {
+            if (!MoveFileExW(filePath.c_str(), nullptr, MOVEFILE_DELAY_UNTIL_REBOOT)) {
+                m_logger.LogError(L"Failed to delete file: " + filePath);
+                allOk = false;
+            } else {
+                m_logger.Log(L"Scheduled for reboot deletion: " + filePath);
+            }
+        } else {
+            m_logger.Log(L"Deleted: " + filePath);
+        }
+    }
 
-         if (!DeleteFileW(filePath.c_str())) {
-             // If locked, schedule deletion on reboot
-             if (!MoveFileExW(filePath.c_str(), nullptr, MOVEFILE_DELAY_UNTIL_REBOOT)) {
-                 m_logger.LogError(L"Failed to delete file: " + filePath);
-                 allOk = false;
-             } else {
-                 m_logger.Log(L"Scheduled for reboot deletion: " + filePath);
-             }
-         } else {
-             m_logger.Log(L"Deleted: " + filePath);
-         }
-     }
+    if (!m_installDir.empty() && PathFileExistsW(m_installDir.c_str())) {
+        std::wstring from = m_installDir + L'\0';
+        SHFILEOPSTRUCTW op = {};
+        op.wFunc  = FO_DELETE;
+        op.pFrom  = from.c_str();
+        op.fFlags = FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_SILENT;
+        int shResult = SHFileOperationW(&op);
+        if (shResult != 0) {
+            m_logger.LogError(L"SHFileOperation failed to remove install dir (code "
+                              + std::to_wstring(shResult) + L"): " + m_installDir);
+            allOk = false;
+        } else {
+            m_logger.Log(L"Removed install directory: " + m_installDir);
+        }
+    }
 
-     // In Complete mode, we do not remove the install directory here.
-     // It will be removed by the self-deletion batch file after the uninstaller exits.
-     if (m_mode == UninstallMode::Complete) {
-         m_logger.Log(L"Complete mode: skipping install directory removal; will be handled by self-deletion batch file.");
-         return allOk;
-     }
-
-     // For KeepUserData mode, we try to remove the install directory if it exists.
-     if (!m_installDir.empty() && PathFileExistsW(m_installDir.c_str())) {
-         // Use SHFileOperationW to recursively delete the directory
-         std::wstring from = m_installDir + L'\0'; // double-null terminated
-         SHFILEOPSTRUCTW op = {};
-         op.wFunc  = FO_DELETE;
-         op.pFrom  = from.c_str();
-         op.fFlags = FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_SILENT;
-         int shResult = SHFileOperationW(&op);
-         if (shResult != 0) {
-             m_logger.LogError(L"SHFileOperation failed to remove install dir (code "
-                               + std::to_wstring(shResult) + L"): " + m_installDir);
-             allOk = false;
-         } else {
-             m_logger.Log(L"Removed install directory: " + m_installDir);
-         }
-     }
-
-     return allOk;
- }
+    return allOk;
+}
 
 bool UninstallEngine::RemoveShortcuts() {
     if (m_progressCb) m_progressCb(50, L"Removing shortcuts...");
@@ -204,10 +338,13 @@ bool UninstallEngine::Verify() {
 
     bool clean = true;
 
-    // Check install directory no longer exists
-    if (!m_installDir.empty() && PathFileExistsW(m_installDir.c_str())) {
-        m_logger.LogError(L"Install directory still present after uninstall: " + m_installDir);
-        clean = false;
+    // In Complete mode the install directory is removed by the cleanup batch after
+    // this process exits — it will still exist here, so skip that check.
+    if (m_mode != UninstallMode::Complete) {
+        if (!m_installDir.empty() && PathFileExistsW(m_installDir.c_str())) {
+            m_logger.LogError(L"Install directory still present after uninstall: " + m_installDir);
+            clean = false;
+        }
     }
 
     // Check uninstall registry key is gone

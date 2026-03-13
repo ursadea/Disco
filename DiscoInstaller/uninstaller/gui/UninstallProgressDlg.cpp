@@ -7,7 +7,6 @@
 #include <wx/textctrl.h>
 #include <wx/button.h>
 #include <wx/msgdlg.h>
-#include <fstream>
 #include <windows.h>
 
 UninstallProgressDlg::UninstallProgressDlg(wxWindow* parent,
@@ -114,6 +113,18 @@ void UninstallProgressDlg::StartUninstall() {
                 return;
             }
 
+            // In Complete mode, drop the cleanup batch into %Temp% now so it starts
+            // waiting for this process to exit before removing the install directory.
+            if (m_mode == UninstallMode::Complete) {
+                if (!m_engine->LaunchCleanupBatch()) {
+                    CallAfter([this]() {
+                        OnUninstallComplete(false, L"Failed to launch cleanup batch");
+                    });
+                    delete logger;
+                    return;
+                }
+            }
+
             // Run uninstall steps based on mode
             if (m_mode == UninstallMode::DCSIntegrationOnly) {
                 // Only remove DCS integration
@@ -195,9 +206,6 @@ void UninstallProgressDlg::StartUninstall() {
 
         delete logger;
     });
-
-    // Detach thread
-    m_workerThread.detach();
 }
 
 void UninstallProgressDlg::OnProgress(int percent, const wxString& msg) {
@@ -215,12 +223,11 @@ void UninstallProgressDlg::OnUninstallComplete(bool success, const wxString& err
         m_statusText->SetLabel(L"Uninstall completed successfully!");
         m_logOutput->AppendText(L"\n========================================\n");
         m_logOutput->AppendText(L"Uninstall completed successfully!\n");
-        m_logOutput->AppendText(L"========================================\n");
-
-        // Schedule self-deletion for Complete mode
         if (m_mode == UninstallMode::Complete) {
-            ScheduleSelfDeletion();
+            m_logOutput->AppendText(L"The installation directory will be removed\n");
+            m_logOutput->AppendText(L"once this window is closed.\n");
         }
+        m_logOutput->AppendText(L"========================================\n");
 
         wxMessageBox(L"Disco Flight Assistant has been successfully uninstalled.",
                      L"Uninstall Complete",
@@ -258,53 +265,3 @@ void UninstallProgressDlg::OnCancel(wxCommandEvent& evt) {
         m_cancelBtn->Enable(false);
     }
 }
-
-void UninstallProgressDlg::ScheduleSelfDeletion() {
-     // Batch file trick for self-deletion
-     // Create a batch file that waits for the uninstaller to exit, then deletes it
-     // and the entire installation directory
-
-     wchar_t tempPath[MAX_PATH];
-     GetTempPathW(MAX_PATH, tempPath);
-     std::wstring batchPath = std::wstring(tempPath) + L"disco_uninstall_cleanup.bat";
-
-     // Get uninstaller executable path
-     wchar_t exePath[MAX_PATH];
-     GetModuleFileNameW(nullptr, exePath, MAX_PATH);
-     std::wstring uninstallerPath = exePath;
-
-     // Get installation directory from engine
-     std::wstring installDir = m_engine->GetInstallDir();
-
-     // Create batch file
-     std::wofstream batch(batchPath);
-     if (batch.is_open()) {
-         batch << L"@echo off\n";
-         batch << L"timeout /t 2 /nobreak >nul\n";
-         batch << L"del /f /q \"" << uninstallerPath << L"\"\n";
-         if (!installDir.empty()) {
-             batch << L"rmdir /s /q \"" << installDir << L"\"\n";
-         }
-         batch << L"del /f /q \"%~f0\"\n"; // Delete self
-         batch.close();
-
-         // Launch batch file detached
-         STARTUPINFOW si = { sizeof(si) };
-         PROCESS_INFORMATION pi;
-         si.dwFlags = STARTF_USESHOWWINDOW;
-         si.wShowWindow = SW_HIDE;
-
-         CreateProcessW(nullptr, const_cast<LPWSTR>(batchPath.c_str()),
-                        nullptr, nullptr, FALSE,
-                        CREATE_NO_WINDOW | DETACHED_PROCESS,
-                        nullptr, nullptr, &si, &pi);
-
-         CloseHandle(pi.hProcess);
-         CloseHandle(pi.hThread);
-
-         m_logOutput->AppendText(L"\nScheduled uninstaller self-deletion.\n");
-         if (!installDir.empty()) {
-             m_logOutput->AppendText(L"Scheduled removal of install directory: " + installDir + L"\n");
-         }
-     }
- }

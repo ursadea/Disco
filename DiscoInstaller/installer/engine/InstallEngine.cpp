@@ -242,7 +242,7 @@ bool InstallEngine::RunSystemIntegration() {
     });
 
     // 5. UninstallString
-    std::wstring uninstallString = m_config.installPath + L"\\DiscoUninstaller.exe";
+    std::wstring uninstallString = m_config.installPath + L"\\bin\\DiscoUninstaller.exe";
     if (!RegistryManager::WriteString(HKEY_LOCAL_MACHINE, baseKey,
                                        L"UninstallString", uninstallString)) {
         m_logger.LogWin32Error(L"Registry WriteString UninstallString", GetLastError());
@@ -252,8 +252,8 @@ bool InstallEngine::RunSystemIntegration() {
         RegistryManager::DeleteValue(HKEY_LOCAL_MACHINE, baseKey, L"UninstallString");
     });
 
-    // 6. DisplayIcon
-    std::wstring iconPath = m_config.installPath + L"\\bin\\DiscoFlightAssistant.exe,0";
+    // 6. DisplayIcon — point at the dedicated .ico file installed to bin/
+    std::wstring iconPath = m_config.installPath + L"\\bin\\app_icon.ico";
     if (!RegistryManager::WriteString(HKEY_LOCAL_MACHINE, baseKey,
                                        L"DisplayIcon", iconPath)) {
         m_logger.LogWin32Error(L"Registry WriteString DisplayIcon", GetLastError());

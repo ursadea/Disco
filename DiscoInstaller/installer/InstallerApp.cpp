@@ -229,10 +229,19 @@ bool InstallerApp::OnInit() {
 
     bool wizardCompleted = wizard->RunWizard(wizard->GetFirstPage());
 
+    // Capture the launch intent before the wizard (and its pages) are destroyed
+    bool shouldLaunch = config.installationComplete && config.launchApplication;
+    std::wstring appExePath = config.installPath + L"\\bin\\DiscoFlightAssistant.exe";
+
     wizard->Destroy();
 
     m_logger->Log(L"Installer wizard closed");
     m_logger->Log(L"Installation " + std::wstring(config.installationComplete ? L"completed" : L"cancelled"));
+
+    if (shouldLaunch) {
+        m_logger->Log(L"Launching application: " + appExePath);
+        ShellExecuteW(nullptr, L"open", appExePath.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+    }
 
     return false; // Return false = no main window loop; wizard was the whole app
 }

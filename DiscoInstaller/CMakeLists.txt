@@ -234,6 +234,7 @@ if(DISCO_EMBED_PAYLOAD)
         COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:DiscoFlightAssistant> ${CMAKE_CURRENT_BINARY_DIR}/staging/bin/DiscoFlightAssistant.exe
         COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:DiscoUninstaller> ${CMAKE_CURRENT_BINARY_DIR}/staging/bin/DiscoUninstaller.exe
         COMMAND ${CMAKE_COMMAND} -E copy ${DISCO_EXPORT_LUA_SOURCE} ${CMAKE_CURRENT_BINARY_DIR}/staging/bin/DiscoExport.lua
+        COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_CURRENT_SOURCE_DIR}/installer/resources/app_icon.ico ${CMAKE_CURRENT_BINARY_DIR}/staging/bin/app_icon.ico
         COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/data ${CMAKE_CURRENT_BINARY_DIR}/staging/bin/data
     )
 
@@ -243,6 +244,7 @@ if(DISCO_EMBED_PAYLOAD)
         DiscoUninstaller
         disco_voice_engine
         ${DISCO_EXPORT_LUA_SOURCE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/installer/resources/app_icon.ico
     )
 
     # Copy runtime DLLs from build output to staging/bin

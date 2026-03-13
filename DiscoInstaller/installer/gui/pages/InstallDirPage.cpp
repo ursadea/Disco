@@ -162,10 +162,10 @@ void InstallDirPage::ValidatePath(const wxString& path) {
 
         // 2. Compare available bytes against required
         if (freeBytesAvailable.QuadPart >= m_config.requiredDiskBytes) {
-            spaceStr += L" ✓";
+            spaceStr += L" \u2713";
             m_spaceAvailLabel->SetForegroundColour(*wxBLACK);
         } else {
-            spaceStr += L" ✗ Insufficient";
+            spaceStr += L" \u2717 Insufficient";
             m_spaceAvailLabel->SetForegroundColour(*wxRED);
             isValid = false;
         }
@@ -191,7 +191,7 @@ void InstallDirPage::ValidatePath(const wxString& path) {
             nullptr);
 
         if (h == INVALID_HANDLE_VALUE) {
-            m_warningLabel->SetLabel(L"⚠ Warning: Cannot write to this directory. Installation may fail.");
+            m_warningLabel->SetLabel(L"\u26A0 Warning: Cannot write to this directory. Installation may fail.");
             m_warningLabel->SetForegroundColour(wxColour(255, 128, 0)); // Orange
             m_warningLabel->Show();
             // Don't block installation, just warn

@@ -34,6 +34,11 @@ CompletionPage::CompletionPage(wxWizard* parent, InstallerConfig& config)
     m_launchCheckbox->SetValue(true);
     mainSizer->Add(m_launchCheckbox, 0, wxLEFT | wxRIGHT | wxBOTTOM, InstallerTheme::PagePadding);
 
+    // Keep config in sync whenever the user toggles the checkbox
+    m_launchCheckbox->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent&) {
+        m_config.launchApplication = m_launchCheckbox->GetValue();
+    });
+
     mainSizer->AddStretchSpacer();
 
     // Final instructions
@@ -79,13 +84,14 @@ void CompletionPage::UpdateContent() {
             additional += wxString::Format(L"\nIntegrated with %d DCS installation(s):\n", dcsCount);
             for (const auto& dcs : m_config.dcsInstances) {
                 if (dcs.selected) {
-                    additional += L"  • " + dcs.name + L"\n";
+                    additional += L"  \u2022 " + dcs.name + L"\n";
                 }
             }
         }
 
         m_additionalText->SetLabel(additional);
         m_launchCheckbox->Show();
+        m_config.launchApplication = m_launchCheckbox->GetValue();
 
         // Change Finish button text
         wxWindow* finishBtn = GetParent()->FindWindow(wxID_FORWARD);
