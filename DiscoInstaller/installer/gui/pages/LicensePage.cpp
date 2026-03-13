@@ -64,10 +64,12 @@ LicensePage::LicensePage(wxWizard* parent)
     // Bind events
     m_acceptRadio->Bind(wxEVT_RADIOBUTTON, &LicensePage::OnRadioButton, this);
     m_declineRadio->Bind(wxEVT_RADIOBUTTON, &LicensePage::OnRadioButton, this);
+    Bind(wxEVT_WIZARD_PAGE_SHOWN, &LicensePage::OnPageShown, this);
 
     SetSizer(mainSizer);
+}
 
-    // Initially disable Next button
+void LicensePage::OnPageShown(wxWizardEvent& evt) {
     UpdateNextButton();
 }
 

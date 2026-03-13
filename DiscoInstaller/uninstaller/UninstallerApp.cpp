@@ -60,8 +60,8 @@ std::wstring UninstallerApp::FindInstallLog() {
 
             RegCloseKey(hKey);
 
-            // Check for install_log.json in install directory
-            std::wstring logPath = std::wstring(installPath) + L"\\install_log.json";
+            // Check for install_log.json in bin\logs\ under the install directory
+            std::wstring logPath = std::wstring(installPath) + L"\\bin\\logs\\install_log.json";
             if (PathFileExistsW(logPath.c_str())) {
                 return logPath;
             }
@@ -71,7 +71,7 @@ std::wstring UninstallerApp::FindInstallLog() {
     }
 
     // 2. Check default install location
-    std::wstring defaultPath = L"C:\\Program Files\\Disco Flight Assistant\\install_log.json";
+    std::wstring defaultPath = L"C:\\Program Files\\Disco Flight Assistant\\bin\\logs\\install_log.json";
     if (PathFileExistsW(defaultPath.c_str())) {
         return defaultPath;
     }
@@ -84,7 +84,7 @@ std::wstring UninstallerApp::FindInstallLog() {
     size_t lastSlash = exeDir.find_last_of(L'\\');
     if (lastSlash != std::wstring::npos) {
         exeDir = exeDir.substr(0, lastSlash);
-        std::wstring logPath = exeDir + L"\\install_log.json";
+        std::wstring logPath = exeDir + L"\\bin\\logs\\install_log.json";
         if (PathFileExistsW(logPath.c_str())) {
             return logPath;
         }

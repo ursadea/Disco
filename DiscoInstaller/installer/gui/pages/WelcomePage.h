@@ -10,4 +10,6 @@ public:
 
 private:
     InstallerConfig& m_config;
+
+    void OnPageShown(wxWizardEvent& evt);
 };

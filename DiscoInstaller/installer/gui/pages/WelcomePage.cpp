@@ -62,4 +62,13 @@ WelcomePage::WelcomePage(wxWizard* parent, InstallerConfig& config)
     mainSizer->Add(instructions, 0, wxALL, InstallerTheme::PagePadding);
 
     SetSizer(mainSizer);
+
+    Bind(wxEVT_WIZARD_PAGE_SHOWN, &WelcomePage::OnPageShown, this);
+}
+
+void WelcomePage::OnPageShown(wxWizardEvent& evt) {
+    // Ensure Next is enabled when this page is visible — a previous page
+    // (e.g. LicensePage with "decline" selected) may have left it disabled.
+    wxWindow* nextBtn = GetParent()->FindWindow(wxID_FORWARD);
+    if (nextBtn) nextBtn->Enable(true);
 }

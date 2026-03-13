@@ -12,6 +12,7 @@ private:
     wxRadioButton* m_acceptRadio;
     wxRadioButton* m_declineRadio;
 
+    void OnPageShown(wxWizardEvent& evt);
     void OnRadioButton(wxCommandEvent& evt);
     void UpdateNextButton();
 };

@@ -107,6 +107,7 @@ public:
 
         if (!Match(L'"')) return false;
         key = ReadStringUntil(L'"');
+        Match(L'"'); // consume closing quote
         SkipWhitespace();
         if (!Match(L':')) return false;
         return true;
@@ -116,6 +117,7 @@ public:
         SkipWhitespace();
         if (!Match(L'"')) return L"";
         std::wstring value = ReadStringUntil(L'"');
+        Match(L'"'); // consume closing quote
         SkipWhitespace();
         Match(L','); // Optional comma
         return UnescapeString(value);
@@ -132,6 +134,7 @@ public:
 
             if (Match(L'"')) {
                 std::wstring value = ReadStringUntil(L'"');
+                Match(L'"'); // consume closing quote
                 result.push_back(UnescapeString(value));
             }
 
@@ -431,15 +434,20 @@ void InstallLogger::WriteLogFile() {
         }
     }
 
-    // Also write install_log.json to the install directory so the uninstaller
+    // Also write install_log.json to <installPath>\bin\logs\ so the uninstaller
     // can find it.  The uninstaller looks in three places (see UninstallerApp.cpp):
-    //   1. <installPath>\install_log.json          ← written here
-    //   2. default path C:\Program Files\...       ← covered by (1)
-    //   3. <uninstaller_exe_dir>\install_log.json  ← covered by (1) when bin\ is the exe dir
+    //   1. <installPath>\bin\logs\install_log.json   ← written here
+    //   2. default path C:\Program Files\...\bin\logs  ← covered by (1)
+    //   3. <uninstaller_exe_dir>\bin\logs\install_log.json (exe is at install root)
     // We must not hold m_mutex while opening files; it is already held by the
     // caller, but all member reads are done at this point so the lock is fine.
     if (!m_installPath.empty()) {
-        std::wstring installLog = m_installPath + L"\\install_log.json";
+        // Ensure bin\logs\ exists before attempting to create the file —
+        // the directory chain may not yet exist if installation failed early.
+        CreateDirectoryW((m_installPath + L"\\bin").c_str(), nullptr);       // no-op if exists
+        CreateDirectoryW((m_installPath + L"\\bin\\logs").c_str(), nullptr); // no-op if exists
+
+        std::wstring installLog = m_installPath + L"\\bin\\logs\\install_log.json";
         std::wofstream installFile(installLog);
         if (installFile.is_open()) {
             installFile << json;

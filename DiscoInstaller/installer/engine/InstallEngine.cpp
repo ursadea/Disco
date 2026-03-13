@@ -23,6 +23,10 @@ bool InstallEngine::RunPreChecks() {
         return false;
     }
 
+    // Set the install path immediately so WriteLogFile() always knows where to
+    // write install_log.json, regardless of whether later phases succeed.
+    m_logger.SetInstallPath(m_config.installPath);
+
     // Log key config so we can see it in the diagnostic log
     m_logger.Log(L"[PHASE] RunPreChecks ----------------------------------------");
     m_logger.Log(L"  Install path : " + m_config.installPath);
@@ -80,7 +84,6 @@ bool InstallEngine::RunFileInstallation() {
     }
 
     m_logger.Log(L"Payload extracted to: " + payloadRoot);
-    m_logger.SetInstallPath(m_config.installPath);
     m_rollback.Push([payloadRoot]() { PayloadExtractor::Cleanup(payloadRoot); });
 
     FileOperations fileOps(m_rollback, m_logger);
@@ -445,6 +448,11 @@ bool InstallEngine::RunPostInstall() {
 
     m_logger.Log(L"[PHASE] RunPostInstall --------------------------------------");
     m_logger.Log(L"Post-install tasks complete");
+
+    // Persist install_log.json now while the install directory is guaranteed
+    // to exist and all phases have recorded their data.
+    m_logger.WriteLogFile();
+
     return true;
 }
 
