@@ -72,4 +72,5 @@ private:
     mutable std::mutex        m_mutex;
 
     void WriteToTextLog(const std::wstring& entry);
+    void WriteToTextLogUnlocked(const std::wstring& entry); // call only while holding m_mutex
 };

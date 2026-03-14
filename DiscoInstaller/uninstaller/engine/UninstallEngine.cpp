@@ -156,6 +156,29 @@ bool UninstallEngine::RemoveDCSIntegration() {
             m_logger.LogError(L"Failed to remove Disco section from: " + path);
             allOk = false;
         }
+
+        // Delete any backup files created during install (Export.lua.bak.YYYYMMDD_HHMMSS).
+        // Leaving them behind can corrupt a future install/uninstall cycle.
+        std::wstring pattern = path + L".bak.*";
+        WIN32_FIND_DATAW ffd = {};
+        HANDLE hFind = FindFirstFileW(pattern.c_str(), &ffd);
+        if (hFind != INVALID_HANDLE_VALUE) {
+            // Extract directory from the Export.lua path
+            std::wstring dir = path;
+            size_t lastSlash = dir.find_last_of(L'\\');
+            if (lastSlash != std::wstring::npos)
+                dir = dir.substr(0, lastSlash);
+
+            do {
+                std::wstring backupPath = dir + L"\\" + ffd.cFileName;
+                if (DeleteFileW(backupPath.c_str()))
+                    m_logger.Log(L"Deleted Export.lua backup: " + backupPath);
+                else
+                    m_logger.LogError(L"Failed to delete Export.lua backup: " + backupPath
+                                      + L" (error " + std::to_wstring(GetLastError()) + L")");
+            } while (FindNextFileW(hFind, &ffd));
+            FindClose(hFind);
+        }
     }
     return allOk;
 }

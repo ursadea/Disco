@@ -98,8 +98,11 @@ void UninstallProgressDlg::StartUninstall() {
         });
     });
 
-    // Start worker thread
+    // Start worker thread.
+    // logger ownership is transferred into the lambda; it is deleted exactly once
+    // at the end of the thread function regardless of which exit path is taken.
     m_workerThread = std::thread([this, logger]() {
+        std::unique_ptr<InstallLogger> loggerOwner(logger);
         bool success = true;
 
         try {
@@ -109,7 +112,6 @@ void UninstallProgressDlg::StartUninstall() {
                 CallAfter([this]() {
                     OnUninstallComplete(false, L"Failed to load installation log");
                 });
-                delete logger;
                 return;
             }
 
@@ -120,7 +122,6 @@ void UninstallProgressDlg::StartUninstall() {
                     CallAfter([this]() {
                         OnUninstallComplete(false, L"Failed to launch cleanup batch");
                     });
-                    delete logger;
                     return;
                 }
             }
@@ -138,7 +139,6 @@ void UninstallProgressDlg::StartUninstall() {
                     CallAfter([this]() {
                         OnUninstallComplete(false, L"Failed to remove DCS integration");
                     });
-                    delete logger;
                     return;
                 }
 
@@ -148,7 +148,6 @@ void UninstallProgressDlg::StartUninstall() {
                     CallAfter([this]() {
                         OnUninstallComplete(false, L"Failed to remove shortcuts");
                     });
-                    delete logger;
                     return;
                 }
 
@@ -158,7 +157,6 @@ void UninstallProgressDlg::StartUninstall() {
                     CallAfter([this]() {
                         OnUninstallComplete(false, L"Failed to remove firewall rules");
                     });
-                    delete logger;
                     return;
                 }
 
@@ -168,7 +166,6 @@ void UninstallProgressDlg::StartUninstall() {
                     CallAfter([this]() {
                         OnUninstallComplete(false, L"Failed to remove registry entries");
                     });
-                    delete logger;
                     return;
                 }
 
@@ -179,7 +176,6 @@ void UninstallProgressDlg::StartUninstall() {
                         CallAfter([this]() {
                             OnUninstallComplete(false, L"Failed to remove files");
                         });
-                        delete logger;
                         return;
                     }
                 }
@@ -203,8 +199,7 @@ void UninstallProgressDlg::StartUninstall() {
                 OnUninstallComplete(false, L"Unknown exception");
             });
         }
-
-        delete logger;
+        // loggerOwner destructor deletes logger here — always, on every path
     });
 }
 

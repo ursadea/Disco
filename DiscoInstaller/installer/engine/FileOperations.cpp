@@ -246,6 +246,6 @@ bool FileOperations::SetReadOnly(const std::wstring& path, bool readOnly) {
         return false;
     }
 
-    m_logger.Log(readOnly ? L"Set read-only: " : L"Removed read-only: " + path);
+    m_logger.Log((readOnly ? L"Set read-only: " : L"Removed read-only: ") + path);
     return true;
 }

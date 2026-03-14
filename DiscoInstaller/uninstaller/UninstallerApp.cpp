@@ -2,6 +2,7 @@
 #include "gui/UninstallDialog.h"
 #include <windows.h>
 #include <shlwapi.h>
+#include <vector>
 #include <wx/msgdlg.h>
 
 #pragma comment(lib, "shlwapi.lib")
@@ -51,23 +52,29 @@ std::wstring UninstallerApp::FindInstallLog() {
         L"SOFTWARE\\Disco Flight Assistant", 
         0, KEY_READ | KEY_WOW64_64KEY, &hKey) == ERROR_SUCCESS) {
 
-        wchar_t installPath[MAX_PATH];
-        DWORD dataSize = sizeof(installPath);
-        DWORD dataType;
-
+        // Query the value size first to avoid a fixed-buffer overrun
+        DWORD dataSize = 0;
+        DWORD dataType = 0;
         if (RegQueryValueExW(hKey, L"InstallPath", nullptr, &dataType,
-            reinterpret_cast<LPBYTE>(installPath), &dataSize) == ERROR_SUCCESS) {
+                             nullptr, &dataSize) == ERROR_SUCCESS && dataType == REG_SZ) {
 
-            RegCloseKey(hKey);
+            std::vector<wchar_t> installPathBuf(dataSize / sizeof(wchar_t) + 1, L'\0');
+            if (RegQueryValueExW(hKey, L"InstallPath", nullptr, &dataType,
+                    reinterpret_cast<LPBYTE>(installPathBuf.data()), &dataSize) == ERROR_SUCCESS) {
 
-            // Check for install_log.json in bin\logs\ under the install directory
-            std::wstring logPath = std::wstring(installPath) + L"\\bin\\logs\\install_log.json";
-            if (PathFileExistsW(logPath.c_str())) {
-                return logPath;
+                RegCloseKey(hKey);
+
+                std::wstring logPath = installPathBuf.data();
+                logPath += L"\\bin\\logs\\install_log.json";
+                if (PathFileExistsW(logPath.c_str())) {
+                    return logPath;
+                }
+            } else {
+                RegCloseKey(hKey);
             }
+        } else {
+            RegCloseKey(hKey);
         }
-
-        RegCloseKey(hKey);
     }
 
     // 2. Check default install location
