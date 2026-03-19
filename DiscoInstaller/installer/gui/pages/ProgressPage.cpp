@@ -105,8 +105,13 @@ void ProgressPage::StartInstallation() {
         // COM must be initialized on every thread that creates COM objects.
         // ShortcutManager uses IShellLink (COM); without this the shortcut
         // calls will fail with misleading error codes (298, 1008, etc.).
-        HRESULT hrCom = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
-        bool comInitialized = SUCCEEDED(hrCom);
+        // Use a RAII guard so CoUninitialize is called on every exit path,
+        // including the early-return branches below.
+        struct ComGuard {
+            bool initialized;
+            explicit ComGuard(HRESULT hr) : initialized(SUCCEEDED(hr)) {}
+            ~ComGuard() { if (initialized) CoUninitialize(); }
+        } comGuard(CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED));
 
         bool success = true;
 
@@ -156,10 +161,6 @@ void ProgressPage::StartInstallation() {
             CallAfter([this, error]() { OnInstallFailed(error); });
         } catch (...) {
             CallAfter([this]() { OnInstallFailed(L"Unknown exception occurred"); });
-        }
-
-        if (comInitialized) {
-            CoUninitialize();
         }
     });
 

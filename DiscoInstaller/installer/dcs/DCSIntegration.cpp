@@ -48,9 +48,12 @@ bool DCSIntegration::RunInstall(InstallerConfig& config,
 
         logger.LogDCSIntegration(dcs->savedGamesPath, exportLuaPath, backupPath);
 
-        // Rollback: restore backup or remove injected entry
-        rollback.Push([exportLuaPath, backupPath, &logger]() {
-            ExportLuaEditor rollbackEditor(logger);
+        // Rollback: restore backup or remove injected entry.
+        // Capture logger by pointer rather than by reference so the lambda's
+        // lifetime requirements are explicit at the call site.
+        InstallLogger* loggerPtr = &logger;
+        rollback.Push([exportLuaPath, backupPath, loggerPtr]() {
+            ExportLuaEditor rollbackEditor(*loggerPtr);
             if (!backupPath.empty() && PathFileExistsW(backupPath.c_str())) {
                 CopyFileW(backupPath.c_str(), exportLuaPath.c_str(), FALSE);
             } else {

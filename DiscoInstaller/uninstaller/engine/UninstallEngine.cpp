@@ -263,19 +263,20 @@ bool UninstallEngine::RemoveFiles() {
         }
     }
 
-    if (!m_installDir.empty() && PathFileExistsW(m_installDir.c_str())) {
-        std::wstring from = m_installDir + L'\0';
-        SHFILEOPSTRUCTW op = {};
-        op.wFunc  = FO_DELETE;
-        op.pFrom  = from.c_str();
-        op.fFlags = FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_SILENT;
-        int shResult = SHFileOperationW(&op);
-        if (shResult != 0) {
-            m_logger.LogError(L"SHFileOperation failed to remove install dir (code "
-                              + std::to_wstring(shResult) + L"): " + m_installDir);
-            allOk = false;
-        } else {
-            m_logger.Log(L"Removed install directory: " + m_installDir);
+    // In KeepUserData / DCSIntegrationOnly modes only individual tracked files
+    // were removed above.  Do NOT wipe the install directory — the user
+    // explicitly asked to keep their data.  Only attempt to remove empty
+    // leaf directories left behind after the tracked-file deletions.
+    if (m_mode != UninstallMode::KeepUserData &&
+        m_mode != UninstallMode::DCSIntegrationOnly) {
+        if (!m_installDir.empty() && PathFileExistsW(m_installDir.c_str())) {
+            // Try a simple RemoveDirectoryW first (succeeds when empty).
+            // If files still remain the cleanup batch will finish the job.
+            if (!RemoveDirectoryW(m_installDir.c_str())) {
+                m_logger.Log(L"Install directory not yet empty; cleanup batch will remove it after process exit.");
+            } else {
+                m_logger.Log(L"Removed install directory: " + m_installDir);
+            }
         }
     }
 

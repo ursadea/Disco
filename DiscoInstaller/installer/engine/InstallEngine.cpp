@@ -118,9 +118,35 @@ bool InstallEngine::RunFileInstallation() {
             m_logger.LogError(L"Failed to create logs directory: " + logsDir);
             return false;
         }
-        std::wstring cmd =
-            L"icacls \"" + logsDir + L"\" /grant *S-1-5-32-545:(OI)(CI)W /T /Q";
-        _wsystem(cmd.c_str());
+        // Grant the built-in Users group write access to the logs directory.
+        // Use CreateProcessW to invoke icacls.exe directly — no cmd.exe shell
+        // is involved, so there is no risk of command injection via logsDir.
+        {
+            std::wstring icaclsArgs =
+                L"icacls.exe \"" + logsDir + L"\" /grant *S-1-5-32-545:(OI)(CI)W /T /Q";
+            STARTUPINFOW si = {};
+            si.cb = sizeof(si);
+            si.dwFlags = STARTF_USESHOWWINDOW;
+            si.wShowWindow = SW_HIDE;
+            PROCESS_INFORMATION pi = {};
+
+            if (CreateProcessW(nullptr, icaclsArgs.data(), nullptr, nullptr,
+                               FALSE, CREATE_NO_WINDOW, nullptr, nullptr, &si, &pi)) {
+                WaitForSingleObject(pi.hProcess, 10000);
+                DWORD exitCode = 0;
+                GetExitCodeProcess(pi.hProcess, &exitCode);
+                CloseHandle(pi.hProcess);
+                CloseHandle(pi.hThread);
+                if (exitCode != 0) {
+                    m_logger.LogError(L"icacls failed with exit code "
+                                      + std::to_wstring(exitCode)
+                                      + L" for: " + logsDir);
+                }
+            } else {
+                m_logger.LogError(L"Failed to launch icacls.exe (error "
+                                  + std::to_wstring(GetLastError()) + L")");
+            }
+        }
     }
 
     if (pathExists(payloadConfig)) {
