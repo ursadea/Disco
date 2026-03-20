@@ -1,6 +1,7 @@
 #pragma once
 
 #include <wx/wx.h>
+#include <string>
 
 class UninstallerWizard;
 
@@ -15,6 +16,8 @@ public:
 
 private:
     std::wstring FindInstallLog();
+    bool         ParseFinalCleanupArgs(std::wstring& outInstallDir, DWORD& outParentPid);
+    void         RunFinalCleanup(DWORD parentPid, const std::wstring& installDir);
 };
 
 wxDECLARE_APP(UninstallerApp);
