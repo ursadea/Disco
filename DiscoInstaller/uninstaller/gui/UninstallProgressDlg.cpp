@@ -115,18 +115,7 @@ void UninstallProgressDlg::StartUninstall() {
                 return;
             }
 
-            // In Complete mode, drop the cleanup batch into %Temp% now so it starts
-            // waiting for this process to exit before removing the install directory.
-            if (m_mode == UninstallMode::Complete) {
-                if (!m_engine->LaunchCleanupBatch()) {
-                    CallAfter([this]() {
-                        OnUninstallComplete(false, L"Failed to launch cleanup batch");
-                    });
-                    return;
-                }
-            }
-
-            // Run uninstall steps based on mode
+// Run uninstall steps based on mode
             if (m_mode == UninstallMode::DCSIntegrationOnly) {
                 // Only remove DCS integration
                 success = m_engine->RemoveDCSIntegration();
@@ -180,6 +169,28 @@ void UninstallProgressDlg::StartUninstall() {
                     }
                 }
 
+                // In Complete mode, copy self to %Temp% and launch the final cleanup
+                // process, which deletes the install directory (and the locked
+                // uninstaller exe inside it) after this process has fully exited.
+                if (m_mode == UninstallMode::Complete) {
+                    std::wstring tempExePath;
+                    if (!m_engine->CopySelfToTemp(tempExePath)) {
+                        CallAfter([this]() {
+                            OnUninstallComplete(false, L"Failed to copy uninstaller for final cleanup");
+                        });
+                        delete logger;
+                        return;
+                    }
+                    if (!m_engine->LaunchFinalCleanup(GetCurrentProcessId(), tempExePath,
+                                                      m_engine->GetInstallDir())) {
+                        CallAfter([this]() {
+                            OnUninstallComplete(false, L"Failed to launch final cleanup process");
+                        });
+                        delete logger;
+                        return;
+                    }
+                }
+
                 // Verify
                 success = m_engine->Verify();
             }
@@ -219,8 +230,7 @@ void UninstallProgressDlg::OnUninstallComplete(bool success, const wxString& err
         m_logOutput->AppendText(L"\n========================================\n");
         m_logOutput->AppendText(L"Uninstall completed successfully!\n");
         if (m_mode == UninstallMode::Complete) {
-            m_logOutput->AppendText(L"The installation directory will be removed\n");
-            m_logOutput->AppendText(L"once this window is closed.\n");
+            m_logOutput->AppendText(L"The installation directory will be removed momentarily.\n");
         }
         m_logOutput->AppendText(L"========================================\n");
 

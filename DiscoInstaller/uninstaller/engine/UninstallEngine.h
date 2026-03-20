@@ -4,6 +4,7 @@
 #include <vector>
 #include <functional>
 #include <atomic>
+#include <windows.h>
 
 // Forward declarations
 class InstallLogger;
@@ -23,7 +24,9 @@ public:
     explicit UninstallEngine(UninstallMode mode, InstallLogger& logger);
 
     bool LoadInstallLog(const std::wstring& logPath);
-    bool LaunchCleanupBatch();
+    bool CopySelfToTemp(std::wstring& outTempExePath);
+    bool LaunchFinalCleanup(DWORD parentPid, const std::wstring& tempExePath,
+                            const std::wstring& installDir);
     bool RemoveDCSIntegration();
     bool RemoveFiles();
     bool RemoveShortcuts();
