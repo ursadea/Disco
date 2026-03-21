@@ -356,6 +356,7 @@ if(DISCO_BUILD_TESTS)
         tests/unit/test_checklist_library.cpp
         tests/unit/test_checklist_manager.cpp
         tests/unit/test_naming_alignment.cpp
+        tests/unit/test_sequence_definition.cpp
     )
     target_include_directories(disco_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
     target_link_libraries(disco_tests PRIVATE disco_core gtest_main)
@@ -369,7 +370,7 @@ if(DISCO_BUILD_TESTS)
     endif()
 
     # Discover tests for CTest
-    gtest_discover_tests(disco_tests)
+    gtest_discover_tests(disco_tests WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 
     message(STATUS "  ✓ Unit tests configured")
     message(STATUS "  ✓ Test executable: disco_tests")

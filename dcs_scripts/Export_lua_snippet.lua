@@ -14,7 +14,7 @@
 --   7780  Disco.exe -> DCS  (CLICK commands, received by DiscoExport.lua)
 -- =============================================================================
 
--- DISCO FLIGHT ASSISTANT -- BEGIN
+-- [BEGIN] Disco Flight Assistant
 local discoOk, discoErr = pcall(function()
     local lfs = require("lfs")
     dofile(lfs.writedir() .. "Scripts\\Disco\\DiscoExport.lua")
@@ -23,4 +23,4 @@ if not discoOk then
     log.write("DISCO", log.ERROR,
         "DiscoExport.lua failed to load: " .. tostring(discoErr))
 end
--- DISCO FLIGHT ASSISTANT -- END
+-- [END] Disco Flight Assistant

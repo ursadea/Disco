@@ -294,35 +294,24 @@ bool ExportLuaEditor::ValidateLuaSyntax(const std::wstring& exportLuaPath) {
     return true;
 }
 
-std::wstring ExportLuaEditor::GenerateDiscoEntry(const std::wstring& installPath,
-                                                  const std::wstring& version) {
-    // Get current date
-    SYSTEMTIME st;
-    GetLocalTime(&st);
-
-    std::wstringstream date;
-    date << std::setfill(L'0') << std::setw(4) << st.wYear << L"-"
-         << std::setw(2) << st.wMonth << L"-"
-         << std::setw(2) << st.wDay;
-
+std::wstring ExportLuaEditor::GenerateDiscoEntry(const std::wstring& /*installPath*/,
+                                                  const std::wstring& /*version*/) {
     // Build the exact entry format.
     // The first line MUST start with exactly DISCO_SECTION_BEGIN so that
     // Analyze() / FindDiscoSection() can find it on subsequent installs.
-    // Version and date are appended after a space so a prefix search still
-    // matches, but here we write only the bare constant — no trailing metadata
-    // that would break exact-match detection.
+    // Uses lfs.writedir() so the path resolves correctly regardless of
+    // where Disco is installed or which DCS variant (release/openbeta) is used.
     std::wstringstream entry;
     entry << DISCO_SECTION_BEGIN << L"\n";
-    entry << L"local DiscoExportPath = [[" << installPath << L"\\bin\\DiscoExport.lua]]\n";
-    entry << L"if lfs.attributes(DiscoExportPath, \"mode\") == \"file\" then\n";
-    entry << L"    local ok, err = pcall(dofile, DiscoExportPath)\n";
-    entry << L"    if not ok then\n";
-    entry << L"        log.write(\"Disco\", log.ERROR, \"Failed to load export: \" .. tostring(err))\n";
-    entry << L"    end\n";
-    entry << L"else\n";
-    entry << L"    log.write(\"Disco\", log.WARNING, \"Export script not found: \" .. DiscoExportPath)\n";
+    entry << L"local discoOk, discoErr = pcall(function()\n";
+    entry << L"    local lfs = require(\"lfs\")\n";
+    entry << L"    dofile(lfs.writedir() .. \"Scripts\\\\Disco\\\\DiscoExport.lua\")\n";
+    entry << L"end)\n";
+    entry << L"if not discoOk then\n";
+    entry << L"    log.write(\"DISCO\", log.ERROR,\n";
+    entry << L"        \"DiscoExport.lua failed to load: \" .. tostring(discoErr))\n";
     entry << L"end\n";
-    entry << L"-- [END] Disco Flight Assistant\n";
+    entry << DISCO_SECTION_END << L"\n";
 
     return entry.str();
 }

@@ -40,6 +40,11 @@ struct OwnshipState {
 // Called on the receive thread — do not call DCS APIs; only post events.
 using ArgumentCallback = std::function<void(int argNum, float newVal, float oldVal)>;
 
+// Callback fired when DCS connection state changes.
+// connected=true: aircraft name is populated. connected=false: aircraft is empty.
+// Called on the receive thread — implementations must be thread-safe.
+using ConnectionCallback = std::function<void(bool connected, const std::string& aircraft)>;
+
 // =============================================================================
 //  DiscoExportInterface — UDP link to the DiscoExport.lua DCS plugin
 //
@@ -80,6 +85,13 @@ public:
     void RegisterArgument(int argNum, std::string argName, ArgumentCallback cb);
     void UnregisterArgument(int argNum);
 
+    // ── Connection callback ────────────────────────────────────────────────────
+
+    /// Register a callback invoked whenever the DCS connection state changes.
+    /// Called on the receive thread with the aircraft name (e.g. "F-4E-45MC")
+    /// when connected, and an empty string when disconnected.
+    void SetConnectionCallback(ConnectionCallback cb);
+
     // ── Command sending ────────────────────────────────────────────────────────
 
     /// Send a performClickableAction command to DiscoExport.lua.
@@ -108,6 +120,9 @@ private:
 
     // UIEventQueue — nullable (headless/test mode)
     UIEventQueue* m_queue;
+
+    // Optional connection-state callback (set before StartListening)
+    ConnectionCallback m_connectionCallback;
 
     // Sockets (WinSock2 HANDLEs stored as uintptr_t to avoid pulling in winsock2.h)
     uintptr_t   m_recvSocket{ static_cast<uintptr_t>(~0u) };

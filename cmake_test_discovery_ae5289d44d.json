@@ -1,0 +1,409 @@
+{
+  "tests": 65,
+  "name": "AllTests",
+  "testsuites": [
+    {
+      "name": "PatternMatcherTest",
+      "tests": 15,
+      "testsuite": [
+        {
+          "name": "ExactMatch",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_pattern_matcher.cpp",
+          "line": 69
+        },
+        {
+          "name": "CaseInsensitive",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_pattern_matcher.cpp",
+          "line": 80
+        },
+        {
+          "name": "ParameterExtraction",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_pattern_matcher.cpp",
+          "line": 98
+        },
+        {
+          "name": "FlapsWithPositions",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_pattern_matcher.cpp",
+          "line": 110
+        },
+        {
+          "name": "ConfirmationPattern",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_pattern_matcher.cpp",
+          "line": 119
+        },
+        {
+          "name": "NegationPattern",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_pattern_matcher.cpp",
+          "line": 127
+        },
+        {
+          "name": "NoMatch",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_pattern_matcher.cpp",
+          "line": 134
+        },
+        {
+          "name": "PriorityOrdering",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_pattern_matcher.cpp",
+          "line": 142
+        },
+        {
+          "name": "WhitespaceNormalization",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_pattern_matcher.cpp",
+          "line": 151
+        },
+        {
+          "name": "EmptyInput",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_pattern_matcher.cpp",
+          "line": 164
+        },
+        {
+          "name": "MultiplePatterns",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_pattern_matcher.cpp",
+          "line": 171
+        },
+        {
+          "name": "PatternCount",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_pattern_matcher.cpp",
+          "line": 186
+        },
+        {
+          "name": "ClearPatterns",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_pattern_matcher.cpp",
+          "line": 190
+        },
+        {
+          "name": "RawTextPreserved",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_pattern_matcher.cpp",
+          "line": 198
+        },
+        {
+          "name": "DISABLED_PerformanceTest",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_pattern_matcher.cpp",
+          "line": 207
+        }
+      ]
+    },
+    {
+      "name": "AircraftModuleTest",
+      "tests": 16,
+      "testsuite": [
+        {
+          "name": "Identification",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_aircraft_module.cpp",
+          "line": 16
+        },
+        {
+          "name": "ControlsInitialized",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_aircraft_module.cpp",
+          "line": 22
+        },
+        {
+          "name": "WeaponsInitialized",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_aircraft_module.cpp",
+          "line": 43
+        },
+        {
+          "name": "SequencesDefined",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_aircraft_module.cpp",
+          "line": 64
+        },
+        {
+          "name": "ChecklistsDefined",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_aircraft_module.cpp",
+          "line": 82
+        },
+        {
+          "name": "HasControl",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_aircraft_module.cpp",
+          "line": 100
+        },
+        {
+          "name": "ValidateControl",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_aircraft_module.cpp",
+          "line": 108
+        },
+        {
+          "name": "ValidateInvalidControl",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_aircraft_module.cpp",
+          "line": 114
+        },
+        {
+          "name": "ValidateInvalidPosition",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_aircraft_module.cpp",
+          "line": 118
+        },
+        {
+          "name": "GetDcsBiosId",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_aircraft_module.cpp",
+          "line": 123
+        },
+        {
+          "name": "ValidPositions",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_aircraft_module.cpp",
+          "line": 129
+        },
+        {
+          "name": "ControlDescriptions",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_aircraft_module.cpp",
+          "line": 147
+        },
+        {
+          "name": "WeaponQuantities",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_aircraft_module.cpp",
+          "line": 159
+        },
+        {
+          "name": "PatternsPath",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_aircraft_module.cpp",
+          "line": 170
+        },
+        {
+          "name": "Features",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_aircraft_module.cpp",
+          "line": 178
+        },
+        {
+          "name": "StateQuery",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_aircraft_module.cpp",
+          "line": 188
+        }
+      ]
+    },
+    {
+      "name": "AircraftFactoryTest",
+      "tests": 5,
+      "testsuite": [
+        {
+          "name": "CreateF4E",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_aircraft_module.cpp",
+          "line": 198
+        },
+        {
+          "name": "CreateCaseInsensitive",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_aircraft_module.cpp",
+          "line": 204
+        },
+        {
+          "name": "CreateUnsupported",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_aircraft_module.cpp",
+          "line": 218
+        },
+        {
+          "name": "SupportedAircraft",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_aircraft_module.cpp",
+          "line": 223
+        },
+        {
+          "name": "IsSupported",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_aircraft_module.cpp",
+          "line": 240
+        }
+      ]
+    },
+    {
+      "name": "ModeControllerTest",
+      "tests": 2,
+      "testsuite": [
+        {
+          "name": "InitialState",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_mode_system.cpp",
+          "line": 16
+        },
+        {
+          "name": "RegisterMode",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_mode_system.cpp",
+          "line": 21
+        }
+      ]
+    },
+    {
+      "name": "DirectControlModeTest",
+      "tests": 2,
+      "testsuite": [
+        {
+          "name": "ModeName",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_mode_system.cpp",
+          "line": 38
+        },
+        {
+          "name": "HandleGearDown",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_mode_system.cpp",
+          "line": 42
+        }
+      ]
+    },
+    {
+      "name": "ModeIntegrationTest",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "FullWorkflow",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_mode_system.cpp",
+          "line": 49
+        }
+      ]
+    },
+    {
+      "name": "ThreadSafeQueueTest",
+      "tests": 3,
+      "testsuite": [
+        {
+          "name": "PushPopBasic",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_thread_safe_queue.cpp",
+          "line": 6
+        },
+        {
+          "name": "PushBoundedDropsOldest",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_thread_safe_queue.cpp",
+          "line": 19
+        },
+        {
+          "name": "PushBoundedMaxZeroBehavesAsUnbounded",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_thread_safe_queue.cpp",
+          "line": 36
+        }
+      ]
+    },
+    {
+      "name": "UIEventFactoryTest",
+      "tests": 3,
+      "testsuite": [
+        {
+          "name": "TranscriptUpdateFormatsText",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_ui_event_queue.cpp",
+          "line": 7
+        },
+        {
+          "name": "TTSStateUpdateSetsSpeaking",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_ui_event_queue.cpp",
+          "line": 13
+        },
+        {
+          "name": "ChecklistStateChangeCarriesPayload",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_ui_event_queue.cpp",
+          "line": 19
+        }
+      ]
+    },
+    {
+      "name": "ChecklistDefinitionTest",
+      "tests": 2,
+      "testsuite": [
+        {
+          "name": "LoadsValidFormatAFile",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_checklist_definition.cpp",
+          "line": 9
+        },
+        {
+          "name": "RejectsMissingRequiredKeys",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_checklist_definition.cpp",
+          "line": 39
+        }
+      ]
+    },
+    {
+      "name": "ChecklistLibraryTest",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "LoadsValidAndSkipsInvalidFiles",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_checklist_library.cpp",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "name": "ChecklistManagerTest",
+      "tests": 2,
+      "testsuite": [
+        {
+          "name": "StartAndAbort",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_checklist_manager.cpp",
+          "line": 9
+        },
+        {
+          "name": "NarrativeItemAutoAdvances",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_checklist_manager.cpp",
+          "line": 25
+        }
+      ]
+    },
+    {
+      "name": "NamingAlignmentTest",
+      "tests": 8,
+      "testsuite": [
+        {
+          "name": "IntentControlIDsMatchAircraftDcsBiosIds",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_naming_alignment.cpp",
+          "line": 100
+        },
+        {
+          "name": "IntentValuesMatchAircraftValidPositions",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_naming_alignment.cpp",
+          "line": 137
+        },
+        {
+          "name": "AircraftDcsBiosIdsUseProperCase",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_naming_alignment.cpp",
+          "line": 178
+        },
+        {
+          "name": "AircraftValidPositionsUseProperCase",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_naming_alignment.cpp",
+          "line": 198
+        },
+        {
+          "name": "CommandTableActionsFollowNamingPattern",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_naming_alignment.cpp",
+          "line": 219
+        },
+        {
+          "name": "ThreeLayerConsistency",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_naming_alignment.cpp",
+          "line": 252
+        },
+        {
+          "name": "KnownControlsAreAligned",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_naming_alignment.cpp",
+          "line": 284
+        },
+        {
+          "name": "RequiredDataFilesExist",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_naming_alignment.cpp",
+          "line": 329
+        }
+      ]
+    },
+    {
+      "name": "SequenceDefinitionTest",
+      "tests": 5,
+      "testsuite": [
+        {
+          "name": "LoadsCurrentSchema",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_sequence_definition.cpp",
+          "line": 25
+        },
+        {
+          "name": "LoadsLegacySchema",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_sequence_definition.cpp",
+          "line": 75
+        },
+        {
+          "name": "ActualColdStartFileLoads",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_sequence_definition.cpp",
+          "line": 136
+        },
+        {
+          "name": "ActualRigForLandingFileLoads",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_sequence_definition.cpp",
+          "line": 153
+        },
+        {
+          "name": "MissingFileReturnsFalse",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_sequence_definition.cpp",
+          "line": 167
+        }
+      ]
+    }
+  ]
+}

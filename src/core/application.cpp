@@ -1,7 +1,8 @@
 #include "core/application.h"
 #include "dcs/DiscoExportInterface.h"
 #include "dcs/DiscoCommandTable.h"
-#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+// Sequencing classes needed for DCS integration - work without audio (headless mode)
+#if defined(DISCO_HAS_DCS)
 #  include "sequencing/SequenceRunner.h"
 #  include "sequencing/ChecklistManager.h"
 #  include "sequencing/ChecklistLibrary.h"
@@ -243,9 +244,18 @@ bool Application::InitializeSubsystems() {
     InitializeExportInterface();
 
     // ── Sequencing managers
-#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+    // Note: IntentPipeline can work without audio (headless mode) - it just won't
+    // receive voice input but can still be used for command resolution if needed.
+#if defined(DISCO_HAS_DCS)
     if (ui_queue_) {
         InitializeSequencing();
+    }
+#endif
+
+    // Intent pipeline needs ui_queue for event dispatch; can work without audio
+    // (voice callback will just be null, so no voice input but intents are loaded).
+#if defined(DISCO_HAS_DCS)
+    if (ui_queue_) {
         InitializeIntentPipeline();
     }
 #endif
@@ -258,7 +268,9 @@ bool Application::InitializeSubsystems() {
 //  Sequencing managers
 // ─────────────────────────────────────────────────────────────────────────────
 
-#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+// InitializeSequencing can work without audio - SequenceRunner/ChecklistManager
+// handle null VoiceManager gracefully. Needed for sequences/checklists even in headless mode.
+#if defined(DISCO_HAS_DCS)
 void Application::InitializeSequencing() {
     namespace fs = std::filesystem;
 
@@ -290,32 +302,49 @@ void Application::InitializeSequencing() {
 
     logger_->Info("SequenceRunner, ChecklistManager, ChecklistLibrary, ModeController, and InformationMode initialized");
 }
+#endif
 
+// InitializeIntentPipeline can work without audio - IntentPipeline handles null
+// VoiceManager/Seq/Checklist gracefully. Loads intents for voice command resolution.
+#if defined(DISCO_HAS_DCS)
 void Application::InitializeIntentPipeline() {
+    // Get voice manager pointer - may be null if audio is disabled
+#ifdef DISCO_HAS_AUDIO
+    VoiceManager* voicePtr = voice_manager_.get();
+#else
+    VoiceManager* voicePtr = nullptr;
+#endif
+
     intentPipeline_ = std::make_unique<IntentPipeline>(
-        voice_manager_.get(),
+        voicePtr,
         sequenceRunner_.get(), checklistManager_.get(), checklistLibrary_.get(),
         modeController_.get(),
         informationMode_.get(),
         *ui_queue_);
 
     // Wire VoiceManager so every ASR transcript routes through the pipeline
+    // Only when audio is available
+#ifdef DISCO_HAS_AUDIO
     if (voice_manager_) {
         voice_manager_->SetSpeechCallback(
             [this](const std::string& text, float conf) {
                 intentPipeline_->ProcessSpeech(text, conf);
             });
     }
+#endif
 
-    // Aircraft intents will be loaded when DiscoExportInterface reports an aircraft
-    // type in Phase 4. For now, no intents are pre-loaded at startup.
+    // Load F-4E intents immediately so the voice pipeline is functional at startup.
+    // The event-driven path (SetConnectionCallback) will reload when DCS connects
+    // with a confirmed aircraft name, covering aircraft-switch scenarios.
+    intentPipeline_->LoadAircraftIntents("F-4E-45MC");
+    logger_->Info("IntentPipeline: loaded F-4E-45MC intents at startup");
 
     logger_->Info("IntentPipeline initialized");
 }
 #endif
 
 SequenceRunner* Application::GetSequenceRunner() {
-#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+#if defined(DISCO_HAS_DCS)
     return sequenceRunner_.get();
 #else
     return nullptr;
@@ -323,7 +352,7 @@ SequenceRunner* Application::GetSequenceRunner() {
 }
 
 ChecklistManager* Application::GetChecklistManager() {
-#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+#if defined(DISCO_HAS_DCS)
     return checklistManager_.get();
 #else
     return nullptr;
@@ -331,7 +360,7 @@ ChecklistManager* Application::GetChecklistManager() {
 }
 
 IntentPipeline* Application::GetIntentPipeline() {
-#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+#if defined(DISCO_HAS_DCS)
     return intentPipeline_.get();
 #else
     return nullptr;
@@ -339,7 +368,7 @@ IntentPipeline* Application::GetIntentPipeline() {
 }
 
 ModeController* Application::GetModeController() {
-#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+#if defined(DISCO_HAS_DCS)
     return modeController_.get();
 #else
     return nullptr;
@@ -464,6 +493,19 @@ bool Application::InitializeExportInterface() {
     logger_->Info("DiscoExportInterface listening on port " + std::to_string(recvPort) +
                   ", sending to port " + std::to_string(sendPort));
 
+    // Wire the connection callback so IntentPipeline reloads when DCS reports a
+    // (new) aircraft type — covers aircraft-switch scenarios at runtime.
+    // Works without audio since intent reloading doesn't require voice.
+#if defined(DISCO_HAS_DCS)
+    exportInterface_->SetConnectionCallback(
+        [this](bool connected, const std::string& aircraft) {
+            if (connected && !aircraft.empty() && intentPipeline_) {
+                logger_->Info("DCS connected — aircraft: " + aircraft + ". Reloading intents.");
+                intentPipeline_->LoadAircraftIntents(aircraft);
+            }
+        });
+#endif
+
     // Register RWR argument monitoring callbacks (Phase 6)
     // NOTE: Argument numbers are PLACEHOLDERS until Witchcraft discovery is complete.
     //       See dcs_scripts/Disco/DiscoArguments.lua for the discovery procedure.
@@ -506,7 +548,7 @@ void Application::ShutdownSubsystems() {
 #endif
 
     // Now safe to shutdown DCS - no callbacks can touch voice_manager
-#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+#if defined(DISCO_HAS_DCS)
     intentPipeline_.reset();
     if (sequenceRunner_)   { sequenceRunner_->Abort();  }
     if (checklistManager_) { checklistManager_->Abort(); }

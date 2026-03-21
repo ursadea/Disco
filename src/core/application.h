@@ -84,7 +84,8 @@ private:
     bool InitializeLogging();
     bool InitializeSubsystems();
     bool InitializeExportInterface();
-#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+    // Sequencing functions work without audio - needed for headless DCS integration
+#if defined(DISCO_HAS_DCS)
     void InitializeSequencing();
     void InitializeIntentPipeline();
 #endif
@@ -115,8 +116,8 @@ private:
     std::unique_ptr<DiscoExportInterface> exportInterface_;
     std::unique_ptr<DiscoCommandTable>    commandTable_;
 
-    // Sequencing managers
-#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+    // Sequencing managers - available without audio for headless DCS integration
+#if defined(DISCO_HAS_DCS)
     std::unique_ptr<SequenceRunner>   sequenceRunner_;
     std::unique_ptr<ChecklistManager> checklistManager_;
     std::unique_ptr<ChecklistLibrary> checklistLibrary_;

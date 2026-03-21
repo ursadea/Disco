@@ -184,6 +184,14 @@ void DiscoExportInterface::UnregisterArgument(int argNum) {
 }
 
 // =============================================================================
+//  Connection callback registration
+// =============================================================================
+
+void DiscoExportInterface::SetConnectionCallback(ConnectionCallback cb) {
+    m_connectionCallback = std::move(cb);
+}
+
+// =============================================================================
 //  SendClick
 // =============================================================================
 
@@ -271,6 +279,8 @@ void DiscoExportInterface::SetConnected(bool connected,
             m_lastAircraft = aircraft;
             if (m_queue)
                 m_queue->Push(UIEvent::DCSConnectionChange(true, aircraft));
+            if (m_connectionCallback)
+                m_connectionCallback(true, aircraft);
         }
         return;
     }
@@ -286,6 +296,8 @@ void DiscoExportInterface::SetConnected(bool connected,
 
     if (m_queue)
         m_queue->Push(UIEvent::DCSConnectionChange(connected, aircraft));
+    if (m_connectionCallback)
+        m_connectionCallback(connected, aircraft);
 }
 
 // =============================================================================
