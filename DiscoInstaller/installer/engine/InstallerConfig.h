@@ -50,6 +50,11 @@ struct InstallerConfig {
     ShortcutOptions    shortcuts;
     std::vector<DCSInstance> dcsInstances;  // All detected; user marks selected=true
 
+    // Set by InstallEngine::RunFileInstallation after payload extraction.
+    // Used by DCSIntegration to locate the dcs_scripts/ directory inside the
+    // extracted payload when deploying Lua files to Saved Games.
+    std::wstring  payloadRoot;
+
     // Install state
     bool          installationComplete = false;
     bool          rollbackPerformed    = false;

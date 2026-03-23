@@ -61,12 +61,3 @@ target_include_directories(disco_voice_engine PUBLIC
 )
 
 target_link_libraries(disco_voice_engine PUBLIC "${SHERPA_LIB}")
-
-# Copy ALL Sherpa DLLs next to the library output
-foreach(dll IN LISTS SHERPA_ALL_DLLS)
-    add_custom_command(TARGET disco_voice_engine POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "${dll}" "$<TARGET_FILE_DIR:disco_voice_engine>"
-        COMMENT "Copying ${dll}"
-    )
-endforeach()

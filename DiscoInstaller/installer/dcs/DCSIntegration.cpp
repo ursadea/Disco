@@ -1,9 +1,17 @@
 #include "DCSIntegration.h"
 #include "logging/InstallLogger.h"
 #include "logging/RollbackManager.h"
+#include "engine/FileOperations.h"
 #include "ExportLuaEditor.h"
 #include <windows.h>
 #include <shlwapi.h>
+
+// windows.h defines CopyFile as CopyFileW/CopyFileA via macro.
+// FileOperations exposes a method named CopyFile, so we must undefine
+// the macro here exactly as FileOperations.cpp does.
+#ifdef CopyFile
+#undef CopyFile
+#endif
 
 #pragma comment(lib, "shlwapi.lib")
 
@@ -22,7 +30,27 @@ bool DCSIntegration::RunInstall(InstallerConfig& config,
         return true;
     }
 
+    // Validate that the payload was extracted before this phase ran.
+    if (config.payloadRoot.empty()) {
+        logger.LogError(L"DCS integration: payloadRoot is empty -- payload was not extracted");
+        return false;
+    }
+
+    const std::wstring srcDiscoDir = config.payloadRoot + L"\\dcs_scripts";
+    const std::wstring srcExportLua     = srcDiscoDir + L"\\DiscoExport.lua";
+    const std::wstring srcArgumentsLua  = srcDiscoDir + L"\\DiscoArguments.lua";
+
+    if (!PathFileExistsW(srcExportLua.c_str())) {
+        logger.LogError(L"DCS integration: DiscoExport.lua not found in payload at: " + srcExportLua);
+        return false;
+    }
+    if (!PathFileExistsW(srcArgumentsLua.c_str())) {
+        logger.LogError(L"DCS integration: DiscoArguments.lua not found in payload at: " + srcArgumentsLua);
+        return false;
+    }
+
     ExportLuaEditor editor(logger);
+    FileOperations fileOps(rollback, logger);
 
     for (auto* dcs : selected) {
         std::wstring scriptsDir = dcs->savedGamesPath + L"\\Scripts";
@@ -47,6 +75,26 @@ bool DCSIntegration::RunInstall(InstallerConfig& config,
         }
 
         logger.LogDCSIntegration(dcs->savedGamesPath, exportLuaPath, backupPath);
+
+        // Deploy Lua scripts to Scripts\Disco\ so DCS can find them via the
+        // dofile() entry written into Export.lua above.
+        const std::wstring discoScriptsDir = scriptsDir + L"\\Disco";
+        if (!fileOps.CreateDir(discoScriptsDir)) {
+            logger.LogError(L"Failed to create Scripts\\Disco directory for: " + dcs->name);
+            return false;
+        }
+
+        if (!fileOps.CopyFile(srcExportLua, discoScriptsDir + L"\\DiscoExport.lua")) {
+            logger.LogError(L"Failed to copy DiscoExport.lua for: " + dcs->name);
+            return false;
+        }
+
+        if (!fileOps.CopyFile(srcArgumentsLua, discoScriptsDir + L"\\DiscoArguments.lua")) {
+            logger.LogError(L"Failed to copy DiscoArguments.lua for: " + dcs->name);
+            return false;
+        }
+
+        logger.Log(L"Deployed Disco Lua scripts to: " + discoScriptsDir);
 
         // Rollback: restore backup or remove injected entry.
         // Capture logger by pointer rather than by reference so the lambda's

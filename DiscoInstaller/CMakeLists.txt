@@ -59,13 +59,12 @@ else()
 endif()
 
 # ============================================================================
-# wxWidgets Configuration - Use third_party directory (which IS wxWidgets)
+# wxWidgets Configuration - Use third_party/wxWidgets (populated by DownloadAndBuildWxWidgets.cmake)
 # ============================================================================
-# The third_party directory is the wxWidgets source tree itself
-set(wxWidgets_ROOT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../third_party")
-set(wxWidgets_LIB_DIR "${wxWidgets_ROOT_DIR}/lib/vc_x64_lib")
+set(wxWidgets_ROOT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/wxWidgets")
+set(wxWidgets_LIB_DIR "${wxWidgets_ROOT_DIR}/lib/vc14x_x64_dll")
 
-if(NOT EXISTS "${wxWidgets_ROOT_DIR}/include/wx/version.h")
+if(NOT EXISTS "${wxWidgets_ROOT_DIR}/include/wx/wx.h")
     message(FATAL_ERROR "Installer contract violation: wxWidgets headers not found at ${wxWidgets_ROOT_DIR}/include")
 endif()
 
@@ -208,6 +207,25 @@ target_link_libraries(DiscoInstaller PRIVATE
     netapi32        # Required for firewall rules
 )
 
+# ============================================================================
+# Copy wxWidgets runtime DLLs next to DiscoInstaller.exe
+# The three DLLs (base, core, adv) are the only ones required at runtime for
+# the installer's wizard UI. Generator expression selects debug (d suffix) or
+# release variants automatically.
+# ============================================================================
+foreach(_wx_dll IN ITEMS
+        "wxbase32u$<$<CONFIG:Debug>:d>_vc14x_x64.dll"
+        "wxmsw32u$<$<CONFIG:Debug>:d>_core_vc14x_x64.dll"
+        "wxmsw32u$<$<CONFIG:Debug>:d>_adv_vc14x_x64.dll")
+    add_custom_command(TARGET DiscoInstaller POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${wxWidgets_LIB_DIR}/${_wx_dll}"
+            "$<TARGET_FILE_DIR:DiscoInstaller>/${_wx_dll}"
+        COMMENT "Copying ${_wx_dll} to bin/"
+        VERBATIM
+    )
+endforeach()
+
 if(DISCO_EMBED_PAYLOAD)
     # ========================================================================
     # STEP 1 — Create staging directory structure
@@ -220,6 +238,7 @@ if(DISCO_EMBED_PAYLOAD)
         COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/bin
         COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/config
         COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/redist
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/dcs_scripts
         COMMAND ${CMAKE_COMMAND} -E touch ${CMAKE_CURRENT_BINARY_DIR}/staging/.stamp_dirs
         COMMENT "Creating installer staging directories"
         VERBATIM
@@ -230,12 +249,20 @@ if(DISCO_EMBED_PAYLOAD)
     # Stage all install payload files using only cmake -E copy/copy_directory.
     # The stamp file makes CMake track the restaging boundary explicitly.
     # ========================================================================
+    set(_DISCO_ARGUMENTS_LUA_SOURCE ${CMAKE_SOURCE_DIR}/dcs_scripts/Disco/DiscoArguments.lua)
+    if(NOT EXISTS ${_DISCO_ARGUMENTS_LUA_SOURCE})
+        message(FATAL_ERROR "Installer contract violation: DiscoArguments.lua not found at ${_DISCO_ARGUMENTS_LUA_SOURCE}")
+    endif()
+
     set(_installer_stage_file_commands
         COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:DiscoFlightAssistant> ${CMAKE_CURRENT_BINARY_DIR}/staging/bin/DiscoFlightAssistant.exe
         COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:DiscoUninstaller> ${CMAKE_CURRENT_BINARY_DIR}/staging/bin/DiscoUninstaller.exe
-        COMMAND ${CMAKE_COMMAND} -E copy ${DISCO_EXPORT_LUA_SOURCE} ${CMAKE_CURRENT_BINARY_DIR}/staging/bin/DiscoExport.lua
         COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_CURRENT_SOURCE_DIR}/installer/resources/app_icon.ico ${CMAKE_CURRENT_BINARY_DIR}/staging/bin/app_icon.ico
         COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/data ${CMAKE_CURRENT_BINARY_DIR}/staging/bin/data
+        # DCS Lua scripts staged to dcs_scripts/ -- deployed by DCSIntegration at
+        # install time to Saved Games\DCS\Scripts\Disco\ per selected DCS instance.
+        COMMAND ${CMAKE_COMMAND} -E copy ${DISCO_EXPORT_LUA_SOURCE} ${CMAKE_CURRENT_BINARY_DIR}/staging/dcs_scripts/DiscoExport.lua
+        COMMAND ${CMAKE_COMMAND} -E copy ${_DISCO_ARGUMENTS_LUA_SOURCE} ${CMAKE_CURRENT_BINARY_DIR}/staging/dcs_scripts/DiscoArguments.lua
     )
 
     set(_installer_stage_file_depends
@@ -244,6 +271,7 @@ if(DISCO_EMBED_PAYLOAD)
         DiscoUninstaller
         disco_voice_engine
         ${DISCO_EXPORT_LUA_SOURCE}
+        ${_DISCO_ARGUMENTS_LUA_SOURCE}
         ${CMAKE_CURRENT_SOURCE_DIR}/installer/resources/app_icon.ico
     )
 
@@ -268,6 +296,18 @@ if(DISCO_EMBED_PAYLOAD)
         COMMAND ${CMAKE_COMMAND} -E copy_if_different 
             "${CMAKE_BINARY_DIR}/bin/sherpa-onnx-cxx-api.dll" 
             "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/sherpa-onnx-cxx-api.dll"
+        # wxWidgets release DLLs -- required by DiscoUninstaller.exe at the install
+        # destination.  Sourced from the prebuilt lib dir (release variants only;
+        # the installer payload is always deployed as a release build).
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${wxWidgets_LIB_DIR}/wxbase32u_vc14x_x64.dll"
+            "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/wxbase32u_vc14x_x64.dll"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${wxWidgets_LIB_DIR}/wxmsw32u_core_vc14x_x64.dll"
+            "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/wxmsw32u_core_vc14x_x64.dll"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${wxWidgets_LIB_DIR}/wxmsw32u_adv_vc14x_x64.dll"
+            "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/wxmsw32u_adv_vc14x_x64.dll"
     )
 
     if(EXISTS ${CMAKE_SOURCE_DIR}/config)
@@ -297,9 +337,11 @@ if(DISCO_EMBED_PAYLOAD)
         COMMAND ${CMAKE_COMMAND} -E remove_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/bin
         COMMAND ${CMAKE_COMMAND} -E remove_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/config
         COMMAND ${CMAKE_COMMAND} -E remove_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/redist
+        COMMAND ${CMAKE_COMMAND} -E remove_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/dcs_scripts
         COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/bin
         COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/config
         COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/redist
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/dcs_scripts
         ${_installer_stage_file_commands}
         # Remove development/VCS files that must not be shipped to end users.
         # copy_directory copies everything including .gitignore; delete them here.
@@ -435,6 +477,20 @@ target_link_libraries(DiscoUninstaller PRIVATE
     oleaut32
     netapi32
 )
+
+# Copy wxWidgets runtime DLLs next to DiscoUninstaller.exe (same three as installer)
+foreach(_wx_dll IN ITEMS
+        "wxbase32u$<$<CONFIG:Debug>:d>_vc14x_x64.dll"
+        "wxmsw32u$<$<CONFIG:Debug>:d>_core_vc14x_x64.dll"
+        "wxmsw32u$<$<CONFIG:Debug>:d>_adv_vc14x_x64.dll")
+    add_custom_command(TARGET DiscoUninstaller POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${wxWidgets_LIB_DIR}/${_wx_dll}"
+            "$<TARGET_FILE_DIR:DiscoUninstaller>/${_wx_dll}"
+        COMMENT "Copying ${_wx_dll} to bin/"
+        VERBATIM
+    )
+endforeach()
 
 # Embed manifest for UAC elevation
 if(MSVC)

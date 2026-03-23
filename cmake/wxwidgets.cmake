@@ -5,20 +5,22 @@
 # Sets DISCO_WX_FOUND (cache bool) and, when TRUE, populates
 # the standard wxWidgets_* variables via FindwxWidgets.cmake.
 #
-# Expected layout (from prebuilt wxMSW-3.2.6_vc14x_x64_Dev.7z):
+# Expected layout (from prebuilt wxMSW-3.2.6_vc14x_x64_Dev.7z +
+#                       wxWidgets-3.2.6-headers.7z):
 #
 #   third_party/
 #     wxWidgets/
-#       include/wx/wx.h          ← header root
-#       lib/vc14x_x64_lib/       ← prebuilt static Release + Debug libs
-#         wxbase32u.lib
+#       include/wx/wx.h          ← header root  (from headers package)
+#       lib/vc14x_x64_dll/       ← prebuilt Release + Debug libs
+#         wxbase32u.lib          (full static object lib)
 #         wxmsw32u_core.lib
 #         wxbase32ud.lib
 #         wxmsw32ud_core.lib
+#         mswu/wx/setup.h        ← build config header
 #         ...
 #
 # DownloadAndBuildWxWidgets.cmake populates this layout automatically
-# by downloading the official prebuilt binaries on first configure.
+# by downloading both packages on first configure.
 # ============================================================
 
 # wxWidgets is Windows-only for this project
@@ -32,18 +34,17 @@ message(STATUS "Configuring wxWidgets...")
 
 # ── Resolve paths ────────────────────────────────────────────────────────────
 set(_wx_root   "${CMAKE_SOURCE_DIR}/third_party/wxWidgets")
-set(_wx_libdir "${_wx_root}/lib/vc_x64_lib")
+set(_wx_libdir "${_wx_root}/lib/vc14x_x64_dll")
 set(_wx_header "${_wx_root}/include/wx/wx.h")
 
-# Fallback: source may have been extracted directly into third_party/
-# (GitHub ZIP for wxWidgets extracts without a top-level subdirectory on some
-#  versions, landing files straight in third_party/ instead of third_party/wxWidgets/).
+# Fallback: if the archives were extracted directly into third_party/ instead
+# of third_party/wxWidgets/ (can happen if the working directory was wrong).
 if(NOT EXISTS "${_wx_header}" AND
    EXISTS "${CMAKE_SOURCE_DIR}/third_party/include/wx/wx.h")
     set(_wx_root   "${CMAKE_SOURCE_DIR}/third_party")
-    set(_wx_libdir "${_wx_root}/lib/vc_x64_lib")
+    set(_wx_libdir "${_wx_root}/lib/vc14x_x64_dll")
     set(_wx_header "${_wx_root}/include/wx/wx.h")
-    message(STATUS "  ℹ wxWidgets source found in third_party/ (not third_party/wxWidgets/)")
+    message(STATUS "  ℹ wxWidgets found in third_party/ (not third_party/wxWidgets/)")
     message(STATUS "    Using: ${_wx_root}")
 endif()
 
@@ -69,7 +70,8 @@ endif()
 # These must be set BEFORE calling find_package.
 set(wxWidgets_ROOT_DIR    "${_wx_root}"    CACHE PATH "wxWidgets root" FORCE)
 set(wxWidgets_LIB_DIR     "${_wx_libdir}"  CACHE PATH "wxWidgets lib dir" FORCE)
-# "mswu" = MSVC / Windows / Unicode / static  (FindwxWidgets appends 'd' for debug)
+# "mswu" = MSVC / Windows / Unicode build configuration.
+# FindwxWidgets looks for mswu/wx/setup.h inside the lib dir, which exists.
 set(wxWidgets_CONFIGURATION "mswu" CACHE STRING "wxWidgets config name" FORCE)
 
 # ── Find ─────────────────────────────────────────────────────────────────────

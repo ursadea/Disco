@@ -84,6 +84,7 @@ bool InstallEngine::RunFileInstallation() {
     }
 
     m_logger.Log(L"Payload extracted to: " + payloadRoot);
+    m_config.payloadRoot = payloadRoot;
     m_rollback.Push([payloadRoot]() { PayloadExtractor::Cleanup(payloadRoot); });
 
     FileOperations fileOps(m_rollback, m_logger);

@@ -22,11 +22,13 @@ install(DIRECTORY ${CMAKE_SOURCE_DIR}/data/patterns/
     FILES_MATCHING PATTERN "*.json"
 )
 
-install(DIRECTORY ${CMAKE_SOURCE_DIR}/data/aircraft/
-    DESTINATION share/disco/aircraft
-    COMPONENT Data
-    FILES_MATCHING PATTERN "*.json"
-)
+if(EXISTS "${CMAKE_SOURCE_DIR}/data/aircraft")
+    install(DIRECTORY ${CMAKE_SOURCE_DIR}/data/aircraft/
+        DESTINATION share/disco/aircraft
+        COMPONENT Data
+        FILES_MATCHING PATTERN "*.json"
+    )
+endif()
 
 # Install runtime DLLs (Windows only)
 if(WIN32)
@@ -77,12 +79,6 @@ if(WIN32)
     set(CPACK_NSIS_DISPLAY_NAME "disco Voice Control")
     set(CPACK_NSIS_PACKAGE_NAME "disco")
     set(CPACK_NSIS_MODIFY_PATH ON)
-elseif(UNIX AND NOT APPLE)
-    set(CPACK_GENERATOR "TGZ;DEB")
-    set(CPACK_DEBIAN_PACKAGE_MAINTAINER "disco Development Team")
-    set(CPACK_DEBIAN_PACKAGE_SECTION "games")
-elseif(APPLE)
-    set(CPACK_GENERATOR "TGZ;DragNDrop")
 endif()
 
 include(CPack)

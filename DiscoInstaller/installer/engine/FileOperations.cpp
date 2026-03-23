@@ -66,8 +66,35 @@ bool FileOperations::CopyFile(const std::wstring& src, const std::wstring& dst) 
     // Copy the file (don't fail if destination exists - overwrite it)
     if (!CopyFileW(src.c_str(), dst.c_str(), FALSE)) {
         DWORD error = GetLastError();
-        m_logger.LogError(L"Failed to copy file: " + src + L" -> " + dst);
-        return false;
+        m_logger.LogWin32Error(L"CopyFile: " + src + L" -> " + dst, error);
+
+        // If the destination is a running executable (e.g. the user reinstalls
+        // while the app is open), CopyFileW fails with ERROR_SHARING_VIOLATION.
+        // Rename the locked file out of the way so the new copy can land.
+        // The renamed file stays locked until the process exits; Windows cleans
+        // it up on next boot via the standard file-replace mechanism.
+        if (error == ERROR_SHARING_VIOLATION && PathFileExistsW(dst.c_str())) {
+            std::wstring dstOld = dst + L".old";
+            // Remove any leftover .old file from a previous attempt
+            ::DeleteFileW(dstOld.c_str());
+            if (MoveFileExW(dst.c_str(), dstOld.c_str(), 0)) {
+                // Schedule the .old file for deletion on next reboot
+                MoveFileExW(dstOld.c_str(), nullptr, MOVEFILE_DELAY_UNTIL_REBOOT);
+                // Now retry the copy into the vacated destination path
+                if (CopyFileW(src.c_str(), dst.c_str(), FALSE)) {
+                    m_logger.Log(L"Replaced locked file via rename-and-copy: " + dst);
+                } else {
+                    DWORD retryError = GetLastError();
+                    m_logger.LogWin32Error(L"CopyFile retry after rename: " + dst, retryError);
+                    return false;
+                }
+            } else {
+                m_logger.LogWin32Error(L"MoveFileEx (rename locked file): " + dst, GetLastError());
+                return false;
+            }
+        } else {
+            return false;
+        }
     }
 
     m_logger.LogInstalledFile(dst);
@@ -155,7 +182,7 @@ std::wstring FileOperations::BackupFile(const std::wstring& filePath) {
     // Copy the file to backup location
     if (!CopyFileW(filePath.c_str(), backupPath.c_str(), FALSE)) {
         DWORD error = GetLastError();
-        m_logger.LogError(L"Failed to create backup: " + filePath + L" -> " + backupPath);
+        m_logger.LogWin32Error(L"BackupFile: " + filePath + L" -> " + backupPath, error);
         return L"";
     }
 

@@ -35,12 +35,23 @@ message(STATUS "  ✓ nlohmann/json configured")
 if(DISCO_BUILD_AUDIO)
     message(STATUS "Configuring miniaudio...")
 
-    set(MINIAUDIO_HEADER "${CMAKE_SOURCE_DIR}/external/miniaudio/miniaudio.h")
+    # Prefer the copy that ships with the voice engine
+    set(_MINIAUDIO_SHIPPED "${CMAKE_SOURCE_DIR}/voice_engine/external/miniaudio/miniaudio.h")
+    set(_MINIAUDIO_DOWNLOADED "${CMAKE_SOURCE_DIR}/external/miniaudio/miniaudio.h")
 
-    if(NOT EXISTS ${MINIAUDIO_HEADER})
+    if(EXISTS "${_MINIAUDIO_SHIPPED}")
+        message(STATUS "  ✓ miniaudio.h found (voice_engine/external)")
+        set(MINIAUDIO_HEADER "${_MINIAUDIO_SHIPPED}")
+        set(MINIAUDIO_FOUND TRUE)
+    elseif(EXISTS "${_MINIAUDIO_DOWNLOADED}")
+        message(STATUS "  ✓ miniaudio.h found (external/miniaudio)")
+        set(MINIAUDIO_HEADER "${_MINIAUDIO_DOWNLOADED}")
+        set(MINIAUDIO_FOUND TRUE)
+    else()
+        set(MINIAUDIO_HEADER "${_MINIAUDIO_DOWNLOADED}")
         file(DOWNLOAD
             "https://raw.githubusercontent.com/mackron/miniaudio/master/miniaudio.h"
-            ${MINIAUDIO_HEADER}
+            "${MINIAUDIO_HEADER}"
             SHOW_PROGRESS
             STATUS DOWNLOAD_STATUS
             TIMEOUT 60
@@ -54,39 +65,10 @@ if(DISCO_BUILD_AUDIO)
             message(STATUS "  ✓ miniaudio.h downloaded successfully")
             set(MINIAUDIO_FOUND TRUE)
         endif()
-    else()
-        message(STATUS "  ✓ miniaudio.h already exists")
-        set(MINIAUDIO_FOUND TRUE)
     endif()
 else()
     message(STATUS "  ⊘ miniaudio skipped (DISCO_BUILD_AUDIO=OFF)")
     set(MINIAUDIO_FOUND FALSE)
-endif()
-
-# ========================================
-# Future: Whisper.cpp (ASR Engine)
-# ========================================
-if(DISCO_BUILD_ASR)
-    message(STATUS "Configuring Whisper.cpp...")
-
-    # Placeholder for future implementation
-    # FetchContent_Declare(
-    #     whisper
-    #     GIT_REPOSITORY https://github.com/ggerganov/whisper.cpp.git
-    #     GIT_TAG v1.5.4
-    #     GIT_SHALLOW TRUE
-    # )
-    # 
-    # set(WHISPER_BUILD_TESTS OFF CACHE BOOL "" FORCE)
-    # set(WHISPER_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
-    # 
-    # if(DISCO_USE_GPU)
-    #     set(WHISPER_CUBLAS ON CACHE BOOL "" FORCE)
-    # endif()
-    # 
-    # FetchContent_MakeAvailable(whisper)
-
-    message(STATUS "  ⊘ Whisper.cpp not yet implemented")
 endif()
 
 # ========================================

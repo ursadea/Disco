@@ -65,9 +65,6 @@ project("DiscoFlightAssistant"
 # This ensures the linker properly includes the CRT import libraries.
 if(MSVC)
     set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
-    # Also set the older flag for compatibility
-    set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} /MD")
-    set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} /MDd")
 endif()
 
 # ========================================
@@ -168,6 +165,7 @@ option(DISCO_BUILD_AUDIO "Build audio subsystem (miniaudio)" ON)
 option(DISCO_BUILD_UI    "Build wxWidgets UI (requires scripts/setup_wxwidgets.ps1)" ON)
 option(DISCO_DOWNLOAD_MODELS "Automatically download AI models" ON)
 option(DISCO_USE_GPU "Enable GPU acceleration (CUDA/DirectML)" OFF)
+option(DISCO_BUILD_INSTALLER "Build the installer and uninstaller" ON)
 
 # ========================================
 # Include Dependency Management
@@ -415,6 +413,7 @@ endif() # ========================================
 # ========================================
 if(DISCO_DOWNLOAD_MODELS)
     include(cmake/download_models.cmake)
+    include(cmake/download_piper_voices.cmake)
 endif()
 
 
@@ -427,10 +426,6 @@ add_custom_target(disco_verify_build_contract
     COMMENT "Verifying build contract requirements..."
 )
 
-if(DISCO_BUILD_INSTALLER)
-    add_dependencies(disco_verify_build_contract DiscoInstaller DiscoUninstaller)
-endif()
-
 # ========================================
 # Full Build Meta-Target
 # ========================================
@@ -442,13 +437,6 @@ add_custom_target(disco_full_build
 add_dependencies(disco_full_build
     DiscoFlightAssistant
     disco_verify_build_contract)
-
-if(DISCO_BUILD_INSTALLER)
-    add_dependencies(disco_full_build
-        DiscoInstaller
-        DiscoUninstaller
-        disco_installer_verify_contract)
-endif()
 
 if(DISCO_BUILD_TESTS)
     add_dependencies(disco_full_build
@@ -464,8 +452,6 @@ endif()
 # ========================================
 # Build the installer/uninstaller as part of the main project
 # This ensures "Build All" includes the installer, and "Clean All" cleans it
-option(DISCO_BUILD_INSTALLER "Build the installer and uninstaller" ON)
-
 if(DISCO_BUILD_INSTALLER)
     message(STATUS "")
     message(STATUS "══════════════════════════════════════════")
@@ -473,6 +459,13 @@ if(DISCO_BUILD_INSTALLER)
     message(STATUS "══════════════════════════════════════════")
 
     add_subdirectory(DiscoInstaller)
+
+    # Installer targets now exist — safe to add dependencies
+    add_dependencies(disco_verify_build_contract DiscoInstaller DiscoUninstaller)
+    add_dependencies(disco_full_build
+        DiscoInstaller
+        DiscoUninstaller
+        disco_installer_verify_contract)
 
     message(STATUS "  ✓ DiscoInstaller configured")
     message(STATUS "  ✓ DiscoUninstaller configured")
@@ -513,13 +506,9 @@ message(STATUS "  • AI Monitor:   ✓ Enabled")
 
 if(DISCO_BUILD_AUDIO AND MINIAUDIO_FOUND)
     message(STATUS "  • Audio:        ✓ Enabled (miniaudio)")
-else()
-    message(STATUS "  • Audio:        ✗ Disabled")
-endif()
-
-if(DISCO_BUILD_AUDIO AND MINIAUDIO_FOUND)
     message(STATUS "  • Voice Engine: ✓ Enabled (Sherpa-ONNX: TTS + ASR)")
 else()
+    message(STATUS "  • Audio:        ✗ Disabled")
     message(STATUS "  • Voice Engine: ⊘ Disabled (requires DISCO_BUILD_AUDIO=ON)")
 endif()
 

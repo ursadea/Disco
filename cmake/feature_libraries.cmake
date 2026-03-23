@@ -109,7 +109,7 @@ if(DISCO_BUILD_AUDIO AND MINIAUDIO_FOUND)
     target_include_directories(disco_core_voice 
         PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src
         PRIVATE 
-            ${CMAKE_SOURCE_DIR}/external/miniaudio
+            ${CMAKE_SOURCE_DIR}/voice_engine/external/miniaudio
             ${CMAKE_CURRENT_SOURCE_DIR}/voice_engine/include
     )
     
