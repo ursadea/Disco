@@ -28,6 +28,33 @@ endif()
 # ============================================================================
 option(DISCO_EMBED_PAYLOAD "Embed packaged installer payload into installer resources" ON)
 
+# ============================================================================
+# DISCO_PAYLOAD_BIN_DIR — source of the binaries staged into the payload.
+#
+# The installer payload must always contain RELEASE binaries.  Debug builds
+# link against non-redistributable debug CRT DLLs (VCRUNTIME140D, ucrtbased)
+# which cannot be shipped and are absent on end-user machines.
+#
+# Default: the x64-release build output bin/ directory.
+# Override at configure time:
+#   cmake --preset x64-debug -DDISCO_PAYLOAD_BIN_DIR=C:/path/to/release/bin
+# ============================================================================
+set(DISCO_PAYLOAD_BIN_DIR
+    "${CMAKE_SOURCE_DIR}/out/build/x64-release/bin"
+    CACHE PATH "Path to the RELEASE bin/ directory whose binaries are staged into the installer payload.")
+
+if(DISCO_EMBED_PAYLOAD)
+    if(NOT EXISTS "${DISCO_PAYLOAD_BIN_DIR}/DiscoFlightAssistant.exe")
+        message(WARNING
+            "DISCO_PAYLOAD_BIN_DIR does not contain DiscoFlightAssistant.exe:\n"
+            "  ${DISCO_PAYLOAD_BIN_DIR}\n"
+            "Build the x64-release preset first:\n"
+            "  cmake --preset x64-release\n"
+            "  cmake --build out/build/x64-release\n"
+            "Then re-run cmake --preset x64-debug to regenerate the installer payload.")
+    endif()
+endif()
+
 set(VCREDIST_PATH "" CACHE FILEPATH
     "Path to vc_redist.x64.exe. Leave empty to omit from installer payload.")
 
@@ -255,8 +282,14 @@ if(DISCO_EMBED_PAYLOAD)
     endif()
 
     set(_installer_stage_file_commands
-        COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:DiscoFlightAssistant> ${CMAKE_CURRENT_BINARY_DIR}/staging/bin/DiscoFlightAssistant.exe
-        COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:DiscoUninstaller> ${CMAKE_CURRENT_BINARY_DIR}/staging/bin/DiscoUninstaller.exe
+        # Binaries are always sourced from DISCO_PAYLOAD_BIN_DIR (release build)
+        # so that debug CRT DLLs are never included in the payload.
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${DISCO_PAYLOAD_BIN_DIR}/DiscoFlightAssistant.exe"
+            "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/DiscoFlightAssistant.exe"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${DISCO_PAYLOAD_BIN_DIR}/DiscoUninstaller.exe"
+            "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/DiscoUninstaller.exe"
         COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_CURRENT_SOURCE_DIR}/installer/resources/app_icon.ico ${CMAKE_CURRENT_BINARY_DIR}/staging/bin/app_icon.ico
         COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/data ${CMAKE_CURRENT_BINARY_DIR}/staging/bin/data
         # DCS Lua scripts staged to dcs_scripts/ -- deployed by DCSIntegration at
@@ -267,46 +300,48 @@ if(DISCO_EMBED_PAYLOAD)
 
     set(_installer_stage_file_depends
         ${CMAKE_CURRENT_BINARY_DIR}/staging/.stamp_dirs
-        DiscoFlightAssistant
-        DiscoUninstaller
-        disco_voice_engine
+        # Depend on the release exe files directly so CMake re-stages when they
+        # change (e.g. after a release build). Not CMake targets — they live in
+        # a different build tree (DISCO_PAYLOAD_BIN_DIR).
+        "${DISCO_PAYLOAD_BIN_DIR}/DiscoFlightAssistant.exe"
+        "${DISCO_PAYLOAD_BIN_DIR}/DiscoUninstaller.exe"
         ${DISCO_EXPORT_LUA_SOURCE}
         ${_DISCO_ARGUMENTS_LUA_SOURCE}
         ${CMAKE_CURRENT_SOURCE_DIR}/installer/resources/app_icon.ico
     )
 
-    # Copy runtime DLLs from build output to staging/bin
-    # Explicit list to ensure build-time evaluation (file(GLOB) runs at configure time)
+    # Copy runtime DLLs from DISCO_PAYLOAD_BIN_DIR (release build output).
+    # All DLLs in the release bin/ are the correct release variants — they were
+    # placed there by the release build's POST_BUILD copy steps.
     list(APPEND _installer_stage_file_commands
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different 
-            "${CMAKE_BINARY_DIR}/bin/cargs.dll" 
-            "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/cargs.dll"
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different 
-            "${CMAKE_BINARY_DIR}/bin/libespeak-ng.dll" 
-            "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/libespeak-ng.dll"
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different 
-            "${CMAKE_BINARY_DIR}/bin/onnxruntime.dll" 
-            "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/onnxruntime.dll"
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different 
-            "${CMAKE_BINARY_DIR}/bin/onnxruntime_providers_shared.dll" 
-            "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/onnxruntime_providers_shared.dll"
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different 
-            "${CMAKE_BINARY_DIR}/bin/sherpa-onnx-c-api.dll" 
-            "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/sherpa-onnx-c-api.dll"
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different 
-            "${CMAKE_BINARY_DIR}/bin/sherpa-onnx-cxx-api.dll" 
-            "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/sherpa-onnx-cxx-api.dll"
-        # wxWidgets release DLLs -- required by DiscoUninstaller.exe at the install
-        # destination.  Sourced from the prebuilt lib dir (release variants only;
-        # the installer payload is always deployed as a release build).
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "${wxWidgets_LIB_DIR}/wxbase32u_vc14x_x64.dll"
+            "${DISCO_PAYLOAD_BIN_DIR}/cargs.dll"
+            "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/cargs.dll"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${DISCO_PAYLOAD_BIN_DIR}/libespeak-ng.dll"
+            "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/libespeak-ng.dll"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${DISCO_PAYLOAD_BIN_DIR}/onnxruntime.dll"
+            "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/onnxruntime.dll"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${DISCO_PAYLOAD_BIN_DIR}/onnxruntime_providers_shared.dll"
+            "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/onnxruntime_providers_shared.dll"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${DISCO_PAYLOAD_BIN_DIR}/sherpa-onnx-c-api.dll"
+            "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/sherpa-onnx-c-api.dll"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${DISCO_PAYLOAD_BIN_DIR}/sherpa-onnx-cxx-api.dll"
+            "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/sherpa-onnx-cxx-api.dll"
+        # wxWidgets release DLLs -- sourced from DISCO_PAYLOAD_BIN_DIR where the
+        # release build's POST_BUILD step already placed them.
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${DISCO_PAYLOAD_BIN_DIR}/wxbase32u_vc14x_x64.dll"
             "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/wxbase32u_vc14x_x64.dll"
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "${wxWidgets_LIB_DIR}/wxmsw32u_core_vc14x_x64.dll"
+            "${DISCO_PAYLOAD_BIN_DIR}/wxmsw32u_core_vc14x_x64.dll"
             "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/wxmsw32u_core_vc14x_x64.dll"
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "${wxWidgets_LIB_DIR}/wxmsw32u_adv_vc14x_x64.dll"
+            "${DISCO_PAYLOAD_BIN_DIR}/wxmsw32u_adv_vc14x_x64.dll"
             "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/wxmsw32u_adv_vc14x_x64.dll"
     )
 
