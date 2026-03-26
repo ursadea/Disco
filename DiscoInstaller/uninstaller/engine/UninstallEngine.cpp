@@ -144,18 +144,18 @@ bool UninstallEngine::RemoveDCSIntegration() {
             allOk = false;
         }
 
+        // Extract parent directory from the Export.lua path
+        std::wstring dir = path;
+        size_t lastSlash = dir.find_last_of(L'\\');
+        if (lastSlash != std::wstring::npos)
+            dir = dir.substr(0, lastSlash);
+
         // Delete any backup files created during install (Export.lua.bak.YYYYMMDD_HHMMSS).
         // Leaving them behind can corrupt a future install/uninstall cycle.
         std::wstring pattern = path + L".bak.*";
         WIN32_FIND_DATAW ffd = {};
         HANDLE hFind = FindFirstFileW(pattern.c_str(), &ffd);
         if (hFind != INVALID_HANDLE_VALUE) {
-            // Extract directory from the Export.lua path
-            std::wstring dir = path;
-            size_t lastSlash = dir.find_last_of(L'\\');
-            if (lastSlash != std::wstring::npos)
-                dir = dir.substr(0, lastSlash);
-
             do {
                 std::wstring backupPath = dir + L"\\" + ffd.cFileName;
                 if (DeleteFileW(backupPath.c_str()))
@@ -165,6 +165,20 @@ bool UninstallEngine::RemoveDCSIntegration() {
                                       + L" (error " + std::to_wstring(GetLastError()) + L")");
             } while (FindNextFileW(hFind, &ffd));
             FindClose(hFind);
+        }
+
+        // Delete the Scripts\Disco directory (contains DiscoExport.lua, DiscoArguments.lua)
+        std::wstring discoDir = dir + L"\\Disco";
+        if (PathFileExistsW(discoDir.c_str())) {
+            std::wstring from = discoDir + L'\0';
+            SHFILEOPSTRUCTW op = {};
+            op.wFunc  = FO_DELETE;
+            op.pFrom  = from.c_str();
+            op.fFlags = FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_SILENT;
+            if (SHFileOperationW(&op) == 0)
+                m_logger.Log(L"Removed DCS scripts directory: " + discoDir);
+            else
+                m_logger.LogError(L"Failed to remove DCS scripts directory: " + discoDir);
         }
     }
     return allOk;
