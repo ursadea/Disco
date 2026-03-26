@@ -335,6 +335,16 @@ if(EXISTS "${CMAKE_SOURCE_DIR}/voice_engine/external/espeak-ng/libespeak-ng.dll"
         COMMENT "Copying libespeak-ng.dll")
 endif()
 
+# ── Post-build: copy ASR models next to the exe ───────────────────────────
+# VoiceManager expects ASR models at voice_engine/models/asr/ relative to exe.
+if(IS_DIRECTORY "${CMAKE_SOURCE_DIR}/voice_engine/models/asr")
+    add_custom_command(TARGET DiscoFlightAssistant POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${CMAKE_SOURCE_DIR}/voice_engine/models/asr"
+            "$<TARGET_FILE_DIR:DiscoFlightAssistant>/voice_engine/models/asr"
+        COMMENT "Syncing ASR models → build output")
+endif()
+
 
 # ========================================
 # Unit Tests (Google Test)
@@ -414,6 +424,19 @@ endif() # ========================================
 if(DISCO_DOWNLOAD_MODELS)
     include(cmake/download_models.cmake)
     include(cmake/download_piper_voices.cmake)
+endif()
+
+# ── TTS runtime data: espeak-ng-data fallback ──
+# If the sherpa-onnx bundle download didn't extract espeak-ng-data/
+# (e.g. download failed or was skipped), copy it from the source tree.
+set(DISCO_ESPEAK_NG_SOURCE "${CMAKE_SOURCE_DIR}/voice_engine/external/espeak-ng/espeak-ng-data")
+set(DISCO_ESPEAK_NG_DEST "${CMAKE_SOURCE_DIR}/data/voices/en_US-lessac-medium/espeak-ng-data")
+if(IS_DIRECTORY "${DISCO_ESPEAK_NG_SOURCE}" AND NOT IS_DIRECTORY "${DISCO_ESPEAK_NG_DEST}")
+    message(STATUS "Copying espeak-ng-data/ into TTS model directory (fallback)...")
+    file(COPY "${DISCO_ESPEAK_NG_SOURCE}/" DESTINATION "${DISCO_ESPEAK_NG_DEST}")
+    message(STATUS "  ✓ espeak-ng-data/ copied to ${DISCO_ESPEAK_NG_DEST}")
+elseif(IS_DIRECTORY "${DISCO_ESPEAK_NG_DEST}")
+    message(STATUS "  ✓ espeak-ng-data/ present in TTS model directory")
 endif()
 
 

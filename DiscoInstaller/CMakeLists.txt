@@ -292,6 +292,8 @@ if(DISCO_EMBED_PAYLOAD)
             "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/DiscoUninstaller.exe"
         COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_CURRENT_SOURCE_DIR}/installer/resources/app_icon.ico ${CMAKE_CURRENT_BINARY_DIR}/staging/bin/app_icon.ico
         COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/data ${CMAKE_CURRENT_BINARY_DIR}/staging/bin/data
+        # ASR models — VoiceManager expects voice_engine/models/asr/ next to exe
+        COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/voice_engine/models/asr ${CMAKE_CURRENT_BINARY_DIR}/staging/bin/voice_engine/models/asr
         # DCS Lua scripts staged to dcs_scripts/ -- deployed by DCSIntegration at
         # install time to Saved Games\DCS\Scripts\Disco\ per selected DCS instance.
         COMMAND ${CMAKE_COMMAND} -E copy ${DISCO_EXPORT_LUA_SOURCE} ${CMAKE_CURRENT_BINARY_DIR}/staging/dcs_scripts/DiscoExport.lua

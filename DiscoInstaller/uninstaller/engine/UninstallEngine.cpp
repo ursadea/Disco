@@ -50,17 +50,53 @@ bool UninstallEngine::CopySelfToTemp(std::wstring& outTempExePath) {
     GetModuleFileNameW(nullptr, selfPathBuf, MAX_PATH);
     std::wstring selfPath = selfPathBuf;
 
-    wchar_t tempPathBuf[MAX_PATH] = {};
-    GetTempPathW(MAX_PATH, tempPathBuf);
-    outTempExePath = std::wstring(tempPathBuf) + L"DiscoUninstaller_Cleanup.exe";
+    // Extract the directory the uninstaller is running from — this is where
+    // the wx DLLs live.  We must copy them alongside the temp copy so the
+    // child process can load them.
+    std::wstring selfDir = selfPath;
+    size_t lastSlash = selfDir.find_last_of(L'\\');
+    if (lastSlash != std::wstring::npos)
+        selfDir = selfDir.substr(0, lastSlash + 1);
 
-    if (!CopyFileW(selfPath.c_str(), outTempExePath.c_str(), FALSE)) {
-        m_logger.LogError(L"CopySelfToTemp: CopyFileW failed (error "
+    // Create a unique temp subdirectory so we don't collide with other runs
+    wchar_t tempRoot[MAX_PATH] = {};
+    GetTempPathW(MAX_PATH, tempRoot);
+    std::wstring tempDir = std::wstring(tempRoot) + L"DiscoUninstall_"
+                           + std::to_wstring(GetTickCount64());
+    if (!CreateDirectoryW(tempDir.c_str(), nullptr)) {
+        m_logger.LogError(L"CopySelfToTemp: CreateDirectoryW failed for " + tempDir
+                          + L" (error " + std::to_wstring(GetLastError()) + L")");
+        return false;
+    }
+
+    // Copy the uninstaller exe
+    std::wstring tempExe = tempDir + L"\\DiscoUninstaller.exe";
+    if (!CopyFileW(selfPath.c_str(), tempExe.c_str(), FALSE)) {
+        m_logger.LogError(L"CopySelfToTemp: CopyFileW failed for exe (error "
                           + std::to_wstring(GetLastError()) + L")");
         return false;
     }
 
-    m_logger.Log(L"Copied uninstaller to temp: " + outTempExePath);
+    // Copy every DLL next to the exe so the Windows loader can resolve them.
+    // wxWidgets DLLs (wxbase32u*, wxmsw32u*) are required; copy all DLLs to
+    // be safe against future dependency changes.
+    std::wstring dllPattern = selfDir + L"*.dll";
+    WIN32_FIND_DATAW ffd = {};
+    HANDLE hFind = FindFirstFileW(dllPattern.c_str(), &ffd);
+    if (hFind != INVALID_HANDLE_VALUE) {
+        do {
+            std::wstring srcDll = selfDir + ffd.cFileName;
+            std::wstring dstDll = tempDir + L"\\" + ffd.cFileName;
+            if (!CopyFileW(srcDll.c_str(), dstDll.c_str(), FALSE)) {
+                m_logger.Log(L"CopySelfToTemp: warning — could not copy DLL: "
+                             + std::wstring(ffd.cFileName));
+            }
+        } while (FindNextFileW(hFind, &ffd));
+        FindClose(hFind);
+    }
+
+    outTempExePath = tempExe;
+    m_logger.Log(L"Copied uninstaller + DLLs to temp: " + tempDir);
     return true;
 }
 

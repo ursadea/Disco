@@ -225,7 +225,7 @@ bool Application::InitializeSubsystems() {
             "voice_engine/models/asr"));
     const std::string tts_model_dir = resolveModelPath(
         config_->Get<std::string>("voice.tts_model_dir",
-            "voice_engine/models/tts/vits-piper-en_US-joe-medium"));
+            "data/voices/en_US-lessac-medium"));
     const int mic_idx = config_->Get<int>("audio.mic_device_index", -1);
 
     if (!voice_manager_->Initialize(asr_model_dir, tts_model_dir, mic_idx)) {

@@ -6,7 +6,7 @@
   },
   "voice": {
     "asr_model_dir": "voice_engine/models/asr",
-    "tts_model_dir": "voice_engine/models/tts/vits-piper-en_US-joe-medium"
+    "tts_model_dir": "data/voices/en_US-lessac-medium"
   },
   "audio": {
     "input_device": "default",
@@ -27,8 +27,8 @@
   "tts": {
     "engine": "piper",
     "model_dir": "data/voices/",
-    "voice": "en_US-joe-medium",
-    "default_voice": "en_US-joe-medium",
+    "voice": "en_US-lessac-medium",
+    "default_voice": "en_US-lessac-medium",
     "sample_rate": 22050,
     "speaking_rate": 1.0,
     "pitch": 1.0
