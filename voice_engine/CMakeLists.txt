@@ -31,6 +31,7 @@ file(GLOB SHERPA_ALL_DLLS "${SHERPA_ROOT}/lib/*.dll")
 
 # ============================================================================
 # Model path (used as a compile-time default; can override at runtime)
+# NOTE: This must match the path in data/config/config.json
 # ============================================================================
 set(JVE_MODEL_DIR
     "${CMAKE_CURRENT_SOURCE_DIR}/models/tts/vits-piper-en_US-joe-medium"

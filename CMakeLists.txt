@@ -335,6 +335,17 @@ if(EXISTS "${CMAKE_SOURCE_DIR}/voice_engine/external/espeak-ng/libespeak-ng.dll"
         COMMENT "Copying libespeak-ng.dll")
 endif()
 
+# ── Post-build: copy TTS espeak-ng-data (required for phonemization) ────────
+# The Piper TTS model requires Sherpa's bundled espeak-ng-data for text-to-phoneme
+set(TTS_MODEL_DIR "voice_engine/models/tts/vits-piper-en_US-joe-medium")
+if(EXISTS "${CMAKE_SOURCE_DIR}/${TTS_MODEL_DIR}/espeak-ng-data")
+    add_custom_command(TARGET DiscoFlightAssistant POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${CMAKE_SOURCE_DIR}/${TTS_MODEL_DIR}/espeak-ng-data"
+            "$<TARGET_FILE_DIR:DiscoFlightAssistant>/espeak-ng-data"
+        COMMENT "Copying TTS espeak-ng-data (required for phonemization)")
+endif()
+
 
 # ========================================
 # Unit Tests (Google Test)
@@ -411,10 +422,11 @@ endif()
 endif() # ========================================
 # Download AI Models
 # ========================================
-if(DISCO_DOWNLOAD_MODELS)
-    include(cmake/download_models.cmake)
-    include(cmake/download_piper_voices.cmake)
-endif()
+ if(DISCO_DOWNLOAD_MODELS)
+     include(cmake/download_models.cmake)
+     include(cmake/download_asr_models.cmake)
+     include(cmake/download_piper_voices.cmake)
+ endif()
 
 
 # ========================================

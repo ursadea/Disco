@@ -42,6 +42,13 @@ add_library(disco_core_base STATIC
 target_include_directories(disco_core_base PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(disco_core_base PUBLIC nlohmann_json::nlohmann_json)
 
+# voice pipeline — application.cpp needs this flag to compile the
+# ConversationSubsystem / VoiceManager initialization blocks.
+if(DISCO_BUILD_AUDIO AND MINIAUDIO_FOUND)
+    target_compile_definitions(disco_core_base PUBLIC DISCO_HAS_AUDIO=1)
+endif()
+target_compile_definitions(disco_core_base PUBLIC DISCO_HAS_DCS=1)
+
 # ========================================
 # disco_core_dcs - DCS Integration
 # ========================================

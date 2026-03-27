@@ -296,6 +296,14 @@ if(DISCO_EMBED_PAYLOAD)
         # install time to Saved Games\DCS\Scripts\Disco\ per selected DCS instance.
         COMMAND ${CMAKE_COMMAND} -E copy ${DISCO_EXPORT_LUA_SOURCE} ${CMAKE_CURRENT_BINARY_DIR}/staging/dcs_scripts/DiscoExport.lua
         COMMAND ${CMAKE_COMMAND} -E copy ${_DISCO_ARGUMENTS_LUA_SOURCE} ${CMAKE_CURRENT_BINARY_DIR}/staging/dcs_scripts/DiscoArguments.lua
+        # Copy TTS model (vits-piper with espeak-ng-data for phonemization)
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${CMAKE_SOURCE_DIR}/voice_engine/models/tts"
+            "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/voice_engine/models/tts"
+        # Copy ASR models (Zipformer + VAD)
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${CMAKE_SOURCE_DIR}/voice_engine/models/asr"
+            "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/voice_engine/models/asr"
     )
 
     set(_installer_stage_file_depends
@@ -308,6 +316,10 @@ if(DISCO_EMBED_PAYLOAD)
         ${DISCO_EXPORT_LUA_SOURCE}
         ${_DISCO_ARGUMENTS_LUA_SOURCE}
         ${CMAKE_CURRENT_SOURCE_DIR}/installer/resources/app_icon.ico
+        # TTS model folder (vits-piper with espeak-ng-data)
+        "${CMAKE_SOURCE_DIR}/voice_engine/models/tts/vits-piper-en_US-joe-medium"
+        # ASR models folder (Zipformer + VAD)
+        "${CMAKE_SOURCE_DIR}/voice_engine/models/asr"
     )
 
     # Copy runtime DLLs from DISCO_PAYLOAD_BIN_DIR (release build output).

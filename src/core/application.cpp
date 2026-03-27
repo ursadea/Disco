@@ -9,6 +9,7 @@
 #  include "conversation/IntentPipeline.h"
 #  include "modes/mode_handler.h"
 #  include "modes/direct_control_mode.h"
+#  include "modes/information_mode.h"
 #  include "aircraft/aircraft_module.h"
 #  include "aircraft/f4e_module.h"
 #endif
@@ -41,6 +42,59 @@ static std::string GetExecutableDir() {
 #endif
     return ".";
 }
+
+// =============================================================================
+//  VoiceManager initialization — two-layer exception isolation.
+//
+//  VoiceManagerInitCpp  — catches C++ exceptions (std::exception, unknown)
+//  VoiceManagerInitSEH  — catches Windows structured exceptions (abort(),
+//                         access violations, ONNX runtime assertion faults)
+//
+//  MSVC forbids mixing C++ try/catch and __try/__except in the same function
+//  scope, so the two layers live in separate functions.
+// =============================================================================
+static bool VoiceManagerInitCpp(disco::VoiceManager* vm,
+                                const std::string& asr_model_dir,
+                                const std::string& tts_model_dir,
+                                int mic_idx) {
+    try {
+        return vm->Initialize(asr_model_dir, tts_model_dir, mic_idx);
+    }
+    catch (const std::exception& e) {
+        std::cerr << "[VoiceManager] C++ exception during initialization: "
+                  << e.what() << " — voice pipeline disabled.\n";
+        return false;
+    }
+    catch (...) {
+        std::cerr << "[VoiceManager] Unknown C++ exception during initialization "
+                  << "— voice pipeline disabled.\n";
+        return false;
+    }
+}
+
+#if defined(_WIN32)
+static bool VoiceManagerInitSEH(disco::VoiceManager* vm,
+                                const std::string& asr_model_dir,
+                                const std::string& tts_model_dir,
+                                int mic_idx) {
+    __try {
+        return VoiceManagerInitCpp(vm, asr_model_dir, tts_model_dir, mic_idx);
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER) {
+        std::cerr << "[VoiceManager] Structured exception during initialization "
+                     "(code 0x" << std::hex << GetExceptionCode() << std::dec
+                  << ") — voice pipeline disabled.\n";
+        return false;
+    }
+}
+#else
+static bool VoiceManagerInitSEH(disco::VoiceManager* vm,
+                                const std::string& asr_model_dir,
+                                const std::string& tts_model_dir,
+                                int mic_idx) {
+    return VoiceManagerInitCpp(vm, asr_model_dir, tts_model_dir, mic_idx);
+}
+#endif
 
 namespace disco {
 
@@ -228,7 +282,7 @@ bool Application::InitializeSubsystems() {
             "voice_engine/models/tts/vits-piper-en_US-joe-medium"));
     const int mic_idx = config_->Get<int>("audio.mic_device_index", -1);
 
-    if (!voice_manager_->Initialize(asr_model_dir, tts_model_dir, mic_idx)) {
+    if (!VoiceManagerInitSEH(voice_manager_.get(), asr_model_dir, tts_model_dir, mic_idx)) {
         logger_->Error("VoiceManager initialization failed — check models directory: "
                        + asr_model_dir);
         // Non-fatal: the UI will still show, audio will just be silent
