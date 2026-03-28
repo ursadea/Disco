@@ -346,6 +346,23 @@ if(EXISTS "${CMAKE_SOURCE_DIR}/${TTS_MODEL_DIR}/espeak-ng-data")
         COMMENT "Copying TTS espeak-ng-data (required for phonemization)")
 endif()
 
+# ── Post-build: copy wxWidgets runtime DLLs next to the exe ───────────────────
+# Required for both the application and the installer/uninstaller payload.
+if(DISCO_BUILD_UI AND DISCO_WX_FOUND)
+    # Use wxWidgets_LIB_DIR set by cmake/wxwidgets.cmake
+    foreach(_wx_dll IN ITEMS
+            "wxbase32u${CMAKE_DEBUG_POSTFIX}_vc14x_x64.dll"
+            "wxmsw32u${CMAKE_DEBUG_POSTFIX}_core_vc14x_x64.dll"
+            "wxmsw32u${CMAKE_DEBUG_POSTFIX}_adv_vc14x_x64.dll")
+        add_custom_command(TARGET DiscoFlightAssistant POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "${wxWidgets_LIB_DIR}/${_wx_dll}"
+                "$<TARGET_FILE_DIR:DiscoFlightAssistant>"
+            COMMENT "Copying ${_wx_dll} to bin/"
+            VERBATIM)
+    endforeach()
+endif()
+
 
 # ========================================
 # Unit Tests (Google Test)

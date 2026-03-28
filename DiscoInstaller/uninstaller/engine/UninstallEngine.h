@@ -24,9 +24,8 @@ public:
     explicit UninstallEngine(UninstallMode mode, InstallLogger& logger);
 
     bool LoadInstallLog(const std::wstring& logPath);
-    bool CopySelfToTemp(std::wstring& outTempExePath);
-    bool LaunchFinalCleanup(DWORD parentPid, const std::wstring& tempExePath,
-                            const std::wstring& installDir);
+    bool PrepareCleanupTool(DWORD parentPid);
+    bool LaunchCleanupTool();
     bool RemoveDCSIntegration();
     bool RemoveFiles();
     bool RemoveShortcuts();
@@ -54,4 +53,8 @@ private:
     std::vector<std::wstring> m_shortcuts;
     std::vector<std::wstring> m_registryKeys;
     std::wstring m_firewallRule;
+
+    // Cleanup tool state (for Complete mode)
+    std::wstring m_cleanupToolTempPath;
+    std::wstring m_cleanupParams;
 };

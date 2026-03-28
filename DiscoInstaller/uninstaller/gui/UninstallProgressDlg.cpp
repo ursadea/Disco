@@ -115,12 +115,22 @@ void UninstallProgressDlg::StartUninstall() {
                 return;
             }
 
-// Run uninstall steps based on mode
+            // Run uninstall steps based on mode
             if (m_mode == UninstallMode::DCSIntegrationOnly) {
                 // Only remove DCS integration
                 success = m_engine->RemoveDCSIntegration();
             } else {
                 // Complete or KeepUserData mode
+
+                // Prepare cleanup tool early (before removing files) so we have a copy
+                if (m_mode == UninstallMode::Complete) {
+                    if (!m_engine->PrepareCleanupTool(GetCurrentProcessId())) {
+                        CallAfter([this]() {
+                            OnUninstallComplete(false, L"Failed to prepare cleanup tool");
+                        });
+                        return;
+                    }
+                }
 
                 // Remove DCS integration
                 success = m_engine->RemoveDCSIntegration();
@@ -169,24 +179,13 @@ void UninstallProgressDlg::StartUninstall() {
                     }
                 }
 
-                // In Complete mode, copy self to %Temp% and launch the final cleanup
-                // process, which deletes the install directory (and the locked
-                // uninstaller exe inside it) after this process has fully exited.
+                // In Complete mode, launch the cleanup tool to remove the install
+                // directory after this process exits.
                 if (m_mode == UninstallMode::Complete) {
-                    std::wstring tempExePath;
-                    if (!m_engine->CopySelfToTemp(tempExePath)) {
+                    if (!m_engine->LaunchCleanupTool()) {
                         CallAfter([this]() {
-                            OnUninstallComplete(false, L"Failed to copy uninstaller for final cleanup");
+                            OnUninstallComplete(false, L"Failed to launch cleanup tool");
                         });
-                        delete logger;
-                        return;
-                    }
-                    if (!m_engine->LaunchFinalCleanup(GetCurrentProcessId(), tempExePath,
-                                                      m_engine->GetInstallDir())) {
-                        CallAfter([this]() {
-                            OnUninstallComplete(false, L"Failed to launch final cleanup process");
-                        });
-                        delete logger;
                         return;
                     }
                 }

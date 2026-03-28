@@ -1,0 +1,14 @@
+Disco Bugs
+Voice Engine
+1. Checklist works on first launch, but fails to understand asr on second launch.
+2. Checklist requires precise answer instead of a "roger" or "check" type of answer.
+
+Installer/Uninstaller
+1. Still getting "The code execution cannot proceed because wxmsw32u_core_vc14x_x64.dll was not found". The second error dialog says  "The code execution cannot proceed because wxbase32u_core_vc14x_x64.dll was not found" errors
+
+DCS Connection
+1. There is no connection to DCS 
+
+UI
+1. Ugly, needs a cosmetic remake
+2. Banter slider grayed out.

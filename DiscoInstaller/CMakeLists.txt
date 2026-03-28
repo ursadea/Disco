@@ -2,6 +2,11 @@ cmake_minimum_required(VERSION 3.20)
 
 project(DiscoInstaller VERSION 1.0.0 LANGUAGES C CXX RC)
 
+# DiscoInstaller requires 64-bit Windows
+if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
+  message(FATAL_ERROR "DiscoInstaller requires a 64-bit build. Please use a 64-bit generator (e.g., -A x64 for Visual Studio).")
+endif()
+
 # C++20 standard (match main Disco project)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -44,6 +49,7 @@ set(DISCO_PAYLOAD_BIN_DIR
     CACHE PATH "Path to the RELEASE bin/ directory whose binaries are staged into the installer payload.")
 
 if(DISCO_EMBED_PAYLOAD)
+    # Verify required release binaries exist in payload source directory
     if(NOT EXISTS "${DISCO_PAYLOAD_BIN_DIR}/DiscoFlightAssistant.exe")
         message(WARNING
             "DISCO_PAYLOAD_BIN_DIR does not contain DiscoFlightAssistant.exe:\n"
@@ -53,6 +59,22 @@ if(DISCO_EMBED_PAYLOAD)
             "  cmake --build out/build/x64-release\n"
             "Then re-run cmake --preset x64-debug to regenerate the installer payload.")
     endif()
+
+    # Check for required wxWidgets runtime DLLs (needed by uninstaller)
+    foreach(_wx_dll IN ITEMS
+            "wxbase32u_vc14x_x64.dll"
+            "wxmsw32u_core_vc14x_x64.dll"
+            "wxmsw32u_adv_vc14x_x64.dll")
+        if(NOT EXISTS "${DISCO_PAYLOAD_BIN_DIR}/${_wx_dll}")
+            message(WARNING
+                "wxWidgets DLL '${_wx_dll}' not found in DISCO_PAYLOAD_BIN_DIR:\n"
+                "  ${DISCO_PAYLOAD_BIN_DIR}\n"
+                "The uninstaller will require this DLL. Ensure you have built\n"
+                "DiscoFlightAssistant in Release mode and that wxWidgets is properly\n"
+                "configured. The build system should have copied these DLLs to the\n"
+                "release bin/ directory automatically.")
+        endif()
+    endforeach()
 endif()
 
 set(VCREDIST_PATH "" CACHE FILEPATH
@@ -379,6 +401,16 @@ if(DISCO_EMBED_PAYLOAD)
         message(STATUS "VCREDIST_PATH not set: VCRedist will not be bundled in the installer.")
     endif()
 
+    # Cleanup tool
+    list(APPEND _installer_stage_file_commands
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${DISCO_PAYLOAD_BIN_DIR}/DiscoCleanupTool.exe"
+            "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/DiscoCleanupTool.exe"
+    )
+    list(APPEND _installer_stage_file_depends
+        "${DISCO_PAYLOAD_BIN_DIR}/DiscoCleanupTool.exe"
+    )
+
     add_custom_command(
         OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/staging/.stamp_files
         COMMAND ${CMAKE_COMMAND} -E remove_directory ${CMAKE_CURRENT_BINARY_DIR}/staging/bin
@@ -442,11 +474,13 @@ if(DISCO_EMBED_PAYLOAD)
     # Represent resource compilation as its own target, then make the installer
     # depend on it and link the compiled .res as an input.
     # ========================================================================
-    add_custom_target(InstallerResources
-        DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/installer.res
-    )
+add_custom_target(InstallerResources
+    DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/staging/.stamp_files
+)
 
-    add_dependencies(DiscoInstaller InstallerResources)
+add_dependencies(InstallerResources DiscoCleanupTool)
+
+add_dependencies(DiscoInstaller InstallerResources)
 
     set_source_files_properties(
         ${CMAKE_CURRENT_BINARY_DIR}/installer.res
@@ -547,7 +581,40 @@ if(MSVC)
 endif()
 
 # ============================================================================
+# DiscoCleanupTool.exe - standalone directory removal utility
+# ============================================================================
+
+add_executable(DiscoCleanupTool WIN32
+    uninstaller/cleanup_tool/CleanupTool.cpp
+)
+
+target_include_directories(DiscoCleanupTool PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/uninstaller
+    ${CMAKE_CURRENT_SOURCE_DIR}/../external/miniz
+)
+
+target_link_libraries(DiscoCleanupTool PRIVATE
+    shell32
+    shlwapi
+)
+
+# Copy to payload bin for staging (release build)
+if(DISCO_EMBED_PAYLOAD AND DISCO_PAYLOAD_BIN_DIR)
+    add_custom_command(TARGET DiscoCleanupTool POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            $<TARGET_FILE:DiscoCleanupTool>
+            "${DISCO_PAYLOAD_BIN_DIR}/DiscoCleanupTool.exe"
+        COMMENT "Copying DiscoCleanupTool to payload bin"
+    )
+endif()
+
+install(TARGETS DiscoCleanupTool
+    RUNTIME DESTINATION bin
+)
+
+# ============================================================================
 # Test harness (optional, console app for testing engine without GUI)
+# ============================================================================
 # ============================================================================
 
 option(DISCO_BUILD_INSTALLER_TESTS "Build installer test harness" OFF)

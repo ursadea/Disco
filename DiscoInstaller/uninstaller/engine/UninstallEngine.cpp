@@ -8,6 +8,7 @@
 #include <shellapi.h>
 #include <shlobj.h>
 #include <shlwapi.h>
+#include <set>
 
 #pragma comment(lib, "shlwapi.lib")
 
@@ -45,49 +46,57 @@ bool UninstallEngine::LoadInstallLog(const std::wstring& logPath) {
     return true;
 }
 
-bool UninstallEngine::CopySelfToTemp(std::wstring& outTempExePath) {
-    wchar_t selfPathBuf[MAX_PATH] = {};
-    GetModuleFileNameW(nullptr, selfPathBuf, MAX_PATH);
-    std::wstring selfPath = selfPathBuf;
-
-    wchar_t tempPathBuf[MAX_PATH] = {};
-    GetTempPathW(MAX_PATH, tempPathBuf);
-    outTempExePath = std::wstring(tempPathBuf) + L"DiscoUninstaller_Cleanup.exe";
-
-    if (!CopyFileW(selfPath.c_str(), outTempExePath.c_str(), FALSE)) {
-        m_logger.LogError(L"CopySelfToTemp: CopyFileW failed (error "
-                          + std::to_wstring(GetLastError()) + L")");
+bool UninstallEngine::PrepareCleanupTool(DWORD parentPid) {
+    if (m_installDir.empty()) {
+        m_logger.LogError(L"Cannot prepare cleanup tool: install directory not set");
         return false;
     }
 
-    m_logger.Log(L"Copied uninstaller to temp: " + outTempExePath);
+    std::wstring cleanupToolPath = m_installDir + L"\\bin\\DiscoCleanupTool.exe";
+    if (!PathFileExistsW(cleanupToolPath.c_str())) {
+        m_logger.LogError(L"Cleanup tool not found: " + cleanupToolPath);
+        return false;
+    }
+
+    wchar_t tempPathBuf[MAX_PATH] = {};
+    GetTempPathW(MAX_PATH, tempPathBuf);
+    m_cleanupToolTempPath = std::wstring(tempPathBuf) + L"DiscoCleanupTool.exe";
+
+    if (!CopyFileW(cleanupToolPath.c_str(), m_cleanupToolTempPath.c_str(), FALSE)) {
+        DWORD err = GetLastError();
+        m_logger.LogError(L"Failed to copy cleanup tool to temp (error " + std::to_wstring(err) + L"): " + cleanupToolPath + L" -> " + m_cleanupToolTempPath);
+        m_cleanupToolTempPath.clear();
+        return false;
+    }
+    m_logger.Log(L"Copied cleanup tool to temp: " + m_cleanupToolTempPath);
+
+    m_cleanupParams = L"/CLEANUP " + std::to_wstring(parentPid) + L" \"" + m_installDir + L"\"";
+
     return true;
 }
 
-bool UninstallEngine::LaunchFinalCleanup(DWORD parentPid,
-                                          const std::wstring& tempExePath,
-                                          const std::wstring& installDir) {
-    // Build parameter string: /FINALCLEANUP <pid> "<installDir>"
-    std::wstring params = L"/FINALCLEANUP " + std::to_wstring(parentPid)
-                          + L" \"" + installDir + L"\"";
+bool UninstallEngine::LaunchCleanupTool() {
+    if (m_cleanupToolTempPath.empty()) {
+        m_logger.LogError(L"Cannot launch cleanup tool: not prepared");
+        return false;
+    }
 
     SHELLEXECUTEINFOW sei = {};
-    sei.cbSize       = sizeof(sei);
-    sei.fMask        = SEE_MASK_NOCLOSEPROCESS;
-    sei.lpVerb       = L"open";  // inherit current elevation; no second UAC prompt
-    sei.lpFile       = tempExePath.c_str();
-    sei.lpParameters = params.c_str();
-    sei.nShow        = SW_HIDE;
+    sei.cbSize = sizeof(sei);
+    sei.fMask = SEE_MASK_NOCLOSEPROCESS;
+    sei.lpVerb = L"open";
+    sei.lpFile = m_cleanupToolTempPath.c_str();
+    sei.lpParameters = m_cleanupParams.c_str();
+    sei.nShow = SW_HIDE;
 
     if (!ShellExecuteExW(&sei)) {
-        m_logger.LogError(L"LaunchFinalCleanup: ShellExecuteExW failed (error "
-                          + std::to_wstring(GetLastError()) + L")");
+        DWORD err = GetLastError();
+        m_logger.LogError(L"Failed to launch cleanup tool (error " + std::to_wstring(err) + L"): " + m_cleanupToolTempPath);
         return false;
     }
 
     if (sei.hProcess) CloseHandle(sei.hProcess);
-    m_logger.Log(L"Final cleanup process launched: " + tempExePath);
-    m_logger.Log(L"Install directory will be removed after this process exits: " + installDir);
+    m_logger.Log(L"Launched cleanup tool: " + m_cleanupToolTempPath);
     return true;
 }
 
@@ -101,6 +110,8 @@ bool UninstallEngine::RemoveDCSIntegration() {
 
     bool allOk = true;
     ExportLuaEditor editor(m_logger);
+    std::set<std::wstring> discoDirsToDelete;
+
     for (const auto& path : m_modifiedExportLuaPaths) {
         m_logger.Log(L"Removing Disco section from: " + path);
         if (!editor.Remove(path)) {
@@ -130,10 +141,40 @@ bool UninstallEngine::RemoveDCSIntegration() {
             } while (FindNextFileW(hFind, &ffd));
             FindClose(hFind);
         }
+
+        // Determine the Scripts\Disco directory associated with this Export.lua.
+        // Export.lua lives in ".../Saved Games/DCS/Scripts/Export.lua"
+        // We created ".../Saved Games/DCS/Scripts/Disco/" during install.
+        std::wstring scriptsDir = path;
+        size_t lastSlash = scriptsDir.find_last_of(L'\\');
+        if (lastSlash != std::wstring::npos) {
+            scriptsDir = scriptsDir.substr(0, lastSlash); // remove "Export.lua"
+            std::wstring discoDir = scriptsDir + L"\\Disco";
+            if (PathFileExistsW(discoDir.c_str())) {
+                discoDirsToDelete.insert(discoDir);
+            }
+        }
     }
+
+    // Delete collected Disco directories (recursively)
+    for (const auto& discoDir : discoDirsToDelete) {
+        m_logger.Log(L"Removing Disco integration directory: " + discoDir);
+        std::wstring from = discoDir + L'\0';
+        SHFILEOPSTRUCTW op = {};
+        op.wFunc = FO_DELETE;
+        op.pFrom = from.c_str();
+        op.fFlags = FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_SILENT;
+        int result = SHFileOperationW(&op);
+        if (result == 0) {
+            m_logger.Log(L"Removed Disco directory: " + discoDir);
+        } else {
+            m_logger.LogError(L"Failed to remove Disco directory (code " + std::to_wstring(result) + L"): " + discoDir);
+            allOk = false;
+        }
+    }
+
     return allOk;
 }
-
 
 bool UninstallEngine::RemoveFiles() {
     if (m_progressCb) m_progressCb(30, L"Removing installed files...");
@@ -142,14 +183,14 @@ bool UninstallEngine::RemoveFiles() {
 
     // Delete all tracked installed files.
     // In Complete mode the running uninstaller exe is locked by Windows and cannot
-    // be deleted here — that is expected.  LaunchFinalCleanup() removes the
+    // be deleted here — that is expected. The cleanup tool removes the
     // remaining directory contents after this process has fully exited.
     for (const auto& filePath : m_installedFiles) {
         if (!PathFileExistsW(filePath.c_str())) continue;
         if (!DeleteFileW(filePath.c_str())) {
             DWORD err = GetLastError();
             if (err == ERROR_SHARING_VIOLATION || err == ERROR_ACCESS_DENIED) {
-                m_logger.Log(L"Skipping locked file (will be removed by final cleanup): " + filePath);
+                m_logger.Log(L"Skipping locked file (will be removed by cleanup tool): " + filePath);
             } else if (!MoveFileExW(filePath.c_str(), nullptr, MOVEFILE_DELAY_UNTIL_REBOOT)) {
                 m_logger.LogError(L"Failed to delete file: " + filePath);
                 allOk = false;
@@ -161,24 +202,24 @@ bool UninstallEngine::RemoveFiles() {
         }
     }
 
-// For KeepUserData mode, also attempt to remove the install directory itself.
-// (Complete mode relies on LaunchFinalCleanup to handle the directory.)
-if (m_mode == UninstallMode::KeepUserData &&
-    !m_installDir.empty() && PathFileExistsW(m_installDir.c_str())) {
-    std::wstring from = m_installDir + L'\0';
-    SHFILEOPSTRUCTW op = {};
-    op.wFunc  = FO_DELETE;
-    op.pFrom  = from.c_str();
-    op.fFlags = FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_SILENT;
-    int shResult = SHFileOperationW(&op);
-    if (shResult != 0) {
-        m_logger.LogError(L"SHFileOperation failed to remove install dir (code "
-                          + std::to_wstring(shResult) + L"): " + m_installDir);
-        allOk = false;
-    } else {
-        m_logger.Log(L"Removed install directory: " + m_installDir);
+    // For KeepUserData mode, also attempt to remove the install directory itself.
+    // (Complete mode relies on cleanup tool to handle the directory.)
+    if (m_mode == UninstallMode::KeepUserData &&
+        !m_installDir.empty() && PathFileExistsW(m_installDir.c_str())) {
+        std::wstring from = m_installDir + L'\0';
+        SHFILEOPSTRUCTW op = {};
+        op.wFunc  = FO_DELETE;
+        op.pFrom  = from.c_str();
+        op.fFlags = FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_SILENT;
+        int shResult = SHFileOperationW(&op);
+        if (shResult != 0) {
+            m_logger.LogError(L"SHFileOperation failed to remove install dir (code "
+                              + std::to_wstring(shResult) + L"): " + m_installDir);
+            allOk = false;
+        } else {
+            m_logger.Log(L"Removed install directory: " + m_installDir);
+        }
     }
-}
 
     return allOk;
 }
@@ -262,7 +303,7 @@ bool UninstallEngine::Verify() {
 
     bool clean = true;
 
-    // In Complete mode the install directory is removed by the final cleanup process
+    // In Complete mode the install directory is removed by the cleanup tool
     // after this process exits — it will still exist here, so skip that check.
     if (m_mode != UninstallMode::Complete) {
         if (!m_installDir.empty() && PathFileExistsW(m_installDir.c_str())) {
@@ -293,4 +334,3 @@ void UninstallEngine::SetProgressCallback(ProgressCallback cb) {
 void UninstallEngine::RequestCancel() {
     m_cancelRequested = true;
 }
-
