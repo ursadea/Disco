@@ -409,3 +409,4 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd*.res
+/nul
