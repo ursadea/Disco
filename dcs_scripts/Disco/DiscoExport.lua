@@ -4,6 +4,12 @@
 -- Deploy to: Saved Games\DCS\Scripts\Disco\DiscoExport.lua
 -- DO NOT EDIT argument numbers here -- edit DiscoArguments.lua instead.
 --
+-- PORT CONFIGURATION:
+--   These ports MUST match Disco.exe's configuration in data/config/config.json
+--   under the "dcs" section: "export_port" and "command_port"
+--   Default ports: 7779 (export), 7780 (command)
+--   If you change these ports, update BOTH this file AND config.json
+--
 -- Transport:
 --   OUT (DCS -> Disco.exe): UDP 127.0.0.1:7779 -- JSON per frame
 --   IN  (Disco.exe -> DCS): UDP 0.0.0.0:7780  -- text commands
@@ -13,6 +19,13 @@
 --   ARGS_RELOAD                        -- hot-reload DiscoArguments.lua
 --   DEBUG_DUMP                         -- dump state to dcs.log
 --   PING                               -- no-op (future latency probe)
+--
+-- TROUBLESHOOTING:
+--   If Disco shows "No connection to DCS":
+--   1. Verify DCS is running with this script loaded
+--   2. Check firewall isn't blocking ports 7779/7780
+--   3. Ensure no other tools are using these ports (e.g., DCS-BIOS uses 7778/5010)
+--   4. Send DEBUG_DUMP to port 7780 to test connectivity
 -- =============================================================================
 
 local DISCO_VERSION       = "1.0"
@@ -59,6 +72,22 @@ function LuaExportStart()
         inSocket = nil
     end
 
+    -- Log port configuration for diagnostics
+    log.write("DISCO", log.INFO,
+        "Port configuration: OUT=" .. DISCO_OUT_PORT .. ", IN=" .. DISCO_IN_PORT)
+    log.write("DISCO", log.INFO,
+        "Ensure these match config.json: dcs.export_port and dcs.command_port")
+    
+    -- Check for potential port conflicts with DCS-BIOS
+    if DISCO_OUT_PORT == 5010 or DISCO_OUT_PORT == 7778 then
+        log.write("DISCO", log.WARNING,
+            "Export port " .. DISCO_OUT_PORT .. " may conflict with DCS-BIOS (ports 5010/7778)")
+    end
+    if DISCO_IN_PORT == 5010 or DISCO_IN_PORT == 7778 then
+        log.write("DISCO", log.WARNING,
+            "Command port " .. DISCO_IN_PORT .. " may conflict with DCS-BIOS (ports 5010/7778)")
+    end
+    
     -- Load argument monitoring table
     local argPath = lfs.writedir() .. "Scripts\\Disco\\DiscoArguments.lua"
     local argOk, argErr = pcall(dofile, argPath)

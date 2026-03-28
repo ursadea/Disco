@@ -35,11 +35,11 @@
   },
   "dcs": {
     "host": "127.0.0.1",
-    "send_port": 7778,
-    "receive_port": 5010,
-    "export_addr": "239.255.50.10",
+    "export_port": 7779,
+    "command_port": 7780,
     "connection_timeout": 5000,
-    "retry_interval": 2000
+    "retry_interval": 2000,
+    "diagnostic_logging": true
   },
   "aircraft": {
     "active_module": "f4e",

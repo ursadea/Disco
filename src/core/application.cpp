@@ -533,12 +533,31 @@ bool Application::InitializeExportInterface() {
     // Create Export Interface
     exportInterface_ = std::make_unique<DiscoExportInterface>(ui_queue_);
 
-    // Start listening (7779 = receive, 7780 = send)
+    // Get configured ports with defaults
     uint16_t recvPort = config_->Get<int>("dcs.export_port", 7779);
     uint16_t sendPort = config_->Get<int>("dcs.command_port", 7780);
+    bool diagnosticLogging = config_->Get<bool>("dcs.diagnostic_logging", false);
+
+    // Diagnostic logging
+    logger_->Info("DCS Export Configuration:");
+    logger_->Info("  Export Port (DCS→Disco): " + std::to_string(recvPort));
+    logger_->Info("  Command Port (Disco→DCS): " + std::to_string(sendPort));
+    logger_->Info("  Diagnostic Logging: " + std::string(diagnosticLogging ? "enabled" : "disabled"));
+
+    // Check for port conflicts with DCS-BIOS
+    if (recvPort == 5010 || recvPort == 7778) {
+        logger_->Warning("Export port " + std::to_string(recvPort) + 
+                        " may conflict with DCS-BIOS (ports 5010/7778)");
+    }
+    if (sendPort == 5010 || sendPort == 7778) {
+        logger_->Warning("Command port " + std::to_string(sendPort) + 
+                        " may conflict with DCS-BIOS (ports 5010/7778)");
+    }
 
     if (!exportInterface_->StartListening(recvPort, "127.0.0.1", sendPort)) {
         logger_->Warning("DiscoExportInterface failed to start — DCS connection unavailable");
+        logger_->Warning("Check if ports " + std::to_string(recvPort) + " and " + 
+                        std::to_string(sendPort) + " are available");
         // Non-fatal: app runs without DCS
         exportInterface_.reset();
         return false;

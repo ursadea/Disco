@@ -42,7 +42,7 @@ Disco Flight Assistant is a production-ready C++20 voice-controlled assistant fo
 │         │                    │                      │           │
 │         ▼                    ▼                      ▼           │
 │  ┌──────────────────────────────────────────────────────────┐  │
-│  │              DCS Export Interface (UDP 7780)             │  │
+│  │              DCS Export Interface (UDP 7779)             │  │
 │  └──────────────────────────────────────────────────────────┘  │
 │                              │                                   │
 └──────────────────────────────┼───────────────────────────────────┘
@@ -230,7 +230,7 @@ Disco: "Check. Cold start checklist complete."
 3. **Start DCS**
    - Launch DCS World
    - Load any aircraft
-   - DiscoExport will begin sending telemetry on UDP port 7780
+    - DiscoExport will begin sending telemetry on UDP port 7779
 
 4. **Start Disco**
    ```bash
@@ -254,8 +254,8 @@ Disco: "Check. Cold start checklist complete."
         "speaker_device": "default"
     },
     "dcs": {
-        "export_port": 7780,
-        "command_port": 7781,
+        "export_port": 7779,
+        "command_port": 7780,
         "host": "127.0.0.1"
     },
     "modes": {
@@ -415,7 +415,16 @@ ctest --output-on-failure --verbose
 **Solution:**
 1. Verify Export.lua loads DiscoExport
 2. Check DCS is running and in aircraft
-3. Verify port 7780 not blocked by firewall
+3. Verify port 7779 not blocked by firewall
+4. Run the diagnostic script: `tools\check_dcs_ports.bat`
+
+#### "Port conflict detected"
+**Cause:** Ports 7779/7780 already in use or conflicting with DCS-BIOS  
+**Solution:**
+1. Run the diagnostic script: `tools\check_dcs_ports.bat`
+2. Close other applications using these ports
+3. If using DCS-BIOS, ensure Disco ports don't conflict
+4. Change ports in `data/config/config.json` if needed
 
 #### "Voice engine initialization failed"
 **Cause:** Missing ASR/TTS models  
