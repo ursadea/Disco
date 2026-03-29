@@ -4,6 +4,11 @@ Voice Engine
 2. Checklist requires precise answer instead of a "roger" or "check" type of answer.
 
 
+Installer/Uninstaller
+1. not removing registry keys (path to disco and firewall rules)
+2. not removing firewall rules
+
+
 DCS Connection
 1. There is no connection to DCS 
 
