@@ -9,8 +9,8 @@ REM
 REM  Requirements:
 REM    lua54.exe  — place it in the same folder as this .bat file
 REM    Download:  https://luabinaries.sourceforge.net/
-REM               Under "Files" pick: lua-5.4.x_Win64_bin.zip
-REM               Extract lua54.exe into this folder.
+REM               Under "Files" pick: lua-5.5.x_Win64_bin.zip
+REM               Extract lua55.exe into this folder.
 REM ================================================================
 
 echo ============================================
@@ -20,12 +20,12 @@ echo.
 
 REM Check lua54.exe exists alongside this script
 if not exist "%~dp0lua55.exe" (
-    echo ERROR: lua54.exe not found in:
+    echo ERROR: lua55.exe not found in:
     echo        %~dp0
     echo.
     echo Download it from:
     echo   https://luabinaries.sourceforge.net/
-    echo   Pick the Windows 64-bit bin zip and extract lua54.exe here.
+    echo   Pick the Windows 64-bit bin zip and extract lua55.exe here.
     echo.
     pause
     exit /b 1
