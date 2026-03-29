@@ -228,7 +228,7 @@ bool DiscoExportInterface::SendClick(int deviceId, int cmdId, float value,
 // =============================================================================
 
 void DiscoExportInterface::ReceiveThreadFunc() {
-    constexpr int kBufSize = 8192;
+    constexpr int kBufSize = 16384;  // Increased for nested JSON with world objects
     char buf[kBufSize];
 
     while (m_running.load()) {
@@ -301,7 +301,7 @@ void DiscoExportInterface::SetConnected(bool connected,
 }
 
 // =============================================================================
-//  ParsePacket  — minimal JSON parse using nlohmann::json
+//  ParsePacket  — nested JSON parse using nlohmann::json (v2.0 format)
 // =============================================================================
 
 void DiscoExportInterface::ParsePacket(const std::string& json) {
@@ -309,29 +309,140 @@ void DiscoExportInterface::ParsePacket(const std::string& json) {
         auto j = nlohmann::json::parse(json, nullptr, /*exceptions=*/false);
         if (!j.is_object()) return;
 
-        // ── Flight data ───────────────────────────────────────────────────────
+        // ── Top-level fields ─────────────────────────────────────────────
         {
             std::lock_guard<std::mutex> lk(m_stateMutex);
-            m_state.modelTime    = j.value("t",    0.0);
-            m_state.ias_ms       = j.value("ias",  0.0f);
-            m_state.tas_ms       = j.value("tas",  0.0f);
-            m_state.mach         = j.value("mach", 0.0f);
-            m_state.alt_msl      = j.value("alt",  0.0f);
-            m_state.alt_agl      = j.value("agl",  0.0f);
-            m_state.vs_ms        = j.value("vs",   0.0f);
-            m_state.hdg_rad      = j.value("hdg",  0.0f);
-            m_state.aoa_rad      = j.value("aoa",  0.0f);
-            m_state.gx           = j.value("gx",   0.0f);
-            m_state.gy           = j.value("gy",   0.0f);
-            m_state.gz           = j.value("gz",   0.0f);
-            m_state.fuel_int_kg  = j.value("fi",   0.0f);
-            m_state.fuel_ext_kg  = j.value("fe",   0.0f);
-            m_state.rpm_left     = j.value("rpmL", 0.0f);
-            m_state.rpm_right    = j.value("rpmR", 0.0f);
-            m_state.aircraftType = j.value("ac",   std::string{});
+            m_state.modelTime    = j.value("t", 0.0);
+            m_state.aircraftType = j.value("ac", std::string{});
+
+            // ── Flight data ──────────────────────────────────────────────
+            if (j.contains("flight") && j["flight"].is_object()) {
+                auto& f = j["flight"];
+                m_state.ias_ms        = f.value("ias", 0.0f);
+                m_state.tas_ms        = f.value("tas", 0.0f);
+                m_state.mach          = f.value("mach", 0.0f);
+                m_state.alt_msl       = f.value("alt", 0.0f);
+                m_state.alt_agl       = f.value("agl", 0.0f);
+                m_state.vs_ms         = f.value("vs", 0.0f);
+                m_state.hdg_rad       = f.value("hdg", 0.0f);
+                m_state.aoa_rad       = f.value("aoa", 0.0f);
+                m_state.sideslip_rad  = f.value("sideslip", 0.0f);
+                m_state.slip_ball     = f.value("slip_ball", 0.0f);
+                m_state.pitch_rad     = f.value("pitch", 0.0f);
+                m_state.bank_rad      = f.value("bank", 0.0f);
+                m_state.yaw_rad       = f.value("yaw", 0.0f);
+                m_state.gx            = f.value("gx", 0.0f);
+                m_state.gy            = f.value("gy", 0.0f);
+                m_state.gz            = f.value("gz", 0.0f);
+                m_state.vel_x         = f.value("vx", 0.0f);
+                m_state.vel_y         = f.value("vy", 0.0f);
+                m_state.vel_z         = f.value("vz", 0.0f);
+                m_state.wind_x        = f.value("wx", 0.0f);
+                m_state.wind_y        = f.value("wy", 0.0f);
+                m_state.wind_z        = f.value("wz", 0.0f);
+            }
+
+            // ── Navigation ───────────────────────────────────────────────
+            if (j.contains("nav") && j["nav"].is_object()) {
+                auto& n = j["nav"];
+                m_state.hsi_heading  = n.value("hsi_hdg", 0.0f);
+                m_state.hsi_course   = n.value("hsi_course", 0.0f);
+                m_state.hsi_bearing  = n.value("hsi_bearing", 0.0f);
+                m_state.hsi_dev      = n.value("hsi_dev", 0.0f);
+                m_state.glide_dev    = n.value("glide_dev", 0.0f);
+                m_state.side_dev     = n.value("side_dev", 0.0f);
+                m_state.radar_alt_m  = n.value("radar_alt", 0.0f);
+                m_state.baro_mmhg    = n.value("baro_mmhg", 0.0f);
+                m_state.nav_mode     = n.value("mode", std::string{});
+                m_state.nav_submode  = n.value("submode", std::string{});
+                m_state.acs_mode     = n.value("acs", std::string{});
+                m_state.wp_num       = n.value("wp_num", 0);
+                m_state.wp_speed     = n.value("wp_speed", 0.0f);
+                m_state.wp_action    = n.value("wp_action", std::string{});
+            }
+
+            // ── Engine ───────────────────────────────────────────────────
+            if (j.contains("engine") && j["engine"].is_object()) {
+                auto& e = j["engine"];
+                m_state.rpm_left    = e.value("rpm_l", 0.0f);
+                m_state.rpm_right   = e.value("rpm_r", 0.0f);
+                m_state.temp_left   = e.value("temp_l", 0.0f);
+                m_state.temp_right  = e.value("temp_r", 0.0f);
+                m_state.fuel_flow_l = e.value("fuel_flow_l", 0.0f);
+                m_state.fuel_flow_r = e.value("fuel_flow_r", 0.0f);
+                m_state.hyd_l       = e.value("hyd_l", 0.0f);
+                m_state.hyd_r       = e.value("hyd_r", 0.0f);
+                m_state.fuel_int_kg = e.value("fuel_int", 0.0f);
+                m_state.fuel_ext_kg = e.value("fuel_ext", 0.0f);
+            }
+
+            // ── Mechanization ────────────────────────────────────────────
+            if (j.contains("mech") && j["mech"].is_object()) {
+                auto& m = j["mech"];
+                m_state.gear_value       = m.value("gear", 0.0f);
+                m_state.flaps_value      = m.value("flaps", 0.0f);
+                m_state.speedbrake_value = m.value("speedbrake", 0.0f);
+                m_state.hook_value       = m.value("hook", 0.0f);
+                m_state.canopy_value     = m.value("canopy", 0.0f);
+                m_state.elevator_left    = m.value("elev_l", 0.0f);
+                m_state.elevator_right   = m.value("elev_r", 0.0f);
+                m_state.aileron_left     = m.value("ail_l", 0.0f);
+                m_state.aileron_right    = m.value("ail_r", 0.0f);
+                m_state.rudder           = m.value("rudder", 0.0f);
+            }
+
+            // ── Weapons ──────────────────────────────────────────────────
+            if (j.contains("weapons") && j["weapons"].is_object()) {
+                auto& w = j["weapons"];
+                m_state.current_station = w.value("station", 0);
+                m_state.cannon_rounds   = w.value("cannon", 0);
+                m_state.chaff_count     = w.value("chaff", 0);
+                m_state.flare_count     = w.value("flare", 0);
+            }
+
+            // ── Warnings ─────────────────────────────────────────────────
+            if (j.contains("warnings") && j["warnings"].is_object()) {
+                auto& w = j["warnings"];
+                m_state.master_warning = w.value("master_warn", false);
+                m_state.autopilot_on   = w.value("ap_on", false);
+                m_state.canopy_open    = w.value("canopy_open", false);
+                m_state.stall_warning  = w.value("stall", false);
+                m_state.gear_failure   = w.value("gear_fail", false);
+                m_state.radar_failure  = w.value("radar_fail", false);
+                m_state.eng_l_failure  = w.value("eng_l_fail", false);
+                m_state.eng_r_failure  = w.value("eng_r_fail", false);
+            }
+
+            // ── Position ─────────────────────────────────────────────────
+            if (j.contains("position") && j["position"].is_object()) {
+                auto& p = j["position"];
+                m_state.latitude     = p.value("lat", 0.0);
+                m_state.longitude    = p.value("lon", 0.0);
+                m_state.unit_name    = p.value("unit", std::string{});
+                m_state.group_name   = p.value("group", std::string{});
+                m_state.coalition_id = p.value("coalition", 0);
+                m_state.radar_active = p.value("radar_on", false);
+            }
+
+            // ── Contacts (world objects) ─────────────────────────────────
+            m_state.contacts.clear();
+            if (j.contains("contacts") && j["contacts"].is_array()) {
+                for (auto& c : j["contacts"]) {
+                    Contact contact;
+                    contact.id        = c.value("id", 0);
+                    contact.name      = c.value("name", std::string{});
+                    contact.coalition = c.value("coal", 0);
+                    contact.hdg_rad   = c.value("hdg", 0.0f);
+                    contact.alt_m     = c.value("alt", 0.0f);
+                    contact.lat       = c.value("lat", 0.0);
+                    contact.lon       = c.value("lon", 0.0);
+                    contact.dist_m    = c.value("dist", 0.0f);
+                    m_state.contacts.push_back(std::move(contact));
+                }
+            }
         }
 
-        // ── Argument deltas ───────────────────────────────────────────────────
+        // ── Argument deltas ──────────────────────────────────────────────
         if (j.contains("args") && j["args"].is_object()) {
             std::lock_guard<std::mutex> lk(m_argMutex);
             for (auto& [keyStr, val] : j["args"].items()) {
@@ -358,15 +469,13 @@ void DiscoExportInterface::ParsePacket(const std::string& json) {
             }
         }
 
-        // ── Aircraft name change detection ────────────────────────────────────
+        // ── Aircraft name change detection ───────────────────────────────
         {
             std::lock_guard<std::mutex> lk(m_stateMutex);
             const std::string& ac = m_state.aircraftType;
             if (m_connected.load() && !ac.empty() && ac != m_lastAircraft) {
-                // Release state lock before calling SetConnected
                 std::string acCopy = ac;
-                // Unlock happens at end of scope before SetConnected
-                m_lastAircraft = acCopy;   // update under lock
+                m_lastAircraft = acCopy;
             }
         }
 

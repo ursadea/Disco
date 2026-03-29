@@ -8,15 +8,32 @@
 #include <string>
 #include <thread>
 #include <unordered_map>
+#include <vector>
 
 namespace disco {
+
+// =============================================================================
+//  Contact — nearby aircraft from world object export
+// =============================================================================
+struct Contact {
+    int         id       = 0;
+    std::string name;
+    int         coalition = 0;
+    float       hdg_rad  = 0.0f;
+    float       alt_m    = 0.0f;
+    double      lat      = 0.0;
+    double      lon      = 0.0;
+    float       dist_m   = 0.0f;
+};
 
 // =============================================================================
 //  OwnshipState — flight data received from DiscoExport.lua each frame
 // =============================================================================
 struct OwnshipState {
     double modelTime   = 0.0;
+    std::string aircraftType;    // e.g. "F-4E-45MC"
 
+    // ── Flight data ──────────────────────────────────────────────────────
     float  ias_ms      = 0.0f;   // Indicated airspeed  m/s  (× 1.944 → kts)
     float  tas_ms      = 0.0f;   // True airspeed        m/s
     float  mach        = 0.0f;
@@ -25,15 +42,87 @@ struct OwnshipState {
     float  vs_ms       = 0.0f;   // Vertical speed       m/s
     float  hdg_rad     = 0.0f;   // Magnetic heading     rad  (× 57.296 → °)
     float  aoa_rad     = 0.0f;   // Angle of attack      rad
+    float  sideslip_rad = 0.0f;  // Sideslip angle       rad
+    float  slip_ball   = 0.0f;   // Slip ball position   -1..1
+    float  pitch_rad   = 0.0f;   // Pitch                rad
+    float  bank_rad    = 0.0f;   // Bank                 rad
+    float  yaw_rad     = 0.0f;   // Yaw                  rad
     float  gx          = 0.0f;   // Longitudinal G
     float  gy          = 0.0f;   // Lateral G
     float  gz          = 0.0f;   // Normal G (pull)
-    float  fuel_int_kg = 0.0f;   // Internal fuel        kg
-    float  fuel_ext_kg = 0.0f;   // External fuel        kg
-    float  rpm_left    = 0.0f;   // Left engine RPM %
-    float  rpm_right   = 0.0f;   // Right engine RPM %
+    float  vel_x       = 0.0f;   // Velocity vector world coords m/s
+    float  vel_y       = 0.0f;
+    float  vel_z       = 0.0f;
+    float  wind_x      = 0.0f;   // Wind vector world coords m/s
+    float  wind_y      = 0.0f;
+    float  wind_z      = 0.0f;
 
-    std::string aircraftType;    // e.g. "F-4E-45MC"
+    // ── Navigation ───────────────────────────────────────────────────────
+    float       hsi_heading = 0.0f;    // HSI heading       rad
+    float       hsi_course  = 0.0f;    // HSI course        rad
+    float       hsi_bearing = 0.0f;    // HSI bearing       rad
+    float       hsi_dev     = 0.0f;    // Course deviation  rad
+    float       glide_dev   = 0.0f;    // Glide slope dev   -1..1
+    float       side_dev    = 0.0f;    // Localizer dev     -1..1
+    float       radar_alt_m = 0.0f;    // Radar altimeter   m
+    float       baro_mmhg   = 0.0f;    // Baro pressure     mmHg
+    std::string nav_mode;              // "NAV", "BVR", "A2G", etc.
+    std::string nav_submode;           // "ROUTE", "GUN", "TWS", etc.
+    std::string acs_mode;              // "FOLLOW_ROUTE", "BARO_HOLD", etc.
+    int         wp_num      = 0;       // Current waypoint number
+    float       wp_speed    = 0.0f;    // Required speed m/s
+    std::string wp_action;             // "TURNPOINT", "ATTACKPOINT", etc.
+
+    // ── Engine ───────────────────────────────────────────────────────────
+    float rpm_left     = 0.0f;   // Left engine RPM %
+    float rpm_right    = 0.0f;   // Right engine RPM %
+    float temp_left    = 0.0f;   // Left engine temp   °C
+    float temp_right   = 0.0f;   // Right engine temp  °C
+    float fuel_flow_l  = 0.0f;   // Left fuel flow     kg/s
+    float fuel_flow_r  = 0.0f;   // Right fuel flow    kg/s
+    float hyd_l        = 0.0f;   // Left hydraulic     kg/cm²
+    float hyd_r        = 0.0f;   // Right hydraulic    kg/cm²
+    float fuel_int_kg  = 0.0f;   // Internal fuel      kg
+    float fuel_ext_kg  = 0.0f;   // External fuel      kg
+
+    // ── Mechanization ────────────────────────────────────────────────────
+    float gear_value      = 0.0f;  // 0=retracted, 1=extended
+    float flaps_value     = 0.0f;  // 0=up, 1=full
+    float speedbrake_value = 0.0f; // 0=off, 1=full
+    float hook_value      = 0.0f;  // 0=up, 1=down
+    float canopy_value    = 0.0f;  // 0=closed, 1=open
+    float elevator_left   = 0.0f;  // -1..1
+    float elevator_right  = 0.0f;
+    float aileron_left    = 0.0f;
+    float aileron_right   = 0.0f;
+    float rudder          = 0.0f;
+
+    // ── Weapons & countermeasures ────────────────────────────────────────
+    int current_station = 0;    // 0 = none selected
+    int cannon_rounds   = 0;
+    int chaff_count     = 0;
+    int flare_count     = 0;
+
+    // ── Warnings ─────────────────────────────────────────────────────────
+    bool master_warning  = false;
+    bool autopilot_on    = false;
+    bool canopy_open     = false;
+    bool stall_warning   = false;
+    bool gear_failure    = false;
+    bool radar_failure   = false;
+    bool eng_l_failure   = false;
+    bool eng_r_failure   = false;
+
+    // ── Position / identification ────────────────────────────────────────
+    double      latitude     = 0.0;
+    double      longitude    = 0.0;
+    std::string unit_name;
+    std::string group_name;
+    int         coalition_id = 0;
+    bool        radar_active = false;
+
+    // ── Nearby contacts (world objects, rate-limited) ────────────────────
+    std::vector<Contact> contacts;
 };
 
 // Callback for cockpit argument value changes.
