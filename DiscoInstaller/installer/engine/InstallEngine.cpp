@@ -455,6 +455,23 @@ bool InstallEngine::RunSystemIntegration() {
         // Don't fail installation if firewall setup fails
     }
 
+    // Add port-specific rules for DCS communication
+    // UDP 7779: DCS -> Disco (telemetry)
+    // UDP 7780: Disco -> DCS (commands)
+    std::wstring portRulePrefix = L"Disco Flight Assistant Port";
+    if (FirewallManager::AddPortRules(
+            7779, 7780,
+            portRulePrefix,
+            L"Allow DCS World UDP communication for Disco Flight Assistant")) {
+
+        m_logger.Log(L"Port-specific firewall rules created (UDP 7779/7780)");
+        m_rollback.Push([portRulePrefix]() {
+            FirewallManager::RemovePortRules(7779, 7780, portRulePrefix);
+        });
+    } else {
+        m_logger.LogError(L"Failed to create port-specific firewall rules (non-fatal)");
+    }
+
     m_logger.Log(L"System integration completed successfully");
 
     if (m_progressCb) {

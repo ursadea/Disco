@@ -104,6 +104,98 @@ bool FirewallManager::AddApplicationRule(
     return success;
 }
 
+bool FirewallManager::AddPortRules(
+    unsigned short recvPort,
+    unsigned short sendPort,
+    const std::wstring& ruleNamePrefix,
+    const std::wstring& description) {
+
+    INetFwPolicy2* pNetFwPolicy2 = nullptr;
+    HRESULT hr = CoCreateInstance(__uuidof(NetFwPolicy2), nullptr, CLSCTX_INPROC_SERVER,
+                                   __uuidof(INetFwPolicy2), reinterpret_cast<void**>(&pNetFwPolicy2));
+    if (FAILED(hr)) {
+        return false;
+    }
+
+    INetFwRules* pNetFwRules = nullptr;
+    hr = pNetFwPolicy2->get_Rules(&pNetFwRules);
+    if (FAILED(hr)) {
+        pNetFwPolicy2->Release();
+        return false;
+    }
+
+    bool success = true;
+
+    // Inbound rule: allow UDP on recvPort (DCS -> Disco)
+    {
+        INetFwRule* pRule = nullptr;
+        hr = CoCreateInstance(__uuidof(NetFwRule), nullptr, CLSCTX_INPROC_SERVER,
+                              __uuidof(INetFwRule), reinterpret_cast<void**>(&pRule));
+        if (SUCCEEDED(hr)) {
+            std::wstring name = ruleNamePrefix + L" Inbound UDP " + std::to_wstring(recvPort);
+            BSTR bName = SysAllocString(name.c_str());
+            BSTR bDesc = SysAllocString(description.c_str());
+            BSTR bPorts = SysAllocString(std::to_wstring(recvPort).c_str());
+            pRule->put_Name(bName);
+            pRule->put_Description(bDesc);
+            pRule->put_Protocol(NET_FW_IP_PROTOCOL_UDP);
+            pRule->put_LocalPorts(bPorts);
+            pRule->put_Direction(NET_FW_RULE_DIR_IN);
+            pRule->put_Action(NET_FW_ACTION_ALLOW);
+            pRule->put_Enabled(VARIANT_TRUE);
+            pRule->put_Profiles(NET_FW_PROFILE2_ALL);
+            SysFreeString(bName);
+            SysFreeString(bDesc);
+            SysFreeString(bPorts);
+
+            hr = pNetFwRules->Add(pRule);
+            if (FAILED(hr)) {
+                success = false;
+            }
+            pRule->Release();
+        } else {
+            success = false;
+        }
+    }
+
+    // Outbound rule: allow UDP on sendPort (Disco -> DCS)
+    {
+        INetFwRule* pRule = nullptr;
+        hr = CoCreateInstance(__uuidof(NetFwRule), nullptr, CLSCTX_INPROC_SERVER,
+                              __uuidof(INetFwRule), reinterpret_cast<void**>(&pRule));
+        if (SUCCEEDED(hr)) {
+            std::wstring name = ruleNamePrefix + L" Outbound UDP " + std::to_wstring(sendPort);
+            BSTR bName = SysAllocString(name.c_str());
+            BSTR bDesc = SysAllocString(description.c_str());
+            BSTR bPorts = SysAllocString(std::to_wstring(sendPort).c_str());
+            pRule->put_Name(bName);
+            pRule->put_Description(bDesc);
+            pRule->put_Protocol(NET_FW_IP_PROTOCOL_UDP);
+            pRule->put_RemotePorts(bPorts);
+            pRule->put_Direction(NET_FW_RULE_DIR_OUT);
+            pRule->put_Action(NET_FW_ACTION_ALLOW);
+            pRule->put_Enabled(VARIANT_TRUE);
+            pRule->put_Profiles(NET_FW_PROFILE2_ALL);
+            SysFreeString(bName);
+            SysFreeString(bDesc);
+            SysFreeString(bPorts);
+
+            hr = pNetFwRules->Add(pRule);
+            if (FAILED(hr)) {
+                success = false;
+            }
+            pRule->Release();
+        } else {
+            success = false;
+        }
+    }
+
+    pNetFwRules->Release();
+    pNetFwPolicy2->Release();
+
+    return success;
+}
+
 bool FirewallManager::RemoveRule(const std::wstring& ruleName) {
     INetFwPolicy2* pNetFwPolicy2 = nullptr;
     HRESULT hr = CoCreateInstance(__uuidof(NetFwPolicy2), nullptr, CLSCTX_INPROC_SERVER,
@@ -178,4 +270,53 @@ bool FirewallManager::RuleExists(const std::wstring& ruleName) {
     pNetFwPolicy2->Release();
 
     return exists;
+}
+
+bool FirewallManager::RemovePortRules(
+    unsigned short recvPort,
+    unsigned short sendPort,
+    const std::wstring& ruleNamePrefix) {
+
+    INetFwPolicy2* pNetFwPolicy2 = nullptr;
+    HRESULT hr = CoCreateInstance(__uuidof(NetFwPolicy2), nullptr, CLSCTX_INPROC_SERVER,
+                                   __uuidof(INetFwPolicy2), reinterpret_cast<void**>(&pNetFwPolicy2));
+    if (FAILED(hr)) {
+        return false;
+    }
+
+    INetFwRules* pNetFwRules = nullptr;
+    hr = pNetFwPolicy2->get_Rules(&pNetFwRules);
+    if (FAILED(hr)) {
+        pNetFwPolicy2->Release();
+        return false;
+    }
+
+    bool success = true;
+
+    // Remove inbound rule
+    {
+        std::wstring name = ruleNamePrefix + L" Inbound UDP " + std::to_wstring(recvPort);
+        BSTR bName = SysAllocString(name.c_str());
+        hr = pNetFwRules->Remove(bName);
+        SysFreeString(bName);
+        if (FAILED(hr) && hr != HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND)) {
+            success = false;
+        }
+    }
+
+    // Remove outbound rule
+    {
+        std::wstring name = ruleNamePrefix + L" Outbound UDP " + std::to_wstring(sendPort);
+        BSTR bName = SysAllocString(name.c_str());
+        hr = pNetFwRules->Remove(bName);
+        SysFreeString(bName);
+        if (FAILED(hr) && hr != HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND)) {
+            success = false;
+        }
+    }
+
+    pNetFwRules->Release();
+    pNetFwPolicy2->Release();
+
+    return success;
 }

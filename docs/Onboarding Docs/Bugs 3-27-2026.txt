@@ -10,3 +10,6 @@ DCS Connection
 UI
 1. Ugly, needs a cosmetic remake
 2. Banter slider grayed out.
+
+Misc.
+1. process still running after closing disco

@@ -101,7 +101,18 @@ bool DiscoExportInterface::StartListening(uint16_t recvPort,
     addr.sin_addr.s_addr = INADDR_ANY;
 
     if (::bind(rs, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) != 0) {
+#if defined(_WIN32)
+        int err = WSAGetLastError();
+        std::cerr << "[DiscoExportInterface] bind() on port " << recvPort << " failed (WinSock error " << err << ")\n";
+        if (err == WSAEADDRINUSE) {
+            std::cerr << "  Port " << recvPort << " is already in use by another application.\n";
+            std::cerr << "  Check for DCS-BIOS or another Disco instance using this port.\n";
+        } else if (err == WSAEACCES) {
+            std::cerr << "  Access denied. Try running as administrator or check firewall settings.\n";
+        }
+#else
         std::cerr << "[DiscoExportInterface] bind() on port " << recvPort << " failed\n";
+#endif
         CLOSE_SOCK(rs);
         return false;
     }
@@ -111,7 +122,12 @@ bool DiscoExportInterface::StartListening(uint16_t recvPort,
     // ── Send socket ───────────────────────────────────────────────────────────
     socket_t ss = ::socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
     if (ss == static_cast<socket_t>(INVALID_SOCK)) {
+#if defined(_WIN32)
+        int err = WSAGetLastError();
+        std::cerr << "[DiscoExportInterface] send socket() failed (WinSock error " << err << ")\n";
+#else
         std::cerr << "[DiscoExportInterface] send socket() failed\n";
+#endif
         CLOSE_SOCK(rs);
         m_recvSocket = static_cast<uintptr_t>(~0u);
         return false;
@@ -125,7 +141,88 @@ bool DiscoExportInterface::StartListening(uint16_t recvPort,
 
     std::cout << "[DiscoExportInterface] Listening on port " << recvPort
               << ", sending to " << sendHost << ":" << sendPort << "\n";
+    std::cout << "[DiscoExportInterface] DCS connection diagnostics:\n";
+    std::cout << "  - Ensure DiscoExport.lua is installed in Saved Games\\DCS\\Scripts\\Disco\\\n";
+    std::cout << "  - Ensure Export.lua includes the Disco loader code\n";
+    std::cout << "  - Check DCS log for 'DISCO' entries to verify plugin loaded\n";
+    std::cout << "  - If no connection: check Windows Firewall allows UDP " << recvPort << "/" << sendPort << "\n";
     return true;
+}
+
+// =============================================================================
+//  StartNamedPipeListening
+// =============================================================================
+
+bool DiscoExportInterface::StartNamedPipeListening(const std::string& recvPipe,
+                                                    const std::string& sendPipe) {
+#if !defined(_WIN32)
+    std::cerr << "[DiscoExportInterface] Named pipes are only supported on Windows.\n";
+    return false;
+#else
+    if (m_running.load()) return true;
+
+    m_transportMode = TransportMode::NamedPipe;
+    m_recvPipeName = recvPipe;
+    m_sendPipeName = sendPipe;
+
+    // ── Create receive pipe (DCS → Disco) ──────────────────────────────────
+    // DCS (Lua) will connect as a client and write telemetry JSON
+    HANDLE hRecv = ::CreateNamedPipeA(
+        recvPipe.c_str(),
+        PIPE_ACCESS_INBOUND | FILE_FLAG_OVERLAPPED,
+        PIPE_TYPE_MESSAGE | PIPE_READMODE_MESSAGE | PIPE_WAIT,
+        1,          // Max instances
+        0,          // Out buffer (not used - inbound only)
+        65536,      // In buffer (telemetry JSON can be large)
+        0,          // Default timeout
+        nullptr     // Security attributes
+    );
+
+    if (hRecv == INVALID_HANDLE_VALUE) {
+        DWORD err = ::GetLastError();
+        std::cerr << "[DiscoExportInterface] CreateNamedPipe('" << recvPipe
+                  << "') failed (error " << err << ")\n";
+        if (err == ERROR_ACCESS_DENIED) {
+            std::cerr << "  Access denied - pipe name may already exist or permissions issue.\n";
+        }
+        return false;
+    }
+    m_recvPipeHandle = reinterpret_cast<uintptr_t>(hRecv);
+
+    // ── Create send pipe (Disco → DCS) ─────────────────────────────────────
+    // Disco writes commands, DCS (Lua) connects as a client and reads them
+    HANDLE hSend = ::CreateNamedPipeA(
+        sendPipe.c_str(),
+        PIPE_ACCESS_OUTBOUND,
+        PIPE_TYPE_MESSAGE | PIPE_WAIT,
+        1,          // Max instances
+        65536,      // Out buffer
+        0,          // In buffer (not used - outbound only)
+        0,          // Default timeout
+        nullptr     // Security attributes
+    );
+
+    if (hSend == INVALID_HANDLE_VALUE) {
+        DWORD err = ::GetLastError();
+        std::cerr << "[DiscoExportInterface] CreateNamedPipe('" << sendPipe
+                  << "') failed (error " << err << ")\n";
+        ::CloseHandle(hRecv);
+        m_recvPipeHandle = static_cast<uintptr_t>(~0u);
+        return false;
+    }
+    m_sendPipeHandle = reinterpret_cast<uintptr_t>(hSend);
+
+    // ── Start receive thread ───────────────────────────────────────────────
+    m_running.store(true);
+    m_lastPacketTime = std::chrono::steady_clock::now();
+    m_thread = std::thread(&DiscoExportInterface::NamedPipeReceiveThreadFunc, this);
+
+    std::cout << "[DiscoExportInterface] Named pipe mode started\n";
+    std::cout << "  Receive pipe: " << recvPipe << "\n";
+    std::cout << "  Send pipe: " << sendPipe << "\n";
+    std::cout << "[DiscoExportInterface] Waiting for DCS Lua connection...\n";
+    return true;
+#endif
 }
 
 // =============================================================================
@@ -139,6 +236,7 @@ void DiscoExportInterface::Stop() {
         m_thread.join();
     }
 
+    // Close UDP sockets if in UDP mode
     if (sockValid(m_recvSocket)) {
         CLOSE_SOCK(toSock(m_recvSocket));
         m_recvSocket = static_cast<uintptr_t>(~0u);
@@ -147,7 +245,92 @@ void DiscoExportInterface::Stop() {
         CLOSE_SOCK(toSock(m_sendSocket));
         m_sendSocket = static_cast<uintptr_t>(~0u);
     }
+
+#if defined(_WIN32)
+    // Close named pipe handles if in named pipe mode
+    if (m_recvPipeHandle != static_cast<uintptr_t>(~0u)) {
+        ::CloseHandle(reinterpret_cast<HANDLE>(m_recvPipeHandle));
+        m_recvPipeHandle = static_cast<uintptr_t>(~0u);
+    }
+    if (m_sendPipeHandle != static_cast<uintptr_t>(~0u)) {
+        ::CloseHandle(reinterpret_cast<HANDLE>(m_sendPipeHandle));
+        m_sendPipeHandle = static_cast<uintptr_t>(~0u);
+    }
+#endif
+
+    m_transportMode = TransportMode::None;
 }
+
+// =============================================================================
+//  Named Pipe receive thread (Windows only)
+// =============================================================================
+
+#if defined(_WIN32)
+void DiscoExportInterface::NamedPipeReceiveThreadFunc() {
+    constexpr int kBufSize = 16384;
+    char buf[kBufSize];
+
+    while (m_running.load()) {
+        // Wait for a client to connect to the receive pipe
+        HANDLE hRecv = reinterpret_cast<HANDLE>(m_recvPipeHandle);
+        HANDLE hSend = reinterpret_cast<HANDLE>(m_sendPipeHandle);
+
+        std::cout << "[DiscoExportInterface] Waiting for DCS connection on named pipe...\n";
+
+        // ConnectNamedPipe blocks until a client connects
+        BOOL connected = ::ConnectNamedPipe(hRecv, nullptr);
+        if (!connected && ::GetLastError() == ERROR_PIPE_CONNECTED) {
+            connected = TRUE;  // Client connected before we called ConnectNamedPipe
+        }
+
+        if (!connected) {
+            DWORD err = ::GetLastError();
+            std::cerr << "[DiscoExportInterface] ConnectNamedPipe failed (error " << err << ")\n";
+            if (!m_running.load()) break;
+            ::Sleep(1000);
+            continue;
+        }
+
+        std::cout << "[DiscoExportInterface] DCS connected via named pipe!\n";
+        SetConnected(true);
+
+        // Connect the send pipe (DCS will connect as client)
+        BOOL sendConnected = ::ConnectNamedPipe(hSend, nullptr);
+        if (!sendConnected && ::GetLastError() == ERROR_PIPE_CONNECTED) {
+            sendConnected = TRUE;
+        }
+
+        // Read loop - process messages until disconnect
+        while (m_running.load()) {
+            DWORD bytesRead = 0;
+            BOOL readOk = ::ReadFile(hRecv, buf, kBufSize - 1, &bytesRead, nullptr);
+
+            if (!readOk || bytesRead == 0) {
+                DWORD err = ::GetLastError();
+                if (err == ERROR_BROKEN_PIPE) {
+                    std::cout << "[DiscoExportInterface] DCS disconnected (pipe broken)\n";
+                } else if (err != ERROR_OPERATION_ABORTED) {
+                    std::cerr << "[DiscoExportInterface] ReadFile error " << err << "\n";
+                }
+                break;
+            }
+
+            buf[bytesRead] = '\0';
+            m_lastPacketTime = std::chrono::steady_clock::now();
+            ParsePacket(std::string(buf, bytesRead));
+        }
+
+        // Disconnect and prepare for next client
+        SetConnected(false);
+        ::DisconnectNamedPipe(hRecv);
+        ::DisconnectNamedPipe(hSend);
+
+        if (m_running.load()) {
+            std::cout << "[DiscoExportInterface] Waiting for DCS to reconnect...\n";
+        }
+    }
+}
+#endif
 
 // =============================================================================
 //  Public accessors
@@ -197,20 +380,36 @@ void DiscoExportInterface::SetConnectionCallback(ConnectionCallback cb) {
 
 bool DiscoExportInterface::SendClick(int deviceId, int cmdId, float value,
                                       const std::string& description) {
-    if (!sockValid(m_sendSocket)) return false;
-
     char buf[96];
     int  len = std::snprintf(buf, sizeof(buf),
                              "CLICK %d %d %.4f\n", deviceId, cmdId, value);
 
-    sockaddr_in dest{};
-    dest.sin_family      = AF_INET;
-    dest.sin_port        = htons(m_sendPort);
-    ::inet_pton(AF_INET, m_sendHost.c_str(), &dest.sin_addr);
+    bool ok = false;
 
-    bool ok = (::sendto(toSock(m_sendSocket), buf, len, 0,
-                         reinterpret_cast<sockaddr*>(&dest),
-                         sizeof(dest)) == len);
+    if (m_transportMode == TransportMode::NamedPipe) {
+#if defined(_WIN32)
+        // Send via named pipe
+        HANDLE hSend = reinterpret_cast<HANDLE>(m_sendPipeHandle);
+        if (hSend == INVALID_HANDLE_VALUE || hSend == nullptr) {
+            return false;
+        }
+        DWORD bytesWritten = 0;
+        ok = ::WriteFile(hSend, buf, static_cast<DWORD>(len), &bytesWritten, nullptr);
+        ok = ok && (bytesWritten == static_cast<DWORD>(len));
+#endif
+    } else {
+        // Send via UDP (legacy)
+        if (!sockValid(m_sendSocket)) return false;
+
+        sockaddr_in dest{};
+        dest.sin_family      = AF_INET;
+        dest.sin_port        = htons(m_sendPort);
+        ::inet_pton(AF_INET, m_sendHost.c_str(), &dest.sin_addr);
+
+        ok = (::sendto(toSock(m_sendSocket), buf, len, 0,
+                             reinterpret_cast<sockaddr*>(&dest),
+                             sizeof(dest)) == len);
+    }
 
     // Post to debug panel (COMMAND_SENT)
     if (ok && m_queue) {

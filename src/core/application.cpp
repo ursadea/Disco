@@ -533,38 +533,57 @@ bool Application::InitializeExportInterface() {
     // Create Export Interface
     exportInterface_ = std::make_unique<DiscoExportInterface>(ui_queue_);
 
-    // Get configured ports with defaults
-    uint16_t recvPort = config_->Get<int>("dcs.export_port", 7779);
-    uint16_t sendPort = config_->Get<int>("dcs.command_port", 7780);
-    bool diagnosticLogging = config_->Get<bool>("dcs.diagnostic_logging", false);
+    // Get transport mode from config (default: named_pipe)
+    std::string transportMode = config_->Get<std::string>("dcs.transport", "named_pipe");
+    
+    if (transportMode == "named_pipe") {
+        // Named pipe mode (recommended - no socket dependency)
+        std::string recvPipe = config_->Get<std::string>("dcs.recv_pipe", "\\\\.\\pipe\\DiscoExport");
+        std::string sendPipe = config_->Get<std::string>("dcs.send_pipe", "\\\\.\\pipe\\DiscoCommand");
 
-    // Diagnostic logging
-    logger_->Info("DCS Export Configuration:");
-    logger_->Info("  Export Port (DCS→Disco): " + std::to_string(recvPort));
-    logger_->Info("  Command Port (Disco→DCS): " + std::to_string(sendPort));
-    logger_->Info("  Diagnostic Logging: " + std::string(diagnosticLogging ? "enabled" : "disabled"));
+        logger_->Info("DCS Export Configuration (Named Pipe Mode):");
+        logger_->Info("  Receive Pipe: " + recvPipe);
+        logger_->Info("  Send Pipe: " + sendPipe);
 
-    // Check for port conflicts with DCS-BIOS
-    if (recvPort == 5010 || recvPort == 7778) {
-        logger_->Warning("Export port " + std::to_string(recvPort) + 
-                        " may conflict with DCS-BIOS (ports 5010/7778)");
-    }
-    if (sendPort == 5010 || sendPort == 7778) {
-        logger_->Warning("Command port " + std::to_string(sendPort) + 
-                        " may conflict with DCS-BIOS (ports 5010/7778)");
-    }
-
-    if (!exportInterface_->StartListening(recvPort, "127.0.0.1", sendPort)) {
-        logger_->Warning("DiscoExportInterface failed to start — DCS connection unavailable");
-        logger_->Warning("Check if ports " + std::to_string(recvPort) + " and " + 
-                        std::to_string(sendPort) + " are available");
-        // Non-fatal: app runs without DCS
-        exportInterface_.reset();
-        return false;
+        if (!exportInterface_->StartNamedPipeListening(recvPipe, sendPipe)) {
+            logger_->Warning("Named pipe mode failed — trying UDP fallback");
+            transportMode = "udp";  // Fall through to UDP
+        } else {
+            logger_->Info("DiscoExportInterface waiting for DCS on named pipe");
+        }
     }
 
-    logger_->Info("DiscoExportInterface listening on port " + std::to_string(recvPort) +
-                  ", sending to port " + std::to_string(sendPort));
+    if (transportMode == "udp") {
+        // Legacy UDP mode (requires working lua-socket.dll in DCS)
+        uint16_t recvPort = config_->Get<int>("dcs.export_port", 7779);
+        uint16_t sendPort = config_->Get<int>("dcs.command_port", 7780);
+        bool diagnosticLogging = config_->Get<bool>("dcs.diagnostic_logging", false);
+
+        logger_->Info("DCS Export Configuration (UDP Mode):");
+        logger_->Info("  Export Port (DCS→Disco): " + std::to_string(recvPort));
+        logger_->Info("  Command Port (Disco→DCS): " + std::to_string(sendPort));
+
+        // Check for port conflicts with DCS-BIOS
+        if (recvPort == 5010 || recvPort == 7778) {
+            logger_->Warning("Export port " + std::to_string(recvPort) + 
+                            " may conflict with DCS-BIOS (ports 5010/7778)");
+        }
+        if (sendPort == 5010 || sendPort == 7778) {
+            logger_->Warning("Command port " + std::to_string(sendPort) + 
+                            " may conflict with DCS-BIOS (ports 5010/7778)");
+        }
+
+        if (!exportInterface_->StartListening(recvPort, "127.0.0.1", sendPort)) {
+            logger_->Warning("DiscoExportInterface failed to start — DCS connection unavailable");
+            logger_->Warning("Check if ports " + std::to_string(recvPort) + " and " + 
+                            std::to_string(sendPort) + " are available");
+            // Non-fatal: app runs without DCS
+            exportInterface_.reset();
+            return false;
+        }
+
+        logger_->Info("DiscoExportInterface listening on UDP port " + std::to_string(recvPort));
+    }
 
     // Wire the connection callback so IntentPipeline reloads when DCS reports a
     // (new) aircraft type — covers aircraft-switch scenarios at runtime.
