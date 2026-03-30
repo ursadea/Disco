@@ -4,15 +4,10 @@
 -- Deploy to: Saved Games\DCS\Scripts\Disco\DiscoExport.lua
 -- DO NOT EDIT argument numbers here -- edit DiscoArguments.lua instead.
 --
--- PORT CONFIGURATION:
---   These ports MUST match Disco.exe's configuration in data/config/config.json
---   under the "dcs" section: "export_port" and "command_port"
---   Default ports: 7779 (export), 7780 (command)
---   If you change these ports, update BOTH this file AND config.json
---
 -- Transport:
---   OUT (DCS -> Disco.exe): UDP 127.0.0.1:7779 -- JSON per frame
---   IN  (Disco.exe -> DCS): UDP 0.0.0.0:7780  -- text commands
+--   Uses Windows Named Pipes (recommended, no socket.dll dependency)
+--   OUT (DCS -> Disco.exe): \\.\pipe\DiscoExport (telemetry JSON)
+--   IN  (Disco.exe -> DCS): \\.\pipe\DiscoCommand (commands)
 --
 -- Supported inbound commands:
 --   CLICK <deviceId> <cmdId> <value>   -- performClickableAction
@@ -26,22 +21,22 @@
 --
 -- TROUBLESHOOTING:
 --   If Disco shows "No connection to DCS":
---   1. Verify DCS is running with this script loaded
---   2. Check firewall isn't blocking ports 7779/7780
---   3. Ensure no other tools are using these ports (e.g., DCS-BIOS uses 7778/5010)
---   4. Send DEBUG_DUMP to port 7780 to test connectivity
+--   1. Verify NamedPipe.lua is in the same directory as this file
+--   2. Check that Disco.exe is running with named pipe mode enabled
+--   3. NamedPipe module logs detailed error messages to DCS log
 -- =============================================================================
 
 local DISCO_VERSION       = "2.0"
+local DISCO_SEND_INTERVAL = 0.05   -- seconds between packets (20 Hz cap)
+                                    -- set to 0 to send every frame
+
+-- UDP configuration (legacy - kept for documentation only)
 local DISCO_OUT_HOST      = "127.0.0.1"
 local DISCO_OUT_PORT      = 7779
 local DISCO_IN_PORT       = 7780
-local DISCO_SEND_INTERVAL = 0.05   -- seconds between packets (20 Hz cap)
-                                   -- set to 0 to send every frame
 
 -- Runtime state
-local outSocket     = nil
-local inSocket      = nil
+local NamedPipe = nil
 local lastSendTime  = 0
 local lastArgValues = {}   -- [argNum] = float, last exported value
 local frameCount    = 0
@@ -58,45 +53,31 @@ local CONTACT_RANGE_NM   = 20.0 -- nautical miles (~37km)
 -- =============================================================================
 
 function LuaExportStart()
-    local lfs    = require("lfs")
-    local socket = require("socket")
+    local lfs = require("lfs")
 
-    -- Outbound UDP socket (DCS -> Disco.exe)
-    outSocket = socket.udp()
-    outSocket:settimeout(0)
-    local ok, err = outSocket:setpeername(DISCO_OUT_HOST, DISCO_OUT_PORT)
-    if not ok then
+    -- Try to load NamedPipe module (named pipe transport, no socket.dll needed)
+    local npOk, np = pcall(require, "NamedPipe")
+    if not npOk then
         log.write("DISCO", log.ERROR,
-            "Failed to connect outbound socket: " .. tostring(err))
-        outSocket = nil
+            "NamedPipe module not available: " .. tostring(np) ..
+            ". Cannot communicate with Disco.exe. Ensure NamedPipe.lua is in Scripts/Disco/")
+        NamedPipe = nil
+        return
     end
 
-    -- Inbound UDP socket (Disco.exe -> DCS, for click commands)
-    inSocket = socket.udp()
-    inSocket:settimeout(0)
-    local ok2, err2 = inSocket:setsockname("127.0.0.1", DISCO_IN_PORT)
-    if not ok2 then
-        log.write("DISCO", log.WARNING,
-            "Failed to bind inbound port " .. DISCO_IN_PORT ..
-            ": " .. tostring(err2) ..
-            " (command reception unavailable)")
-        inSocket = nil
-    end
+    NamedPipe = np
 
-    -- Log port configuration for diagnostics
-    log.write("DISCO", log.INFO,
-        "Port configuration: OUT=" .. DISCO_OUT_PORT .. ", IN=" .. DISCO_IN_PORT)
-    log.write("DISCO", log.INFO,
-        "Ensure these match config.json: dcs.export_port and dcs.command_port")
-
-    -- Check for potential port conflicts with DCS-BIOS
-    if DISCO_OUT_PORT == 5010 or DISCO_OUT_PORT == 7778 then
+    -- Initialize named pipes (hardcoded pipe names, must match C++ config)
+    if not NamedPipe.init("\\\\.\\pipe\\DiscoExport", "\\\\.\\pipe\\DiscoCommand", 16384) then
         log.write("DISCO", log.WARNING,
-            "Export port " .. DISCO_OUT_PORT .. " may conflict with DCS-BIOS (ports 5010/7778)")
-    end
-    if DISCO_IN_PORT == 5010 or DISCO_IN_PORT == 7778 then
-        log.write("DISCO", log.WARNING,
-            "Command port " .. DISCO_IN_PORT .. " may conflict with DCS-BIOS (ports 5010/7778)")
+            "NamedPipe initialization failed: " .. NamedPipe.getLastError() ..
+            " - will retry on first I/O operation")
+        -- Keep NamedPipe loaded; read/write will attempt reconnection
+    else
+        log.write("DISCO", log.INFO,
+            "NamedPipe transport initialized (buffer 16384 bytes)")
+        log.write("DISCO", log.INFO,
+            "Pipes: DiscoExport (DCS -> Disco), DiscoCommand (Disco -> DCS)")
     end
 
     -- Load argument monitoring table
@@ -126,15 +107,12 @@ function LuaExportStart()
     end
 
     log.write("DISCO", log.INFO,
-        "Disco Export Plugin v" .. DISCO_VERSION .. " started.")
-    log.write("DISCO", log.INFO,
-        "OUT -> " .. DISCO_OUT_HOST .. ":" .. DISCO_OUT_PORT ..
-        "  IN <- port " .. DISCO_IN_PORT)
+        "Disco Export Plugin v" .. DISCO_VERSION .. " started (named pipe mode)")
 end
 
 -- Called after every simulation frame -- builds and sends the JSON packet
 function LuaExportAfterNextFrame()
-    if outSocket == nil then return end
+    if not NamedPipe or not NamedPipe.isConnected() then return end
 
     frameCount = frameCount + 1
 
@@ -147,21 +125,22 @@ function LuaExportAfterNextFrame()
 
     local packet = buildPacket(now)
     if packet then
-        local ok, err = outSocket:send(packet)
-        if not ok and err ~= "timeout" then
-            log.write("DISCO", log.WARNING, "Send error: " .. tostring(err))
+        local bytesWritten, err = NamedPipe.write(packet)
+        if not bytesWritten then
+            -- Write errors are logged by NamedPipe; just skip this frame
+            return
         end
     end
 end
 
 -- Called before every simulation frame -- drains the inbound command queue
 function LuaExportBeforeNextFrame()
-    if inSocket == nil then return end
+    if not NamedPipe or not NamedPipe.isConnected() then return end
 
     -- Non-blocking drain -- process at most 10 commands per frame
     local iterations = 0
     repeat
-        local data, _ = inSocket:receive()
+        local data = NamedPipe.read()
         if data then
             processCommand(data)
         end
@@ -170,8 +149,17 @@ function LuaExportBeforeNextFrame()
 end
 
 function LuaExportStop()
+    if NamedPipe then
+        NamedPipe.close()
+        NamedPipe = nil
+    end
+
+    -- UDP fallback cleanup (dead code - not used)
+    --[[
     if outSocket then outSocket:close(); outSocket = nil end
     if inSocket  then inSocket:close();  inSocket  = nil end
+    ]]
+
     log.write("DISCO", log.INFO, "Disco Export Plugin stopped.")
 end
 
@@ -875,3 +863,74 @@ function discoDebugDump()
 
     log.write("DISCO", log.INFO, "=== DISCO DEBUG DUMP END ===")
 end
+
+-- =============================================================================
+--  DEAD CODE: Original UDP Transport Implementation (for reference only)
+--  This code is preserved but not executed. Named pipes are used instead.
+-- =============================================================================
+--[[
+-- Legacy UDP socket code (LuaExportStart, LuaExportAfterNextFrame,
+-- LuaExportBeforeNextFrame, LuaExportStop) removed in favor of named pipes.
+-- Keep this block for reference and potential rollback.
+
+function LuaExportStart_UDP()
+    local lfs    = require("lfs")
+    local socket = require("socket")
+
+    -- Outbound UDP socket (DCS -> Disco.exe)
+    outSocket = socket.udp()
+    outSocket:settimeout(0)
+    local ok, err = outSocket:setpeername(DISCO_OUT_HOST, DISCO_OUT_PORT)
+    if not ok then
+        log.write("DISCO", log.ERROR,
+            "Failed to connect outbound socket: " .. tostring(err))
+        outSocket = nil
+    end
+
+    -- Inbound UDP socket (Disco.exe -> DCS, for click commands)
+    inSocket = socket.udp()
+    inSocket:settimeout(0)
+    local ok2, err2 = inSocket:setsockname("127.0.0.1", DISCO_IN_PORT)
+    if not ok2 then
+        log.write("DISCO", log.WARNING,
+            "Failed to bind inbound port " .. DISCO_IN_PORT ..
+            ": " .. tostring(err2) ..
+            " (command reception unavailable)")
+        inSocket = nil
+    end
+
+    -- Log port configuration for diagnostics
+    log.write("DISCO", log.INFO,
+        "Port configuration: OUT=" .. DISCO_OUT_PORT .. ", IN=" .. DISCO_IN_PORT)
+    log.write("DISCO", log.INFO,
+        "Ensure these match config.json: dcs.export_port and dcs.command_port")
+
+    -- Check for potential port conflicts with DCS-BIOS
+    if DISCO_OUT_PORT == 5010 or DISCO_OUT_PORT == 7778 then
+        log.write("DISCO", log.WARNING,
+            "Export port " .. DISCO_OUT_PORT .. " may conflict with DCS-BIOS (ports 5010/7778)")
+    end
+    if DISCO_IN_PORT == 5010 or DISCO_IN_PORT == 7778 then
+        log.write("DISCO", log.WARNING,
+            "Command port " .. DISCO_IN_PORT .. " may conflict with DCS-BIOS (ports 5010/7778)")
+    end
+
+    -- (argument monitoring code same as current)
+    -- ...
+end
+
+function LuaExportAfterNextFrame_UDP()
+    if outSocket == nil then return end
+    -- ... (same as original)
+end
+
+function LuaExportBeforeNextFrame_UDP()
+    if inSocket == nil then return end
+    -- ... (same as original)
+end
+
+function LuaExportStop_UDP()
+    if outSocket then outSocket:close(); outSocket = nil end
+    if inSocket  then inSocket:close();  inSocket  = nil end
+end
+--]]

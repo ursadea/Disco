@@ -135,10 +135,15 @@ using ArgumentCallback = std::function<void(int argNum, float newVal, float oldV
 using ConnectionCallback = std::function<void(bool connected, const std::string& aircraft)>;
 
 // =============================================================================
-//  DiscoExportInterface — UDP link to the DiscoExport.lua DCS plugin
+//  DiscoExportInterface — Communication link to the DiscoExport.lua DCS plugin
 //
-//  OUT (DCS → Disco): JSON telemetry on port 7779 (receive)
-//  IN  (Disco → DCS): plain-text CLICK commands on port 7780 (send)
+//  Supports two transport modes:
+//  1. Named Pipes (default, recommended) - No external dependencies
+//     OUT (DCS → Disco): Named pipe \\.\pipe\DiscoExport (receive)
+//     IN  (Disco → DCS): Named pipe \\.\pipe\DiscoCommand (send)
+//  2. UDP (legacy fallback) - Requires working lua-socket.dll
+//     OUT (DCS → Disco): UDP port 7779 (receive)
+//     IN  (Disco → DCS): UDP port 7780 (send)
 //
 //  Thread-safe: all public methods may be called from any thread.
 //  Events are posted to UIEventQueue for the main thread to dispatch.
@@ -153,8 +158,13 @@ public:
 
     // ── Lifecycle ─────────────────────────────────────────────────────────────
 
-    /// Bind the receive socket and start the receive thread.
-    /// sendHost / sendPort: where to send CLICK commands (DCS inbound).
+    /// Start listening using named pipes (recommended, no socket dependency).
+    /// recvPipe: pipe name for DCS → Disco telemetry (default: "DiscoExport")
+    /// sendPipe: pipe name for Disco → DCS commands (default: "DiscoCommand")
+    bool StartNamedPipeListening(const std::string& recvPipe = "\\\\.\\pipe\\DiscoExport",
+                                  const std::string& sendPipe = "\\\\.\\pipe\\DiscoCommand");
+
+    /// Legacy UDP listening (requires working lua-socket.dll in DCS).
     bool StartListening(uint16_t recvPort  = 7779,
                         const std::string& sendHost = "127.0.0.1",
                         uint16_t sendPort  = 7780);
@@ -194,7 +204,21 @@ public:
     void SetHeartbeatTimeoutMs(int ms) { m_heartbeatTimeoutMs = ms; }
 
 private:
-    // Receive thread
+    // ── Transport mode ─────────────────────────────────────────────────────────
+    enum class TransportMode { None, UDP, NamedPipe };
+    TransportMode m_transportMode{ TransportMode::None };
+
+    // ── Named Pipe receive thread ──────────────────────────────────────────────
+    void NamedPipeReceiveThreadFunc();
+    void NamedPipeAcceptLoop();
+
+    // Named pipe handles (Windows HANDLE stored as uintptr_t)
+    uintptr_t m_recvPipeHandle{ static_cast<uintptr_t>(~0u) };
+    uintptr_t m_sendPipeHandle{ static_cast<uintptr_t>(~0u) };
+    std::string m_recvPipeName;
+    std::string m_sendPipeName;
+
+    // ── UDP receive thread ─────────────────────────────────────────────────────
     void ReceiveThreadFunc();
     void ParsePacket(const std::string& json);
     void CheckHeartbeat();

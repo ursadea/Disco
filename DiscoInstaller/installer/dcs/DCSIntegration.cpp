@@ -39,6 +39,7 @@ bool DCSIntegration::RunInstall(InstallerConfig& config,
     const std::wstring srcDiscoDir = config.payloadRoot + L"\\dcs_scripts";
     const std::wstring srcExportLua     = srcDiscoDir + L"\\DiscoExport.lua";
     const std::wstring srcArgumentsLua  = srcDiscoDir + L"\\DiscoArguments.lua";
+    const std::wstring srcNamedPipeLua  = srcDiscoDir + L"\\NamedPipe.lua";
 
     if (!PathFileExistsW(srcExportLua.c_str())) {
         logger.LogError(L"DCS integration: DiscoExport.lua not found in payload at: " + srcExportLua);
@@ -46,6 +47,10 @@ bool DCSIntegration::RunInstall(InstallerConfig& config,
     }
     if (!PathFileExistsW(srcArgumentsLua.c_str())) {
         logger.LogError(L"DCS integration: DiscoArguments.lua not found in payload at: " + srcArgumentsLua);
+        return false;
+    }
+    if (!PathFileExistsW(srcNamedPipeLua.c_str())) {
+        logger.LogError(L"DCS integration: NamedPipe.lua not found in payload at: " + srcNamedPipeLua);
         return false;
     }
 
@@ -84,17 +89,22 @@ bool DCSIntegration::RunInstall(InstallerConfig& config,
             return false;
         }
 
-        if (!fileOps.CopyFile(srcExportLua, discoScriptsDir + L"\\DiscoExport.lua")) {
-            logger.LogError(L"Failed to copy DiscoExport.lua for: " + dcs->name);
-            return false;
-        }
+         if (!fileOps.CopyFile(srcExportLua, discoScriptsDir + L"\\DiscoExport.lua")) {
+             logger.LogError(L"Failed to copy DiscoExport.lua for: " + dcs->name);
+             return false;
+         }
 
-        if (!fileOps.CopyFile(srcArgumentsLua, discoScriptsDir + L"\\DiscoArguments.lua")) {
-            logger.LogError(L"Failed to copy DiscoArguments.lua for: " + dcs->name);
-            return false;
-        }
+         if (!fileOps.CopyFile(srcArgumentsLua, discoScriptsDir + L"\\DiscoArguments.lua")) {
+             logger.LogError(L"Failed to copy DiscoArguments.lua for: " + dcs->name);
+             return false;
+         }
 
-        logger.Log(L"Deployed Disco Lua scripts to: " + discoScriptsDir);
+         if (!fileOps.CopyFile(srcNamedPipeLua, discoScriptsDir + L"\\NamedPipe.lua")) {
+             logger.LogError(L"Failed to copy NamedPipe.lua for: " + dcs->name);
+             return false;
+         }
+
+         logger.Log(L"Deployed Disco Lua scripts to: " + discoScriptsDir);
 
         // Rollback: restore backup or remove injected entry.
         // Capture logger by pointer rather than by reference so the lambda's

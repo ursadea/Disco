@@ -251,18 +251,30 @@ bool UninstallEngine::RemoveShortcuts() {
 bool UninstallEngine::RemoveFirewallRules() {
     if (m_progressCb) m_progressCb(65, L"Removing firewall rules...");
 
-    if (m_firewallRule.empty()) {
-        m_logger.Log(L"No firewall rule recorded — skipping");
-        return true;
+    bool allOk = true;
+
+    // Remove application-level firewall rules
+    if (!m_firewallRule.empty()) {
+        if (FirewallManager::RemoveRule(m_firewallRule)) {
+            m_logger.Log(L"Removed firewall rule: " + m_firewallRule);
+        } else {
+            m_logger.LogError(L"Failed to remove firewall rule: " + m_firewallRule);
+            allOk = false;
+        }
+    } else {
+        m_logger.Log(L"No application firewall rule recorded — skipping");
     }
 
-    if (FirewallManager::RemoveRule(m_firewallRule)) {
-        m_logger.Log(L"Removed firewall rule: " + m_firewallRule);
-        return true;
+    // Remove port-specific firewall rules (UDP 7779/7780)
+    std::wstring portRulePrefix = L"Disco Flight Assistant Port";
+    if (FirewallManager::RemovePortRules(7779, 7780, portRulePrefix)) {
+        m_logger.Log(L"Removed port-specific firewall rules (UDP 7779/7780)");
+    } else {
+        m_logger.LogError(L"Failed to remove port-specific firewall rules");
+        allOk = false;
     }
 
-    m_logger.LogError(L"Failed to remove firewall rule: " + m_firewallRule);
-    return false;
+    return allOk;
 }
 
 bool UninstallEngine::RemoveRegistry() {
