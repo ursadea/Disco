@@ -12,7 +12,7 @@ agents and developers.
 # 1. Project Purpose
 
 Disco provides immersive, natural voice interaction with DCS World
-aircraft via DCS-BIOS.
+aircraft.
 
 The system enables: - Direct cockpit manipulation via voice - Task-level
 semi-automation - Multi-crew role simulation (WSO/RIO) - Interactive
@@ -174,58 +174,6 @@ Set interval - Set sight mode - Radar A/G mode
 
 ------------------------------------------------------------------------
 
-# F-14 Tomcat
-
-## Weapons Supported
-
--   AIM-54 Phoenix
--   AIM-7 Sparrow
--   AIM-9 Sidewinder
--   Mk-series bombs
--   LANTIRN (if equipped)
--   Gun
-
-### Example Direct Commands
-
--   "Select Phoenix"
--   "Arm Phoenix"
--   "Set radar TWS"
--   "Pulse Doppler search"
--   "Disco scan 40 miles"
--   "Tune TACAN 74X"
--   "Set bar scan 4"
-
-------------------------------------------------------------------------
-
-## F-14 Semi-Automation
-
-"Set up for long-range intercept" - Radar TWS - 100-mile range - Phoenix
-selected - IFF interrogation - AWG-9 warmed
-
-"Configure for carrier landing" - DLC armed - Hook down - Flaps full -
-Master Arm SAFE - Radar standby
-
-------------------------------------------------------------------------
-
-## F-14 Checklists
-
-### Carrier Landing Checklist
-
-1.  Hook -- DOWN
-2.  DLC -- ARMED
-3.  Flaps -- FULL
-4.  Speed brake -- AS REQUIRED
-5.  Master Arm -- SAFE
-6.  Lights -- ON
-
-### Air-to-Air Checklist
-
-1.  Master Arm -- ON
-2.  Weapon -- SELECTED
-3.  Radar -- ACTIVE
-4.  Countermeasures -- ARMED
-
-------------------------------------------------------------------------
 
 # 4. Natural Language Flexibility
 
