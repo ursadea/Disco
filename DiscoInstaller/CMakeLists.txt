@@ -303,11 +303,6 @@ if(DISCO_EMBED_PAYLOAD)
         message(FATAL_ERROR "Installer contract violation: DiscoArguments.lua not found at ${_DISCO_ARGUMENTS_LUA_SOURCE}")
     endif()
 
-    set(_DISCO_NAMEDPIPE_LUA_SOURCE ${CMAKE_SOURCE_DIR}/dcs_scripts/Disco/NamedPipe.lua)
-    if(NOT EXISTS ${_DISCO_NAMEDPIPE_LUA_SOURCE})
-        message(FATAL_ERROR "Installer contract violation: NamedPipe.lua not found at ${_DISCO_NAMEDPIPE_LUA_SOURCE}")
-    endif()
-
     set(_installer_stage_file_commands
         # Binaries are always sourced from DISCO_PAYLOAD_BIN_DIR (release build)
         # so that debug CRT DLLs are never included in the payload.
@@ -323,7 +318,6 @@ if(DISCO_EMBED_PAYLOAD)
         # install time to Saved Games\DCS\Scripts\Disco\ per selected DCS instance.
         COMMAND ${CMAKE_COMMAND} -E copy ${DISCO_EXPORT_LUA_SOURCE} ${CMAKE_CURRENT_BINARY_DIR}/staging/dcs_scripts/DiscoExport.lua
         COMMAND ${CMAKE_COMMAND} -E copy ${_DISCO_ARGUMENTS_LUA_SOURCE} ${CMAKE_CURRENT_BINARY_DIR}/staging/dcs_scripts/DiscoArguments.lua
-        COMMAND ${CMAKE_COMMAND} -E copy ${_DISCO_NAMEDPIPE_LUA_SOURCE} ${CMAKE_CURRENT_BINARY_DIR}/staging/dcs_scripts/NamedPipe.lua
         # Copy TTS model (vits-piper with espeak-ng-data for phonemization)
         COMMAND ${CMAKE_COMMAND} -E copy_directory
             "${CMAKE_SOURCE_DIR}/voice_engine/models/tts"
@@ -343,7 +337,6 @@ if(DISCO_EMBED_PAYLOAD)
         "${DISCO_PAYLOAD_BIN_DIR}/DiscoUninstaller.exe"
         ${DISCO_EXPORT_LUA_SOURCE}
         ${_DISCO_ARGUMENTS_LUA_SOURCE}
-        ${_DISCO_NAMEDPIPE_LUA_SOURCE}
         ${CMAKE_CURRENT_SOURCE_DIR}/installer/resources/app_icon.ico
         # TTS model folder (vits-piper with espeak-ng-data)
         "${CMAKE_SOURCE_DIR}/voice_engine/models/tts/vits-piper-en_US-joe-medium"

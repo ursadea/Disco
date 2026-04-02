@@ -1,13 +1,19 @@
 -- =============================================================================
 -- Disco Flight Assistant -- DCS Export Plugin
--- Version: 2.0
+-- Version: 3.0
 -- Deploy to: Saved Games\DCS\Scripts\Disco\DiscoExport.lua
 -- DO NOT EDIT argument numbers here -- edit DiscoArguments.lua instead.
 --
 -- Transport:
---   Uses Windows Named Pipes (recommended, no socket.dll dependency)
---   OUT (DCS -> Disco.exe): \\.\pipe\DiscoExport (telemetry JSON)
---   IN  (Disco.exe -> DCS): \\.\pipe\DiscoCommand (commands)
+--   UDP via DCS's built-in lua-socket.dll (no external DLL required)
+--   OUT (DCS -> Disco.exe): 127.0.0.1:7779  (JSON telemetry, 20 Hz)
+--   IN  (Disco.exe -> DCS): 127.0.0.1:7780  (command text, as-needed)
+--
+-- Coexistence:
+--   Uses the standard Lua export chaining pattern.  Previous values of
+--   LuaExport* globals are captured at module load time and called at the
+--   end of each hook, so DCS-BIOS, Tacview, Helios, etc. all continue to
+--   work alongside Disco.
 --
 -- Supported inbound commands:
 --   CLICK <deviceId> <cmdId> <value>   -- performClickableAction
@@ -18,28 +24,41 @@
 --   ARGS_RELOAD                        -- hot-reload DiscoArguments.lua
 --   DEBUG_DUMP                         -- dump state to dcs.log
 --   PING                               -- no-op (future latency probe)
---
--- TROUBLESHOOTING:
---   If Disco shows "No connection to DCS":
---   1. Verify NamedPipe.lua is in the same directory as this file
---   2. Check that Disco.exe is running with named pipe mode enabled
---   3. NamedPipe module logs detailed error messages to DCS log
 -- =============================================================================
 
-local DISCO_VERSION       = "2.0"
-local DISCO_SEND_INTERVAL = 0.05   -- seconds between packets (20 Hz cap)
-                                    -- set to 0 to send every frame
+-- =============================================================================
+-- SECTION 0 -- Chaining: capture previous export hooks before replacing them
+-- =============================================================================
 
--- UDP configuration (legacy - kept for documentation only)
-local DISCO_OUT_HOST      = "127.0.0.1"
-local DISCO_OUT_PORT      = 7779
-local DISCO_IN_PORT       = 7780
+local PrevExport = {}
+PrevExport.LuaExportStart             = LuaExportStart
+PrevExport.LuaExportStop              = LuaExportStop
+PrevExport.LuaExportBeforeNextFrame   = LuaExportBeforeNextFrame
+PrevExport.LuaExportAfterNextFrame    = LuaExportAfterNextFrame
+
+-- =============================================================================
+-- SECTION 0b -- Configuration & state
+-- =============================================================================
+
+local DISCO_VERSION = "3.0"
+
+-- Load DCS's built-in socket library at module load time
+-- (resolves to DCS World/bin-mt/lua-socket.dll — no external DLL required)
+local socket = require("socket")
+
+-- UDP endpoints
+local DISCO_OUT_HOST     = "127.0.0.1"
+local DISCO_OUT_PORT     = 7779      -- Disco listens here for telemetry
+local DISCO_IN_PORT      = 7780      -- Disco sends commands here
+local SEND_INTERVAL      = 0.05      -- 20Hz telemetry rate
+local MAX_CMDS_PER_FRAME = 10        -- drain limit per frame
 
 -- Runtime state
-local NamedPipe = nil
-local lastSendTime  = 0
-local lastArgValues = {}   -- [argNum] = float, last exported value
-local frameCount    = 0
+local udp_out         = nil
+local udp_in          = nil
+local last_send_time  = 0
+local lastArgValues   = {}   -- [argNum] = float, last exported value
+local frameCount      = 0
 local worldObjectsEnabled = true  -- toggled by WORLDOBJECTS command
 
 -- World objects cache (rate-limited to ~1Hz)
@@ -53,34 +72,36 @@ local CONTACT_RANGE_NM   = 20.0 -- nautical miles (~37km)
 -- =============================================================================
 
 function LuaExportStart()
-    local lfs = require("lfs")
-
-    -- Try to load NamedPipe module (named pipe transport, no socket.dll needed)
-    local npOk, np = pcall(require, "NamedPipe")
-    if not npOk then
+    -- Outbound socket: DCS -> Disco.exe telemetry
+    local outOk, outErr = pcall(function()
+        udp_out = socket.udp()
+        udp_out:settimeout(0)
+        udp_out:setpeername(DISCO_OUT_HOST, DISCO_OUT_PORT)
+    end)
+    if not outOk then
         log.write("DISCO", log.ERROR,
-            "NamedPipe module not available: " .. tostring(np) ..
-            ". Cannot communicate with Disco.exe. Ensure NamedPipe.lua is in Scripts/Disco/")
-        NamedPipe = nil
-        return
+            "UDP send socket init failed: " .. tostring(outErr))
+        udp_out = nil
     end
 
-    NamedPipe = np
-
-    -- Initialize named pipes (hardcoded pipe names, must match C++ config)
-    if not NamedPipe.init("\\\\.\\pipe\\DiscoExport", "\\\\.\\pipe\\DiscoCommand", 16384) then
-        log.write("DISCO", log.WARNING,
-            "NamedPipe initialization failed: " .. NamedPipe.getLastError() ..
-            " - will retry on first I/O operation")
-        -- Keep NamedPipe loaded; read/write will attempt reconnection
-    else
-        log.write("DISCO", log.INFO,
-            "NamedPipe transport initialized (buffer 16384 bytes)")
-        log.write("DISCO", log.INFO,
-            "Pipes: DiscoExport (DCS -> Disco), DiscoCommand (Disco -> DCS)")
+    -- Inbound socket: Disco.exe -> DCS commands
+    local inOk, inErr = pcall(function()
+        udp_in = socket.udp()
+        udp_in:settimeout(0)
+        udp_in:setsockname("127.0.0.1", DISCO_IN_PORT)
+    end)
+    if not inOk then
+        log.write("DISCO", log.ERROR,
+            "UDP recv socket init failed: " .. tostring(inErr))
+        udp_in = nil
     end
+
+    log.write("DISCO", log.INFO,
+        "UDP transport initialized: OUT=127.0.0.1:" .. DISCO_OUT_PORT ..
+        "  IN=*:" .. DISCO_IN_PORT)
 
     -- Load argument monitoring table
+    local lfs = require("lfs")
     local argPath = lfs.writedir() .. "Scripts\\Disco\\DiscoArguments.lua"
     local argOk, argErr = pcall(dofile, argPath)
     if not argOk then
@@ -107,60 +128,76 @@ function LuaExportStart()
     end
 
     log.write("DISCO", log.INFO,
-        "Disco Export Plugin v" .. DISCO_VERSION .. " started (named pipe mode)")
+        "Disco Export Plugin v" .. DISCO_VERSION .. " started (UDP mode)")
+
+    -- Chain
+    if PrevExport.LuaExportStart then pcall(PrevExport.LuaExportStart) end
 end
 
 -- Called after every simulation frame -- builds and sends the JSON packet
 function LuaExportAfterNextFrame()
-    if not NamedPipe or not NamedPipe.isConnected() then return end
+    if not udp_out then
+        if PrevExport.LuaExportAfterNextFrame then
+            pcall(PrevExport.LuaExportAfterNextFrame)
+        end
+        return
+    end
 
     frameCount = frameCount + 1
 
     -- Rate limiting
     local now = LoGetModelTime() or 0
-    if DISCO_SEND_INTERVAL > 0 and (now - lastSendTime) < DISCO_SEND_INTERVAL then
+    if (now - last_send_time) < SEND_INTERVAL then
+        if PrevExport.LuaExportAfterNextFrame then
+            pcall(PrevExport.LuaExportAfterNextFrame)
+        end
         return
     end
-    lastSendTime = now
+    last_send_time = now
 
     local packet = buildPacket(now)
     if packet then
-        local bytesWritten, err = NamedPipe.write(packet)
-        if not bytesWritten then
-            -- Write errors are logged by NamedPipe; just skip this frame
-            return
-        end
+        pcall(function() udp_out:send(packet) end)
+    end
+
+    -- Chain
+    if PrevExport.LuaExportAfterNextFrame then
+        pcall(PrevExport.LuaExportAfterNextFrame)
     end
 end
 
 -- Called before every simulation frame -- drains the inbound command queue
 function LuaExportBeforeNextFrame()
-    if not NamedPipe or not NamedPipe.isConnected() then return end
-
-    -- Non-blocking drain -- process at most 10 commands per frame
-    local iterations = 0
-    repeat
-        local data = NamedPipe.read()
-        if data then
-            processCommand(data)
+    if not udp_in then
+        if PrevExport.LuaExportBeforeNextFrame then
+            pcall(PrevExport.LuaExportBeforeNextFrame)
         end
-        iterations = iterations + 1
-    until data == nil or iterations > 10
+        return
+    end
+
+    -- Non-blocking drain -- process at most MAX_CMDS_PER_FRAME per frame
+    for i = 1, MAX_CMDS_PER_FRAME do
+        local data, err = udp_in:receive()
+        if not data then
+            break  -- no more data (EAGAIN / EWOULDBLOCK is normal)
+        end
+        pcall(function() processCommand(data) end)
+    end
+
+    -- Chain
+    if PrevExport.LuaExportBeforeNextFrame then
+        pcall(PrevExport.LuaExportBeforeNextFrame)
+    end
 end
 
 function LuaExportStop()
-    if NamedPipe then
-        NamedPipe.close()
-        NamedPipe = nil
-    end
-
-    -- UDP fallback cleanup (dead code - not used)
-    --[[
-    if outSocket then outSocket:close(); outSocket = nil end
-    if inSocket  then inSocket:close();  inSocket  = nil end
-    ]]
+    if udp_out then pcall(function() udp_out:close() end); udp_out = nil end
+    if udp_in  then pcall(function() udp_in:close()  end); udp_in  = nil end
 
     log.write("DISCO", log.INFO, "Disco Export Plugin stopped.")
+
+    -- Chain
+    if PrevExport.LuaExportStop then pcall(PrevExport.LuaExportStop) end
 end
 
 -- =============================================================================
@@ -863,74 +900,3 @@ function discoDebugDump()
 
     log.write("DISCO", log.INFO, "=== DISCO DEBUG DUMP END ===")
 end
-
--- =============================================================================
---  DEAD CODE: Original UDP Transport Implementation (for reference only)
---  This code is preserved but not executed. Named pipes are used instead.
--- =============================================================================
---[[
--- Legacy UDP socket code (LuaExportStart, LuaExportAfterNextFrame,
--- LuaExportBeforeNextFrame, LuaExportStop) removed in favor of named pipes.
--- Keep this block for reference and potential rollback.
-
-function LuaExportStart_UDP()
-    local lfs    = require("lfs")
-    local socket = require("socket")
-
-    -- Outbound UDP socket (DCS -> Disco.exe)
-    outSocket = socket.udp()
-    outSocket:settimeout(0)
-    local ok, err = outSocket:setpeername(DISCO_OUT_HOST, DISCO_OUT_PORT)
-    if not ok then
-        log.write("DISCO", log.ERROR,
-            "Failed to connect outbound socket: " .. tostring(err))
-        outSocket = nil
-    end
-
-    -- Inbound UDP socket (Disco.exe -> DCS, for click commands)
-    inSocket = socket.udp()
-    inSocket:settimeout(0)
-    local ok2, err2 = inSocket:setsockname("127.0.0.1", DISCO_IN_PORT)
-    if not ok2 then
-        log.write("DISCO", log.WARNING,
-            "Failed to bind inbound port " .. DISCO_IN_PORT ..
-            ": " .. tostring(err2) ..
-            " (command reception unavailable)")
-        inSocket = nil
-    end
-
-    -- Log port configuration for diagnostics
-    log.write("DISCO", log.INFO,
-        "Port configuration: OUT=" .. DISCO_OUT_PORT .. ", IN=" .. DISCO_IN_PORT)
-    log.write("DISCO", log.INFO,
-        "Ensure these match config.json: dcs.export_port and dcs.command_port")
-
-    -- Check for potential port conflicts with DCS-BIOS
-    if DISCO_OUT_PORT == 5010 or DISCO_OUT_PORT == 7778 then
-        log.write("DISCO", log.WARNING,
-            "Export port " .. DISCO_OUT_PORT .. " may conflict with DCS-BIOS (ports 5010/7778)")
-    end
-    if DISCO_IN_PORT == 5010 or DISCO_IN_PORT == 7778 then
-        log.write("DISCO", log.WARNING,
-            "Command port " .. DISCO_IN_PORT .. " may conflict with DCS-BIOS (ports 5010/7778)")
-    end
-
-    -- (argument monitoring code same as current)
-    -- ...
-end
-
-function LuaExportAfterNextFrame_UDP()
-    if outSocket == nil then return end
-    -- ... (same as original)
-end
-
-function LuaExportBeforeNextFrame_UDP()
-    if inSocket == nil then return end
-    -- ... (same as original)
-end
-
-function LuaExportStop_UDP()
-    if outSocket then outSocket:close(); outSocket = nil end
-    if inSocket  then inSocket:close();  inSocket  = nil end
-end
---]]

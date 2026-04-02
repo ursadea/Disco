@@ -135,15 +135,11 @@ using ArgumentCallback = std::function<void(int argNum, float newVal, float oldV
 using ConnectionCallback = std::function<void(bool connected, const std::string& aircraft)>;
 
 // =============================================================================
-//  DiscoExportInterface — Communication link to the DiscoExport.lua DCS plugin
+//  DiscoExportInterface — UDP communication link to the DiscoExport.lua plugin
 //
-//  Supports two transport modes:
-//  1. Named Pipes (default, recommended) - No external dependencies
-//     OUT (DCS → Disco): Named pipe \\.\pipe\DiscoExport (receive)
-//     IN  (Disco → DCS): Named pipe \\.\pipe\DiscoCommand (send)
-//  2. UDP (legacy fallback) - Requires working lua-socket.dll
-//     OUT (DCS → Disco): UDP port 7779 (receive)
-//     IN  (Disco → DCS): UDP port 7780 (send)
+//  Transport: UDP only
+//    OUT (DCS → Disco): UDP port 7779 (receive)
+//    IN  (Disco → DCS): UDP port 7780 (send to 127.0.0.1)
 //
 //  Thread-safe: all public methods may be called from any thread.
 //  Events are posted to UIEventQueue for the main thread to dispatch.
@@ -158,16 +154,13 @@ public:
 
     // ── Lifecycle ─────────────────────────────────────────────────────────────
 
-    /// Start listening using named pipes (recommended, no socket dependency).
-    /// recvPipe: pipe name for DCS → Disco telemetry (default: "DiscoExport")
-    /// sendPipe: pipe name for Disco → DCS commands (default: "DiscoCommand")
-    bool StartNamedPipeListening(const std::string& recvPipe = "\\\\.\\pipe\\DiscoExport",
-                                  const std::string& sendPipe = "\\\\.\\pipe\\DiscoCommand");
-
-    /// Legacy UDP listening (requires working lua-socket.dll in DCS).
-    bool StartListening(uint16_t recvPort  = 7779,
+    /// Start listening on UDP.
+    /// recvPort:  port Disco binds to receive telemetry from DCS (default: 7779)
+    /// sendHost:  address to send commands to DCS (default: "127.0.0.1")
+    /// sendPort:  port DCS listens on for commands (default: 7780)
+    bool StartListening(uint16_t recvPort        = 7779,
                         const std::string& sendHost = "127.0.0.1",
-                        uint16_t sendPort  = 7780);
+                        uint16_t sendPort        = 7780);
 
     void Stop();
 
@@ -204,20 +197,6 @@ public:
     void SetHeartbeatTimeoutMs(int ms) { m_heartbeatTimeoutMs = ms; }
 
 private:
-    // ── Transport mode ─────────────────────────────────────────────────────────
-    enum class TransportMode { None, UDP, NamedPipe };
-    TransportMode m_transportMode{ TransportMode::None };
-
-    // ── Named Pipe receive thread ──────────────────────────────────────────────
-    void NamedPipeReceiveThreadFunc();
-    void NamedPipeAcceptLoop();
-
-    // Named pipe handles (Windows HANDLE stored as uintptr_t)
-    uintptr_t m_recvPipeHandle{ static_cast<uintptr_t>(~0u) };
-    uintptr_t m_sendPipeHandle{ static_cast<uintptr_t>(~0u) };
-    std::string m_recvPipeName;
-    std::string m_sendPipeName;
-
     // ── UDP receive thread ─────────────────────────────────────────────────────
     void ReceiveThreadFunc();
     void ParsePacket(const std::string& json);
@@ -237,11 +216,12 @@ private:
     // Optional connection-state callback (set before StartListening)
     ConnectionCallback m_connectionCallback;
 
-    // Sockets (WinSock2 HANDLEs stored as uintptr_t to avoid pulling in winsock2.h)
-    uintptr_t   m_recvSocket{ static_cast<uintptr_t>(~0u) };
-    uintptr_t   m_sendSocket{ static_cast<uintptr_t>(~0u) };
+    // UDP sockets (WinSock2 SOCKETs stored as uintptr_t to avoid pulling in winsock2.h)
+    uintptr_t   m_receiveSocket{ static_cast<uintptr_t>(~0u) };
+    uintptr_t   m_sendSocket   { static_cast<uintptr_t>(~0u) };
     std::string m_sendHost;
-    uint16_t    m_sendPort{ 7780 };
+    uint16_t    m_sendPort  { 7780 };
+    uint16_t    m_receivePort{ 7779 };
 
     // Receive thread
     std::thread       m_thread;

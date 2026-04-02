@@ -5,13 +5,15 @@
 -- If Export.lua does not exist yet, create it and paste these lines in.
 --
 -- Disco does NOT require DCS-BIOS.
--- If you use other DCS-BIOS dependent software (Helios, StreamDeck, etc.)
--- you may keep your existing DCS-BIOS dofile() lines alongside this snippet.
--- Disco and DCS-BIOS can coexist in Export.lua -- they use different ports.
+-- If you use DCS-BIOS, Tacview, Helios, or any other export tool, keep
+-- their existing dofile() lines intact -- DiscoExport.lua uses the standard
+-- Lua export chaining pattern and will not interfere with other scripts.
+-- Disco and DCS-BIOS can coexist -- they use different ports.
 --
+-- Transport: UDP via DCS's built-in lua-socket.dll (no extra DLLs needed)
 -- Disco ports:
 --   7779  DCS -> Disco.exe  (JSON telemetry, read by DiscoExportInterface)
---   7780  Disco.exe -> DCS  (CLICK commands, received by DiscoExport.lua)
+--   7780  Disco.exe -> DCS  (commands, received by DiscoExport.lua)
 -- =============================================================================
 
 -- [BEGIN] Disco Flight Assistant
