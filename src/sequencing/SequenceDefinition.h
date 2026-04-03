@@ -7,9 +7,17 @@
 namespace disco {
 
 struct SequenceCondition {
+    // ── DiscoExportInterface arg-based condition (primary) ────────────────
+    // Wait until dcs_->GetArgumentValue(argNum) >= threshold before proceeding.
+    // argNum == 0 means this field is unused.
+    int   argNum    = 0;
+    float threshold = 0.0f;
+
+    // ── Legacy DCS-BIOS address/mask condition (retained for compatibility) ─
     uint16_t    address  = 0;
     uint16_t    mask     = 0xFFFF;
     uint16_t    expected = 0;
+
     std::string onFail   = "skip";  // "skip" | "abort" | "retry"
 };
 

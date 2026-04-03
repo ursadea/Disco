@@ -290,13 +290,13 @@ TEST_F(NamingAlignmentTest, KnownControlsAreAligned) {
     };
     
     std::vector<KnownControl> knownControls = {
-        {"GEAR_LEVER", "GEAR_LEVER", "DOWN"},
-        {"GEAR_LEVER", "GEAR_LEVER", "UP"},
-        {"FLAP_SWITCH", "FLAP_SWITCH", "FULL"},
-        {"FLAP_SWITCH", "FLAP_SWITCH", "HALF"},
-        {"FLAP_SWITCH", "FLAP_SWITCH", "UP"},
-        {"SPEED_BRAKE_SWITCH", "SPEED_BRAKE_SWITCH", "OUT"},
-        {"SPEED_BRAKE_SWITCH", "SPEED_BRAKE_SWITCH", "IN"},
+        {"GEAR", "GEAR", "DOWN"},
+        {"GEAR", "GEAR", "UP"},
+        {"FLAPS", "FLAPS", "FULL"},
+        {"FLAPS", "FLAPS", "HALF"},
+        {"FLAPS", "FLAPS", "UP"},
+        {"SPEED_BRAKE", "SPEED_BRAKE", "OUT"},
+        {"SPEED_BRAKE", "SPEED_BRAKE", "IN"},
     };
     
     auto controls = f4e_->GetControls();

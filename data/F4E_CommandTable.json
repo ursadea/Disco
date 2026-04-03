@@ -2,9 +2,16 @@
   "aircraft": "F-4E",
   "version": "1.1",
   "_comment_device_ids": {
+    "5":  "COUNTERMEASURES",
+    "9":  "INPUTCONTROLS",
     "20": "GEARANDHOOK",
+    "22": "INDICATORSANDLIGHTS",
+    "23": "CANOPYCONTROLS",
+    "24": "ENGINECONTROLS",
     "25": "CONTROLSURFACES",
     "27": "WEAPONS",
+    "36": "PITOTSTATIC",
+    "52": "RADAR",
     "67": "RWR_INTERFACE",
     "69": "EXTERIOR_LIGHTS"
   },
@@ -207,24 +214,51 @@
         "description": "Taxi lights OFF" }
     ],
 
-    "_note_flaps_alias": "Alias entries for FLAP_SWITCH naming",
-    "FLAP_SWITCH_UP": [
-      { "deviceId": 25, "cmdId": 3005, "value": 0.0,
-        "description": "Flaps/Slats UP (alias)" }
-    ],
-    "FLAP_SWITCH_HALF": [
-      { "deviceId": 25, "cmdId": 3005, "value": 0.5,
-        "description": "Flaps/Slats HALF (alias)" }
-    ],
-    "FLAP_SWITCH_FULL": [
-      { "deviceId": 25, "cmdId": 3005, "value": 1.0,
-        "description": "Flaps/Slats FULL (alias)" }
-    ],
-
     "_note_speed_brake_hold": "SPEED_BRAKE_SWITCH HOLD position",
     "SPEED_BRAKE_HOLD": [
       { "deviceId": 25, "cmdId": 3001, "value": 0.0,
         "description": "Speed brake HOLD (center position)" }
-    ]
+    ],
+
+    "_note_engine": "ENGINECONTROLS dev24. L/R master and start switches.",
+    "_note_engine_master": "ENGINE_LeftMasterSwitch = cmd3001 (1=ON, -1=OFF). ENGINE_RightMasterSwitch = cmd3002 (1=ON, -1=OFF).",
+    "ENGINE_L_MASTER_ON":  [{ "deviceId": 24, "cmdId": 3001, "value":  1.0, "description": "Left engine master ON"  }],
+    "ENGINE_L_MASTER_OFF": [{ "deviceId": 24, "cmdId": 3001, "value": -1.0, "description": "Left engine master OFF" }],
+    "ENGINE_R_MASTER_ON":  [{ "deviceId": 24, "cmdId": 3002, "value":  1.0, "description": "Right engine master ON"  }],
+    "ENGINE_R_MASTER_OFF": [{ "deviceId": 24, "cmdId": 3002, "value": -1.0, "description": "Right engine master OFF" }],
+    "_note_engine_start": "ENGINE_StartSwitch = cmd3003. -1=left start, 1=right start.",
+    "ENGINE_L_START": [{ "deviceId": 24, "cmdId": 3003, "value": -1.0, "description": "Left engine start" }],
+    "ENGINE_R_START": [{ "deviceId": 24, "cmdId": 3003, "value":  1.0, "description": "Right engine start" }],
+
+    "_note_autopilot": "INPUTCONTROLS dev9. Autopilot engage/disengage = cmd3016. Altitude hold = cmd3018.",
+    "AUTOPILOT_ON":  [{ "deviceId": 9, "cmdId": 3016, "value":  1.0, "description": "Autopilot ON"  }],
+    "AUTOPILOT_OFF": [{ "deviceId": 9, "cmdId": 3016, "value": -1.0, "description": "Autopilot OFF" }],
+    "ALT_HOLD_ON":   [{ "deviceId": 9, "cmdId": 3018, "value":  1.0, "description": "Altitude hold ON"  }],
+    "ALT_HOLD_OFF":  [{ "deviceId": 9, "cmdId": 3018, "value": -1.0, "description": "Altitude hold OFF" }],
+
+    "_note_stab_aug": "INPUTCONTROLS dev9. Stability augmentation: yaw=cmd3010, roll=cmd3012, pitch=cmd3014.",
+    "STAB_AUG_YAW_ON":   [{ "deviceId": 9, "cmdId": 3010, "value":  1.0, "description": "Stability augmentation YAW ON"   }],
+    "STAB_AUG_YAW_OFF":  [{ "deviceId": 9, "cmdId": 3010, "value": -1.0, "description": "Stability augmentation YAW OFF"  }],
+    "STAB_AUG_ROLL_ON":  [{ "deviceId": 9, "cmdId": 3012, "value":  1.0, "description": "Stability augmentation ROLL ON"  }],
+    "STAB_AUG_ROLL_OFF": [{ "deviceId": 9, "cmdId": 3012, "value": -1.0, "description": "Stability augmentation ROLL OFF" }],
+    "STAB_AUG_PITCH_ON":  [{ "deviceId": 9, "cmdId": 3014, "value":  1.0, "description": "Stability augmentation PITCH ON"  }],
+    "STAB_AUG_PITCH_OFF": [{ "deviceId": 9, "cmdId": 3014, "value": -1.0, "description": "Stability augmentation PITCH OFF" }],
+
+    "_note_master_caution": "INDICATORSANDLIGHTS dev22. Master caution reset = cmd3001.",
+    "MASTER_CAUTION_RESET": [{ "deviceId": 22, "cmdId": 3001, "value": 1.0, "description": "Master caution RESET" }],
+
+    "_note_radar": "RADAR dev52. Power rotary (OFF/STBY/OPR/EMER) = cmd3004. Step +0.25 per position.",
+    "RADAR_POWER_UP":   [{ "deviceId": 52, "cmdId": 3004, "value":  0.25, "description": "Radar power rotary step UP"   }],
+    "RADAR_POWER_DOWN": [{ "deviceId": 52, "cmdId": 3004, "value": -0.25, "description": "Radar power rotary step DOWN" }],
+
+    "_note_pitot": "PITOTSTATIC dev36. Pitot heat switch = cmd3001 (1=ON, -1=OFF).",
+    "PITOT_HEAT_ON":  [{ "deviceId": 36, "cmdId": 3001, "value":  1.0, "description": "Pitot heat ON"  }],
+    "PITOT_HEAT_OFF": [{ "deviceId": 36, "cmdId": 3001, "value": -1.0, "description": "Pitot heat OFF" }],
+
+    "_note_canopy_unlock": "CANOPYCONTROLS dev23. Canopy unlock = cmd3002.",
+    "CANOPY_UNLOCK": [{ "deviceId": 23, "cmdId": 3002, "value": 1.0, "description": "Canopy UNLOCK" }],
+
+    "_note_cms": "COUNTERMEASURES dev5. Dispense button = cmd3012.",
+    "COUNTERMEASURE_DISPENSE": [{ "deviceId": 5, "cmdId": 3012, "value": 1.0, "description": "Countermeasure DISPENSE" }]
   }
 }

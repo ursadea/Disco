@@ -447,25 +447,65 @@ int Application::Run() {
 void Application::MainLoop() {
     constexpr int target_fps = 60;
     constexpr auto frame_time = std::chrono::milliseconds(1000 / target_fps);
-    
+
+    // Throttle state warning checks to avoid spamming voice/logs
+    auto lastWarningCheck = std::chrono::steady_clock::now();
+    constexpr auto warning_interval = std::chrono::seconds(5);
+
     while (state_ == ApplicationState::RUNNING && !shutdown_requested_) {
         auto frame_start = std::chrono::steady_clock::now();
-        
-        // Phase 0: Just maintain the loop
-        // Future phases will add:
-        // - UI rendering
-        // - Event processing
-        // - Subsystem updates
-        
+
+        // State-reactive monitoring (throttled to every 5 seconds)
+        auto now = std::chrono::steady_clock::now();
+        if (now - lastWarningCheck >= warning_interval && exportInterface_ && exportInterface_->IsConnected()) {
+            const OwnshipState state = exportInterface_->GetCurrentState();
+
+            // Master warning
+            if (state.master_warning) {
+                logger_->Warning("Master warning active");
+                // TODO: m_wsoResponder->OnMasterWarning()
+            }
+
+            // Stall warning
+            if (state.stall_warning) {
+                logger_->Warning("Stall warning!");
+                // TODO: m_wsoResponder->OnStallWarning()
+            }
+
+            // Engine failures
+            if (state.eng_l_failure) {
+                logger_->Error("Left engine failure!");
+                // TODO: m_wsoResponder->OnEngineFailure("left")
+            }
+            if (state.eng_r_failure) {
+                logger_->Error("Right engine failure!");
+                // TODO: m_wsoResponder->OnEngineFailure("right")
+            }
+
+            // Low fuel (threshold: 500 kg; TODO: make configurable via JSON)
+            if (state.fuel_int_kg < 500.0f && state.fuel_int_kg > 0.0f) {
+                logger_->Warning("Low fuel: " + std::to_string(state.fuel_int_kg) + " kg");
+                // TODO: m_wsoResponder->OnLowFuel(state.fuel_int_kg)
+            }
+
+            // G-limit caution (F-4E limit: 7.33G clean; TODO: make configurable)
+            if (state.gz > 7.0f) {
+                logger_->Warning("G-limit caution: " + std::to_string(state.gz) + "G");
+                // TODO: m_wsoResponder->OnGLimitCaution(state.gz)
+            }
+
+            lastWarningCheck = now;
+        }
+
         // Sleep to maintain target frame rate
         auto frame_end = std::chrono::steady_clock::now();
         auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(frame_end - frame_start);
-        
+
         if (elapsed < frame_time) {
             std::this_thread::sleep_for(frame_time - elapsed);
         }
     }
-    
+
     logger_->Info("Exiting main loop");
 }
 
@@ -565,26 +605,60 @@ bool Application::InitializeExportInterface() {
         });
 #endif
 
-    // Register RWR argument monitoring callbacks (Phase 6)
-    // NOTE: Argument numbers are PLACEHOLDERS until Witchcraft discovery is complete.
-    //       See dcs_scripts/Disco/DiscoArguments.lua for the discovery procedure.
-    //       Once real argument numbers are known, update them here.
+    // ── Argument callbacks (Phase 6) ─────────────────────────────────────────
+    // These args are monitored on the Lua side in DiscoArguments.lua (Phase 2).
+    // Both sides must agree on the arg numbers for callbacks to fire.
+    //
+    // Callbacks run on the DiscoExportInterface receive thread.
+    // Rule: only call logger_ and post to uiQueue_ — never call DCS APIs or
+    // touch voice_manager_ directly (it may be destroyed first on shutdown).
 
-    // Example placeholder registration (disabled until args are discovered):
-    /*
+    // Gear handle — arg 5 (PNT_GEARHANDLE_PILOT, device 20: GEARANDHOOK)
+    // 0.0 = UP, 1.0 = DOWN
     exportInterface_->RegisterArgument(
-        384,  // PILOT_APR37_MISSILE_LAUNCH_BUTTON arg (from draw_args.lua)
-        "rwr_launch",
+        5, "gear_handle",
         [this](int argNum, float newVal, float oldVal) {
-            bool isOn = (newVal > 0.5f);
-            bool wasOn = (oldVal > 0.5f);
-            if (isOn && !wasOn) {
-                // RWR LAUNCH light illuminated
-                logger_->Info("RWR LAUNCH detected (arg " + std::to_string(argNum) + ")");
-                // TODO Phase 6: Call m_wsoResponder->OnLaunchDetected() when WSO AI is wired
+            bool isDown  = (newVal > 0.5f);
+            bool wasDown = (oldVal > 0.5f);
+            if (isDown != wasDown) {
+                logger_->Info("Gear handle changed: " +
+                              std::string(isDown ? "DOWN" : "UP") +
+                              " (arg " + std::to_string(argNum) + ")");
+                // TODO: m_wsoResponder->OnGearStateChanged(isDown)
             }
         });
-    */
+
+    // Master arm — arg 247 (PNT_MASTER_ARM, device 27: WEAPONS)
+    // 0.0 = SAFE, 1.0 = ARMED
+    exportInterface_->RegisterArgument(
+        247, "master_arm",
+        [this](int argNum, float newVal, float oldVal) {
+            bool isArm  = (newVal > 0.5f);
+            bool wasArm = (oldVal > 0.5f);
+            if (isArm != wasArm) {
+                logger_->Info("Master arm changed: " +
+                              std::string(isArm ? "ARM" : "SAFE") +
+                              " (arg " + std::to_string(argNum) + ")");
+                // TODO: m_wsoResponder->OnMasterArmChanged(isArm)
+            }
+        });
+
+    // RWR launch button — arg 384 (PNT_APR_MISSILE_LAUNCH_BUTTON, device 67: RWR_INTERFACE)
+    // NOTE: This detects the pilot pressing the MISSILE LAUNCH button on the RWR
+    // panel, NOT the RWR missile launch indicator light illuminating.  For actual
+    // launch-warning callouts, the indicator light arg number must be discovered
+    // separately via Witchcraft or DEBUG_DUMP.
+    exportInterface_->RegisterArgument(
+        384, "rwr_launch",
+        [this](int argNum, float newVal, float oldVal) {
+            bool isPressed  = (newVal > 0.5f);
+            bool wasPressed = (oldVal > 0.5f);
+            if (isPressed && !wasPressed) {
+                logger_->Info("RWR launch button pressed (arg " +
+                              std::to_string(argNum) + ")");
+                // TODO: m_wsoResponder->OnRwrLaunchButtonPressed()
+            }
+        });
 
     logger_->Info("DiscoExportInterface initialized — awaiting DCS connection");
     return true;

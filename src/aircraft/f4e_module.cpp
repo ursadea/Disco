@@ -16,7 +16,7 @@ void F4EModule::InitializeControls() {
     // Landing gear
     controls_.push_back({
         "gear",
-        "GEAR_LEVER",
+        "GEAR",
         {"UP", "DOWN"},
         "UP",
         "Landing gear lever"
@@ -25,7 +25,7 @@ void F4EModule::InitializeControls() {
     // Flaps
     controls_.push_back({
         "flaps",
-        "FLAP_SWITCH",
+        "FLAPS",
         {"UP", "HALF", "FULL"},
         "UP",
         "Flap position switch"
@@ -34,7 +34,7 @@ void F4EModule::InitializeControls() {
     // Master arm
     controls_.push_back({
         "master_arm",
-        "MASTER_ARM_SW",
+        "MASTER_ARM",
         {"SAFE", "ARM"},
         "SAFE",
         "Master armament switch"
@@ -43,7 +43,7 @@ void F4EModule::InitializeControls() {
     // Arresting hook
     controls_.push_back({
         "hook",
-        "HOOK_LEVER",
+        "HOOK",
         {"UP", "DOWN"},
         "UP",
         "Arresting hook lever"
@@ -52,7 +52,7 @@ void F4EModule::InitializeControls() {
     // Speed brake
     controls_.push_back({
         "speed_brake",
-        "SPEED_BRAKE_SWITCH",
+        "SPEED_BRAKE",
         {"IN", "OUT", "HOLD"},
         "IN",
         "Speed brake switch"
@@ -78,7 +78,7 @@ void F4EModule::InitializeControls() {
     
     controls_.push_back({
         "nav_lights",
-        "NAV_LIGHTS_SW",
+        "NAV_LIGHTS",
         {"OFF", "DIM", "BRIGHT"},
         "OFF",
         "Navigation lights switch"

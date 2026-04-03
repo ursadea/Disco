@@ -60,9 +60,15 @@ bool PhraseResolver::LoadFromFile(const std::string& path) {
     }
 
     std::lock_guard<std::mutex> lk(mutex_);
-    entries_ = std::move(loaded);
-    std::cout << "[PhraseResolver] Loaded " << entries_.size()
-              << " intents from " << path << "\n";
+    // Append rather than replace so multiple LoadFromFile calls accumulate
+    // entries (e.g. f4e_intents.json + f4e_queries.json).  Callers that want a
+    // clean reload must call Clear() before the first LoadFromFile call.
+    entries_.insert(entries_.end(),
+                    std::make_move_iterator(loaded.begin()),
+                    std::make_move_iterator(loaded.end()));
+    std::cout << "[PhraseResolver] Loaded " << loaded.size()
+              << " intents from " << path
+              << " (total: " << entries_.size() << ")\n";
     return true;
 }
 

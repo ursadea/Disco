@@ -4,7 +4,7 @@
         {
             "name": "gear_down",
             "type": "DirectControl",
-            "control": "GEAR_LEVER",
+            "control": "GEAR",
             "value": "DOWN",
             "phrases": [
                 "gear down",
@@ -19,7 +19,7 @@
         {
             "name": "gear_up",
             "type": "DirectControl",
-            "control": "GEAR_LEVER",
+            "control": "GEAR",
             "value": "UP",
             "phrases": [
                 "gear up",
@@ -33,7 +33,7 @@
         {
             "name": "flaps_down",
             "type": "DirectControl",
-            "control": "FLAP_SWITCH",
+            "control": "FLAPS",
             "value": "FULL",
             "phrases": [
                 "flaps down",
@@ -47,7 +47,7 @@
         {
             "name": "flaps_half",
             "type": "DirectControl",
-            "control": "FLAP_SWITCH",
+            "control": "FLAPS",
             "value": "HALF",
             "phrases": [
                 "flaps half",
@@ -60,7 +60,7 @@
         {
             "name": "flaps_up",
             "type": "DirectControl",
-            "control": "FLAP_SWITCH",
+            "control": "FLAPS",
             "value": "UP",
             "phrases": [
                 "flaps up",
@@ -73,7 +73,7 @@
         {
             "name": "speed_brakes_open",
             "type": "DirectControl",
-            "control": "SPEED_BRAKE_SWITCH",
+            "control": "SPEED_BRAKE",
             "value": "OUT",
             "phrases": [
                 "speed brakes out",
@@ -87,7 +87,7 @@
         {
             "name": "speed_brakes_close",
             "type": "DirectControl",
-            "control": "SPEED_BRAKE_SWITCH",
+            "control": "SPEED_BRAKE",
             "value": "IN",
             "phrases": [
                 "speed brakes in",
@@ -101,7 +101,7 @@
         {
             "name": "master_arm_on",
             "type": "DirectControl",
-            "control": "MASTER_ARM_SW",
+            "control": "MASTER_ARM",
             "value": "ARM",
             "phrases": [
                 "master arm on",
@@ -115,7 +115,7 @@
         {
             "name": "master_arm_safe",
             "type": "DirectControl",
-            "control": "MASTER_ARM_SW",
+            "control": "MASTER_ARM",
             "value": "SAFE",
             "phrases": [
                 "master arm safe",
@@ -129,7 +129,7 @@
         {
             "name": "hook_down",
             "type": "DirectControl",
-            "control": "HOOK_LEVER",
+            "control": "HOOK",
             "value": "DOWN",
             "phrases": [
                 "hook down",
@@ -143,7 +143,7 @@
         {
             "name": "hook_up",
             "type": "DirectControl",
-            "control": "HOOK_LEVER",
+            "control": "HOOK",
             "value": "UP",
             "phrases": [
                 "hook up",
@@ -156,7 +156,7 @@
         {
             "name": "nav_lights_on",
             "type": "DirectControl",
-            "control": "NAV_LIGHTS_SW",
+            "control": "NAV_LIGHTS",
             "value": "BRIGHT",
             "phrases": [
                 "nav lights on",
@@ -169,7 +169,7 @@
         {
             "name": "nav_lights_off",
             "type": "DirectControl",
-            "control": "NAV_LIGHTS_SW",
+            "control": "NAV_LIGHTS",
             "value": "OFF",
             "phrases": [
                 "nav lights off",

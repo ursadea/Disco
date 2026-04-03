@@ -121,8 +121,8 @@ TEST_F(AircraftModuleTest, ValidateInvalidPosition) {
 }
 
 TEST_F(AircraftModuleTest, GetDcsBiosId) {
-    EXPECT_EQ(f4e_->GetDcsBiosId("gear"), "GEAR_LEVER");
-    EXPECT_EQ(f4e_->GetDcsBiosId("flaps"), "FLAP_SWITCH");
+    EXPECT_EQ(f4e_->GetDcsBiosId("gear"), "GEAR");
+    EXPECT_EQ(f4e_->GetDcsBiosId("flaps"), "FLAPS");
     EXPECT_TRUE(f4e_->GetDcsBiosId("nonexistent").empty());
 }
 

@@ -106,14 +106,14 @@ void SequenceRunner::RunThread() {
         stepIndex_ = i;
         PushUIUpdate();
 
-        if (!ExecuteStep(current_.steps[i])) {
-            state_ = State::Aborted;
-#ifdef DISCO_HAS_AUDIO
-            if (voice_) voice_->Speak("Sequence aborted.");
-#endif
-            PushUIUpdate();
-            return;
+        // Retry loop: ExecuteStep returns false when a condition guard is not yet met.
+        // Poll every 250 ms until the condition clears or the sequence is aborted.
+        while (!abortFlag_.load()) {
+            bool done = ExecuteStep(current_.steps[i]);
+            if (done) break;
+            std::this_thread::sleep_for(std::chrono::milliseconds(250));
         }
+        if (abortFlag_.load()) break;
     }
 
     if (!abortFlag_.load()) {
@@ -133,18 +133,24 @@ void SequenceRunner::RunThread() {
 // ─────────────────────────────────────────────────────────────────────────────
 
 bool SequenceRunner::ExecuteStep(const SequenceStep& step) {
-    // Pre-delay
+    // Condition check — arg-gated wait via DiscoExportInterface.
+    // Checked first (before pre-delay) so the delay only fires once the
+    // condition is satisfied. Returns false so RunThread retries this step.
+    if (step.condition.has_value() && dcs_) {
+        const auto& condition = step.condition.value();
+        if (condition.argNum > 0) {
+            float val = dcs_->GetArgumentValue(condition.argNum);
+            if (val < condition.threshold) {
+                return false;  // condition not met; caller retries this step
+            }
+        }
+    }
+
+    // Pre-delay (runs only after condition is satisfied)
     if (step.preDelayMs > 0) {
         std::this_thread::sleep_for(std::chrono::milliseconds(step.preDelayMs));
     }
     if (abortFlag_.load()) return true;  // let RunThread break cleanly
-
-    // Condition check — requires live DCS state via argument monitoring.
-    // Phase 6 will wire this when arguments are registered. For now: skip.
-    if (step.condition.has_value() && dcs_) {
-        // TODO Phase 6: check dcs_->GetArgumentValue(condition.argNum) >= condition.threshold
-        (void)step.condition;
-    }
 
     // Send cockpit command
     if (!step.controlId.empty() && dcs_ && commandTable_) {

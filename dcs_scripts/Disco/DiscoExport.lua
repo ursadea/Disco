@@ -396,7 +396,8 @@ function buildPacket(modelTime)
         local lat, lon  = 0, 0
         local radarOn   = false
         if sd then
-            acType    = tostring(sd.Type or sd.typeName or sd.UnitType or sd.Name or "")
+            acType    = (type(sd.Type)=="string" and sd.Type~="" and sd.Type)
+                     or tostring(sd.typeName or sd.UnitType or sd.Name or "")
             unitName  = tostring(sd.UnitName or "")
             groupName = tostring(sd.GroupName or "")
             coalId    = sd.CoalitionID or 0

@@ -88,7 +88,13 @@ bool DirectControlMode::HandleIntent(const Intent& intent) {
     }
 
     // Step 1: Validate through aircraft module (updates internal state)
-    if (!aircraft_->ValidateControl(cmd.command_name, position)) {
+    // Normalize to lowercase — intent JSON uses uppercase control names (e.g. "GEAR",
+    // "FLAPS") but F4EModule registers controls with lowercase names ("gear", "flaps").
+    std::string controlLower = cmd.command_name;
+    std::transform(controlLower.begin(), controlLower.end(),
+                   controlLower.begin(), ::tolower);
+    if (!aircraft_->ValidateControl(controlLower, position)) {
+        std::cout << "[DirectControlMode] Invalid control: " << cmd.command_name << "\n";
         return false;
     }
 

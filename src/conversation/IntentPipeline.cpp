@@ -46,8 +46,10 @@ IntentPipeline::IntentPipeline(VoiceManager*     voice,
 bool IntentPipeline::LoadAircraftIntents(const std::string& aircraft) {
     // Map DCS aircraft module name → intent file
     std::string file;
+    std::string queriesFile;
     if (aircraft.find("F-4E") != std::string::npos) {
-        file = "data/intents/f4e_intents.json";
+        file        = "data/intents/f4e_intents.json";
+        queriesFile = "data/intents/f4e_queries.json";
     } else if (aircraft.find("F-14") != std::string::npos ||
                aircraft.find("Tomcat") != std::string::npos) {
         file = "data/intents/f14_intents.json";
@@ -62,8 +64,19 @@ bool IntentPipeline::LoadAircraftIntents(const std::string& aircraft) {
         file = "data/intents/" + safe + "_intents.json";
     }
 
+    // Clear previous aircraft's intents before loading the new set
+    resolver_.Clear();
+
     bool ok = resolver_.LoadFromFile(file);
     if (ok) {
+        // Load supplemental query intents if present (non-fatal if missing)
+        if (!queriesFile.empty()) {
+            if (!resolver_.LoadFromFile(queriesFile)) {
+                std::cerr << "[IntentPipeline] Note: no queries file for: "
+                          << aircraft << " (tried " << queriesFile << ")\n";
+            }
+        }
+
         std::lock_guard<std::mutex> lk(aircraftMutex_);
         currentAircraft_ = aircraft;
         std::cout << "[IntentPipeline] Loaded intents for: " << aircraft << "\n";
