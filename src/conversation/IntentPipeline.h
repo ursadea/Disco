@@ -32,19 +32,22 @@ class InformationMode;
 class IntentPipeline {
 public:
     // voice, seq, checklist, modeController, informationMode may all be nullptr.
+    // dataDir: absolute path to the data/ directory (e.g. exe_dir/data).
+    //          Defaults to "data" (CWD-relative) for backward compatibility.
     IntentPipeline(VoiceManager*     voice,
                    SequenceRunner*   seq,
                    ChecklistManager* checklist,
                    ChecklistLibrary* checklistLibrary,
                    ModeController*   modeController,
                    InformationMode*  informationMode,
-                   UIEventQueue&     queue);
+                   UIEventQueue&     queue,
+                   std::string       dataDir = "data");
 
     void SetChecklistEnabled(bool enabled) { checklistEnabled_ = enabled; }
     bool IsChecklistEnabled() const { return checklistEnabled_; }
 
     // Load intent phrase table for the given aircraft string.
-    // Maps e.g. "F-4E-45MC" → data/intents/f4e_intents.json.
+    // Maps e.g. "F-4E-45MC" → <dataDir>/intents/f4e_intents.json.
     // Thread-safe.
     bool LoadAircraftIntents(const std::string& aircraft);
 
@@ -76,6 +79,7 @@ private:
     bool              checklistEnabled_ = true;
 
     PhraseResolver resolver_;
+    std::string    dataDir_;        // root of the data/ directory (exe-relative)
     std::string    currentAircraft_;
     std::mutex     aircraftMutex_;  // guards currentAircraft_ + resolver_ reload
 };

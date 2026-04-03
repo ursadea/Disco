@@ -374,7 +374,8 @@ void Application::InitializeIntentPipeline() {
         sequenceRunner_.get(), checklistManager_.get(), checklistLibrary_.get(),
         modeController_.get(),
         informationMode_.get(),
-        *ui_queue_);
+        *ui_queue_,
+        (std::filesystem::path(GetExecutableDir()) / "data").string());
 
     // Wire VoiceManager so every ASR transcript routes through the pipeline
     // Only when audio is available

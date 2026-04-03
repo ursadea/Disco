@@ -240,6 +240,8 @@ void MainFrame::DispatchUIEvent(const UIEvent& ev) {
 
         case UIEventType::INTENT_RESOLVED:
             m_state.AddIntentTrace(ev.text);
+            if (m_debugPanel)
+                m_debugPanel->AppendReceived(wxString::FromUTF8("[INTENT] " + ev.text));
             break;
 
         case UIEventType::COMMAND_SENT:

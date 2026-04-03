@@ -17,6 +17,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <filesystem>
 #include <iostream>
 #include <sstream>
 #include <iomanip>
@@ -29,7 +30,8 @@ IntentPipeline::IntentPipeline(VoiceManager*     voice,
                                  ChecklistLibrary* checklistLibrary,
                                  ModeController*   modeController,
                                  InformationMode*  informationMode,
-                                UIEventQueue&     queue)
+                                UIEventQueue&     queue,
+                                std::string       dataDir)
     : voice_(voice)
     , seq_(seq)
     , checklist_(checklist)
@@ -37,6 +39,7 @@ IntentPipeline::IntentPipeline(VoiceManager*     voice,
     , modeController_(modeController)
     , informationMode_(informationMode)
     , uiQueue_(queue)
+    , dataDir_(std::move(dataDir))
 {}
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -45,14 +48,17 @@ IntentPipeline::IntentPipeline(VoiceManager*     voice,
 
 bool IntentPipeline::LoadAircraftIntents(const std::string& aircraft) {
     // Map DCS aircraft module name → intent file
+    namespace fs = std::filesystem;
+    const fs::path intentsDir = fs::path(dataDir_) / "intents";
+
     std::string file;
     std::string queriesFile;
     if (aircraft.find("F-4E") != std::string::npos) {
-        file        = "data/intents/f4e_intents.json";
-        queriesFile = "data/intents/f4e_queries.json";
+        file        = (intentsDir / "f4e_intents.json").string();
+        queriesFile = (intentsDir / "f4e_queries.json").string();
     } else if (aircraft.find("F-14") != std::string::npos ||
                aircraft.find("Tomcat") != std::string::npos) {
-        file = "data/intents/f14_intents.json";
+        file = (intentsDir / "f14_intents.json").string();
     } else {
         // Generic fallback: lowercase the name, strip spaces
         std::string safe = aircraft;
@@ -61,7 +67,7 @@ bool IntentPipeline::LoadAircraftIntents(const std::string& aircraft) {
         for (char& c : safe) {
             if (!std::isalnum(static_cast<unsigned char>(c))) c = '_';
         }
-        file = "data/intents/" + safe + "_intents.json";
+        file = (intentsDir / (safe + "_intents.json")).string();
     }
 
     // Clear previous aircraft's intents before loading the new set
@@ -80,9 +86,24 @@ bool IntentPipeline::LoadAircraftIntents(const std::string& aircraft) {
         std::lock_guard<std::mutex> lk(aircraftMutex_);
         currentAircraft_ = aircraft;
         std::cout << "[IntentPipeline] Loaded intents for: " << aircraft << "\n";
+
+        // Notify UI so the user can see that voice commands are ready
+        UIEvent evt;
+        evt.type = UIEventType::STATUS_UPDATE;
+        evt.text = "Voice intents loaded for " + aircraft;
+        uiQueue_.Push(evt);
     } else {
-        std::cerr << "[IntentPipeline] No intent file for aircraft: "
-                  << aircraft << " (tried " << file << ")\n";
+        std::string msg = "[IntentPipeline] FATAL: intent file not found for aircraft: "
+                          + aircraft + " (tried " + file + ")";
+        std::cerr << msg << "\n";
+
+        // Surface the failure as a visible status event so it appears in the
+        // Debug panel's Received log rather than silently dying in stderr.
+        UIEvent evt;
+        evt.type = UIEventType::STATUS_UPDATE;
+        evt.text = "WARNING: voice commands disabled - intent file missing for " + aircraft
+                   + ". Expected: " + file;
+        uiQueue_.Push(evt);
     }
     return ok;
 }
@@ -191,7 +212,7 @@ void IntentPipeline::HandleRunSequence(const IntentResult& result) {
         return;
     }
 
-    std::string path = "data/sequences/" + result.resourceId + ".json";
+    std::string path = (std::filesystem::path(dataDir_) / "sequences" / (result.resourceId + ".json")).string();
     SequenceDefinition def;
     if (!SequenceDefinition::LoadFromFile(path, def)) {
         Speak("I couldn't load that sequence.");

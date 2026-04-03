@@ -84,6 +84,13 @@ IntentResult PhraseResolver::Resolve(const std::string& text) const {
     best.score = 0.0f;
 
     std::lock_guard<std::mutex> lk(mutex_);
+
+    if (entries_.empty()) {
+        std::cerr << "[PhraseResolver] Resolve called but no intents are loaded."
+                     " Did LoadFromFile succeed?\n";
+        return best;
+    }
+
     for (const auto& entry : entries_) {
         for (const auto& phrase : entry.phrases) {
             float score = MatchScore(normalized, phrase);
@@ -101,6 +108,9 @@ IntentResult PhraseResolver::Resolve(const std::string& text) const {
 
     // Require a minimum match quality to fire
     if (best.score < 0.6f) {
+        std::cerr << "[PhraseResolver] No match for \"" << normalized
+                  << "\" (best score=" << best.score
+                  << " intent=" << best.intentName << ")\n";
         best.type = IntentType::Unknown;
     }
 
