@@ -1,0 +1,44 @@
+Functional Requirements for Disco IO
+
+Tech stack
+1. Modern C++
+2. Lua 5.1
+3. Pure make build system
+4. x64 architecture
+
+Dependencies
+1. DCS World 2.9.x must be running
+2. The Heatblur F-4E Phantom must be spawned into a mission (future releases will include other aircraft)
+
+Directory Tree
+Disco\_
+	  |
+	  |_disco-io\_
+			  |
+			  |_include\_
+			  |		  |
+			  |		  |_*.h
+			  |
+			  |_src\_
+			  |        |
+			  |        |_*.cpp
+			  |
+			  |_CMakeLists.txt
+			  |
+			  |_README.md
+			
+			
+
+Test App
+1. The test app will send commands to Disco-IO:
+	a. Master Arm On
+	b. Master Arm Off
+	c. HUD Mode CW
+	d. Hud Mode CCW
+2. The test app will get data from Disco-IO
+	a. Altitude
+	b. airspeed
+
+Disco-IO
+	1. Disco-IO will replicate the functionality of DCS_Bios as described in "C:\Users\conbe\DevProjects\repos\Disco\docs\Docs 4-7-2026\DCS-BIOS_Technical_Specification.md"
+	2. Lua code in DCS_Bios will be replaced by C++ except the bare minimum Lua code required to interact with DCS's Lua hook system.
