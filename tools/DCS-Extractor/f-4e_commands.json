@@ -7,11 +7,11 @@
     "command_id":   3001,
     "command_name": "",
     "arg":          2609,
-    "arg_value":    -1,
-    "lim_min":      -1,
-    "lim_max":      0,
+    "arg_value":    1,
+    "lim_min":      0,
+    "lim_max":      1,
     "class":        "BTN",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "throttle_R_speed_brake_help",
@@ -21,11 +21,11 @@
     "command_id":   3001,
     "command_name": "",
     "arg":          2609,
-    "arg_value":    1,
-    "lim_min":      0,
-    "lim_max":      1,
+    "arg_value":    -1,
+    "lim_min":      -1,
+    "lim_max":      0,
     "class":        "BTN",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "WSO_throttle_brake_help",
@@ -147,11 +147,11 @@
     "command_id":   3007,
     "command_name": "",
     "arg":          2667,
-    "arg_value":    0.5,
+    "arg_value":    -0.5,
     "lim_min":      0,
     "lim_max":      1.0,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "WSO_intercom_mode_help",
@@ -161,11 +161,11 @@
     "command_id":   3007,
     "command_name": "",
     "arg":          2667,
-    "arg_value":    -0.5,
+    "arg_value":    0.5,
     "lim_min":      0,
     "lim_max":      1.0,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "WSO_intercom_mic_mode_help",
@@ -343,11 +343,11 @@
     "command_id":   3047,
     "command_name": "",
     "arg":          2648,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "Wso_KY28_C_P_Switch_help",
@@ -357,23 +357,9 @@
     "command_id":   3047,
     "command_name": "",
     "arg":          2648,
-    "arg_value":    -1,
+    "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
-    "class":        "TUMB",
-    "slot":         2
-  },
-  {
-    "element_name": "Wso_KY28_on_off_help",
-    "hint":         "Select KY-28 Power Mode",
-    "device_id":    2,
-    "device_name":  "ICS",
-    "command_id":   3050,
-    "command_name": "",
-    "arg":          2649,
-    "arg_value":    -0.5,
-    "lim_min":      0.0,
-    "lim_max":      1.0,
     "class":        "TUMB",
     "slot":         1
   },
@@ -392,16 +378,16 @@
     "slot":         2
   },
   {
-    "element_name": "PNT_Antenna_Selection_Switch",
-    "hint":         "Select Communication Antenna",
-    "device_id":    3,
-    "device_name":  "ARC164",
-    "command_id":   3001,
+    "element_name": "Wso_KY28_on_off_help",
+    "hint":         "Select KY-28 Power Mode",
+    "device_id":    2,
+    "device_name":  "ICS",
+    "command_id":   3050,
     "command_name": "",
-    "arg":          118,
-    "arg_value":    1,
-    "lim_min":      0,
-    "lim_max":      1,
+    "arg":          2649,
+    "arg_value":    -0.5,
+    "lim_min":      0.0,
+    "lim_max":      1.0,
     "class":        "TUMB",
     "slot":         1
   },
@@ -420,18 +406,18 @@
     "slot":         2
   },
   {
-    "element_name": "PNT_UHF_COMM_CMD_Button",
-    "hint":         "Toggle Radio Command",
+    "element_name": "PNT_Antenna_Selection_Switch",
+    "hint":         "Select Communication Antenna",
     "device_id":    3,
     "device_name":  "ARC164",
-    "command_id":   3002,
+    "command_id":   3001,
     "command_name": "",
-    "arg":          119,
+    "arg":          118,
     "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
-    "class":        "BTN",
-    "slot":         2
+    "class":        "TUMB",
+    "slot":         1
   },
   {
     "element_name": "PNT_UHF_COMM_CMD_Button",
@@ -446,6 +432,20 @@
     "lim_max":      1,
     "class":        "BTN",
     "slot":         1
+  },
+  {
+    "element_name": "PNT_UHF_COMM_CMD_Button",
+    "hint":         "Toggle Radio Command",
+    "device_id":    3,
+    "device_name":  "ARC164",
+    "command_id":   3002,
+    "command_name": "",
+    "arg":          119,
+    "arg_value":    1,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "BTN",
+    "slot":         2
   },
   {
     "element_name": "PNT_UHF_Volume_Control",
@@ -469,11 +469,11 @@
     "command_id":   3004,
     "command_name": "",
     "arg":          122,
-    "arg_value":    -0.2,
+    "arg_value":    0.2,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_UHF_MODE_SELECTOR_KNOB",
@@ -483,25 +483,11 @@
     "command_id":   3004,
     "command_name": "",
     "arg":          122,
-    "arg_value":    0.2,
+    "arg_value":    -0.2,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
-  },
-  {
-    "element_name": "PNT_UHF_Communication_Channel_Control_Knob",
-    "hint":         "Set Comm Channel",
-    "device_id":    3,
-    "device_name":  "ARC164",
-    "command_id":   3005,
-    "command_name": "",
-    "arg":          123,
-    "arg_value":    0.058823529411764705,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_UHF_Communication_Channel_Control_Knob",
@@ -518,18 +504,18 @@
     "slot":         1
   },
   {
-    "element_name": "PNT_UHF_Freq_Knob_DecTens",
-    "hint":         "Set Frequency (decimal hundreds)",
+    "element_name": "PNT_UHF_Communication_Channel_Control_Knob",
+    "hint":         "Set Comm Channel",
     "device_id":    3,
     "device_name":  "ARC164",
-    "command_id":   3006,
+    "command_id":   3005,
     "command_name": "",
-    "arg":          131,
-    "arg_value":    -0.33333333333333331,
+    "arg":          123,
+    "arg_value":    0.058823529411764705,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_UHF_Freq_Knob_DecTens",
@@ -546,14 +532,14 @@
     "slot":         2
   },
   {
-    "element_name": "PNT_UHF_Freq_Knob_DecOnes",
-    "hint":         "Set Frequency (decimal ones)",
+    "element_name": "PNT_UHF_Freq_Knob_DecTens",
+    "hint":         "Set Frequency (decimal hundreds)",
     "device_id":    3,
     "device_name":  "ARC164",
-    "command_id":   3007,
+    "command_id":   3006,
     "command_name": "",
-    "arg":          132,
-    "arg_value":    -0.1111111111111111,
+    "arg":          131,
+    "arg_value":    -0.33333333333333331,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
@@ -574,18 +560,18 @@
     "slot":         2
   },
   {
-    "element_name": "PNT_UHF_Freq_Knob_Ones",
-    "hint":         "Set Frequency (ones)",
+    "element_name": "PNT_UHF_Freq_Knob_DecOnes",
+    "hint":         "Set Frequency (decimal ones)",
     "device_id":    3,
     "device_name":  "ARC164",
-    "command_id":   3008,
+    "command_id":   3007,
     "command_name": "",
-    "arg":          133,
-    "arg_value":    0.1111111111111111,
+    "arg":          132,
+    "arg_value":    -0.1111111111111111,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_UHF_Freq_Knob_Ones",
@@ -600,6 +586,20 @@
     "lim_max":      1,
     "class":        "TUMB",
     "slot":         1
+  },
+  {
+    "element_name": "PNT_UHF_Freq_Knob_Ones",
+    "hint":         "Set Frequency (ones)",
+    "device_id":    3,
+    "device_name":  "ARC164",
+    "command_id":   3008,
+    "command_name": "",
+    "arg":          133,
+    "arg_value":    0.1111111111111111,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "TUMB",
+    "slot":         2
   },
   {
     "element_name": "PNT_UHF_Freq_Knob_TensAndMore",
@@ -749,11 +749,11 @@
     "command_id":   3015,
     "command_name": "",
     "arg":          2031,
-    "arg_value":    -0.2,
+    "arg_value":    0.2,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_RIO_UHF_MODE_SELECTOR_KNOB",
@@ -763,25 +763,11 @@
     "command_id":   3015,
     "command_name": "",
     "arg":          2031,
-    "arg_value":    0.2,
+    "arg_value":    -0.2,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
-  },
-  {
-    "element_name": "PNT_RIO_UHF_Communication_Channel_Control_Knob",
-    "hint":         "Set Comm Channel",
-    "device_id":    3,
-    "device_name":  "ARC164",
-    "command_id":   3016,
-    "command_name": "",
-    "arg":          148,
-    "arg_value":    0.058823529411764705,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_RIO_UHF_Communication_Channel_Control_Knob",
@@ -798,18 +784,18 @@
     "slot":         1
   },
   {
-    "element_name": "PNT_RIO_UHF_Freq_Knob_DecTens",
-    "hint":         "Set Frequency (decimal hundreds)",
+    "element_name": "PNT_RIO_UHF_Communication_Channel_Control_Knob",
+    "hint":         "Set Comm Channel",
     "device_id":    3,
     "device_name":  "ARC164",
-    "command_id":   3017,
+    "command_id":   3016,
     "command_name": "",
-    "arg":          156,
-    "arg_value":    -0.33333333333333331,
+    "arg":          148,
+    "arg_value":    0.058823529411764705,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_RIO_UHF_Freq_Knob_DecTens",
@@ -826,6 +812,20 @@
     "slot":         2
   },
   {
+    "element_name": "PNT_RIO_UHF_Freq_Knob_DecTens",
+    "hint":         "Set Frequency (decimal hundreds)",
+    "device_id":    3,
+    "device_name":  "ARC164",
+    "command_id":   3017,
+    "command_name": "",
+    "arg":          156,
+    "arg_value":    -0.33333333333333331,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "TUMB",
+    "slot":         1
+  },
+  {
     "element_name": "PNT_RIO_UHF_Freq_Knob_DecOnes",
     "hint":         "Set Frequency (decimal ones)",
     "device_id":    3,
@@ -861,11 +861,11 @@
     "command_id":   3019,
     "command_name": "",
     "arg":          158,
-    "arg_value":    0.1111111111111111,
+    "arg_value":    -0.1111111111111111,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_RIO_UHF_Freq_Knob_Ones",
@@ -875,20 +875,6 @@
     "command_id":   3019,
     "command_name": "",
     "arg":          158,
-    "arg_value":    -0.1111111111111111,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "TUMB",
-    "slot":         1
-  },
-  {
-    "element_name": "PNT_RIO_UHF_Freq_Knob_TensAndMore",
-    "hint":         "Set Frequency (tens)",
-    "device_id":    3,
-    "device_name":  "ARC164",
-    "command_id":   3020,
-    "command_name": "",
-    "arg":          159,
     "arg_value":    0.1111111111111111,
     "lim_min":      0,
     "lim_max":      1,
@@ -910,6 +896,20 @@
     "slot":         1
   },
   {
+    "element_name": "PNT_RIO_UHF_Freq_Knob_TensAndMore",
+    "hint":         "Set Frequency (tens)",
+    "device_id":    3,
+    "device_name":  "ARC164",
+    "command_id":   3020,
+    "command_name": "",
+    "arg":          159,
+    "arg_value":    0.1111111111111111,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "TUMB",
+    "slot":         2
+  },
+  {
     "element_name": "PNT_RIO_UHF_Set_Channel_Pushbutton",
     "hint":         "Load Selected Comm Channel",
     "device_id":    3,
@@ -935,6 +935,20 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
+    "slot":         1
+  },
+  {
+    "element_name": "PNT_RIO_UHF_AUX_Channel_Control_Knob",
+    "hint":         "Set AUX Channel",
+    "device_id":    3,
+    "device_name":  "ARC164",
+    "command_id":   3022,
+    "command_name": "",
+    "arg":          161,
+    "arg_value":    -0.052631578947368418,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "TUMB",
     "slot":         1
   },
   {
@@ -950,20 +964,6 @@
     "lim_max":      1,
     "class":        "TUMB",
     "slot":         2
-  },
-  {
-    "element_name": "PNT_RIO_UHF_AUX_Channel_Control_Knob",
-    "hint":         "Set AUX Channel",
-    "device_id":    3,
-    "device_name":  "ARC164",
-    "command_id":   3022,
-    "command_name": "",
-    "arg":          161,
-    "arg_value":    -0.052631578947368418,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "TUMB",
-    "slot":         1
   },
   {
     "element_name": "PNT_RIO_UHF_AUX_Volume_Control",
@@ -987,11 +987,11 @@
     "command_id":   3024,
     "command_name": "",
     "arg":          1374,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_UHF_Squelch_Switch",
@@ -1001,11 +1001,11 @@
     "command_id":   3024,
     "command_name": "",
     "arg":          1374,
-    "arg_value":    -1,
+    "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_UHF_Freq_Knob_Hundreds",
@@ -1043,11 +1043,11 @@
     "command_id":   3026,
     "command_name": "",
     "arg":          1376,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_UHF_Mode_Selector_Switch",
@@ -1057,24 +1057,10 @@
     "command_id":   3026,
     "command_name": "",
     "arg":          1376,
-    "arg_value":    -1,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "TUMB",
-    "slot":         2
-  },
-  {
-    "element_name": "PNT_UHF_Tone_Button",
-    "hint":         "Tone Button",
-    "device_id":    3,
-    "device_name":  "ARC164",
-    "command_id":   3027,
-    "command_name": "",
-    "arg":          1377,
     "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
-    "class":        "BTN",
+    "class":        "TUMB",
     "slot":         1
   },
   {
@@ -1090,6 +1076,20 @@
     "lim_max":      1,
     "class":        "BTN",
     "slot":         2
+  },
+  {
+    "element_name": "PNT_UHF_Tone_Button",
+    "hint":         "Tone Button",
+    "device_id":    3,
+    "device_name":  "ARC164",
+    "command_id":   3027,
+    "command_name": "",
+    "arg":          1377,
+    "arg_value":    1,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "BTN",
+    "slot":         1
   },
   {
     "element_name": "PNT_RIO_UHF_SQUELCH_SWITCH",
@@ -1155,11 +1155,11 @@
     "command_id":   3030,
     "command_name": "",
     "arg":          147,
-    "arg_value":    -1,
+    "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_RIO_UHF_Mode_Selector_Switch",
@@ -1169,11 +1169,11 @@
     "command_id":   3030,
     "command_name": "",
     "arg":          147,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_RIO_UHF_Tone_Button",
@@ -1239,11 +1239,11 @@
     "command_id":   3001,
     "command_name": "",
     "arg":          1322,
-    "arg_value":    -1,
-    "lim_min":      0,
-    "lim_max":      0.33333333333333331,
-    "class":        "BTN",
-    "slot":         2
+    "arg_value":    0.33333333333333331,
+    "lim_min":      0.33333333333333331,
+    "lim_max":      1,
+    "class":        "TUMB",
+    "slot":         1
   },
   {
     "element_name": "IFF_code_knob_help",
@@ -1253,11 +1253,11 @@
     "command_id":   3001,
     "command_name": "",
     "arg":          1322,
-    "arg_value":    0.33333333333333331,
-    "lim_min":      0.33333333333333331,
-    "lim_max":      1,
-    "class":        "TUMB",
-    "slot":         1
+    "arg_value":    -1,
+    "lim_min":      0,
+    "lim_max":      0.33333333333333331,
+    "class":        "BTN",
+    "slot":         2
   },
   {
     "element_name": "IFF_master_knob_help",
@@ -1323,11 +1323,11 @@
     "command_id":   3013,
     "command_name": "",
     "arg":          1323,
-    "arg_value":    1.0,
-    "lim_min":      0.0,
-    "lim_max":      1.0,
-    "class":        "BTN",
-    "slot":         2
+    "arg_value":    -1.0,
+    "lim_min":      -1.0,
+    "lim_max":      0.0,
+    "class":        "TUMB",
+    "slot":         1
   },
   {
     "element_name": "IFF_M1_help",
@@ -1337,20 +1337,6 @@
     "command_id":   3013,
     "command_name": "",
     "arg":          1323,
-    "arg_value":    -1.0,
-    "lim_min":      -1.0,
-    "lim_max":      0.0,
-    "class":        "TUMB",
-    "slot":         1
-  },
-  {
-    "element_name": "IFF_M2_help",
-    "hint":         "M2 Off/On/Test",
-    "device_id":    4,
-    "device_name":  "IFF",
-    "command_id":   3017,
-    "command_name": "",
-    "arg":          1324,
     "arg_value":    1.0,
     "lim_min":      0.0,
     "lim_max":      1.0,
@@ -1372,13 +1358,13 @@
     "slot":         1
   },
   {
-    "element_name": "IFF_M3_help",
-    "hint":         "M3 Off/On/Test",
+    "element_name": "IFF_M2_help",
+    "hint":         "M2 Off/On/Test",
     "device_id":    4,
     "device_name":  "IFF",
-    "command_id":   3021,
+    "command_id":   3017,
     "command_name": "",
-    "arg":          1325,
+    "arg":          1324,
     "arg_value":    1.0,
     "lim_min":      0.0,
     "lim_max":      1.0,
@@ -1400,13 +1386,13 @@
     "slot":         1
   },
   {
-    "element_name": "IFF_MC_help",
-    "hint":         "MC Off/On/Test",
+    "element_name": "IFF_M3_help",
+    "hint":         "M3 Off/On/Test",
     "device_id":    4,
     "device_name":  "IFF",
-    "command_id":   3025,
+    "command_id":   3021,
     "command_name": "",
-    "arg":          1326,
+    "arg":          1325,
     "arg_value":    1.0,
     "lim_min":      0.0,
     "lim_max":      1.0,
@@ -1426,6 +1412,20 @@
     "lim_max":      0.0,
     "class":        "TUMB",
     "slot":         1
+  },
+  {
+    "element_name": "IFF_MC_help",
+    "hint":         "MC Off/On/Test",
+    "device_id":    4,
+    "device_name":  "IFF",
+    "command_id":   3025,
+    "command_name": "",
+    "arg":          1326,
+    "arg_value":    1.0,
+    "lim_min":      0.0,
+    "lim_max":      1.0,
+    "class":        "BTN",
+    "slot":         2
   },
   {
     "element_name": "IFF_rad_test_help",
@@ -1453,6 +1453,20 @@
     "lim_min":      0.0,
     "lim_max":      1.0,
     "class":        "BTN",
+    "slot":         2
+  },
+  {
+    "element_name": "IFF_Mode4_help",
+    "hint":         "Set Mode 4 On/Off",
+    "device_id":    4,
+    "device_name":  "IFF",
+    "command_id":   3033,
+    "command_name": "",
+    "arg":          1327,
+    "arg_value":    -1,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "TUMB",
     "slot":         2
   },
   {
@@ -1470,18 +1484,18 @@
     "slot":         1
   },
   {
-    "element_name": "IFF_Mode4_help",
-    "hint":         "Set Mode 4 On/Off",
+    "element_name": "IFF_M1_Tens_help",
+    "hint":         "Set M1 code (tens)",
     "device_id":    4,
     "device_name":  "IFF",
-    "command_id":   3033,
+    "command_id":   3036,
     "command_name": "",
-    "arg":          1327,
-    "arg_value":    -1,
+    "arg":          1331,
+    "arg_value":    -0.12501,
     "lim_min":      0,
-    "lim_max":      1,
+    "lim_max":      0.875,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "IFF_M1_Tens_help",
@@ -1496,20 +1510,6 @@
     "lim_max":      0.875,
     "class":        "TUMB",
     "slot":         2
-  },
-  {
-    "element_name": "IFF_M1_Tens_help",
-    "hint":         "Set M1 code (tens)",
-    "device_id":    4,
-    "device_name":  "IFF",
-    "command_id":   3036,
-    "command_name": "",
-    "arg":          1331,
-    "arg_value":    -0.12501,
-    "lim_min":      0,
-    "lim_max":      0.875,
-    "class":        "TUMB",
-    "slot":         1
   },
   {
     "element_name": "IFF_M1_Uni_help",
@@ -1603,11 +1603,11 @@
     "command_id":   3052,
     "command_name": "",
     "arg":          1335,
-    "arg_value":    0.12501,
+    "arg_value":    -0.12501,
     "lim_min":      0,
     "lim_max":      0.875,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "IFF_M3_Ten_help",
@@ -1617,25 +1617,11 @@
     "command_id":   3052,
     "command_name": "",
     "arg":          1335,
-    "arg_value":    -0.12501,
+    "arg_value":    0.12501,
     "lim_min":      0,
     "lim_max":      0.875,
     "class":        "TUMB",
-    "slot":         1
-  },
-  {
-    "element_name": "IFF_M3_Uni_help",
-    "hint":         "Set M3 code (ones)",
-    "device_id":    4,
-    "device_name":  "IFF",
-    "command_id":   3056,
-    "command_name": "",
-    "arg":          1336,
-    "arg_value":    -0.12501,
-    "lim_min":      0,
-    "lim_max":      0.875,
-    "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "IFF_M3_Uni_help",
@@ -1650,6 +1636,20 @@
     "lim_max":      0.875,
     "class":        "TUMB",
     "slot":         2
+  },
+  {
+    "element_name": "IFF_M3_Uni_help",
+    "hint":         "Set M3 code (ones)",
+    "device_id":    4,
+    "device_name":  "IFF",
+    "command_id":   3056,
+    "command_name": "",
+    "arg":          1336,
+    "arg_value":    -0.12501,
+    "lim_min":      0,
+    "lim_max":      0.875,
+    "class":        "TUMB",
+    "slot":         1
   },
   {
     "element_name": "UHF_aux_vol_help011",
@@ -1743,11 +1743,11 @@
     "command_id":   3001,
     "command_name": "",
     "arg":          1417,
-    "arg_value":    -1,
+    "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "ALE_Flares_Normal_Sw",
@@ -1757,11 +1757,11 @@
     "command_id":   3001,
     "command_name": "",
     "arg":          1417,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_Pilot_ALE_On_Light",
@@ -1911,11 +1911,11 @@
     "command_id":   3011,
     "command_name": "",
     "arg":          1445,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "WSO_Ale40_ripple_switch_help",
@@ -1925,11 +1925,11 @@
     "command_id":   3011,
     "command_name": "",
     "arg":          1445,
-    "arg_value":    -1,
+    "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "throttle_L_b02_help",
@@ -2107,11 +2107,11 @@
     "command_id":   3018,
     "command_name": "",
     "arg":          1504,
-    "arg_value":    0.25,
+    "arg_value":    -0.25,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "Flare_burst_count_help",
@@ -2121,25 +2121,11 @@
     "command_id":   3018,
     "command_name": "",
     "arg":          1504,
-    "arg_value":    -0.25,
+    "arg_value":    0.25,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
-  },
-  {
-    "element_name": "Flare_burst_interval_help",
-    "hint":         "Select Flare Burst Interval",
-    "device_id":    5,
-    "device_name":  "COUNTERMEASURES",
-    "command_id":   3019,
-    "command_name": "",
-    "arg":          1505,
-    "arg_value":    -0.25,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "Flare_burst_interval_help",
@@ -2154,6 +2140,20 @@
     "lim_max":      1,
     "class":        "TUMB",
     "slot":         2
+  },
+  {
+    "element_name": "Flare_burst_interval_help",
+    "hint":         "Select Flare Burst Interval",
+    "device_id":    5,
+    "device_name":  "COUNTERMEASURES",
+    "command_id":   3019,
+    "command_name": "",
+    "arg":          1505,
+    "arg_value":    -0.25,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "TUMB",
+    "slot":         1
   },
   {
     "element_name": "WSO_Ale40_Chaff_knob_help",
@@ -2191,11 +2191,11 @@
     "command_id":   3021,
     "command_name": "",
     "arg":          1443,
-    "arg_value":    0.5,
+    "arg_value":    -0.5,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "WSO_Ale40_Flare_knob_help",
@@ -2205,11 +2205,11 @@
     "command_id":   3021,
     "command_name": "",
     "arg":          1443,
-    "arg_value":    -0.5,
+    "arg_value":    0.5,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_PilotMirror_Top",
@@ -2247,11 +2247,11 @@
     "command_id":   3020,
     "command_name": "",
     "arg":          3062,
-    "arg_value":    -1,
+    "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_PilotMirror_Left",
@@ -2261,25 +2261,11 @@
     "command_id":   3020,
     "command_name": "",
     "arg":          3062,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
-  },
-  {
-    "element_name": "PNT_PilotMirror_Right",
-    "hint":         "Toggle Mirrors",
-    "device_id":    7,
-    "device_name":  "COCKPITMECHANICS",
-    "command_id":   3021,
-    "command_name": "",
-    "arg":          3063,
-    "arg_value":    1,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_PilotMirror_Right",
@@ -2294,6 +2280,20 @@
     "lim_max":      1,
     "class":        "TUMB",
     "slot":         2
+  },
+  {
+    "element_name": "PNT_PilotMirror_Right",
+    "hint":         "Toggle Mirrors",
+    "device_id":    7,
+    "device_name":  "COCKPITMECHANICS",
+    "command_id":   3021,
+    "command_name": "",
+    "arg":          3063,
+    "arg_value":    1,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "TUMB",
+    "slot":         1
   },
   {
     "element_name": "PNT_Helmet_Right_Rim",
@@ -2387,11 +2387,11 @@
     "command_id":   3035,
     "command_name": "",
     "arg":          3063,
-    "arg_value":    -1,
+    "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_WsoMirror_Right",
@@ -2401,25 +2401,11 @@
     "command_id":   3035,
     "command_name": "",
     "arg":          3063,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
-  },
-  {
-    "element_name": "AFCS_yaw_help",
-    "hint":         "STAB AUG Yaw",
-    "device_id":    9,
-    "device_name":  "INPUTCONTROLS",
-    "command_id":   3010,
-    "command_name": "",
-    "arg":          1506,
-    "arg_value":    1,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "AFCS_yaw_help",
@@ -2434,6 +2420,20 @@
     "lim_max":      1,
     "class":        "TUMB",
     "slot":         2
+  },
+  {
+    "element_name": "AFCS_yaw_help",
+    "hint":         "STAB AUG Yaw",
+    "device_id":    9,
+    "device_name":  "INPUTCONTROLS",
+    "command_id":   3010,
+    "command_name": "",
+    "arg":          1506,
+    "arg_value":    1,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "TUMB",
+    "slot":         1
   },
   {
     "element_name": "AFCS_roll_help",
@@ -2499,11 +2499,11 @@
     "command_id":   3016,
     "command_name": "",
     "arg":          1509,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "AFCS_engage_help",
@@ -2513,25 +2513,11 @@
     "command_id":   3016,
     "command_name": "",
     "arg":          1509,
-    "arg_value":    -1,
+    "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
-  },
-  {
-    "element_name": "AFCS_alt_engage_help",
-    "hint":         "ALT Hold",
-    "device_id":    9,
-    "device_name":  "INPUTCONTROLS",
-    "command_id":   3018,
-    "command_name": "",
-    "arg":          1510,
-    "arg_value":    -1,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "AFCS_alt_engage_help",
@@ -2546,6 +2532,20 @@
     "lim_max":      1,
     "class":        "TUMB",
     "slot":         1
+  },
+  {
+    "element_name": "AFCS_alt_engage_help",
+    "hint":         "ALT Hold",
+    "device_id":    9,
+    "device_name":  "INPUTCONTROLS",
+    "command_id":   3018,
+    "command_name": "",
+    "arg":          1510,
+    "arg_value":    -1,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "TUMB",
+    "slot":         2
   },
   {
     "element_name": "PNT_Pilot_Stick_Paddle_Switch",
@@ -2587,7 +2587,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_WSO_Stick_Emerg_Lever",
@@ -2601,7 +2601,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_1051",
@@ -2643,7 +2643,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_CLOCK_RESET",
@@ -2657,7 +2657,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_1052",
@@ -2699,7 +2699,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_CLOCK_RESET_wso",
@@ -2713,7 +2713,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_RADAR_ALT_FUNC_CTRL",
@@ -2807,11 +2807,11 @@
     "command_id":   3001,
     "command_name": "",
     "arg":          996,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_INS_ALIGN_MODE_COVER",
@@ -2821,11 +2821,11 @@
     "command_id":   3001,
     "command_name": "",
     "arg":          996,
-    "arg_value":    -1,
+    "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_INS_ALIGN_MODE_SWITCH",
@@ -2947,11 +2947,11 @@
     "command_id":   3001,
     "command_name": "",
     "arg":          900,
-    "arg_value":    -0.25,
+    "arg_value":    0.25,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_NAV_COMP_FUNCTION_SELECTOR_KNOB",
@@ -2961,25 +2961,11 @@
     "command_id":   3001,
     "command_name": "",
     "arg":          900,
-    "arg_value":    0.25,
+    "arg_value":    -0.25,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
-  },
-  {
-    "element_name": "PNT_NAV_COMP_POSITION_UPDATE_SWITCH",
-    "hint":         "Set Position Update Mode",
-    "device_id":    16,
-    "device_name":  "NavigationComputer_AN_ASN_46A",
-    "command_id":   3002,
-    "command_name": "",
-    "arg":          940,
-    "arg_value":    0.5,
-    "lim_min":      0.5,
-    "lim_max":      1,
-    "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_NAV_COMP_POSITION_UPDATE_SWITCH",
@@ -2994,6 +2980,20 @@
     "lim_max":      0.5,
     "class":        "BTN",
     "slot":         1
+  },
+  {
+    "element_name": "PNT_NAV_COMP_POSITION_UPDATE_SWITCH",
+    "hint":         "Set Position Update Mode",
+    "device_id":    16,
+    "device_name":  "NavigationComputer_AN_ASN_46A",
+    "command_id":   3002,
+    "command_name": "",
+    "arg":          940,
+    "arg_value":    0.5,
+    "lim_min":      0.5,
+    "lim_max":      1,
+    "class":        "TUMB",
+    "slot":         2
   },
   {
     "element_name": "PNT_NAV_COMP_POS_LATTITUDE_KNOB",
@@ -3217,7 +3217,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_Pilot_Stick_NWS",
@@ -3231,7 +3231,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_WSO_Stick_NWS",
@@ -3311,11 +3311,11 @@
     "command_id":   3010,
     "command_name": "",
     "arg":          1516,
-    "arg_value":    -1,
+    "arg_value":    1,
     "lim_min":      0.0,
     "lim_max":      1.0,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "parachute_button_help",
@@ -3325,11 +3325,11 @@
     "command_id":   3010,
     "command_name": "",
     "arg":          1516,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      0.0,
     "lim_max":      1.0,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_GEARHANDLE_PILOT",
@@ -3409,11 +3409,11 @@
     "command_id":   3002,
     "command_name": "",
     "arg":          1354,
-    "arg_value":    1.0,
-    "lim_min":      0.0,
-    "lim_max":      1.0,
-    "class":        "BTN",
-    "slot":         1
+    "arg_value":    -1.0,
+    "lim_min":      -1.0,
+    "lim_max":      0.0,
+    "class":        "TUMB",
+    "slot":         2
   },
   {
     "element_name": "Warn_LT_Test_help",
@@ -3423,11 +3423,11 @@
     "command_id":   3002,
     "command_name": "",
     "arg":          1354,
-    "arg_value":    -1.0,
-    "lim_min":      -1.0,
-    "lim_max":      0.0,
-    "class":        "TUMB",
-    "slot":         2
+    "arg_value":    1.0,
+    "lim_min":      0.0,
+    "lim_max":      1.0,
+    "class":        "BTN",
+    "slot":         1
   },
   {
     "element_name": "WSO_ckp_light_warning_help",
@@ -3451,11 +3451,11 @@
     "command_id":   3001,
     "command_name": "",
     "arg":          200,
-    "arg_value":    -1,
+    "arg_value":    1,
     "lim_min":      0.0,
     "lim_max":      1.0,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_PILOT_CANOPY_HANDLE",
@@ -3465,20 +3465,6 @@
     "command_id":   3001,
     "command_name": "",
     "arg":          200,
-    "arg_value":    1,
-    "lim_min":      0.0,
-    "lim_max":      1.0,
-    "class":        "TUMB",
-    "slot":         1
-  },
-  {
-    "element_name": "PNT_PILOT_CANOPY_UNLOCK",
-    "hint":         "Manual Canopy Unlock (command 'open' first)",
-    "device_id":    23,
-    "device_name":  "CANOPYCONTROLS",
-    "command_id":   3002,
-    "command_name": "",
-    "arg":          204,
     "arg_value":    -1,
     "lim_min":      0.0,
     "lim_max":      1.0,
@@ -3498,6 +3484,20 @@
     "lim_max":      1.0,
     "class":        "TUMB",
     "slot":         1
+  },
+  {
+    "element_name": "PNT_PILOT_CANOPY_UNLOCK",
+    "hint":         "Manual Canopy Unlock (command 'open' first)",
+    "device_id":    23,
+    "device_name":  "CANOPYCONTROLS",
+    "command_id":   3002,
+    "command_name": "",
+    "arg":          204,
+    "arg_value":    -1,
+    "lim_min":      0.0,
+    "lim_max":      1.0,
+    "class":        "TUMB",
+    "slot":         2
   },
   {
     "element_name": "PNT_PILOT_CANOPY_JETTISON",
@@ -3535,11 +3535,11 @@
     "command_id":   3004,
     "command_name": "",
     "arg":          201,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      0.0,
     "lim_max":      1.0,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_COPILOT_CANOPY_HANDLE",
@@ -3549,11 +3549,11 @@
     "command_id":   3004,
     "command_name": "",
     "arg":          201,
-    "arg_value":    -1,
+    "arg_value":    1,
     "lim_min":      0.0,
     "lim_max":      1.0,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_COPILOT_CANOPY_UNLOCK",
@@ -3591,11 +3591,11 @@
     "command_id":   3006,
     "command_name": "",
     "arg":          203,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      0.0,
     "lim_max":      1.0,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_COPILOT_CANOPY_JETTISON",
@@ -3605,11 +3605,11 @@
     "command_id":   3006,
     "command_name": "",
     "arg":          203,
-    "arg_value":    -1,
+    "arg_value":    1,
     "lim_min":      0.0,
     "lim_max":      1.0,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_Left_Engine_Master",
@@ -3647,11 +3647,11 @@
     "command_id":   3002,
     "command_name": "",
     "arg":          293,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_Right_Engine_Master",
@@ -3661,10 +3661,24 @@
     "command_id":   3002,
     "command_name": "",
     "arg":          293,
-    "arg_value":    -1,
+    "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
+    "slot":         1
+  },
+  {
+    "element_name": "PNT_Engine_Start_Switch",
+    "hint":         "Start Engine Switch",
+    "device_id":    24,
+    "device_name":  "ENGINECONTROLS",
+    "command_id":   3003,
+    "command_name": "",
+    "arg":          294,
+    "arg_value":    1,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "BTN",
     "slot":         2
   },
   {
@@ -3682,34 +3696,6 @@
     "slot":         1
   },
   {
-    "element_name": "PNT_Engine_Start_Switch",
-    "hint":         "Start Engine Switch",
-    "device_id":    24,
-    "device_name":  "ENGINECONTROLS",
-    "command_id":   3003,
-    "command_name": "",
-    "arg":          294,
-    "arg_value":    1,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "BTN",
-    "slot":         2
-  },
-  {
-    "element_name": "PNT_Left_Engine_Ignition",
-    "hint":         "Ignite Left Engine",
-    "device_id":    24,
-    "device_name":  "ENGINECONTROLS",
-    "command_id":   3004,
-    "command_name": "",
-    "arg":          295,
-    "arg_value":    1,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "BTN",
-    "slot":         2
-  },
-  {
     "element_name": "PNT_Left_Engine_Ignition",
     "hint":         "Ignite Left Engine",
     "device_id":    24,
@@ -3722,6 +3708,20 @@
     "lim_max":      1,
     "class":        "BTN",
     "slot":         1
+  },
+  {
+    "element_name": "PNT_Left_Engine_Ignition",
+    "hint":         "Ignite Left Engine",
+    "device_id":    24,
+    "device_name":  "ENGINECONTROLS",
+    "command_id":   3004,
+    "command_name": "",
+    "arg":          295,
+    "arg_value":    1,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "BTN",
+    "slot":         2
   },
   {
     "element_name": "PNT_Right_Engine_Ignition",
@@ -3763,7 +3763,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "throttle_L_lock_help",
@@ -3777,7 +3777,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "throttle_R_lock_help",
@@ -3819,7 +3819,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_FIRE_TEST_BUTTON",
@@ -3833,7 +3833,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "throttle_R_mic_switch_help",
@@ -3927,11 +3927,11 @@
     "command_id":   3008,
     "command_name": "",
     "arg":          2520,
-    "arg_value":    -1,
+    "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_SLATS_ORIDE_COVER",
@@ -3941,25 +3941,11 @@
     "command_id":   3008,
     "command_name": "",
     "arg":          2520,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
-  },
-  {
-    "element_name": "PNT_SLATS_ORIDE_SW",
-    "hint":         "Slats Override Switch",
-    "device_id":    25,
-    "device_name":  "CONTROLSURFACES",
-    "command_id":   3010,
-    "command_name": "",
-    "arg":          2519,
-    "arg_value":    1,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_SLATS_ORIDE_SW",
@@ -3974,6 +3960,20 @@
     "lim_max":      1,
     "class":        "TUMB",
     "slot":         2
+  },
+  {
+    "element_name": "PNT_SLATS_ORIDE_SW",
+    "hint":         "Slats Override Switch",
+    "device_id":    25,
+    "device_name":  "CONTROLSURFACES",
+    "command_id":   3010,
+    "command_name": "",
+    "arg":          2519,
+    "arg_value":    1,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "TUMB",
+    "slot":         1
   },
   {
     "element_name": "PNT_RUDDER_TRIM_SWITCH",
@@ -4011,11 +4011,11 @@
     "command_id":   3015,
     "command_name": "",
     "arg":          2670,
-    "arg_value":    -1.0,
-    "lim_min":      -1.0,
-    "lim_max":      0.0,
-    "class":        "BTN",
-    "slot":         1
+    "arg_value":    1.0,
+    "lim_min":      0.0,
+    "lim_max":      1.0,
+    "class":        "TUMB",
+    "slot":         2
   },
   {
     "element_name": "WSO_throttle_mic_help",
@@ -4025,11 +4025,11 @@
     "command_id":   3015,
     "command_name": "",
     "arg":          2670,
-    "arg_value":    1.0,
-    "lim_min":      0.0,
-    "lim_max":      1.0,
-    "class":        "TUMB",
-    "slot":         2
+    "arg_value":    -1.0,
+    "lim_min":      -1.0,
+    "lim_max":      0.0,
+    "class":        "BTN",
+    "slot":         1
   },
   {
     "element_name": "Pilot_pedal_adjust_lever_help",
@@ -4179,11 +4179,11 @@
     "command_id":   3005,
     "command_name": "",
     "arg":          243,
-    "arg_value":    -1.00001,
+    "arg_value":    1.00001,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_RIO_OX_RATIO_SWITCH",
@@ -4193,20 +4193,6 @@
     "command_id":   3005,
     "command_name": "",
     "arg":          243,
-    "arg_value":    1.00001,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "TUMB",
-    "slot":         2
-  },
-  {
-    "element_name": "PNT_PILOT_OX_SUPPLY_SWITCH",
-    "hint":         "Oxygen Supply",
-    "device_id":    26,
-    "device_name":  "OXYGENSYSTEM",
-    "command_id":   3006,
-    "command_name": "",
-    "arg":          237,
     "arg_value":    -1.00001,
     "lim_min":      0,
     "lim_max":      1,
@@ -4226,6 +4212,20 @@
     "lim_max":      1,
     "class":        "TUMB",
     "slot":         2
+  },
+  {
+    "element_name": "PNT_PILOT_OX_SUPPLY_SWITCH",
+    "hint":         "Oxygen Supply",
+    "device_id":    26,
+    "device_name":  "OXYGENSYSTEM",
+    "command_id":   3006,
+    "command_name": "",
+    "arg":          237,
+    "arg_value":    -1.00001,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "TUMB",
+    "slot":         1
   },
   {
     "element_name": "PNT_RIO_OX_SUPPLY_SWITCH",
@@ -4291,11 +4291,11 @@
     "command_id":   3003,
     "command_name": "",
     "arg":          247,
-    "arg_value":    -1,
+    "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_MASTER_ARM",
@@ -4305,25 +4305,11 @@
     "command_id":   3003,
     "command_name": "",
     "arg":          247,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
-  },
-  {
-    "element_name": "PNT_Gun_Arm",
-    "hint":         "Arm/Disarm Gun",
-    "device_id":    27,
-    "device_name":  "WEAPONS",
-    "command_id":   3004,
-    "command_name": "",
-    "arg":          249,
-    "arg_value":    1,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_Gun_Arm",
@@ -4338,6 +4324,20 @@
     "lim_max":      1,
     "class":        "TUMB",
     "slot":         2
+  },
+  {
+    "element_name": "PNT_Gun_Arm",
+    "hint":         "Arm/Disarm Gun",
+    "device_id":    27,
+    "device_name":  "WEAPONS",
+    "command_id":   3004,
+    "command_name": "",
+    "arg":          249,
+    "arg_value":    1,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "TUMB",
+    "slot":         1
   },
   {
     "element_name": "PNT_LO_Arm",
@@ -4431,11 +4431,11 @@
     "command_id":   3008,
     "command_name": "",
     "arg":          253,
-    "arg_value":    -1,
+    "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_RI_Arm",
@@ -4445,25 +4445,11 @@
     "command_id":   3008,
     "command_name": "",
     "arg":          253,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
-  },
-  {
-    "element_name": "PNT_RO_Arm",
-    "hint":         "Arm/Disarm Right-Outer Station",
-    "device_id":    27,
-    "device_name":  "WEAPONS",
-    "command_id":   3009,
-    "command_name": "",
-    "arg":          254,
-    "arg_value":    1,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_RO_Arm",
@@ -4480,16 +4466,16 @@
     "slot":         2
   },
   {
-    "element_name": "PNT_Delivery_Mode_Knob",
-    "hint":         "Select Delivery Mode",
+    "element_name": "PNT_RO_Arm",
+    "hint":         "Arm/Disarm Right-Outer Station",
     "device_id":    27,
     "device_name":  "WEAPONS",
-    "command_id":   3010,
+    "command_id":   3009,
     "command_name": "",
-    "arg":          272,
-    "arg_value":    -0.0833,
-    "lim_min":      0.0,
-    "lim_max":      0.9996,
+    "arg":          254,
+    "arg_value":    1,
+    "lim_min":      0,
+    "lim_max":      1,
     "class":        "TUMB",
     "slot":         1
   },
@@ -4508,18 +4494,18 @@
     "slot":         2
   },
   {
-    "element_name": "PNT_Weapon_Select_Knob",
-    "hint":         "Select Weapon",
+    "element_name": "PNT_Delivery_Mode_Knob",
+    "hint":         "Select Delivery Mode",
     "device_id":    27,
     "device_name":  "WEAPONS",
-    "command_id":   3011,
+    "command_id":   3010,
     "command_name": "",
-    "arg":          273,
-    "arg_value":    0.14286714285714286,
-    "lim_min":      0,
-    "lim_max":      1,
+    "arg":          272,
+    "arg_value":    -0.0833,
+    "lim_min":      0.0,
+    "lim_max":      0.9996,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_Weapon_Select_Knob",
@@ -4536,18 +4522,18 @@
     "slot":         1
   },
   {
-    "element_name": "PNT_GUN_RATE",
-    "hint":         "Set Gun Rate",
+    "element_name": "PNT_Weapon_Select_Knob",
+    "hint":         "Select Weapon",
     "device_id":    27,
     "device_name":  "WEAPONS",
-    "command_id":   3012,
+    "command_id":   3011,
     "command_name": "",
-    "arg":          278,
-    "arg_value":    1,
+    "arg":          273,
+    "arg_value":    0.14286714285714286,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_GUN_RATE",
@@ -4564,74 +4550,74 @@
     "slot":         2
   },
   {
-    "element_name": "Pilot_throttle_R_b02_help",
-    "hint":         "CAGE Mode",
+    "element_name": "PNT_GUN_RATE",
+    "hint":         "Set Gun Rate",
     "device_id":    27,
     "device_name":  "WEAPONS",
-    "command_id":   3018,
+    "command_id":   3012,
     "command_name": "",
-    "arg":          1435,
+    "arg":          278,
     "arg_value":    1,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "BTN",
-    "slot":         2
-  },
-  {
-    "element_name": "Pilot_throttle_R_b02_help",
-    "hint":         "CAGE Mode",
-    "device_id":    27,
-    "device_name":  "WEAPONS",
-    "command_id":   3018,
-    "command_name": "",
-    "arg":          1435,
-    "arg_value":    1,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "BTN",
-    "slot":         1
-  },
-  {
-    "element_name": "Pilot_grip_air_refueling_help",
-    "hint":         "Air Refuel Release button",
-    "device_id":    27,
-    "device_name":  "WEAPONS",
-    "command_id":   3020,
-    "command_name": "",
-    "arg":          2780,
-    "arg_value":    1,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "BTN",
-    "slot":         1
-  },
-  {
-    "element_name": "Pilot_grip_air_refueling_help",
-    "hint":         "Air Refuel Release button",
-    "device_id":    27,
-    "device_name":  "WEAPONS",
-    "command_id":   3020,
-    "command_name": "",
-    "arg":          2780,
-    "arg_value":    1,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "BTN",
-    "slot":         2
-  },
-  {
-    "element_name": "PNT_Bomb_Qty_Knob",
-    "hint":         "Select Quantity",
-    "device_id":    27,
-    "device_name":  "WEAPONS",
-    "command_id":   3021,
-    "command_name": "",
-    "arg":          305,
-    "arg_value":    0.090919090909090908,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
+    "slot":         1
+  },
+  {
+    "element_name": "Pilot_throttle_R_b02_help",
+    "hint":         "CAGE Mode",
+    "device_id":    27,
+    "device_name":  "WEAPONS",
+    "command_id":   3018,
+    "command_name": "",
+    "arg":          1435,
+    "arg_value":    1,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "BTN",
+    "slot":         1
+  },
+  {
+    "element_name": "Pilot_throttle_R_b02_help",
+    "hint":         "CAGE Mode",
+    "device_id":    27,
+    "device_name":  "WEAPONS",
+    "command_id":   3018,
+    "command_name": "",
+    "arg":          1435,
+    "arg_value":    1,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "BTN",
     "slot":         2
+  },
+  {
+    "element_name": "Pilot_grip_air_refueling_help",
+    "hint":         "Air Refuel Release button",
+    "device_id":    27,
+    "device_name":  "WEAPONS",
+    "command_id":   3020,
+    "command_name": "",
+    "arg":          2780,
+    "arg_value":    1,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "BTN",
+    "slot":         2
+  },
+  {
+    "element_name": "Pilot_grip_air_refueling_help",
+    "hint":         "Air Refuel Release button",
+    "device_id":    27,
+    "device_name":  "WEAPONS",
+    "command_id":   3020,
+    "command_name": "",
+    "arg":          2780,
+    "arg_value":    1,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "BTN",
+    "slot":         1
   },
   {
     "element_name": "PNT_Bomb_Qty_Knob",
@@ -4646,6 +4632,20 @@
     "lim_max":      1,
     "class":        "TUMB",
     "slot":         1
+  },
+  {
+    "element_name": "PNT_Bomb_Qty_Knob",
+    "hint":         "Select Quantity",
+    "device_id":    27,
+    "device_name":  "WEAPONS",
+    "command_id":   3021,
+    "command_name": "",
+    "arg":          305,
+    "arg_value":    0.090919090909090908,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "TUMB",
+    "slot":         2
   },
   {
     "element_name": "PNT_Bomb_Interval_Knob",
@@ -4669,11 +4669,11 @@
     "command_id":   3023,
     "command_name": "",
     "arg":          306,
-    "arg_value":    -1,
+    "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_Interval_Switch",
@@ -4683,11 +4683,11 @@
     "command_id":   3023,
     "command_name": "",
     "arg":          306,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_RIO_DRAG_COEFF_KNOB",
@@ -4809,11 +4809,11 @@
     "command_id":   3031,
     "command_name": "",
     "arg":          347,
-    "arg_value":    -1,
+    "arg_value":    1,
     "lim_min":      -1,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_CW_Switch",
@@ -4823,11 +4823,11 @@
     "command_id":   3031,
     "command_name": "",
     "arg":          347,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      -1,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_INTLK_Switch",
@@ -4869,7 +4869,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_EXT_STORES_EMERG_RELEASE_BUTTON",
@@ -4883,7 +4883,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_PILOT_DIM_KNOB",
@@ -4907,11 +4907,11 @@
     "command_id":   3039,
     "command_name": "",
     "arg":          1016,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_WEAP_DELIV_PANEL_ACTIVATE_SWITCH",
@@ -4921,20 +4921,6 @@
     "command_id":   3039,
     "command_name": "",
     "arg":          1016,
-    "arg_value":    -1,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "TUMB",
-    "slot":         2
-  },
-  {
-    "element_name": "PNT_WEAP_DELIV_PANEL_TGT_FIND_SWITCH",
-    "hint":         "Target Find Mode",
-    "device_id":    27,
-    "device_name":  "WEAPONS",
-    "command_id":   3040,
-    "command_name": "",
-    "arg":          1017,
     "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
@@ -4956,18 +4942,18 @@
     "slot":         2
   },
   {
-    "element_name": "PNT_WEAP_DELIV_PANEL_RANGE_SWITCH",
-    "hint":         "WRCS Range x100 Multiplier",
+    "element_name": "PNT_WEAP_DELIV_PANEL_TGT_FIND_SWITCH",
+    "hint":         "Target Find Mode",
     "device_id":    27,
     "device_name":  "WEAPONS",
-    "command_id":   3041,
+    "command_id":   3040,
     "command_name": "",
-    "arg":          1018,
-    "arg_value":    -1,
+    "arg":          1017,
+    "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_WEAP_DELIV_PANEL_RANGE_SWITCH",
@@ -4984,18 +4970,18 @@
     "slot":         1
   },
   {
-    "element_name": "PNT_CURSOR_PANEL_WSO_ALONG_TRACK_WHEEL",
-    "hint":         "Move Cursor (Along Track)",
+    "element_name": "PNT_WEAP_DELIV_PANEL_RANGE_SWITCH",
+    "hint":         "WRCS Range x100 Multiplier",
     "device_id":    27,
     "device_name":  "WEAPONS",
-    "command_id":   3042,
+    "command_id":   3041,
     "command_name": "",
-    "arg":          1019,
-    "arg_value":    -0.3,
-    "lim_min":      -0.3,
-    "lim_max":      0,
-    "class":        "BTN",
-    "slot":         1
+    "arg":          1018,
+    "arg_value":    -1,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "TUMB",
+    "slot":         2
   },
   {
     "element_name": "PNT_CURSOR_PANEL_WSO_ALONG_TRACK_WHEEL",
@@ -5010,6 +4996,20 @@
     "lim_max":      0.3,
     "class":        "BTN",
     "slot":         2
+  },
+  {
+    "element_name": "PNT_CURSOR_PANEL_WSO_ALONG_TRACK_WHEEL",
+    "hint":         "Move Cursor (Along Track)",
+    "device_id":    27,
+    "device_name":  "WEAPONS",
+    "command_id":   3042,
+    "command_name": "",
+    "arg":          1019,
+    "arg_value":    -0.3,
+    "lim_min":      -0.3,
+    "lim_max":      0,
+    "class":        "BTN",
+    "slot":         1
   },
   {
     "element_name": "PNT_CURSOR_PANEL_WSO_CROSS_TRACK_WHEEL",
@@ -5079,7 +5079,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_CURSOR_PANEL_WSO_TGT_INSERT_BUTTON",
@@ -5093,21 +5093,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         1
-  },
-  {
-    "element_name": "PNT_CURSOR_PANEL_WSO_RESET_BUTTON",
-    "hint":         "Reset Target Data",
-    "device_id":    27,
-    "device_name":  "WEAPONS",
-    "command_id":   3046,
-    "command_name": "",
-    "arg":          1025,
-    "arg_value":    1,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "BTN",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_CURSOR_PANEL_WSO_RESET_BUTTON",
@@ -5124,17 +5110,17 @@
     "slot":         2
   },
   {
-    "element_name": "PNT_ARM_Switch",
-    "hint":         "Arm Fuze",
+    "element_name": "PNT_CURSOR_PANEL_WSO_RESET_BUTTON",
+    "hint":         "Reset Target Data",
     "device_id":    27,
     "device_name":  "WEAPONS",
-    "command_id":   3047,
+    "command_id":   3046,
     "command_name": "",
-    "arg":          1221,
-    "arg_value":    -0.25001,
+    "arg":          1025,
+    "arg_value":    1,
     "lim_min":      0,
-    "lim_max":      0.75,
-    "class":        "TUMB",
+    "lim_max":      1,
+    "class":        "BTN",
     "slot":         1
   },
   {
@@ -5152,16 +5138,16 @@
     "slot":         2
   },
   {
-    "element_name": "Pilot_arm_panel_knob_help",
-    "hint":         "Select Stations to Jettison (down for STORES)",
+    "element_name": "PNT_ARM_Switch",
+    "hint":         "Arm Fuze",
     "device_id":    27,
     "device_name":  "WEAPONS",
-    "command_id":   3048,
+    "command_id":   3047,
     "command_name": "",
-    "arg":          1254,
-    "arg_value":    -0.12501,
+    "arg":          1221,
+    "arg_value":    -0.25001,
     "lim_min":      0,
-    "lim_max":      0.875,
+    "lim_max":      0.75,
     "class":        "TUMB",
     "slot":         1
   },
@@ -5180,17 +5166,17 @@
     "slot":         2
   },
   {
-    "element_name": "Pilot_arm_panel_PushToJett_help",
-    "hint":         "Jettison Selection",
+    "element_name": "Pilot_arm_panel_knob_help",
+    "hint":         "Select Stations to Jettison (down for STORES)",
     "device_id":    27,
     "device_name":  "WEAPONS",
-    "command_id":   3049,
+    "command_id":   3048,
     "command_name": "",
-    "arg":          1253,
-    "arg_value":    1,
+    "arg":          1254,
+    "arg_value":    -0.12501,
     "lim_min":      0,
-    "lim_max":      1,
-    "class":        "BTN",
+    "lim_max":      0.875,
+    "class":        "TUMB",
     "slot":         1
   },
   {
@@ -5206,6 +5192,20 @@
     "lim_max":      1,
     "class":        "BTN",
     "slot":         2
+  },
+  {
+    "element_name": "Pilot_arm_panel_PushToJett_help",
+    "hint":         "Jettison Selection",
+    "device_id":    27,
+    "device_name":  "WEAPONS",
+    "command_id":   3049,
+    "command_name": "",
+    "arg":          1253,
+    "arg_value":    1,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "BTN",
+    "slot":         1
   },
   {
     "element_name": "Pilot_rounds_count_reset_help",
@@ -5429,7 +5429,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_PILOT_G_RESET",
@@ -5443,6 +5443,20 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
+    "slot":         1
+  },
+  {
+    "element_name": "PNT_RIO_G_RESET",
+    "hint":         "Reset Accelerometer",
+    "device_id":    35,
+    "device_name":  "ACCELEROMETER",
+    "command_id":   3002,
+    "command_name": "",
+    "arg":          180,
+    "arg_value":    1,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "BTN",
     "slot":         2
   },
   {
@@ -5460,18 +5474,18 @@
     "slot":         1
   },
   {
-    "element_name": "PNT_RIO_G_RESET",
-    "hint":         "Reset Accelerometer",
-    "device_id":    35,
-    "device_name":  "ACCELEROMETER",
-    "command_id":   3002,
+    "element_name": "PNT_PITOT_HEAT_SWITCH",
+    "hint":         "Pitot Heat",
+    "device_id":    36,
+    "device_name":  "PITOTSTATIC",
+    "command_id":   3001,
     "command_name": "",
-    "arg":          180,
+    "arg":          108,
     "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
-    "class":        "BTN",
-    "slot":         2
+    "class":        "TUMB",
+    "slot":         1
   },
   {
     "element_name": "PNT_PITOT_HEAT_SWITCH",
@@ -5488,16 +5502,16 @@
     "slot":         2
   },
   {
-    "element_name": "PNT_PITOT_HEAT_SWITCH",
-    "hint":         "Pitot Heat",
-    "device_id":    36,
-    "device_name":  "PITOTSTATIC",
+    "element_name": "PNT_SPC_switch",
+    "hint":         "CADC Corrections",
+    "device_id":    38,
+    "device_name":  "CADC",
     "command_id":   3001,
     "command_name": "",
-    "arg":          108,
-    "arg_value":    1,
-    "lim_min":      0,
-    "lim_max":      1,
+    "arg":          113,
+    "arg_value":    -1.0,
+    "lim_min":      -1.0,
+    "lim_max":      0.0,
     "class":        "TUMB",
     "slot":         1
   },
@@ -5514,20 +5528,6 @@
     "lim_max":      1.0,
     "class":        "BTN",
     "slot":         2
-  },
-  {
-    "element_name": "PNT_SPC_switch",
-    "hint":         "CADC Corrections",
-    "device_id":    38,
-    "device_name":  "CADC",
-    "command_id":   3001,
-    "command_name": "",
-    "arg":          113,
-    "arg_value":    -1.0,
-    "lim_min":      -1.0,
-    "lim_max":      0.0,
-    "class":        "TUMB",
-    "slot":         1
   },
   {
     "element_name": "PNT_PILOT_MACHANDAIRSPEED_KNOB",
@@ -5649,11 +5649,11 @@
     "command_id":   3004,
     "command_name": "",
     "arg":          191,
-    "arg_value":    1,
-    "lim_min":      0,
-    "lim_max":      1,
+    "arg_value":    -1,
+    "lim_min":      -1,
+    "lim_max":      0,
     "class":        "BTN",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_RIO_ALTIMETER_MODESWITCH",
@@ -5663,25 +5663,11 @@
     "command_id":   3004,
     "command_name": "",
     "arg":          191,
-    "arg_value":    -1,
-    "lim_min":      -1,
-    "lim_max":      0,
-    "class":        "BTN",
-    "slot":         1
-  },
-  {
-    "element_name": "PNT_ADI_STBY_SWITCH",
-    "hint":         "Select Reference System",
-    "device_id":    44,
-    "device_name":  "ADI_ARU_11_A",
-    "command_id":   3002,
-    "command_name": "",
-    "arg":          692,
     "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
-    "class":        "TUMB",
-    "slot":         1
+    "class":        "BTN",
+    "slot":         2
   },
   {
     "element_name": "PNT_ADI_STBY_SWITCH",
@@ -5696,6 +5682,20 @@
     "lim_max":      1,
     "class":        "TUMB",
     "slot":         2
+  },
+  {
+    "element_name": "PNT_ADI_STBY_SWITCH",
+    "hint":         "Select Reference System",
+    "device_id":    44,
+    "device_name":  "ADI_ARU_11_A",
+    "command_id":   3002,
+    "command_name": "",
+    "arg":          692,
+    "arg_value":    1,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "TUMB",
+    "slot":         1
   },
   {
     "element_name": "PNT_ADI_Knob",
@@ -5803,11 +5803,11 @@
     "command_id":   3002,
     "command_name": "",
     "arg":          640,
-    "arg_value":    0.1111,
+    "arg_value":    -0.1111,
     "lim_min":      0,
     "lim_max":      0.9999,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_TACAN_CHAN_Ones",
@@ -5817,25 +5817,11 @@
     "command_id":   3002,
     "command_name": "",
     "arg":          640,
-    "arg_value":    -0.1111,
+    "arg_value":    0.1111,
     "lim_min":      0,
     "lim_max":      0.9999,
     "class":        "TUMB",
-    "slot":         1
-  },
-  {
-    "element_name": "PNT_TACAN_CHAN_TensAndMore",
-    "hint":         "Set TACAN Channel (hundreds)",
-    "device_id":    48,
-    "device_name":  "TACAN_AN_ARN_118",
-    "command_id":   3003,
-    "command_name": "",
-    "arg":          641,
-    "arg_value":    -0.083333333333333329,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_TACAN_CHAN_TensAndMore",
@@ -5852,18 +5838,18 @@
     "slot":         2
   },
   {
-    "element_name": "PNT_TACAN_CHAN_XY",
-    "hint":         "Set TACAN Channel (X/Y)",
+    "element_name": "PNT_TACAN_CHAN_TensAndMore",
+    "hint":         "Set TACAN Channel (hundreds)",
     "device_id":    48,
     "device_name":  "TACAN_AN_ARN_118",
-    "command_id":   3004,
+    "command_id":   3003,
     "command_name": "",
-    "arg":          654,
-    "arg_value":    -1,
+    "arg":          641,
+    "arg_value":    -0.083333333333333329,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_TACAN_CHAN_XY",
@@ -5878,6 +5864,20 @@
     "lim_max":      1,
     "class":        "TUMB",
     "slot":         1
+  },
+  {
+    "element_name": "PNT_TACAN_CHAN_XY",
+    "hint":         "Set TACAN Channel (X/Y)",
+    "device_id":    48,
+    "device_name":  "TACAN_AN_ARN_118",
+    "command_id":   3004,
+    "command_name": "",
+    "arg":          654,
+    "arg_value":    -1,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "TUMB",
+    "slot":         2
   },
   {
     "element_name": "PNT_TACAN_Volume",
@@ -5901,11 +5901,11 @@
     "command_id":   3006,
     "command_name": "",
     "arg":          646,
-    "arg_value":    0.25,
+    "arg_value":    -0.25,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_TACAN_Mode_Selector_Knob",
@@ -5915,11 +5915,11 @@
     "command_id":   3006,
     "command_name": "",
     "arg":          646,
-    "arg_value":    -0.25,
+    "arg_value":    0.25,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_TACAN_CHAN_Test",
@@ -6115,7 +6115,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_RIO_TACAN_CHAN_Test",
@@ -6129,7 +6129,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_PILOT_UHF_NAV_CMD_Brightness",
@@ -6363,11 +6363,11 @@
     "command_id":   3005,
     "command_name": "",
     "arg":          337,
-    "arg_value":    -0.2,
+    "arg_value":    0.2,
     "lim_min":      0.0,
     "lim_max":      1.0,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_Radar_Range",
@@ -6377,21 +6377,7 @@
     "command_id":   3005,
     "command_name": "",
     "arg":          337,
-    "arg_value":    0.2,
-    "lim_min":      0.0,
-    "lim_max":      1.0,
-    "class":        "TUMB",
-    "slot":         2
-  },
-  {
-    "element_name": "PNT_Radar_Display",
-    "hint":         "Select Display Mode",
-    "device_id":    52,
-    "device_name":  "RADAR",
-    "command_id":   3006,
-    "command_name": "",
-    "arg":          338,
-    "arg_value":    -0.25,
+    "arg_value":    -0.2,
     "lim_min":      0.0,
     "lim_max":      1.0,
     "class":        "TUMB",
@@ -6412,6 +6398,20 @@
     "slot":         2
   },
   {
+    "element_name": "PNT_Radar_Display",
+    "hint":         "Select Display Mode",
+    "device_id":    52,
+    "device_name":  "RADAR",
+    "command_id":   3006,
+    "command_name": "",
+    "arg":          338,
+    "arg_value":    -0.25,
+    "lim_min":      0.0,
+    "lim_max":      1.0,
+    "class":        "TUMB",
+    "slot":         1
+  },
+  {
     "element_name": "PNT_Radar_Mode",
     "hint":         "Select Radar Mode",
     "device_id":    52,
@@ -6447,11 +6447,11 @@
     "command_id":   3011,
     "command_name": "",
     "arg":          1014,
-    "arg_value":    -1,
-    "lim_min":      -1,
-    "lim_max":      0,
+    "arg_value":    1,
+    "lim_min":      0,
+    "lim_max":      1,
     "class":        "BTN",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_RADAR_WSO_ELEVATION",
@@ -6461,24 +6461,10 @@
     "command_id":   3011,
     "command_name": "",
     "arg":          1014,
-    "arg_value":    1,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "BTN",
-    "slot":         2
-  },
-  {
-    "element_name": "PNT_Radar_Pulse",
-    "hint":         "Select Pulse Length",
-    "device_id":    52,
-    "device_name":  "RADAR",
-    "command_id":   3013,
-    "command_name": "",
-    "arg":          371,
     "arg_value":    -1,
     "lim_min":      -1,
-    "lim_max":      1,
-    "class":        "TUMB",
+    "lim_max":      0,
+    "class":        "BTN",
     "slot":         1
   },
   {
@@ -6494,6 +6480,20 @@
     "lim_max":      1,
     "class":        "TUMB",
     "slot":         2
+  },
+  {
+    "element_name": "PNT_Radar_Pulse",
+    "hint":         "Select Pulse Length",
+    "device_id":    52,
+    "device_name":  "RADAR",
+    "command_id":   3013,
+    "command_name": "",
+    "arg":          371,
+    "arg_value":    -1,
+    "lim_min":      -1,
+    "lim_max":      1,
+    "class":        "TUMB",
+    "slot":         1
   },
   {
     "element_name": "WSO_atenna_control_button_help",
@@ -6559,11 +6559,11 @@
     "command_id":   3016,
     "command_name": "",
     "arg":          1004,
-    "arg_value":    -1,
+    "arg_value":    1,
     "lim_min":      -1,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_WSO_RADAR_STAB_SWITCH",
@@ -6573,11 +6573,11 @@
     "command_id":   3016,
     "command_name": "",
     "arg":          1004,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      -1,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_RADAR_WSO_VC_SWITCH",
@@ -6615,11 +6615,11 @@
     "command_id":   3018,
     "command_name": "",
     "arg":          1006,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_RADAR_WSO_METER_SWITCH",
@@ -6629,20 +6629,6 @@
     "command_id":   3018,
     "command_name": "",
     "arg":          1006,
-    "arg_value":    -1,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "TUMB",
-    "slot":         2
-  },
-  {
-    "element_name": "PNT_RADAR_WSO_MANEUVER_SWITCH",
-    "hint":         "Select Maneuver",
-    "device_id":    52,
-    "device_name":  "RADAR",
-    "command_id":   3019,
-    "command_name": "",
-    "arg":          1007,
     "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
@@ -6664,18 +6650,18 @@
     "slot":         2
   },
   {
-    "element_name": "PNT_RADAR_WSO_ASPECT_KNOB",
-    "hint":         "Select Target Aspect",
+    "element_name": "PNT_RADAR_WSO_MANEUVER_SWITCH",
+    "hint":         "Select Maneuver",
     "device_id":    52,
     "device_name":  "RADAR",
-    "command_id":   3020,
+    "command_id":   3019,
     "command_name": "",
-    "arg":          1008,
-    "arg_value":    0.25,
-    "lim_min":      0.0,
-    "lim_max":      1.0,
+    "arg":          1007,
+    "arg_value":    1,
+    "lim_min":      0,
+    "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_RADAR_WSO_ASPECT_KNOB",
@@ -6692,16 +6678,16 @@
     "slot":         1
   },
   {
-    "element_name": "PNT_RADAR_WSO_POLAR_SWITCH",
-    "hint":         "Change Polarization",
+    "element_name": "PNT_RADAR_WSO_ASPECT_KNOB",
+    "hint":         "Select Target Aspect",
     "device_id":    52,
     "device_name":  "RADAR",
-    "command_id":   3021,
+    "command_id":   3020,
     "command_name": "",
-    "arg":          1009,
-    "arg_value":    1,
-    "lim_min":      -1,
-    "lim_max":      1,
+    "arg":          1008,
+    "arg_value":    0.25,
+    "lim_min":      0.0,
+    "lim_max":      1.0,
     "class":        "TUMB",
     "slot":         2
   },
@@ -6718,6 +6704,20 @@
     "lim_max":      1,
     "class":        "TUMB",
     "slot":         1
+  },
+  {
+    "element_name": "PNT_RADAR_WSO_POLAR_SWITCH",
+    "hint":         "Change Polarization",
+    "device_id":    52,
+    "device_name":  "RADAR",
+    "command_id":   3021,
+    "command_name": "",
+    "arg":          1009,
+    "arg_value":    1,
+    "lim_min":      -1,
+    "lim_max":      1,
+    "class":        "TUMB",
+    "slot":         2
   },
   {
     "element_name": "PNT_Radar_Track",
@@ -6881,11 +6881,11 @@
     "command_id":   3031,
     "command_name": "",
     "arg":          2599,
-    "arg_value":    0.5,
+    "arg_value":    -0.5,
     "lim_min":      0,
     "lim_max":      1.0,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "Piliot_Radar_switch_help",
@@ -6895,11 +6895,11 @@
     "command_id":   3031,
     "command_name": "",
     "arg":          2599,
-    "arg_value":    -0.5,
+    "arg_value":    0.5,
     "lim_min":      0,
     "lim_max":      1.0,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_Radar_Brt",
@@ -6941,7 +6941,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_WSO_AIR_AIR",
@@ -6955,7 +6955,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "WSO_radar_control_man_vc_help",
@@ -7035,11 +7035,11 @@
     "command_id":   3068,
     "command_name": "",
     "arg":          3039,
-    "arg_value":    -1,
+    "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_red_reticle",
@@ -7049,11 +7049,11 @@
     "command_id":   3068,
     "command_name": "",
     "arg":          3039,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "Pilot_Hud_Hor_LN_help",
@@ -7133,11 +7133,11 @@
     "command_id":   3005,
     "command_name": "",
     "arg":          366,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "Fast_erect_help",
@@ -7147,11 +7147,11 @@
     "command_id":   3005,
     "command_name": "",
     "arg":          366,
-    "arg_value":    -1,
+    "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_COMPASS_PANEL_SET_HDG_KNOB",
@@ -7175,11 +7175,11 @@
     "command_id":   3012,
     "command_name": "",
     "arg":          960,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_COMPASS_PANEL_HEMISPHERE",
@@ -7189,20 +7189,6 @@
     "command_id":   3012,
     "command_name": "",
     "arg":          960,
-    "arg_value":    -1,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "TUMB",
-    "slot":         2
-  },
-  {
-    "element_name": "PNT_WSO_AP_IFF_TEST_SWITCH",
-    "hint":         "Autopilot Ground Power Switch",
-    "device_id":    55,
-    "device_name":  "ELECTRICS",
-    "command_id":   3001,
-    "command_name": "",
-    "arg":          1027,
     "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
@@ -7224,15 +7210,15 @@
     "slot":         2
   },
   {
-    "element_name": "Lgen_help",
-    "hint":         "Left Generator",
+    "element_name": "PNT_WSO_AP_IFF_TEST_SWITCH",
+    "hint":         "Autopilot Ground Power Switch",
     "device_id":    55,
     "device_name":  "ELECTRICS",
-    "command_id":   3002,
+    "command_id":   3001,
     "command_name": "",
-    "arg":          971,
-    "arg_value":    -1,
-    "lim_min":      -1,
+    "arg":          1027,
+    "arg_value":    1,
+    "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
     "slot":         1
@@ -7252,6 +7238,34 @@
     "slot":         2
   },
   {
+    "element_name": "Lgen_help",
+    "hint":         "Left Generator",
+    "device_id":    55,
+    "device_name":  "ELECTRICS",
+    "command_id":   3002,
+    "command_name": "",
+    "arg":          971,
+    "arg_value":    -1,
+    "lim_min":      -1,
+    "lim_max":      1,
+    "class":        "TUMB",
+    "slot":         1
+  },
+  {
+    "element_name": "Rgen_help",
+    "hint":         "Right Generator",
+    "device_id":    55,
+    "device_name":  "ELECTRICS",
+    "command_id":   3003,
+    "command_name": "",
+    "arg":          972,
+    "arg_value":    -1,
+    "lim_min":      -1,
+    "lim_max":      1,
+    "class":        "TUMB",
+    "slot":         1
+  },
+  {
     "element_name": "Rgen_help",
     "hint":         "Right Generator",
     "device_id":    55,
@@ -7266,15 +7280,15 @@
     "slot":         2
   },
   {
-    "element_name": "Rgen_help",
-    "hint":         "Right Generator",
+    "element_name": "PNT_WSO_GROUND_POWER_SWITCH",
+    "hint":         "Instrument Ground Power Switch",
     "device_id":    55,
     "device_name":  "ELECTRICS",
-    "command_id":   3003,
+    "command_id":   3004,
     "command_name": "",
-    "arg":          972,
-    "arg_value":    -1,
-    "lim_min":      -1,
+    "arg":          973,
+    "arg_value":    1,
+    "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
     "slot":         1
@@ -7292,20 +7306,6 @@
     "lim_max":      1,
     "class":        "TUMB",
     "slot":         2
-  },
-  {
-    "element_name": "PNT_WSO_GROUND_POWER_SWITCH",
-    "hint":         "Instrument Ground Power Switch",
-    "device_id":    55,
-    "device_name":  "ELECTRICS",
-    "command_id":   3004,
-    "command_name": "",
-    "arg":          973,
-    "arg_value":    1,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "TUMB",
-    "slot":         1
   },
   {
     "element_name": "PNT_WSO_AA_IFF_TEST_SWITCH",
@@ -7357,11 +7357,11 @@
     "command_id":   3001,
     "command_name": "",
     "arg":          705,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_PILOT_TANKS_REFUEL_SEL_COVER",
@@ -7371,11 +7371,11 @@
     "command_id":   3001,
     "command_name": "",
     "arg":          705,
-    "arg_value":    -1,
+    "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_PILOT_TANKS_REFUEL_SEL_SWITCH",
@@ -7413,11 +7413,11 @@
     "command_id":   3003,
     "command_name": "",
     "arg":          709,
-    "arg_value":    -1,
+    "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_PILOT_FUELSYS_WING_DUMP_SWITCH",
@@ -7427,20 +7427,6 @@
     "command_id":   3003,
     "command_name": "",
     "arg":          709,
-    "arg_value":    1,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "TUMB",
-    "slot":         1
-  },
-  {
-    "element_name": "PNT_PILOT_FUELSYS_WING_INTERNAL_TRANS_SWITCH",
-    "hint":         "Internal Wing Tanks Feed",
-    "device_id":    60,
-    "device_name":  "FuelControls",
-    "command_id":   3004,
-    "command_name": "",
-    "arg":          710,
     "arg_value":    -1,
     "lim_min":      0,
     "lim_max":      1,
@@ -7462,15 +7448,15 @@
     "slot":         1
   },
   {
-    "element_name": "PNT_PILOT_FUELSYS_WING_EXTERNAL_TRANS_SWITCH",
-    "hint":         "External Tanks Feed",
+    "element_name": "PNT_PILOT_FUELSYS_WING_INTERNAL_TRANS_SWITCH",
+    "hint":         "Internal Wing Tanks Feed",
     "device_id":    60,
     "device_name":  "FuelControls",
-    "command_id":   3005,
+    "command_id":   3004,
     "command_name": "",
-    "arg":          711,
-    "arg_value":    1,
-    "lim_min":      -1,
+    "arg":          710,
+    "arg_value":    -1,
+    "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
     "slot":         2
@@ -7490,18 +7476,18 @@
     "slot":         1
   },
   {
-    "element_name": "PNT_PILOT_FUELSYS_AIR_REFUEL_SWITCH",
-    "hint":         "Air Refuel Switch",
+    "element_name": "PNT_PILOT_FUELSYS_WING_EXTERNAL_TRANS_SWITCH",
+    "hint":         "External Tanks Feed",
     "device_id":    60,
     "device_name":  "FuelControls",
-    "command_id":   3006,
+    "command_id":   3005,
     "command_name": "",
-    "arg":          712,
+    "arg":          711,
     "arg_value":    1,
-    "lim_min":      0,
+    "lim_min":      -1,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_PILOT_FUELSYS_AIR_REFUEL_SWITCH",
@@ -7516,6 +7502,20 @@
     "lim_max":      1,
     "class":        "TUMB",
     "slot":         2
+  },
+  {
+    "element_name": "PNT_PILOT_FUELSYS_AIR_REFUEL_SWITCH",
+    "hint":         "Air Refuel Switch",
+    "device_id":    60,
+    "device_name":  "FuelControls",
+    "command_id":   3006,
+    "command_name": "",
+    "arg":          712,
+    "arg_value":    1,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "TUMB",
+    "slot":         1
   },
   {
     "element_name": "PNT_PILOT_FUELSYS_FEED_TANK_CHECK_SWITCH",
@@ -7767,7 +7767,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "Wso_target_des_Acq_help",
@@ -7781,7 +7781,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "Wso_target_des_LT_brt_help",
@@ -7917,11 +7917,11 @@
     "command_id":   3014,
     "command_name": "",
     "arg":          2759,
-    "arg_value":    -1,
+    "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_WSO_TGT_OVHT_INSOUT",
@@ -7931,11 +7931,11 @@
     "command_id":   3014,
     "command_name": "",
     "arg":          2759,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "WSO_laser_enter_help",
@@ -8005,7 +8005,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "WSO_laser_dozens_help",
@@ -8019,20 +8019,6 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         1
-  },
-  {
-    "element_name": "WSO_laser_hundreds_help",
-    "hint":         "Next Laser Code (hundreds)",
-    "device_id":    64,
-    "device_name":  "EO_TGT_DESIGNATOR_SYSTEM_AN_ASQ_153",
-    "command_id":   3018,
-    "command_name": "",
-    "arg":          2501,
-    "arg_value":    1,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "BTN",
     "slot":         2
   },
   {
@@ -8048,6 +8034,20 @@
     "lim_max":      1,
     "class":        "BTN",
     "slot":         1
+  },
+  {
+    "element_name": "WSO_laser_hundreds_help",
+    "hint":         "Next Laser Code (hundreds)",
+    "device_id":    64,
+    "device_name":  "EO_TGT_DESIGNATOR_SYSTEM_AN_ASQ_153",
+    "command_id":   3018,
+    "command_name": "",
+    "arg":          2501,
+    "arg_value":    1,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "BTN",
+    "slot":         2
   },
   {
     "element_name": "WSO_laser_thousands_help",
@@ -8089,7 +8089,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "Pilot_Rng_test_help",
@@ -8103,7 +8103,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "Pilot_Rng_set02_help",
@@ -8197,11 +8197,11 @@
     "command_id":   3002,
     "command_name": "",
     "arg":          2841,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_WSO_STICK_HIDE",
@@ -8211,25 +8211,11 @@
     "command_id":   3002,
     "command_name": "",
     "arg":          2841,
-    "arg_value":    -1,
+    "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
-  },
-  {
-    "element_name": "PNT_HideRadarBoot",
-    "hint":         "Show/Hide Screen Glare Shield",
-    "device_id":    65,
-    "device_name":  "WSO_FRONT_PANEL",
-    "command_id":   3006,
-    "command_name": "",
-    "arg":          3050,
-    "arg_value":    -1,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_HideRadarBoot",
@@ -8244,6 +8230,20 @@
     "lim_max":      1,
     "class":        "TUMB",
     "slot":         1
+  },
+  {
+    "element_name": "PNT_HideRadarBoot",
+    "hint":         "Show/Hide Screen Glare Shield",
+    "device_id":    65,
+    "device_name":  "WSO_FRONT_PANEL",
+    "command_id":   3006,
+    "command_name": "",
+    "arg":          3050,
+    "arg_value":    -1,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "TUMB",
+    "slot":         2
   },
   {
     "element_name": "PNT_PILOT_APR_DIM_KNOB",
@@ -8285,7 +8285,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_APR_I_SAM_BUTTON",
@@ -8299,7 +8299,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_APR_G_SAM_BUTTON",
@@ -8369,7 +8369,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_APR_MISSILE_LAUNCH_BUTTON",
@@ -8383,21 +8383,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         1
-  },
-  {
-    "element_name": "PNT_APR_AAA_DEF_BUTTON",
-    "hint":         "Low/Altitude Mode",
-    "device_id":    67,
-    "device_name":  "RWR_INTERFACE",
-    "command_id":   3007,
-    "command_name": "",
-    "arg":          385,
-    "arg_value":    1,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "BTN",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_APR_AAA_DEF_BUTTON",
@@ -8412,6 +8398,20 @@
     "lim_max":      1,
     "class":        "BTN",
     "slot":         2
+  },
+  {
+    "element_name": "PNT_APR_AAA_DEF_BUTTON",
+    "hint":         "Low/Altitude Mode",
+    "device_id":    67,
+    "device_name":  "RWR_INTERFACE",
+    "command_id":   3007,
+    "command_name": "",
+    "arg":          385,
+    "arg_value":    1,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "BTN",
+    "slot":         1
   },
   {
     "element_name": "PNT_APR_AI_BUTTON",
@@ -8453,7 +8453,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_APR_G_LORO_BUTTON",
@@ -8467,7 +8467,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_APR_AAA_CGI_BUTTON",
@@ -8509,7 +8509,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_APR_ACT_PWR_BUTTON",
@@ -8523,20 +8523,6 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         1
-  },
-  {
-    "element_name": "PNT_APR_SYSTEM_POWER_BUTTON",
-    "hint":         "System Power",
-    "device_id":    67,
-    "device_name":  "RWR_INTERFACE",
-    "command_id":   3012,
-    "command_name": "",
-    "arg":          390,
-    "arg_value":    1,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "BTN",
     "slot":         2
   },
   {
@@ -8552,6 +8538,20 @@
     "lim_max":      1,
     "class":        "BTN",
     "slot":         1
+  },
+  {
+    "element_name": "PNT_APR_SYSTEM_POWER_BUTTON",
+    "hint":         "System Power",
+    "device_id":    67,
+    "device_name":  "RWR_INTERFACE",
+    "command_id":   3012,
+    "command_name": "",
+    "arg":          390,
+    "arg_value":    1,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "BTN",
+    "slot":         2
   },
   {
     "element_name": "PNT_WSO_ALR_PRIORITY",
@@ -8677,7 +8677,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_WSO_ALR_LOW",
@@ -8691,20 +8691,6 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         1
-  },
-  {
-    "element_name": "PNT_ALR_TGT_SEP",
-    "hint":         "Target Separation",
-    "device_id":    67,
-    "device_name":  "RWR_INTERFACE",
-    "command_id":   3018,
-    "command_name": "",
-    "arg":          2829,
-    "arg_value":    1,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "BTN",
     "slot":         2
   },
   {
@@ -8722,13 +8708,13 @@
     "slot":         1
   },
   {
-    "element_name": "PNT_WSO_ALR_SYS_TEST",
-    "hint":         "System Test",
+    "element_name": "PNT_ALR_TGT_SEP",
+    "hint":         "Target Separation",
     "device_id":    67,
     "device_name":  "RWR_INTERFACE",
-    "command_id":   3019,
+    "command_id":   3018,
     "command_name": "",
-    "arg":          2830,
+    "arg":          2829,
     "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
@@ -8750,13 +8736,13 @@
     "slot":         1
   },
   {
-    "element_name": "PNT_WSO_ALR_UNKNOWN",
-    "hint":         "Unknown",
+    "element_name": "PNT_WSO_ALR_SYS_TEST",
+    "hint":         "System Test",
     "device_id":    67,
     "device_name":  "RWR_INTERFACE",
-    "command_id":   3020,
+    "command_id":   3019,
     "command_name": "",
-    "arg":          2831,
+    "arg":          2830,
     "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
@@ -8778,13 +8764,13 @@
     "slot":         1
   },
   {
-    "element_name": "PNT_WSO_ALR_ACTIVITY",
-    "hint":         "(no function)",
+    "element_name": "PNT_WSO_ALR_UNKNOWN",
+    "hint":         "Unknown",
     "device_id":    67,
     "device_name":  "RWR_INTERFACE",
-    "command_id":   3021,
+    "command_id":   3020,
     "command_name": "",
-    "arg":          2832,
+    "arg":          2831,
     "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
@@ -8804,6 +8790,20 @@
     "lim_max":      1,
     "class":        "BTN",
     "slot":         1
+  },
+  {
+    "element_name": "PNT_WSO_ALR_ACTIVITY",
+    "hint":         "(no function)",
+    "device_id":    67,
+    "device_name":  "RWR_INTERFACE",
+    "command_id":   3021,
+    "command_name": "",
+    "arg":          2832,
+    "arg_value":    1,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "BTN",
+    "slot":         2
   },
   {
     "element_name": "PNT_WSO_ALR_POWER",
@@ -8985,7 +8985,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "Wso_apx80_03_help",
@@ -8999,21 +8999,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         2
-  },
-  {
-    "element_name": "Wso_apx80_04_help",
-    "hint":         "Increase IFF Code (tens)",
-    "device_id":    68,
-    "device_name":  "IFF_INTERROGATOR_AN_APX_80A",
-    "command_id":   3004,
-    "command_name": "",
-    "arg":          2631,
-    "arg_value":    1,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "BTN",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "Wso_apx80_04_help",
@@ -9030,18 +9016,18 @@
     "slot":         1
   },
   {
-    "element_name": "Wso_apx80_05_help",
-    "hint":         "Increase IFF Code (ones)",
+    "element_name": "Wso_apx80_04_help",
+    "hint":         "Increase IFF Code (tens)",
     "device_id":    68,
     "device_name":  "IFF_INTERROGATOR_AN_APX_80A",
-    "command_id":   3005,
+    "command_id":   3004,
     "command_name": "",
-    "arg":          2629,
+    "arg":          2631,
     "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "Wso_apx80_05_help",
@@ -9056,6 +9042,20 @@
     "lim_max":      1,
     "class":        "BTN",
     "slot":         2
+  },
+  {
+    "element_name": "Wso_apx80_05_help",
+    "hint":         "Increase IFF Code (ones)",
+    "device_id":    68,
+    "device_name":  "IFF_INTERROGATOR_AN_APX_80A",
+    "command_id":   3005,
+    "command_name": "",
+    "arg":          2629,
+    "arg_value":    1,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "BTN",
+    "slot":         1
   },
   {
     "element_name": "Wso_apx80_06_help",
@@ -9125,7 +9125,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "Wso_apx80_08_help",
@@ -9139,7 +9139,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "Wso_apx80_09_help",
@@ -9293,7 +9293,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "Wso_apx80_TestChal_help",
@@ -9307,21 +9307,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         1
-  },
-  {
-    "element_name": "Wso_apx80_2_help",
-    "hint":         "Set Combat-Tree Type 2 Mode",
-    "device_id":    68,
-    "device_name":  "IFF_INTERROGATOR_AN_APX_80A",
-    "command_id":   3022,
-    "command_name": "",
-    "arg":          2642,
-    "arg_value":    -1,
-    "lim_min":      -1,
-    "lim_max":      1,
-    "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "Wso_apx80_2_help",
@@ -9338,13 +9324,13 @@
     "slot":         2
   },
   {
-    "element_name": "Wso_apx80_3_help",
-    "hint":         "Set Combat-Tree Type 3 Mode",
+    "element_name": "Wso_apx80_2_help",
+    "hint":         "Set Combat-Tree Type 2 Mode",
     "device_id":    68,
     "device_name":  "IFF_INTERROGATOR_AN_APX_80A",
-    "command_id":   3025,
+    "command_id":   3022,
     "command_name": "",
-    "arg":          2643,
+    "arg":          2642,
     "arg_value":    -1,
     "lim_min":      -1,
     "lim_max":      1,
@@ -9366,15 +9352,15 @@
     "slot":         2
   },
   {
-    "element_name": "Taxi_light_help",
-    "hint":         "Taxi/Landing Light",
-    "device_id":    69,
-    "device_name":  "EXTERIOR_LIGHTS",
-    "command_id":   3001,
+    "element_name": "Wso_apx80_3_help",
+    "hint":         "Set Combat-Tree Type 3 Mode",
+    "device_id":    68,
+    "device_name":  "IFF_INTERROGATOR_AN_APX_80A",
+    "command_id":   3025,
     "command_name": "",
-    "arg":          1416,
-    "arg_value":    0.5,
-    "lim_min":      0,
+    "arg":          2643,
+    "arg_value":    -1,
+    "lim_min":      -1,
     "lim_max":      1,
     "class":        "TUMB",
     "slot":         1
@@ -9392,6 +9378,20 @@
     "lim_max":      1,
     "class":        "TUMB",
     "slot":         2
+  },
+  {
+    "element_name": "Taxi_light_help",
+    "hint":         "Taxi/Landing Light",
+    "device_id":    69,
+    "device_name":  "EXTERIOR_LIGHTS",
+    "command_id":   3001,
+    "command_name": "",
+    "arg":          1416,
+    "arg_value":    0.5,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "TUMB",
+    "slot":         1
   },
   {
     "element_name": "Pilot_stall_vol_help002",
@@ -9415,11 +9415,11 @@
     "command_id":   3003,
     "command_name": "",
     "arg":          1367,
-    "arg_value":    -0.5,
-    "lim_min":      0,
-    "lim_max":      0.5,
-    "class":        "BTN",
-    "slot":         1
+    "arg_value":    0.5,
+    "lim_min":      0.5,
+    "lim_max":      1,
+    "class":        "TUMB",
+    "slot":         2
   },
   {
     "element_name": "Pilot_form_light_MODE_help",
@@ -9429,25 +9429,11 @@
     "command_id":   3003,
     "command_name": "",
     "arg":          1367,
-    "arg_value":    0.5,
-    "lim_min":      0.5,
-    "lim_max":      1,
-    "class":        "TUMB",
-    "slot":         2
-  },
-  {
-    "element_name": "EXT_Light_Fus_help",
-    "hint":         "Set Fuselage & Anti-Collision Light Brightness",
-    "device_id":    69,
-    "device_name":  "EXTERIOR_LIGHTS",
-    "command_id":   3004,
-    "command_name": "",
-    "arg":          1355,
-    "arg_value":    0.5,
+    "arg_value":    -0.5,
     "lim_min":      0,
-    "lim_max":      1,
-    "class":        "TUMB",
-    "slot":         2
+    "lim_max":      0.5,
+    "class":        "BTN",
+    "slot":         1
   },
   {
     "element_name": "EXT_Light_Fus_help",
@@ -9464,18 +9450,18 @@
     "slot":         1
   },
   {
-    "element_name": "EXT_Light_Beacon_help",
-    "hint":         "Set Flasher Mode (only Tail/Anti-Col/Fus)",
+    "element_name": "EXT_Light_Fus_help",
+    "hint":         "Set Fuselage & Anti-Collision Light Brightness",
     "device_id":    69,
     "device_name":  "EXTERIOR_LIGHTS",
-    "command_id":   3005,
+    "command_id":   3004,
     "command_name": "",
-    "arg":          1356,
-    "arg_value":    -0.5,
+    "arg":          1355,
+    "arg_value":    0.5,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "EXT_Light_Beacon_help",
@@ -9490,6 +9476,20 @@
     "lim_max":      1,
     "class":        "TUMB",
     "slot":         2
+  },
+  {
+    "element_name": "EXT_Light_Beacon_help",
+    "hint":         "Set Flasher Mode (only Tail/Anti-Col/Fus)",
+    "device_id":    69,
+    "device_name":  "EXTERIOR_LIGHTS",
+    "command_id":   3005,
+    "command_name": "",
+    "arg":          1356,
+    "arg_value":    -0.5,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "TUMB",
+    "slot":         1
   },
   {
     "element_name": "EXT_Light_Tail_help",
@@ -9597,11 +9597,11 @@
     "command_id":   3003,
     "command_name": "",
     "arg":          1514,
-    "arg_value":    0.10001,
+    "arg_value":    -0.10001,
     "lim_min":      0,
     "lim_max":      0.9,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "VOR_UNI_help",
@@ -9611,25 +9611,11 @@
     "command_id":   3003,
     "command_name": "",
     "arg":          1514,
-    "arg_value":    -0.10001,
+    "arg_value":    0.10001,
     "lim_min":      0,
     "lim_max":      0.9,
     "class":        "TUMB",
-    "slot":         1
-  },
-  {
-    "element_name": "VOR_DEC_help",
-    "hint":         "Set ILS Frequency (decimals)",
-    "device_id":    70,
-    "device_name":  "VOR_ILS",
-    "command_id":   3004,
-    "command_name": "",
-    "arg":          1515,
-    "arg_value":    -0.05001,
-    "lim_min":      0,
-    "lim_max":      0.95,
-    "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "VOR_DEC_help",
@@ -9644,6 +9630,20 @@
     "lim_max":      0.95,
     "class":        "TUMB",
     "slot":         2
+  },
+  {
+    "element_name": "VOR_DEC_help",
+    "hint":         "Set ILS Frequency (decimals)",
+    "device_id":    70,
+    "device_name":  "VOR_ILS",
+    "command_id":   3004,
+    "command_name": "",
+    "arg":          1515,
+    "arg_value":    -0.05001,
+    "lim_min":      0,
+    "lim_max":      0.95,
+    "class":        "TUMB",
+    "slot":         1
   },
   {
     "element_name": "VOR_mb_vol_help",
@@ -9779,11 +9779,11 @@
     "command_id":   3002,
     "command_name": "",
     "arg":          2834,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_PILOT_EJECT_SWITCH",
@@ -9793,24 +9793,10 @@
     "command_id":   3002,
     "command_name": "",
     "arg":          2834,
-    "arg_value":    -1,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "TUMB",
-    "slot":         2
-  },
-  {
-    "element_name": "PNT_EJECT_PUSH_TEST",
-    "hint":         "Eject Light (push to test)",
-    "device_id":    71,
-    "device_name":  "EJECTION_SEAT_SYSTEM",
-    "command_id":   3003,
-    "command_name": "",
-    "arg":          2836,
     "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
-    "class":        "BTN",
+    "class":        "TUMB",
     "slot":         1
   },
   {
@@ -9826,6 +9812,20 @@
     "lim_max":      1,
     "class":        "BTN",
     "slot":         2
+  },
+  {
+    "element_name": "PNT_EJECT_PUSH_TEST",
+    "hint":         "Eject Light (push to test)",
+    "device_id":    71,
+    "device_name":  "EJECTION_SEAT_SYSTEM",
+    "command_id":   3003,
+    "command_name": "",
+    "arg":          2836,
+    "arg_value":    1,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "BTN",
+    "slot":         1
   },
   {
     "element_name": "PNT_FLT_INST_KNOB",
@@ -10059,11 +10059,11 @@
     "command_id":   3014,
     "command_name": "",
     "arg":          2510,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "WSO_ckp_light_flood_help",
@@ -10073,20 +10073,6 @@
     "command_id":   3014,
     "command_name": "",
     "arg":          2510,
-    "arg_value":    -1,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "TUMB",
-    "slot":         2
-  },
-  {
-    "element_name": "WSO_ckp_light_compass_help",
-    "hint":         "Toggle Standby Compass Light",
-    "device_id":    72,
-    "device_name":  "INTERIOR_LIGHTS",
-    "command_id":   3015,
-    "command_name": "",
-    "arg":          2511,
     "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
@@ -10108,14 +10094,14 @@
     "slot":         2
   },
   {
-    "element_name": "WSO_ckp_light_console_flood_help",
-    "hint":         "Set Console Floodlight (Red) Brightness",
+    "element_name": "WSO_ckp_light_compass_help",
+    "hint":         "Toggle Standby Compass Light",
     "device_id":    72,
     "device_name":  "INTERIOR_LIGHTS",
-    "command_id":   3016,
+    "command_id":   3015,
     "command_name": "",
-    "arg":          2512,
-    "arg_value":    -0.5,
+    "arg":          2511,
+    "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
@@ -10134,6 +10120,20 @@
     "lim_max":      1,
     "class":        "TUMB",
     "slot":         2
+  },
+  {
+    "element_name": "WSO_ckp_light_console_flood_help",
+    "hint":         "Set Console Floodlight (Red) Brightness",
+    "device_id":    72,
+    "device_name":  "INTERIOR_LIGHTS",
+    "command_id":   3016,
+    "command_name": "",
+    "arg":          2512,
+    "arg_value":    -0.5,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "TUMB",
+    "slot":         1
   },
   {
     "element_name": "WSO_ckp_light_instruments_help",
@@ -10287,7 +10287,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_AVTR_Unthread",
@@ -10301,20 +10301,6 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         1
-  },
-  {
-    "element_name": "PNT_AVTR_Eject",
-    "hint":         "Eject AVTR Cassette (OFF mode only)",
-    "device_id":    73,
-    "device_name":  "AIRBORNE_VIDEO_TAPE_RECORDER",
-    "command_id":   3006,
-    "command_name": "",
-    "arg":          2884,
-    "arg_value":    1,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "BTN",
     "slot":         2
   },
   {
@@ -10332,18 +10318,18 @@
     "slot":         1
   },
   {
-    "element_name": "PNT_AVTR_Door",
-    "hint":         "Close Door (Door open only)",
+    "element_name": "PNT_AVTR_Eject",
+    "hint":         "Eject AVTR Cassette (OFF mode only)",
     "device_id":    73,
     "device_name":  "AIRBORNE_VIDEO_TAPE_RECORDER",
-    "command_id":   3016,
+    "command_id":   3006,
     "command_name": "",
-    "arg":          2894,
+    "arg":          2884,
     "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_AVTR_Door",
@@ -10360,18 +10346,18 @@
     "slot":         2
   },
   {
-    "element_name": "PNT_AVTR_Tape",
-    "hint":         "Change Tape",
+    "element_name": "PNT_AVTR_Door",
+    "hint":         "Close Door (Door open only)",
     "device_id":    73,
     "device_name":  "AIRBORNE_VIDEO_TAPE_RECORDER",
-    "command_id":   3018,
+    "command_id":   3016,
     "command_name": "",
-    "arg":          2895,
+    "arg":          2894,
     "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_AVTR_Tape",
@@ -10386,6 +10372,20 @@
     "lim_max":      1,
     "class":        "BTN",
     "slot":         1
+  },
+  {
+    "element_name": "PNT_AVTR_Tape",
+    "hint":         "Change Tape",
+    "device_id":    73,
+    "device_name":  "AIRBORNE_VIDEO_TAPE_RECORDER",
+    "command_id":   3018,
+    "command_name": "",
+    "arg":          2895,
+    "arg_value":    1,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "BTN",
+    "slot":         2
   },
   {
     "element_name": "PNT_PILOT_STICK_HIDE",
@@ -10605,11 +10605,11 @@
     "command_id":   3005,
     "command_name": "",
     "arg":          1388,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "Pilot_CB_trim_cont_help",
@@ -10619,20 +10619,6 @@
     "command_id":   3005,
     "command_name": "",
     "arg":          1388,
-    "arg_value":    -1,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "TUMB",
-    "slot":         2
-  },
-  {
-    "element_name": "Pilot_CB_speed_brake_help",
-    "hint":         "Speed Brake CB",
-    "device_id":    84,
-    "device_name":  "CIRCUIT_BREAKERS",
-    "command_id":   3006,
-    "command_name": "",
-    "arg":          1385,
     "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
@@ -10652,6 +10638,20 @@
     "lim_max":      1,
     "class":        "TUMB",
     "slot":         2
+  },
+  {
+    "element_name": "Pilot_CB_speed_brake_help",
+    "hint":         "Speed Brake CB",
+    "device_id":    84,
+    "device_name":  "CIRCUIT_BREAKERS",
+    "command_id":   3006,
+    "command_name": "",
+    "arg":          1385,
+    "arg_value":    1,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "TUMB",
+    "slot":         1
   },
   {
     "element_name": "Pilot_CB_rud_trim_help",
@@ -10689,11 +10689,11 @@
     "command_id":   3008,
     "command_name": "",
     "arg":          1386,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "Pilot_CB_landing_gear_help",
@@ -10703,11 +10703,11 @@
     "command_id":   3008,
     "command_name": "",
     "arg":          1386,
-    "arg_value":    -1,
+    "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_CB_PILOT_A1",
@@ -10829,11 +10829,11 @@
     "command_id":   3002,
     "command_name": "",
     "arg":          3043,
-    "arg_value":    1,
-    "lim_min":      0,
-    "lim_max":      1,
+    "arg_value":    -1,
+    "lim_min":      -1,
+    "lim_max":      0,
     "class":        "BTN",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_WSO_SEAT_HEIGHT",
@@ -10843,24 +10843,10 @@
     "command_id":   3002,
     "command_name": "",
     "arg":          3043,
-    "arg_value":    -1,
-    "lim_min":      -1,
-    "lim_max":      0,
+    "arg_value":    1,
+    "lim_min":      0,
+    "lim_max":      1,
     "class":        "BTN",
-    "slot":         1
-  },
-  {
-    "element_name": "PNT_PILOT_ENGINE_DEICE_SWITCH",
-    "hint":         "Engine Anti-Icing Switch",
-    "device_id":    87,
-    "device_name":  "TODO",
-    "command_id":   3001,
-    "command_name": "",
-    "arg":          700,
-    "arg_value":    -1,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "TUMB",
     "slot":         2
   },
   {
@@ -10878,18 +10864,18 @@
     "slot":         1
   },
   {
-    "element_name": "PNT_GUN_CAMERA_SWITCH",
-    "hint":         "Gun Camera Switch",
+    "element_name": "PNT_PILOT_ENGINE_DEICE_SWITCH",
+    "hint":         "Engine Anti-Icing Switch",
     "device_id":    87,
     "device_name":  "TODO",
-    "command_id":   3002,
+    "command_id":   3001,
     "command_name": "",
-    "arg":          961,
-    "arg_value":    1,
+    "arg":          700,
+    "arg_value":    -1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_GUN_CAMERA_SWITCH",
@@ -10904,6 +10890,20 @@
     "lim_max":      1,
     "class":        "TUMB",
     "slot":         2
+  },
+  {
+    "element_name": "PNT_GUN_CAMERA_SWITCH",
+    "hint":         "Gun Camera Switch",
+    "device_id":    87,
+    "device_name":  "TODO",
+    "command_id":   3002,
+    "command_name": "",
+    "arg":          961,
+    "arg_value":    1,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "TUMB",
+    "slot":         1
   },
   {
     "element_name": "PNT_GUN_CAMERA_BUTTON",
@@ -10945,7 +10945,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_COOLING_RESET_BUTTON",
@@ -10959,7 +10959,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_RAIN_REMOVAL_SWITCH",
@@ -11057,7 +11057,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "PNT_WSO_COOLING_RESET_BUTTON",
@@ -11071,21 +11071,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         1
-  },
-  {
-    "element_name": "PNT_WSO_PULSE_SWITCH",
-    "hint":         "Select Skyspot Mode (was never equipped, no function)",
-    "device_id":    87,
-    "device_name":  "TODO",
-    "command_id":   3009,
-    "command_name": "",
-    "arg":          1015,
-    "arg_value":    -1,
-    "lim_min":      -1,
-    "lim_max":      1,
-    "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_WSO_PULSE_SWITCH",
@@ -11102,16 +11088,16 @@
     "slot":         2
   },
   {
-    "element_name": "BHOT_WHOT_help",
-    "hint":         "Maverick Contrast-Lock Polarity",
+    "element_name": "PNT_WSO_PULSE_SWITCH",
+    "hint":         "Select Skyspot Mode (was never equipped, no function)",
     "device_id":    87,
     "device_name":  "TODO",
-    "command_id":   3010,
+    "command_id":   3009,
     "command_name": "",
-    "arg":          1517,
-    "arg_value":    -0.5,
-    "lim_min":      0.0,
-    "lim_max":      1.0,
+    "arg":          1015,
+    "arg_value":    -1,
+    "lim_min":      -1,
+    "lim_max":      1,
     "class":        "TUMB",
     "slot":         1
   },
@@ -11130,16 +11116,16 @@
     "slot":         2
   },
   {
-    "element_name": "Pilot_cleaner_on_auto_help",
-    "hint":         "Gun-pod Clear-Mode Switch",
+    "element_name": "BHOT_WHOT_help",
+    "hint":         "Maverick Contrast-Lock Polarity",
     "device_id":    87,
     "device_name":  "TODO",
-    "command_id":   3011,
+    "command_id":   3010,
     "command_name": "",
-    "arg":          2598,
-    "arg_value":    1,
-    "lim_min":      0,
-    "lim_max":      1,
+    "arg":          1517,
+    "arg_value":    -0.5,
+    "lim_min":      0.0,
+    "lim_max":      1.0,
     "class":        "TUMB",
     "slot":         1
   },
@@ -11156,6 +11142,20 @@
     "lim_max":      1,
     "class":        "TUMB",
     "slot":         2
+  },
+  {
+    "element_name": "Pilot_cleaner_on_auto_help",
+    "hint":         "Gun-pod Clear-Mode Switch",
+    "device_id":    87,
+    "device_name":  "TODO",
+    "command_id":   3011,
+    "command_name": "",
+    "arg":          2598,
+    "arg_value":    1,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "TUMB",
+    "slot":         1
   },
   {
     "element_name": "Pilot_oil_press_switch02_help",
@@ -11277,11 +11277,11 @@
     "command_id":   3017,
     "command_name": "",
     "arg":          1519,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_APU_REJECT_SWITCH",
@@ -11291,11 +11291,11 @@
     "command_id":   3017,
     "command_name": "",
     "arg":          1519,
-    "arg_value":    -1,
+    "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "UHF_aux_vol_help012",
@@ -11361,11 +11361,11 @@
     "command_id":   3021,
     "command_name": "",
     "arg":          1337,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "Station_sel_LO_help",
@@ -11375,11 +11375,11 @@
     "command_id":   3021,
     "command_name": "",
     "arg":          1337,
-    "arg_value":    -1,
+    "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "Station_sel_LI_help",
@@ -11417,11 +11417,11 @@
     "command_id":   3023,
     "command_name": "",
     "arg":          1339,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "Station_sel_CL_help",
@@ -11431,11 +11431,11 @@
     "command_id":   3023,
     "command_name": "",
     "arg":          1339,
-    "arg_value":    -1,
+    "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "Station_sel_RI_help",
@@ -11505,7 +11505,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "Bomb_lamp_test_help",
@@ -11519,7 +11519,7 @@
     "lim_min":      0,
     "lim_max":      1,
     "class":        "BTN",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "MSL_Test_help",
@@ -11655,11 +11655,11 @@
     "command_id":   3032,
     "command_name": "",
     "arg":          2639,
-    "arg_value":    -1,
+    "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "Wso_apx80_AntiJam_help",
@@ -11669,22 +11669,8 @@
     "command_id":   3032,
     "command_name": "",
     "arg":          2639,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      0,
-    "lim_max":      1,
-    "class":        "TUMB",
-    "slot":         1
-  },
-  {
-    "element_name": "Wso_apx80_M4_alm_help",
-    "hint":         "Mode 4 Alarm/Override Switch (no function)",
-    "device_id":    87,
-    "device_name":  "TODO",
-    "command_id":   3033,
-    "command_name": "",
-    "arg":          2644,
-    "arg_value":    1,
-    "lim_min":      -1,
     "lim_max":      1,
     "class":        "TUMB",
     "slot":         2
@@ -11704,18 +11690,18 @@
     "slot":         1
   },
   {
-    "element_name": "PNT_WSO_BORESIGHT_BUTTON",
-    "hint":         "Adjust Stick Boresight (no function without screwdriver)",
+    "element_name": "Wso_apx80_M4_alm_help",
+    "hint":         "Mode 4 Alarm/Override Switch (no function)",
     "device_id":    87,
     "device_name":  "TODO",
-    "command_id":   3034,
+    "command_id":   3033,
     "command_name": "",
-    "arg":          2507,
+    "arg":          2644,
     "arg_value":    1,
-    "lim_min":      0,
+    "lim_min":      -1,
     "lim_max":      1,
-    "class":        "BTN",
-    "slot":         1
+    "class":        "TUMB",
+    "slot":         2
   },
   {
     "element_name": "PNT_WSO_BORESIGHT_BUTTON",
@@ -11730,6 +11716,20 @@
     "lim_max":      1,
     "class":        "BTN",
     "slot":         2
+  },
+  {
+    "element_name": "PNT_WSO_BORESIGHT_BUTTON",
+    "hint":         "Adjust Stick Boresight (no function without screwdriver)",
+    "device_id":    87,
+    "device_name":  "TODO",
+    "command_id":   3034,
+    "command_name": "",
+    "arg":          2507,
+    "arg_value":    1,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "BTN",
+    "slot":         1
   },
   {
     "element_name": "PNT_ALT_LOW_VOL_RIO",
@@ -11753,11 +11753,11 @@
     "command_id":   3036,
     "command_name": "",
     "arg":          2509,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      -1,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "WSO_nuclear_consent_help",
@@ -11767,24 +11767,10 @@
     "command_id":   3036,
     "command_name": "",
     "arg":          2509,
-    "arg_value":    -1,
+    "arg_value":    1,
     "lim_min":      -1,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
-  },
-  {
-    "element_name": "PNT_Bomb_Test",
-    "hint":         "Test Bombs",
-    "device_id":    87,
-    "device_name":  "TODO",
-    "command_id":   3037,
-    "command_name": "",
-    "arg":          1344,
-    "arg_value":    1,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "BTN",
     "slot":         2
   },
   {
@@ -11800,6 +11786,20 @@
     "lim_max":      1,
     "class":        "BTN",
     "slot":         1
+  },
+  {
+    "element_name": "PNT_Bomb_Test",
+    "hint":         "Test Bombs",
+    "device_id":    87,
+    "device_name":  "TODO",
+    "command_id":   3037,
+    "command_name": "",
+    "arg":          1344,
+    "arg_value":    1,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "BTN",
+    "slot":         2
   },
   {
     "element_name": "PNT_VOR_Light",
@@ -11865,11 +11865,11 @@
     "command_id":   3041,
     "command_name": "",
     "arg":          1524,
-    "arg_value":    1,
+    "arg_value":    -1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "PNT_DCU_Slider",
@@ -11879,25 +11879,11 @@
     "command_id":   3041,
     "command_name": "",
     "arg":          1524,
-    "arg_value":    -1,
+    "arg_value":    1,
     "lim_min":      0,
     "lim_max":      1,
     "class":        "TUMB",
-    "slot":         2
-  },
-  {
-    "element_name": "WSO_Ecm01_help",
-    "hint":         "Select ECM Mode (left pylons)",
-    "device_id":    91,
-    "device_name":  "ECM",
-    "command_id":   3001,
-    "command_name": "",
-    "arg":          2650,
-    "arg_value":    0.25,
-    "lim_min":      0.0,
-    "lim_max":      1.0,
-    "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "WSO_Ecm01_help",
@@ -11912,6 +11898,20 @@
     "lim_max":      1.0,
     "class":        "TUMB",
     "slot":         1
+  },
+  {
+    "element_name": "WSO_Ecm01_help",
+    "hint":         "Select ECM Mode (left pylons)",
+    "device_id":    91,
+    "device_name":  "ECM",
+    "command_id":   3001,
+    "command_name": "",
+    "arg":          2650,
+    "arg_value":    0.25,
+    "lim_min":      0.0,
+    "lim_max":      1.0,
+    "class":        "TUMB",
+    "slot":         2
   },
   {
     "element_name": "WSO_Ecm01_Reset_help",
@@ -11949,11 +11949,11 @@
     "command_id":   3007,
     "command_name": "",
     "arg":          2658,
-    "arg_value":    -0.25,
+    "arg_value":    0.25,
     "lim_min":      0.0,
     "lim_max":      1.0,
     "class":        "TUMB",
-    "slot":         1
+    "slot":         2
   },
   {
     "element_name": "WSO_Ecm02_help",
@@ -11963,11 +11963,11 @@
     "command_id":   3007,
     "command_name": "",
     "arg":          2658,
-    "arg_value":    0.25,
+    "arg_value":    -0.25,
     "lim_min":      0.0,
     "lim_max":      1.0,
     "class":        "TUMB",
-    "slot":         2
+    "slot":         1
   },
   {
     "element_name": "WSO_Ecm02_Reset_help",
@@ -11996,20 +11996,6 @@
     "lim_max":      1,
     "class":        "BTN",
     "slot":         2
-  },
-  {
-    "element_name": "PNT_airplane_configurator",
-    "hint":         "Hide/Show Electronic Flight Bag (EFB)",
-    "device_id":    98,
-    "device_name":  "EFB",
-    "command_id":   3001,
-    "command_name": "",
-    "arg":          5011,
-    "arg_value":    1,
-    "lim_min":      0,
-    "lim_max":      1,
-    "class":        "TUMB",
-    "slot":         1
   },
   {
     "element_name": "PNT_airplane_configurator",
@@ -12024,5 +12010,19 @@
     "lim_max":      1,
     "class":        "TUMB",
     "slot":         2
+  },
+  {
+    "element_name": "PNT_airplane_configurator",
+    "hint":         "Hide/Show Electronic Flight Bag (EFB)",
+    "device_id":    98,
+    "device_name":  "EFB",
+    "command_id":   3001,
+    "command_name": "",
+    "arg":          5011,
+    "arg_value":    1,
+    "lim_min":      0,
+    "lim_max":      1,
+    "class":        "TUMB",
+    "slot":         1
   }
 ]

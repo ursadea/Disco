@@ -58,6 +58,9 @@ project("DiscoFlightAssistant"
     LANGUAGES CXX
 )
 
+# Export compile_commands.json for LSP/editors (requires CMAKE_EXPORT_COMPILE_COMMANDS)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 # ========================================
 # MSVC Runtime Library Configuration
 # ========================================
@@ -214,6 +217,16 @@ if(DISCO_BUILD_TESTS)
     message(STATUS "  ✓ Google Test configured")
 else()
     message(STATUS "  ⊘ Tests disabled (DISCO_BUILD_TESTS=OFF)")
+endif()
+
+# ========================================
+# Disco-IO (DCS-BIOS replacement library)
+# Must come after Google Test so DISCO_BUILD_IO_TESTS can link gtest_main.
+# ========================================
+option(DISCO_BUILD_IO "Build the disco-io DCS-BIOS replacement library" ON)
+if(DISCO_BUILD_IO)
+    add_subdirectory(disco-io)
+    message(STATUS "Disco-IO library configured")
 endif()
 
 # ========================================

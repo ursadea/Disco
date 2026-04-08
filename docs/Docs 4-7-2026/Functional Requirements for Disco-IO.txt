@@ -1,4 +1,11 @@
-Functional Requirements for Disco IO
+Functional Requirements for Disco-IO
+
+Overview
+1. Disco-IO is a module that will be called by Disco Flight Assistant to provide control and get information for DCS players.
+2. Disco-IO will be built as part of the Disco Flight Assistant main build.
+3. The source code has it's own directory under the Disco root to keep it separate from the main app.
+4. The only shared data will be the specific controls available for the supported aircraft.
+5. The current focus is the Heatblur F-4E Phantom, but future releases will support other aircraft so any aircraft specific functionality should be data based not hard coded.
 
 Tech stack
 1. Modern C++
@@ -40,5 +47,7 @@ Test App
 	b. airspeed
 
 Disco-IO
-	1. Disco-IO will replicate the functionality of DCS_Bios as described in "C:\Users\conbe\DevProjects\repos\Disco\docs\Docs 4-7-2026\DCS-BIOS_Technical_Specification.md"
-	2. Lua code in DCS_Bios will be replaced by C++ except the bare minimum Lua code required to interact with DCS's Lua hook system.
+	1. Disco-IO will replicate the functionality of DCS_Bios as described in "C:\Users\conbe\DevProjects\repos\Disco\docs\Docs 		4-7-2026\DCS-BIOS_Technical_Specification.md"
+	2. Lua code in DCS_Bios will be replaced by C++ except the bare minimum Lua code required to interact with DCS's Lua 			hook system.
+	3. Disco-IO will be installed by the disco flight assistant installer app and uninstalled by the disco flight assistant 			        uninstaller app. The export.lua file in the user's saved games folder will need to be modified by the installer to add 		Disco-IO to the chain.
+	

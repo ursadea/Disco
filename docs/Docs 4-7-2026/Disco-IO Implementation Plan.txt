@@ -1,0 +1,415 @@
+Disco-IO Implementation Plan
+Overview
+Disco-IO is a standalone C++ library + test app that replaces DCS-BIOS. It consists of:
+
+A minimal Lua shim deployed into DCS that reads cockpit state and sends the DCS-BIOS binary protocol over UDP
+A C++ library (disco_io) that receives the binary stream, maintains a 64 KB state buffer, loads aircraft control definitions from JSON, and sends plain-text commands back to DCS
+A console test app (disco_io_test) that exercises the full round-trip
+Final Directory Structure
+disco-io/
+├── CMakeLists.txt
+├── README.md
+├── include/
+│   ├── disco_io.h             # Public API facade
+│   ├── disco_io_types.h       # Shared types and enums
+│   ├── state_buffer.h         # 64 KB address space buffer
+│   ├── protocol_parser.h      # DCS-BIOS binary state machine
+│   ├── udp_receiver.h         # Multicast UDP socket + receive thread
+│   ├── command_sender.h       # Plain-text command sender to DCS
+│   ├── control_registry.h     # JSON control definition loader/index
+│   └── control_types.h        # ControlDef, InputDef, OutputDef
+├── src/
+│   ├── disco_io.cpp
+│   ├── state_buffer.cpp
+│   ├── protocol_parser.cpp
+│   ├── udp_receiver.cpp
+│   ├── command_sender.cpp
+│   └── control_registry.cpp
+├── data/
+│   └── F-4E.json              # DCS-BIOS-format control definitions
+├── lua/
+│   └── DiscoIOShim.lua        # Minimal DCS export hook shim
+├── test_app/
+│   ├── CMakeLists.txt
+│   └── main.cpp
+└── tests/
+    ├── CMakeLists.txt
+    ├── test_protocol_parser.cpp
+    ├── test_state_buffer.cpp
+    ├── test_command_sender.cpp
+    └── test_control_registry.cpp
+Step 1 — Resolve Data Gap: Optical Sight Mode Selector
+Prerequisite before writing any code.
+
+The test app requires "HUD Mode CW / CCW" which is the F-4E Optical Sight Mode Selector. This control is not yet in data/F4E_CommandTable.json.
+
+Action: Use tools/DCS-Extractor/extract_f4e.lua inside DCS's Lua console (or Witchcraft) to:
+
+Identify the device ID for the optical sight system (likely a WEAPONS subsystem or dedicated SIGHT device)
+Confirm the command ID and argument number for the mode rotary
+Determine the number of positions and the step value per position
+Deliverable: Add two new entries to data/F4E_CommandTable.json:
+
+"HUD_MODE_CW":  [{ "deviceId": <TBD>, "cmdId": <TBD>, "value": <+step>, ... }],
+"HUD_MODE_CCW": [{ "deviceId": <TBD>, "cmdId": <TBD>, "value": <-step>, ... }]
+This data will feed directly into disco-io/data/F-4E.json in Step 3.
+
+Step 2 — CMake Build System
+Files: disco-io/CMakeLists.txt, root CMakeLists.txt
+
+disco-io/CMakeLists.txt
+cmake_minimum_required(VERSION 3.20), C++20, x64 guard
+Define disco_io as a STATIC library with sources from src/
+target_include_directories(disco_io PUBLIC include)
+target_link_libraries(disco_io PRIVATE ws2_32 nlohmann_json::nlohmann_json)
+target_compile_features(disco_io PUBLIC cxx_std_20)
+Add disco_io_test executable from test_app/main.cpp, linked to disco_io
+Add option(DISCO_BUILD_IO_TESTS ...) to gate the tests/ sub-directory
+Post-build: copy data/F-4E.json next to disco_io_test.exe
+Root CMakeLists.txt addition
+Add option(DISCO_BUILD_IO "Build Disco-IO DCS-BIOS replacement module" ON)
+Add if(DISCO_BUILD_IO) add_subdirectory(disco-io) endif()
+Place after the nlohmann_json FetchContent block so the target is already available
+Step 3 — Data Layer: disco-io/data/F-4E.json
+Define all controls in the DCS-BIOS JSON schema (see spec §9). Uses three address regions:
+
+MetadataStart block (0x0000):
+"_UPDATE_COUNTER": { address: 0x0000, mask: 0x00FF, shift_by: 0, max_value: 255, type: "integer" }
+"_ACFT_NAME":      { address: 0x0002, max_length: 24, type: "string" }
+CommonData block (0x0400):
+"IAS_KTS":    { address: 0x044A, mask: 0xFFFF, shift_by: 0, max_value: 65535 }
+"ALT_MSL_FT": { address: 0x0440, mask: 0xFFFF, shift_by: 0, max_value: 65535 }
+F-4E module block (base 0x1000):
+"MASTER_ARM_SW": {
+  control_type: "selector",
+  inputs: [{ interface: "set_state", max_value: 1 }],
+  outputs: [{ address: 0x1000, mask: 0x8000, shift_by: 15, max_value: 1 }]
+}
+"HUD_MODE": {
+  control_type: "selector",
+  inputs: [{ interface: "fixed_step" }],
+  outputs: [{ address: 0x1002, mask: 0x000F, shift_by: 0, max_value: <N-1> }]
+}
+The exact MASTER_ARM address and mask are derived from arg 247 / device 27 / cmd 3003 (already in F4E_CommandTable.json). HUD_MODE address/mask derived from Step 1 data.
+
+The Lua shim and C++ registry both reference this JSON — it is the single source of truth for address layout.
+
+Step 4 — control_types.h
+Shared data structures for the control definition schema. All in namespace disco_io.
+
+enum class OutputType { Integer, String };
+enum class InputInterface { SetState, FixedStep, VariableStep, Action };
+
+struct OutputDef {
+    OutputType   type;
+    uint16_t     address;
+    uint16_t     mask;        // integer only
+    uint8_t      shift_by;    // integer only
+    uint16_t     max_value;   // integer only
+    uint16_t     max_length;  // string only
+    std::string  description;
+    std::string  suffix;
+};
+
+struct InputDef {
+    InputInterface interface_type;
+    uint16_t        max_value;
+    int             suggested_step;
+    std::string     argument;
+    std::string     description;
+};
+
+struct ControlDef {
+    std::string            identifier;
+    std::string            category;
+    std::string            description;
+    std::string            control_type;
+    std::vector<InputDef>  inputs;
+    std::vector<OutputDef> outputs;
+};
+Step 5 — state_buffer.h/.cpp
+64 KB flat array with thread-safe read/write.
+
+class StateBuffer {
+public:
+    uint16_t    readInt(uint16_t address, uint16_t mask, uint8_t shift_by) const;
+    std::string readString(uint16_t address, uint16_t max_length) const;
+    void        write(uint16_t address, const uint8_t* data, uint16_t length);
+
+private:
+    mutable std::shared_mutex mutex_;
+    uint8_t buffer_[65536]{};
+};
+Key details:
+
+readInt reads a little-endian uint16_t at address, applies (word & mask) >> shift_by
+readString returns std::string of exactly max_length bytes (may contain nulls/spaces)
+write is called from the parser thread; readInt/readString from the application thread — hence the shared_mutex
+Step 6 — protocol_parser.h/.cpp
+DCS-BIOS binary protocol state machine from spec §4.7.
+
+class ProtocolParser {
+public:
+    using FrameSyncCb  = std::function<void()>;
+    using WriteCb      = std::function<void(uint16_t addr, const uint8_t* data, uint16_t len)>;
+
+    void processByte(uint8_t byte);
+    void setWriteCallback(WriteCb cb);
+    void setFrameSyncCallback(FrameSyncCb cb);
+
+private:
+    enum class State { SyncWait, AddrLow, AddrHigh, LenLow, LenHigh, Data };
+    State    state_       = State::SyncWait;
+    uint8_t  sync_count_  = 0;
+    uint16_t addr_        = 0;
+    uint16_t len_         = 0;
+    uint16_t bytes_rem_   = 0;
+    uint16_t data_offset_ = 0;
+
+    WriteCb      write_cb_;
+    FrameSyncCb  sync_cb_;
+};
+State transitions follow spec §4.7 exactly. onFrameSync() fires sync_cb_. DATA state fires write_cb_ with a full record when bytes_rem_ reaches zero.
+
+The DiscoIO facade wires write_cb_ → StateBuffer::write() and sync_cb_ → user callbacks.
+
+Step 7 — udp_receiver.h/.cpp
+Receives binary UDP datagrams and feeds them byte-by-byte to ProtocolParser.
+
+class UdpReceiver {
+public:
+    bool start(const std::string& multicast_addr, uint16_t port,
+               const std::string& local_iface);
+    void stop();
+
+private:
+    void receiveLoop();          // runs on receive_thread_
+    SOCKET      sock_  = INVALID_SOCKET;
+    std::thread thread_;
+    std::atomic<bool> running_{false};
+    ProtocolParser* parser_ = nullptr;  // non-owning ref
+};
+Socket setup (matches spec §3):
+
+socket(AF_INET, SOCK_DGRAM, 0)
+setsockopt SO_REUSEADDR
+bind(INADDR_ANY, 5010)
+IP_ADD_MEMBERSHIP for 239.255.50.10 on 127.0.0.1
+recvfrom() loop: for each received datagram, call parser_->processByte() for every byte
+Thread lifecycle: start() launches std::thread; stop() sets running_ = false, closes socket (which unblocks recvfrom), joins thread.
+
+Step 8 — command_sender.h/.cpp
+Sends plain-text commands to DCS via UDP.
+
+class CommandSender {
+public:
+    bool init(const std::string& host, uint16_t port);  // default: 127.0.0.1:7778
+    void shutdown();
+
+    void setState    (const std::string& id, int value);
+    void fixedStep   (const std::string& id, bool increment);
+    void variableStep(const std::string& id, int delta);
+    void action      (const std::string& id, const std::string& arg = "TOGGLE");
+
+private:
+    void send(const std::string& id, const std::string& arg);
+    SOCKET      sock_ = INVALID_SOCKET;
+    sockaddr_in dest_{};
+};
+All methods format "<ID> <ARG>\n" as ASCII and call sendto(). No connection state; each call is a stateless UDP send.
+
+Step 9 — control_registry.h/.cpp
+Loads and indexes control definitions from the DCS-BIOS format JSON file.
+
+class ControlRegistry {
+public:
+    bool load(const std::string& jsonPath);   // parses F-4E.json
+
+    const ControlDef* find       (const std::string& id)  const;
+    std::vector<std::string>      allIdentifiers()         const;
+    std::vector<std::string>      categories()             const;
+    std::vector<const ControlDef*> byCategory(const std::string& cat) const;
+
+private:
+    std::unordered_map<std::string, ControlDef> controls_;
+};
+JSON parsing uses nlohmann/json (already a dependency in the parent project via FetchContent). The loader handles both "integer" and "string" output types, and all four input interface types.
+
+Step 10 — disco_io.h/.cpp — Public API Facade
+Single entry point that owns and wires together all the other components.
+
+class DiscoIO {
+public:
+    struct Config {
+        std::string data_dir        = "data";
+        std::string aircraft        = "F-4E";
+        std::string multicast_addr  = "239.255.50.10";
+        uint16_t    export_port     = 5010;
+        std::string import_host     = "127.0.0.1";
+        uint16_t    import_port     = 7778;
+        std::string local_iface     = "127.0.0.1";
+    };
+
+    bool init    (const Config& cfg = {});
+    void shutdown();
+
+    // Outbound commands
+    void setState    (const std::string& id, int value);
+    void fixedStep   (const std::string& id, bool increment);
+    void variableStep(const std::string& id, int delta);
+    void action      (const std::string& id, const std::string& arg = "TOGGLE");
+
+    // Inbound state reads (polled)
+    uint16_t    readInt   (const std::string& id) const;
+    std::string readString(const std::string& id) const;
+
+    // Callback registration (push model)
+    using IntCb    = std::function<void(const std::string& id, uint16_t value)>;
+    using StringCb = std::function<void(const std::string& id, const std::string& value)>;
+    using SyncCb   = std::function<void()>;
+
+    void onIntChange   (const std::string& id, IntCb    cb);
+    void onStringChange(const std::string& id, StringCb cb);
+    void onFrameSync   (SyncCb cb);
+
+private:
+    StateBuffer      buffer_;
+    ProtocolParser   parser_;
+    UdpReceiver      receiver_;
+    CommandSender    sender_;
+    ControlRegistry  registry_;
+
+    std::unordered_map<std::string, IntCb>    int_callbacks_;
+    std::unordered_map<std::string, StringCb> string_callbacks_;
+    std::vector<SyncCb>                       sync_callbacks_;
+};
+init() wires the parser's write_cb_ to populate buffer_ and fire registered callbacks. It also wires sync_cb_ to fire sync_callbacks_. readInt/readString look up the control in the registry to get address/mask, then call buffer_.readInt()/readString().
+
+Step 11 — lua/DiscoIOShim.lua
+Minimal Lua deployed to Saved Games\DCS\Scripts\DiscoIO\DiscoIOShim.lua. Inserted into Export.lua chain by the installer (see Step 13).
+
+Structure (5 sections):
+
+Section 1 — Config:
+
+local DISCO_IO_HOST = "127.0.0.1"
+local DISCO_IO_PORT = 5010
+local IMPORT_PORT   = 7778
+Section 2 — Address Map:
+A Lua table mapping monitored arguments to their DCS-BIOS address/mask/shift. Derived directly from disco-io/data/F-4E.json — same data, different format. Includes:
+
+Arg 247 (master_arm): address 0x1000, mask 0x8000, shift 15
+Arg <HUD_MODE_ARG>: address 0x1002, mask/shift TBD
+CommonData: handled separately via LoGetSelfData()
+Section 3 — Binary Packet Builder:
+
+local function packU16LE(val)
+    return string.char(val & 0xFF, (val >> 8) & 0xFF)
+end
+
+local function buildFrame(changes)
+    local frame = "\x55\x55\x55\x55"  -- sync sentinel
+    for _, rec in ipairs(changes) do
+        -- rec: { addr, data (2-byte string) }
+        frame = frame .. packU16LE(rec.addr)
+                      .. packU16LE(2)          -- length always 2 for integer words
+                      .. rec.data
+    end
+    return frame
+end
+Writes are split if their data bytes would produce 0x55 0x55 0x55 0x55.
+
+Section 4 — Delta Tracker: Lua table prev_state[] tracks last-sent value per address. Only addresses whose value changed are included in the write records.
+
+Section 5 — LuaExport Hooks:
+
+function LuaExportStart()
+    -- init UDP send socket to DISCO_IO_HOST:DISCO_IO_PORT
+    -- init UDP recv socket on IMPORT_PORT (non-blocking timeout=0)
+    -- reset prev_state = {}
+end
+
+function LuaExportStop()
+    -- close sockets
+end
+
+function LuaExportBeforeNextFrame()
+    -- read all pending commands from import socket
+    -- for each "ID ARG\n": call performClickableAction with the
+    --   device_id and cmd_id looked up from a Lua command dispatch table
+end
+
+function LuaExportAfterNextFrame()
+    -- 1. read LoGetSelfData() → encode ALT_MSL_FT, IAS_KTS into BIOS words
+    -- 2. read GetDevice(0):get_argument_value() for each monitored arg
+    -- 3. build change list (compare to prev_state)
+    -- 4. encode MetadataStart (_UPDATE_COUNTER, _ACFT_NAME)
+    -- 5. call buildFrame(changes), send via UDP
+    -- 6. update prev_state
+end
+Command dispatch table in LuaExportBeforeNextFrame:
+
+local COMMANDS = {
+    MASTER_ARM_SW = { deviceId = 27, cmdId = 3003,
+                      set_state = function(v) return tonumber(v) end },
+    HUD_MODE      = { deviceId = <TBD>, cmdId = <TBD>,
+                      fixed_step = { INC = +<step>, DEC = -<step> } },
+}
+Step 12 — test_app/main.cpp
+Standalone console test application. No wxWidgets, no Sherpa-ONNX, no external dependencies beyond disco_io.
+
+disco_io_test.exe
+Behavior:
+
+Initialize DiscoIO with default config
+Register callbacks:
+onIntChange("ALT_MSL_FT", ...) → print "ALT: <value> ft"
+onIntChange("IAS_KTS", ...) → print "IAS: <value> kts"
+onFrameSync(...) → print frame counter every 30 frames
+Print menu:
+[1] Master Arm ON
+[2] Master Arm OFF
+[3] HUD Mode CW
+[4] HUD Mode CCW
+[q] Quit
+Read single keypress from stdin (non-blocking _kbhit() / _getch() on Windows), dispatch corresponding DiscoIO call
+Main loop runs until q pressed
+Step 13 — Installer Integration (Documentation Only)
+The DiscoInstaller already has ExportLuaEditor and DCSIntegration classes that handle deploying scripts to Saved Games\DCS\Scripts\ and patching Export.lua. **No code changes to the installer are made now** — this is a future task. Document the expected installer behavior in disco-io/README.md:
+
+Deploy lua/DiscoIOShim.lua → Saved Games\DCS\Scripts\DiscoIO\DiscoIOShim.lua
+Add to Export.lua chain: pcall(dofile, lfs.writedir() .. [[Scripts\DiscoIO\DiscoIOShim.lua]])
+Step 14 — Unit Tests (disco-io/tests/)
+Four test files, each self-contained, linked against disco_io and gtest_main.
+
+File	What It Tests
+test_protocol_parser.cpp	Feed raw byte sequences (sync + write records); verify StateBuffer contents and callback firing
+test_state_buffer.cpp	readInt masking/shifting correctness for packed bit fields; readString null-padding
+test_command_sender.cpp	Verify formatted output strings (setState → "ID 1\n", fixedStep(true) → "ID INC\n", etc.) using a mock socket
+test_control_registry.cpp	Load a minimal JSON fixture; verify find(), byCategory(), allIdentifiers()
+Tests are gated by DISCO_BUILD_IO_TESTS CMake option and do not require DCS to be running.
+
+Implementation Order
+#	Deliverable	Depends On
+1	Resolve HUD Mode data gap (Step 1)	DCS running, extractor tools
+2	control_types.h (Step 4)	Nothing
+3	disco-io/data/F-4E.json (Step 3)	Step 1, Step 4
+4	state_buffer.h/.cpp (Step 5)	Step 4
+5	protocol_parser.h/.cpp (Step 6)	Step 4, Step 5
+6	udp_receiver.h/.cpp (Step 7)	Step 6
+7	command_sender.h/.cpp (Step 8)	Step 4
+8	control_registry.h/.cpp (Step 9)	Step 3, Step 4
+9	disco_io.h/.cpp (Step 10)	Steps 4–8
+10	lua/DiscoIOShim.lua (Step 11)	Step 3
+11	disco-io/CMakeLists.txt (Step 2)	Step 9
+12	Root CMakeLists.txt edit (Step 2)	Step 11
+13	test_app/main.cpp (Step 12)	Step 9
+14	Unit tests (Step 14)	Steps 4–9
+Key Constraints and Guardrails
+No changes to existing Disco Flight Assistant source — disco-io/ is fully isolated
+No new third-party dependencies — ws2_32 (already in project) and nlohmann/json (already fetched via FetchContent) are sufficient
+Lua 5.1 only — the shim runs inside DCS's Lua 5.1 interpreter; no Lua 5.4 syntax
+x64 Windows only — matching the project-wide constraint
+Data-driven — all F-4E addresses and device/command IDs live in data/F-4E.json, not hardcoded in C++
+Multicast default — default export address is 239.255.50.10:5010 per spec; configurable via DiscoIO::Config
+Sync sentinel safety — the Lua encoder must split any write that would produce 0x55 0x55 0x55 0x55 in the data bytes

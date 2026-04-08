@@ -1,0 +1,294 @@
+-- =============================================================================
+-- DiscoIOShim.lua
+-- Minimal DCS World export hook shim for Disco-IO.
+-- Deployed to: Saved Games\DCS\Scripts\DiscoIO\DiscoIOShim.lua
+-- Loaded by Export.lua chain:
+--   pcall(dofile, lfs.writedir() .. [[Scripts\DiscoIO\DiscoIOShim.lua]])
+--
+-- Lua 5.1 only (DCS World interpreter).
+-- No Lua 5.4 syntax (no <const>, no <close>, no integer division //).
+-- =============================================================================
+
+-- ---------------------------------------------------------------------------
+-- Section 1 — Configuration
+-- ---------------------------------------------------------------------------
+
+local DISCO_IO_HOST  = "127.0.0.1"
+local EXPORT_PORT    = 5010   -- C++ library listens here (multicast 239.255.50.10)
+local IMPORT_PORT    = 7778   -- C++ library sends commands here; DCS listens here
+
+-- DCS aircraft name string (must match LoGetSelfData().Name)
+local AIRCRAFT_NAME  = "F-4E"
+
+-- ---------------------------------------------------------------------------
+-- Section 2 — Address Map
+-- Maps monitored cockpit arguments to their DCS-BIOS address/mask/shift.
+-- Derived from disco-io/data/F-4E.json — same data, Lua format.
+-- Integer encoding: (raw_arg_value / lim_max) * max_value → integer
+-- ---------------------------------------------------------------------------
+
+-- arg → { device_id, address, mask, shift_by, max_value, lim_max }
+local ARG_MAP = {
+    -- MASTER_ARM_SW: device 27, cmd 3003, arg 247
+    -- value range: 0.0 (SAFE) to 1.0 (ARM) → 1-bit integer at 0x1000 mask 0x8000
+    [247] = { device_id = 27, address = 0x1000, mask = 0x8000, shift_by = 15,
+              max_value = 1, lim_max = 1.0 },
+
+    -- HUD_MODE: device 31, cmd 3001, arg 271
+    -- value range: 0.0 – 0.9996 in 0.1666 steps (6 positions) → 0x1002 mask 0x000F
+    [271] = { device_id = 31, address = 0x1002, mask = 0x000F, shift_by = 0,
+              max_value = 5, lim_max = 0.9996 },
+}
+
+-- CommonData addresses (read from LoGetSelfData, not from GetDevice args)
+local ADDR_UPDATE_COUNTER = 0x0000   -- byte 0 of word at 0x0000
+local ADDR_ACFT_NAME      = 0x0002   -- 24-byte string
+local ADDR_ALT_MSL_FT     = 0x0440   -- uint16 feet
+local ADDR_IAS_KTS        = 0x044A   -- uint16 knots
+
+-- ---------------------------------------------------------------------------
+-- Section 3 — Binary Packet Builder
+-- Spec §4.4 / §4.5: little-endian uint16 address + length + data bytes.
+-- The sync sentinel 0x55 0x55 0x55 0x55 must never appear in data.
+-- ---------------------------------------------------------------------------
+
+-- Pack a 16-bit value as two little-endian bytes
+local function packU16LE(val)
+    val = val % 65536  -- ensure 16-bit range
+    return string.char(val % 256, math.floor(val / 256) % 256)
+end
+
+-- Build a single write record: address (2) + length (2) + data (2)
+-- For a single 16-bit integer word the data is always 2 bytes.
+local function makeRecord(addr, word)
+    local data = packU16LE(word)
+    -- Split if the data bytes would form the sync sentinel when prefixed by addr+len
+    -- The guard below prevents 0x55 0x55 0x55 0x55 inside the packet.
+    -- Full address+len+data sequence that would be 55 55 55 55:
+    --   addr=0x5555, len=0x5555 is treated as sync by the parser — split it.
+    if addr == 0x5555 then
+        -- Force a split by emitting a zero-length placeholder then the real record
+        return packU16LE(0x5554) .. packU16LE(0) .. packU16LE(addr) .. packU16LE(2) .. data
+    end
+    return packU16LE(addr) .. packU16LE(2) .. data
+end
+
+-- Build a string write record (variable length, always even)
+local function makeStringRecord(addr, str, max_length)
+    -- Pad or truncate to exactly max_length bytes
+    local padded = str .. string.rep("\0", max_length)
+    padded = string.sub(padded, 1, max_length)
+    -- Ensure even length
+    if #padded % 2 ~= 0 then padded = padded .. "\0" end
+    return packU16LE(addr) .. packU16LE(#padded) .. padded
+end
+
+-- Assemble a complete frame with sync sentinel prepended
+local function buildFrame(records)
+    local frame = "\x55\x55\x55\x55"
+    for i = 1, #records do
+        frame = frame .. records[i]
+    end
+    return frame
+end
+
+-- ---------------------------------------------------------------------------
+-- Section 4 — Delta Tracker
+-- prev_state[address] = last uint16 value sent; avoids redundant writes.
+-- ---------------------------------------------------------------------------
+
+local prev_state    = {}  -- [address] = last uint16 word value
+local update_counter = 0  -- wraps at 256
+
+-- Encode a cockpit argument value to a DCS-BIOS integer
+-- raw: float from get_argument_value()
+-- map_entry: entry from ARG_MAP
+local function encodeArgToWord(raw, map_entry)
+    if map_entry.lim_max == 0 then return 0 end
+    local normalised = raw / map_entry.lim_max
+    if normalised < 0 then normalised = 0 end
+    if normalised > 1 then normalised = 1 end
+    local int_val = math.floor(normalised * map_entry.max_value + 0.5)
+    -- Pack into the word using mask/shift
+    -- Read current word (may have other bits from other controls at same address)
+    local current = prev_state[map_entry.address] or 0
+    -- Clear bits covered by mask
+    current = current - (current % (map_entry.mask + 1)) % map_entry.mask
+    -- A proper pack: clear masked bits then set new value
+    local cleared = bit.band(current, bit.bnot(map_entry.mask))
+    local packed  = bit.bor(cleared, bit.lshift(int_val, map_entry.shift_by))
+    return packed
+end
+
+-- ---------------------------------------------------------------------------
+-- Section 5 — Command Dispatch Table
+-- Used in LuaExportBeforeNextFrame to route incoming commands to cockpit devices.
+-- ---------------------------------------------------------------------------
+
+local COMMANDS = {
+    -- MASTER_ARM_SW: set_state interface
+    MASTER_ARM_SW = {
+        device_id = 27,
+        cmd_id    = 3003,
+        set_state = function(arg_str)
+            local v = tonumber(arg_str)
+            if v == nil then return end
+            -- Map 0→-1 (SAFE), 1→1 (ARM) per clickabledata convention
+            local dcs_val = (v == 1) and 1 or -1
+            local dev = GetDevice(27)
+            if dev then dev:performClickableAction(3003, dcs_val) end
+        end
+    },
+
+    -- HUD_MODE: fixed_step interface
+    -- step = 0.1666 per position (6-position knob, lim 0.0-0.9996)
+    HUD_MODE = {
+        device_id = 31,
+        cmd_id    = 3001,
+        fixed_step = function(arg_str)
+            local step = (arg_str == "INC") and 0.1666 or -0.1666
+            local dev = GetDevice(31)
+            if dev then dev:performClickableAction(3001, step) end
+        end
+    },
+}
+
+-- ---------------------------------------------------------------------------
+-- Sockets (module-level, managed in Start/Stop hooks)
+-- ---------------------------------------------------------------------------
+
+local udp_out = nil   -- send export data to C++ library
+local udp_in  = nil   -- receive commands from C++ library
+
+-- ---------------------------------------------------------------------------
+-- LuaExportStart — called once before mission starts
+-- ---------------------------------------------------------------------------
+
+function LuaExportStart()
+    local socket = require("socket")
+
+    -- Export socket: send binary frames to DISCO_IO_HOST:EXPORT_PORT
+    udp_out = socket.udp()
+    udp_out:setpeername(DISCO_IO_HOST, EXPORT_PORT)
+
+    -- Import socket: receive plain-text commands from C++ library
+    udp_in = socket.udp()
+    udp_in:setsockname("*", IMPORT_PORT)
+    udp_in:settimeout(0)  -- non-blocking
+
+    -- Reset delta state
+    prev_state    = {}
+    update_counter = 0
+end
+
+-- ---------------------------------------------------------------------------
+-- LuaExportStop — called once after mission ends
+-- ---------------------------------------------------------------------------
+
+function LuaExportStop()
+    if udp_out then udp_out:close(); udp_out = nil end
+    if udp_in  then udp_in:close();  udp_in  = nil end
+    prev_state = {}
+end
+
+-- ---------------------------------------------------------------------------
+-- LuaExportBeforeNextFrame — called before each simulation frame
+-- Read pending commands and dispatch them to cockpit devices.
+-- ---------------------------------------------------------------------------
+
+function LuaExportBeforeNextFrame()
+    if not udp_in then return end
+
+    local cmd = udp_in:receive()
+    while cmd do
+        -- Parse "IDENTIFIER ARGUMENT\n"
+        local id, arg = string.match(cmd, "^(%S+)%s+(.-)%s*$")
+        if id and COMMANDS[id] then
+            local entry = COMMANDS[id]
+            if arg == "INC" or arg == "DEC" then
+                if entry.fixed_step then entry.fixed_step(arg) end
+            elseif tonumber(arg) then
+                if entry.set_state then entry.set_state(arg) end
+            else
+                if entry.action then entry.action(arg) end
+            end
+        end
+        cmd = udp_in:receive()
+    end
+end
+
+-- ---------------------------------------------------------------------------
+-- LuaExportAfterNextFrame — called after each simulation frame
+-- Sample cockpit state, build binary delta packet, send to C++ library.
+-- ---------------------------------------------------------------------------
+
+function LuaExportAfterNextFrame()
+    if not udp_out then return end
+
+    local records = {}
+
+    -- 1. MetadataStart: _UPDATE_COUNTER (low byte of word at 0x0000)
+    update_counter = (update_counter + 1) % 256
+    local meta_word = update_counter  -- mask 0x00FF, shift 0
+    if prev_state[ADDR_UPDATE_COUNTER] ~= meta_word then
+        prev_state[ADDR_UPDATE_COUNTER] = meta_word
+        table.insert(records, makeRecord(ADDR_UPDATE_COUNTER, meta_word))
+    end
+
+    -- 2. MetadataStart: _ACFT_NAME (string at 0x0002, 24 bytes)
+    local self_data = LoGetSelfData()
+    local acft_name = ""
+    if self_data and self_data.Name then
+        acft_name = self_data.Name
+    end
+    -- Always send on first frame (prev_state won't have the string key)
+    if prev_state["_ACFT_NAME"] ~= acft_name then
+        prev_state["_ACFT_NAME"] = acft_name
+        table.insert(records, makeStringRecord(ADDR_ACFT_NAME, acft_name, 24))
+    end
+
+    -- 3. CommonData: ALT_MSL_FT and IAS_KTS from LoGetSelfData
+    if self_data then
+        -- DCS altitude is in metres; convert to feet
+        local alt_ft = 0
+        if self_data.Position and self_data.Position.y then
+            alt_ft = math.floor(self_data.Position.y * 3.28084 + 0.5)
+        end
+        local alt_word = math.min(65535, math.max(0, alt_ft))
+        if prev_state[ADDR_ALT_MSL_FT] ~= alt_word then
+            prev_state[ADDR_ALT_MSL_FT] = alt_word
+            table.insert(records, makeRecord(ADDR_ALT_MSL_FT, alt_word))
+        end
+
+        -- IAS: LoGetSelfData may provide "TAS" in m/s; convert to knots
+        -- More accurate: use LoGetIndicatedAirSpeed() if available
+        local ias_kts = 0
+        if self_data.TAS then
+            ias_kts = math.floor(self_data.TAS * 1.94384 + 0.5)
+        end
+        local ias_word = math.min(65535, math.max(0, ias_kts))
+        if prev_state[ADDR_IAS_KTS] ~= ias_word then
+            prev_state[ADDR_IAS_KTS] = ias_word
+            table.insert(records, makeRecord(ADDR_IAS_KTS, ias_word))
+        end
+    end
+
+    -- 4. Aircraft-specific args
+    local dev0 = GetDevice(0)
+    for arg_num, map_entry in pairs(ARG_MAP) do
+        local raw = 0
+        if dev0 then
+            raw = dev0:get_argument_value(arg_num) or 0
+        end
+        local word = encodeArgToWord(raw, map_entry)
+        -- Only emit if address word changed
+        if prev_state[map_entry.address] ~= word then
+            prev_state[map_entry.address] = word
+            table.insert(records, makeRecord(map_entry.address, word))
+        end
+    end
+
+    -- 5. Send frame (even if no records, sync sentinel is still useful)
+    local frame = buildFrame(records)
+    udp_out:send(frame)
+end

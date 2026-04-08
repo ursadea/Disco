@@ -2,6 +2,8 @@ cmake_minimum_required(VERSION 3.20)
 
 project(DiscoInstaller VERSION 1.0.0 LANGUAGES C CXX RC)
 
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 # DiscoInstaller requires 64-bit Windows
 if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
   message(FATAL_ERROR "DiscoInstaller requires a 64-bit build. Please use a 64-bit generator (e.g., -A x64 for Visual Studio).")
@@ -314,10 +316,25 @@ if(DISCO_EMBED_PAYLOAD)
             "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/DiscoUninstaller.exe"
         COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_CURRENT_SOURCE_DIR}/installer/resources/app_icon.ico ${CMAKE_CURRENT_BINARY_DIR}/staging/bin/app_icon.ico
         COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/data ${CMAKE_CURRENT_BINARY_DIR}/staging/bin/data
+        # Disco-IO library and header (runtime library for the application)
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${DISCO_PAYLOAD_BIN_DIR}/disco_io.lib"
+            "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/disco_io.lib"
+        COMMAND ${CMAKE_COMMAND} -E copy
+            "${CMAKE_SOURCE_DIR}/disco-io/include/disco_io.h"
+            "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/disco_io.h"
         # DCS Lua scripts staged to dcs_scripts/ -- deployed by DCSIntegration at
         # install time to Saved Games\DCS\Scripts\Disco\ per selected DCS instance.
         COMMAND ${CMAKE_COMMAND} -E copy ${DISCO_EXPORT_LUA_SOURCE} ${CMAKE_CURRENT_BINARY_DIR}/staging/dcs_scripts/DiscoExport.lua
         COMMAND ${CMAKE_COMMAND} -E copy ${_DISCO_ARGUMENTS_LUA_SOURCE} ${CMAKE_CURRENT_BINARY_DIR}/staging/dcs_scripts/DiscoArguments.lua
+        # Disco-IO: shim goes to Scripts\ (not Scripts\Disco\) and data JSON to
+        # Scripts\DiscoIO\data\ -- both deployed by DCSIntegration at install time.
+        COMMAND ${CMAKE_COMMAND} -E copy
+            "${CMAKE_SOURCE_DIR}/disco-io/lua/DiscoIOShim.lua"
+            "${CMAKE_CURRENT_BINARY_DIR}/staging/dcs_scripts/DiscoIOShim.lua"
+        COMMAND ${CMAKE_COMMAND} -E copy
+            "${CMAKE_SOURCE_DIR}/disco-io/data/F-4E.json"
+            "${CMAKE_CURRENT_BINARY_DIR}/staging/dcs_scripts/DiscoIO_F-4E.json"
         # Copy TTS model (vits-piper with espeak-ng-data for phonemization)
         COMMAND ${CMAKE_COMMAND} -E copy_directory
             "${CMAKE_SOURCE_DIR}/voice_engine/models/tts"
@@ -337,7 +354,12 @@ if(DISCO_EMBED_PAYLOAD)
         "${DISCO_PAYLOAD_BIN_DIR}/DiscoUninstaller.exe"
         ${DISCO_EXPORT_LUA_SOURCE}
         ${_DISCO_ARGUMENTS_LUA_SOURCE}
+        "${CMAKE_SOURCE_DIR}/disco-io/lua/DiscoIOShim.lua"
+        "${CMAKE_SOURCE_DIR}/disco-io/data/F-4E.json"
         ${CMAKE_CURRENT_SOURCE_DIR}/installer/resources/app_icon.ico
+        # Disco-IO library and header
+        "${DISCO_PAYLOAD_BIN_DIR}/disco_io.lib"
+        "${CMAKE_SOURCE_DIR}/disco-io/include/disco_io.h"
         # TTS model folder (vits-piper with espeak-ng-data)
         "${CMAKE_SOURCE_DIR}/voice_engine/models/tts/vits-piper-en_US-joe-medium"
         # ASR models folder (Zipformer + VAD)

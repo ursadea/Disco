@@ -173,6 +173,46 @@ bool UninstallEngine::RemoveDCSIntegration() {
         }
     }
 
+    // Remove Disco-IO directories (Scripts\DiscoIO\ and Scripts\DiscoIOShim.lua)
+    // These are co-located with Export.lua in the Scripts\ folder.
+    for (const auto& path : m_modifiedExportLuaPaths) {
+        std::wstring scriptsDir = path;
+        size_t lastSlash = scriptsDir.find_last_of(L'\\');
+        if (lastSlash == std::wstring::npos) continue;
+        scriptsDir = scriptsDir.substr(0, lastSlash);
+
+        // Remove DiscoIOShim.lua from Scripts directory
+        std::wstring shimPath = scriptsDir + L"\\DiscoIOShim.lua";
+        if (PathFileExistsW(shimPath.c_str())) {
+            if (DeleteFileW(shimPath.c_str())) {
+                m_logger.Log(L"Deleted DiscoIOShim.lua: " + shimPath);
+            } else {
+                m_logger.LogError(L"Failed to delete DiscoIOShim.lua: " + shimPath
+                                  + L" (error " + std::to_wstring(GetLastError()) + L")");
+                allOk = false;
+            }
+        }
+
+        // Remove Scripts\DiscoIO\ directory tree
+        std::wstring discoIODir = scriptsDir + L"\\DiscoIO";
+        if (PathFileExistsW(discoIODir.c_str())) {
+            m_logger.Log(L"Removing Disco-IO directory: " + discoIODir);
+            std::wstring fromIO = discoIODir + L'\0';
+            SHFILEOPSTRUCTW opIO = {};
+            opIO.wFunc  = FO_DELETE;
+            opIO.pFrom  = fromIO.c_str();
+            opIO.fFlags = FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_SILENT;
+            int ioResult = SHFileOperationW(&opIO);
+            if (ioResult == 0) {
+                m_logger.Log(L"Removed Disco-IO directory: " + discoIODir);
+            } else {
+                m_logger.LogError(L"Failed to remove Disco-IO directory (code "
+                                  + std::to_wstring(ioResult) + L"): " + discoIODir);
+                allOk = false;
+            }
+        }
+    }
+
     return allOk;
 }
 
@@ -272,6 +312,14 @@ bool UninstallEngine::RemoveFirewallRules() {
     } else {
         m_logger.LogError(L"Failed to remove port-specific firewall rules");
         allOk = false;
+    }
+
+    // Remove Disco-IO port-specific firewall rules (UDP 5010/7778)
+    if (FirewallManager::RemovePortRules(5010, 7778, portRulePrefix)) {
+        m_logger.Log(L"Removed Disco-IO port-specific firewall rules (UDP 5010/7778)");
+    } else {
+        m_logger.LogError(L"Failed to remove Disco-IO port-specific firewall rules (non-fatal)");
+        // Non-fatal: rules may not exist on older installs
     }
 
     return allOk;

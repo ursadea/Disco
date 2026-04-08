@@ -1,0 +1,124 @@
+{
+  "_UPDATE_COUNTER": {
+    "identifier":    "_UPDATE_COUNTER",
+    "category":      "Metadata",
+    "description":   "Frame counter (0-255, wraps each export frame)",
+    "control_type":  "metadata",
+    "inputs":  [],
+    "outputs": [
+      {
+        "type":        "integer",
+        "address":     0,
+        "mask":        255,
+        "shift_by":    0,
+        "max_value":   255,
+        "suffix":      "",
+        "description": "Export frame counter"
+      }
+    ]
+  },
+
+  "_ACFT_NAME": {
+    "identifier":    "_ACFT_NAME",
+    "category":      "Metadata",
+    "description":   "Currently active aircraft name",
+    "control_type":  "metadata",
+    "inputs":  [],
+    "outputs": [
+      {
+        "type":        "string",
+        "address":     2,
+        "max_length":  24,
+        "suffix":      "",
+        "description": "Aircraft name string, e.g. F-4E"
+      }
+    ]
+  },
+
+  "IAS_KTS": {
+    "identifier":    "IAS_KTS",
+    "category":      "CommonData",
+    "description":   "Indicated airspeed in knots",
+    "control_type":  "analog_gauge",
+    "inputs":  [],
+    "outputs": [
+      {
+        "type":        "integer",
+        "address":     1098,
+        "mask":        65535,
+        "shift_by":    0,
+        "max_value":   65535,
+        "suffix":      "kts",
+        "description": "Indicated airspeed (knots)"
+      }
+    ]
+  },
+
+  "ALT_MSL_FT": {
+    "identifier":    "ALT_MSL_FT",
+    "category":      "CommonData",
+    "description":   "Altitude MSL in feet",
+    "control_type":  "analog_gauge",
+    "inputs":  [],
+    "outputs": [
+      {
+        "type":        "integer",
+        "address":     1088,
+        "mask":        65535,
+        "shift_by":    0,
+        "max_value":   65535,
+        "suffix":      "ft",
+        "description": "Altitude MSL (feet)"
+      }
+    ]
+  },
+
+  "MASTER_ARM_SW": {
+    "identifier":    "MASTER_ARM_SW",
+    "category":      "Weapons",
+    "description":   "Master Arm Switch",
+    "control_type":  "selector",
+    "inputs":  [
+      {
+        "interface":    "set_state",
+        "max_value":    1,
+        "description":  "Set switch position: 0=SAFE, 1=ARM"
+      }
+    ],
+    "outputs": [
+      {
+        "type":        "integer",
+        "address":     4096,
+        "mask":        32768,
+        "shift_by":    15,
+        "max_value":   1,
+        "suffix":      "",
+        "description": "Master arm position (0=SAFE, 1=ARM)"
+      }
+    ]
+  },
+
+  "HUD_MODE": {
+    "identifier":    "HUD_MODE",
+    "category":      "HUD",
+    "description":   "HUD AN/ASG-26 Optical Sight Mode Selector Knob",
+    "control_type":  "selector",
+    "inputs":  [
+      {
+        "interface":    "fixed_step",
+        "description":  "Step mode selector CW (INC) or CCW (DEC)"
+      }
+    ],
+    "outputs": [
+      {
+        "type":        "integer",
+        "address":     4098,
+        "mask":        15,
+        "shift_by":    0,
+        "max_value":   5,
+        "suffix":      "",
+        "description": "HUD mode position (0-5)"
+      }
+    ]
+  }
+}

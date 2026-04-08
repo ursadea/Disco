@@ -2,6 +2,7 @@
 #include "logging/InstallLogger.h"
 #include "logging/RollbackManager.h"
 #include "engine/FileOperations.h"
+#include "engine/FirewallManager.h"
 #include "ExportLuaEditor.h"
 #include <windows.h>
 #include <shlwapi.h>
@@ -96,6 +97,43 @@ bool DCSIntegration::RunInstall(InstallerConfig& config,
 
          logger.Log(L"Deployed Disco Lua scripts to: " + discoScriptsDir);
 
+         // -----------------------------------------------------------------
+         // Deploy Disco-IO files
+         // DiscoIOShim.lua goes directly into Scripts\ (alongside Export.lua)
+         // so DCS can dofile() it without a nested path.
+         // F-4E.json goes into Scripts\DiscoIO\data\ where the shim expects it.
+         // -----------------------------------------------------------------
+         const std::wstring srcDiscoIOShim = srcDiscoDir + L"\\DiscoIOShim.lua";
+         const std::wstring srcDiscoIOData = srcDiscoDir + L"\\DiscoIO_F-4E.json";
+
+         if (PathFileExistsW(srcDiscoIOShim.c_str())) {
+             if (!fileOps.CopyFile(srcDiscoIOShim, scriptsDir + L"\\DiscoIOShim.lua")) {
+                 logger.LogError(L"Failed to copy DiscoIOShim.lua for: " + dcs->name);
+                 return false;
+             }
+         } else {
+             logger.LogError(L"DiscoIOShim.lua not found in payload — Disco-IO will not be active");
+         }
+
+         if (PathFileExistsW(srcDiscoIOData.c_str())) {
+             const std::wstring discoIODataDir = scriptsDir + L"\\DiscoIO\\data";
+             if (!fileOps.CreateDir(scriptsDir + L"\\DiscoIO")) {
+                 logger.LogError(L"Failed to create Scripts\\DiscoIO for: " + dcs->name);
+                 return false;
+             }
+             if (!fileOps.CreateDir(discoIODataDir)) {
+                 logger.LogError(L"Failed to create Scripts\\DiscoIO\\data for: " + dcs->name);
+                 return false;
+             }
+             if (!fileOps.CopyFile(srcDiscoIOData, discoIODataDir + L"\\F-4E.json")) {
+                 logger.LogError(L"Failed to copy Disco-IO F-4E.json for: " + dcs->name);
+                 return false;
+             }
+             logger.Log(L"Deployed Disco-IO files to: " + scriptsDir);
+         } else {
+             logger.LogError(L"Disco-IO F-4E.json not found in payload — Disco-IO data unavailable");
+         }
+
         // Rollback: restore backup or remove injected entry.
         // Capture logger by pointer rather than by reference so the lambda's
         // lifetime requirements are explicit at the call site.
@@ -111,6 +149,25 @@ bool DCSIntegration::RunInstall(InstallerConfig& config,
     }
 
     logger.Log(L"DCS integration completed");
+
+    // -------------------------------------------------------------------------
+    // Disco-IO firewall rules (added once, not per DCS instance)
+    // UDP 5010: inbound multicast export (DCS -> Disco-IO)
+    // UDP 7778: inbound import (Disco-IO -> DCS, DCS listens locally)
+    // -------------------------------------------------------------------------
+    std::wstring ioPortRulePrefix = L"Disco Flight Assistant Port";
+    if (FirewallManager::AddPortRules(
+            5010, 7778,
+            ioPortRulePrefix,
+            L"Allow Disco-IO UDP communication for Disco Flight Assistant")) {
+        logger.Log(L"Disco-IO port firewall rules created (UDP 5010/7778)");
+        rollback.Push([ioPortRulePrefix]() {
+            FirewallManager::RemovePortRules(5010, 7778, ioPortRulePrefix);
+        });
+    } else {
+        logger.LogError(L"Failed to create Disco-IO port firewall rules (non-fatal)");
+    }
+
     return true;
 }
 

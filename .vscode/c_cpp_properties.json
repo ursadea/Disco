@@ -1,0 +1,68 @@
+{
+    "configurations": [
+        {
+            "name": "Win64",
+            "compilerPath": "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/14.43.34208/bin/hostx64/x64/cl.exe",
+            "compilerArgs": [],
+            "cStandard": "c17",
+            "cppStandard": "c20",
+            "includePath": [
+                "${workspaceFolder}/disco-io/include",
+                "${workspaceFolder}/disco-io/src",
+                "${workspaceFolder}/src",
+                "${workspaceFolder}/src/core",
+                "${workspaceFolder}/src/dcs",
+                "${workspaceFolder}/src/voice",
+                "${workspaceFolder}/src/ui",
+                "${workspaceFolder}/src/installer",
+                "${workspaceFolder}/external",
+                "${workspaceFolder}/external/miniz",
+                "${workspaceFolder}/external/googletest/googletest/include",
+                "${workspaceFolder}/external/nlohmann_json",
+                "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/14.43.34208/include",
+                "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/14.43.34208/atlmfc/include",
+                "C:/Program Files (x86)/Windows Kits/10/include/10.0.26100.0/ucrt",
+                "C:/Program Files (x86)/Windows Kits/10/include/10.0.26100.0/shared",
+                "C:/Program Files (x86)/Windows Kits/10/include/10.0.26100.0/um",
+                "C:/Program Files (x86)/Windows Kits/10/include/10.0.26100.0/winrt"
+            ],
+            "defines": [
+                "_DEBUG",
+                "UNICODE",
+                "_UNICODE",
+                "WIN64",
+                "_WIN64",
+                "DISCO_BUILD_IO=1"
+            ],
+            "compileCommands": "${workspaceFolder}/build/**/compile_commands.json"
+        },
+        {
+            "name": "DiscoInstaller",
+            "compilerPath": "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/14.43.34208/bin/hostx64/x64/cl.exe",
+            "compilerArgs": [],
+            "cStandard": "c17",
+            "cppStandard": "c20",
+            "includePath": [
+                "${workspaceFolder}/DiscoInstaller/installer",
+                "${workspaceFolder}/DiscoInstaller/uninstaller",
+                "${workspaceFolder}/external/miniz",
+                "${workspaceFolder}/external",
+                "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/14.43.34208/include",
+                "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/14.43.34208/atlmfc/include",
+                "C:/Program Files (x86)/Windows Kits/10/include/10.0.26100.0/ucrt",
+                "C:/Program Files (x86)/Windows Kits/10/include/10.0.26100.0/shared",
+                "C:/Program Files (x86)/Windows Kits/10/include/10.0.26100.0/um",
+                "C:/Program Files (x86)/Windows Kits/10/include/10.0.26100.0/winrt"
+            ],
+            "defines": [
+                "_DEBUG",
+                "UNICODE",
+                "_UNICODE",
+                "WIN64",
+                "_WIN64"
+            ],
+            "compileCommands": "${workspaceFolder}/build/**/compile_commands.json"
+        }
+    ],
+    "version": 4
+}

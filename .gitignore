@@ -11,6 +11,8 @@
 build/
 cmake-build-*/
 out/
+build_io_verify/
+compile_commands.json
 
 # ── third_party ──────────────────────────────────────────────────────────────
 # wxWidgets source tree (~500 MB) — built locally by scripts/setup_wxwidgets.ps1
