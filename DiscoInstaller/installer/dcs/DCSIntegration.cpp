@@ -95,19 +95,43 @@ bool DCSIntegration::RunInstall(InstallerConfig& config,
              return false;
          }
 
+         // Lua 5.4 compatible socket DLL + wrapper (replaces DCS built-in for Lua 5.4 compatibility)
+         const std::wstring srcSocketDll = srcDiscoDir + L"\\socket.dll";
+         const std::wstring srcSocketLua = srcDiscoDir + L"\\socket.lua";
+         if (PathFileExistsW(srcSocketDll.c_str())) {
+             if (!fileOps.CopyFile(srcSocketDll, discoScriptsDir + L"\\socket.dll")) {
+                 logger.LogError(L"Failed to copy socket.dll for: " + dcs->name);
+                 return false;
+             }
+         }
+         if (PathFileExistsW(srcSocketLua.c_str())) {
+             if (!fileOps.CopyFile(srcSocketLua, discoScriptsDir + L"\\socket.lua")) {
+                 logger.LogError(L"Failed to copy socket.lua for: " + dcs->name);
+                 return false;
+             }
+         }
+
          logger.Log(L"Deployed Disco Lua scripts to: " + discoScriptsDir);
 
          // -----------------------------------------------------------------
          // Deploy Disco-IO files
-         // DiscoIOShim.lua goes directly into Scripts\ (alongside Export.lua)
-         // so DCS can dofile() it without a nested path.
+         // DiscoIOShim.lua goes into Scripts\DiscoIO\ (its own subdirectory)
+         // so it is isolated from other export scripts.
          // F-4E.json goes into Scripts\DiscoIO\data\ where the shim expects it.
          // -----------------------------------------------------------------
          const std::wstring srcDiscoIOShim = srcDiscoDir + L"\\DiscoIOShim.lua";
          const std::wstring srcDiscoIOData = srcDiscoDir + L"\\DiscoIO_F-4E.json";
 
+         const std::wstring discoIODir     = scriptsDir + L"\\DiscoIO";
+         const std::wstring discoIODataDir = discoIODir + L"\\data";
+
+         if (!fileOps.CreateDir(discoIODir)) {
+             logger.LogError(L"Failed to create Scripts\\DiscoIO for: " + dcs->name);
+             return false;
+         }
+
          if (PathFileExistsW(srcDiscoIOShim.c_str())) {
-             if (!fileOps.CopyFile(srcDiscoIOShim, scriptsDir + L"\\DiscoIOShim.lua")) {
+             if (!fileOps.CopyFile(srcDiscoIOShim, discoIODir + L"\\DiscoIOShim.lua")) {
                  logger.LogError(L"Failed to copy DiscoIOShim.lua for: " + dcs->name);
                  return false;
              }
@@ -116,11 +140,6 @@ bool DCSIntegration::RunInstall(InstallerConfig& config,
          }
 
          if (PathFileExistsW(srcDiscoIOData.c_str())) {
-             const std::wstring discoIODataDir = scriptsDir + L"\\DiscoIO\\data";
-             if (!fileOps.CreateDir(scriptsDir + L"\\DiscoIO")) {
-                 logger.LogError(L"Failed to create Scripts\\DiscoIO for: " + dcs->name);
-                 return false;
-             }
              if (!fileOps.CreateDir(discoIODataDir)) {
                  logger.LogError(L"Failed to create Scripts\\DiscoIO\\data for: " + dcs->name);
                  return false;
@@ -129,7 +148,7 @@ bool DCSIntegration::RunInstall(InstallerConfig& config,
                  logger.LogError(L"Failed to copy Disco-IO F-4E.json for: " + dcs->name);
                  return false;
              }
-             logger.Log(L"Deployed Disco-IO files to: " + scriptsDir);
+             logger.Log(L"Deployed Disco-IO files to: " + discoIODir);
          } else {
              logger.LogError(L"Disco-IO F-4E.json not found in payload — Disco-IO data unavailable");
          }

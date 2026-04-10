@@ -311,6 +311,14 @@ std::wstring ExportLuaEditor::GenerateDiscoEntry(const std::wstring& /*installPa
     entry << L"    log.write(\"DISCO\", log.ERROR,\n";
     entry << L"        \"DiscoExport.lua failed to load: \" .. tostring(discoErr))\n";
     entry << L"end\n";
+    entry << L"local discoIOOk, discoIOErr = pcall(function()\n";
+    entry << L"    local lfs = require(\"lfs\")\n";
+    entry << L"    dofile(lfs.writedir() .. \"Scripts\\\\DiscoIO\\\\DiscoIOShim.lua\")\n";
+    entry << L"end)\n";
+    entry << L"if not discoIOOk then\n";
+    entry << L"    log.write(\"DISCO-IO\", log.ERROR,\n";
+    entry << L"        \"DiscoIOShim.lua failed to load: \" .. tostring(discoIOErr))\n";
+    entry << L"end\n";
     entry << DISCO_SECTION_END << L"\n";
 
     return entry.str();

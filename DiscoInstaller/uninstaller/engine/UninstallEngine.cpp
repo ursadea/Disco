@@ -173,27 +173,28 @@ bool UninstallEngine::RemoveDCSIntegration() {
         }
     }
 
-    // Remove Disco-IO directories (Scripts\DiscoIO\ and Scripts\DiscoIOShim.lua)
-    // These are co-located with Export.lua in the Scripts\ folder.
+    // Remove Disco-IO directory (Scripts\DiscoIO\) which contains DiscoIOShim.lua
+    // and the data subdirectory.  The entire tree is removed in one operation.
     for (const auto& path : m_modifiedExportLuaPaths) {
         std::wstring scriptsDir = path;
         size_t lastSlash = scriptsDir.find_last_of(L'\\');
         if (lastSlash == std::wstring::npos) continue;
         scriptsDir = scriptsDir.substr(0, lastSlash);
 
-        // Remove DiscoIOShim.lua from Scripts directory
-        std::wstring shimPath = scriptsDir + L"\\DiscoIOShim.lua";
-        if (PathFileExistsW(shimPath.c_str())) {
-            if (DeleteFileW(shimPath.c_str())) {
-                m_logger.Log(L"Deleted DiscoIOShim.lua: " + shimPath);
+        // Remove Lua 5.4 compatible socket.dll (legacy flat deploy, kept for
+        // backwards compatibility in case an older install left this file)
+        std::wstring socketDllPath = scriptsDir + L"\\socket.dll";
+        if (PathFileExistsW(socketDllPath.c_str())) {
+            if (DeleteFileW(socketDllPath.c_str())) {
+                m_logger.Log(L"Deleted socket.dll: " + socketDllPath);
             } else {
-                m_logger.LogError(L"Failed to delete DiscoIOShim.lua: " + shimPath
+                m_logger.LogError(L"Failed to delete socket.dll: " + socketDllPath
                                   + L" (error " + std::to_wstring(GetLastError()) + L")");
                 allOk = false;
             }
         }
 
-        // Remove Scripts\DiscoIO\ directory tree
+        // Remove Scripts\DiscoIO\ directory tree (contains DiscoIOShim.lua + data)
         std::wstring discoIODir = scriptsDir + L"\\DiscoIO";
         if (PathFileExistsW(discoIODir.c_str())) {
             m_logger.Log(L"Removing Disco-IO directory: " + discoIODir);

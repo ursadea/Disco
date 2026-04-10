@@ -5,7 +5,8 @@
 -- DO NOT EDIT argument numbers here -- edit DiscoArguments.lua instead.
 --
 -- Transport:
---   UDP via DCS's built-in lua-socket.dll (no external DLL required)
+--   UDP via LuaSocket 2.0.2 (lua-socket.dll from DCS bin-mt/, loaded by absolute path)
+--   Falls back to require("socket") if the absolute-path load fails.
 --   OUT (DCS -> Disco.exe): 127.0.0.1:7779  (JSON telemetry, 20 Hz)
 --   IN  (Disco.exe -> DCS): 127.0.0.1:7780  (command text, as-needed)
 --
@@ -42,9 +43,68 @@ PrevExport.LuaExportAfterNextFrame    = LuaExportAfterNextFrame
 
 local DISCO_VERSION = "3.0"
 
--- Load DCS's built-in socket library at module load time
--- (resolves to DCS World/bin-mt/lua-socket.dll — no external DLL required)
-local socket = require("socket")
+-- Load LuaSocket for UDP transport.
+--
+-- DCS 2.9.x ships lua-socket.dll (LuaSocket 2.0.2, Lua 5.1 ABI) in bin-mt/.
+-- The export scripting VM cannot load it via require("socket") because
+-- package.cpath doesn't include bin-mt/ and the CRT forwarder DLLs that
+-- lua-socket.dll depends on are not on the standard search path.
+--
+-- Fix: load lua-socket.dll by absolute path via package.loadlib.  The DLL is
+-- already mapped into the DCS process (DCS loads it at startup), so Windows
+-- reuses the existing mapping and all dependency resolution succeeds.
+-- We register the result as both "socket.core" and "socket" so that the
+-- socket.lua wrapper (which calls require("socket.core")) works correctly.
+local socket
+do
+    -- lfs.currentdir() inside the export VM returns the DCS World installation
+    -- root (e.g. "C:\Program Files\Eagle Dynamics\DCS World").
+    local lfs = require("lfs")
+    local dcsRoot = lfs.currentdir():gsub("/", "\\")
+    local socketDllPath = dcsRoot .. "\\bin-mt\\lua-socket.dll"
+
+    local loader, loadErr = package.loadlib(socketDllPath, "luaopen_socket_core")
+    if loader then
+        local core = loader()
+        package.loaded["socket.core"] = core
+        -- Load DCS's own socket.lua wrapper (Scripts/socket.lua).
+        -- It calls require("socket.core"), which finds our pre-registered core.
+        local socketLuaPath = dcsRoot .. "\\Scripts\\socket.lua"
+        local ok, result = pcall(dofile, socketLuaPath)
+        if ok then
+            -- Old-style module() scripts return nil and set _G.socket instead.
+            socket = result or _G.socket
+            if socket then
+                package.loaded["socket"] = socket
+                log.write("DISCO", log.INFO,
+                    "LuaSocket loaded from DCS bin-mt (via package.loadlib)")
+            else
+                log.write("DISCO", log.WARNING,
+                    "socket.lua loaded but socket table is nil -- using core directly")
+                socket = core
+                package.loaded["socket"] = socket
+            end
+        else
+            log.write("DISCO", log.WARNING,
+                "socket.lua load failed: " .. tostring(result) ..
+                " -- using socket.core directly")
+            socket = core
+            package.loaded["socket"] = socket
+        end
+    else
+        log.write("DISCO", log.WARNING,
+            "package.loadlib failed for " .. socketDllPath .. ": " .. tostring(loadErr) ..
+            " -- falling back to require(\"socket\")")
+        local ok2, result2 = pcall(require, "socket")
+        if ok2 then
+            socket = result2
+        else
+            log.write("DISCO", log.ERROR,
+                "DiscoExport.lua: socket unavailable -- UDP transport disabled. " ..
+                tostring(result2))
+        end
+    end
+end
 
 -- UDP endpoints
 local DISCO_OUT_HOST     = "127.0.0.1"

@@ -2,15 +2,78 @@
 -- DiscoIOShim.lua
 -- Minimal DCS World export hook shim for Disco-IO.
 -- Deployed to: Saved Games\DCS\Scripts\DiscoIO\DiscoIOShim.lua
--- Loaded by Export.lua chain:
+-- Loaded by Export.lua chain (add to Saved Games\DCS\Scripts\Export.lua):
 --   pcall(dofile, lfs.writedir() .. [[Scripts\DiscoIO\DiscoIOShim.lua]])
 --
 -- Lua 5.1 only (DCS World interpreter).
 -- No Lua 5.4 syntax (no <const>, no <close>, no integer division //).
 -- =============================================================================
 
+-- =============================================================================
+-- SECTION 0 — Chaining: capture previous export hooks before replacing them
+-- Follows the same pattern as DiscoExport.lua so both scripts coexist safely.
+-- =============================================================================
+
+local PrevShim = {}
+PrevShim.LuaExportStart           = LuaExportStart
+PrevShim.LuaExportStop            = LuaExportStop
+PrevShim.LuaExportBeforeNextFrame = LuaExportBeforeNextFrame
+PrevShim.LuaExportAfterNextFrame  = LuaExportAfterNextFrame
+
 -- ---------------------------------------------------------------------------
--- Section 1 — Configuration
+-- Section 1 — LuaSocket loading (robust, same approach as DiscoExport.lua)
+-- DCS's export VM cannot load lua-socket.dll via require("socket") because
+-- package.cpath doesn't include bin-mt/.  Load by absolute path instead.
+-- ---------------------------------------------------------------------------
+
+local socket
+do
+    local lfs = require("lfs")
+    local dcsRoot = lfs.currentdir():gsub("/", "\\")
+    local socketDllPath = dcsRoot .. "\\bin-mt\\lua-socket.dll"
+
+    local loader, loadErr = package.loadlib(socketDllPath, "luaopen_socket_core")
+    if loader then
+        local core = loader()
+        package.loaded["socket.core"] = core
+        local socketLuaPath = dcsRoot .. "\\Scripts\\socket.lua"
+        local ok, result = pcall(dofile, socketLuaPath)
+        if ok then
+            socket = result or _G.socket
+            if socket then
+                package.loaded["socket"] = socket
+                log.write("DISCO-IO", log.INFO,
+                    "DiscoIOShim: LuaSocket loaded from DCS bin-mt")
+            else
+                log.write("DISCO-IO", log.WARNING,
+                    "DiscoIOShim: socket.lua loaded but socket table is nil -- using core directly")
+                socket = core
+                package.loaded["socket"] = socket
+            end
+        else
+            log.write("DISCO-IO", log.WARNING,
+                "DiscoIOShim: socket.lua load failed: " .. tostring(result) ..
+                " -- using socket.core directly")
+            socket = core
+            package.loaded["socket"] = socket
+        end
+    else
+        log.write("DISCO-IO", log.WARNING,
+            "DiscoIOShim: package.loadlib failed for " .. socketDllPath .. ": " ..
+            tostring(loadErr) .. " -- falling back to require(\"socket\")")
+        local ok2, result2 = pcall(require, "socket")
+        if ok2 then
+            socket = result2
+        else
+            log.write("DISCO-IO", log.ERROR,
+                "DiscoIOShim: socket unavailable -- UDP transport disabled. " ..
+                tostring(result2))
+        end
+    end
+end
+
+-- ---------------------------------------------------------------------------
+-- Section 2 — Configuration
 -- ---------------------------------------------------------------------------
 
 local DISCO_IO_HOST  = "127.0.0.1"
@@ -21,7 +84,7 @@ local IMPORT_PORT    = 7778   -- C++ library sends commands here; DCS listens he
 local AIRCRAFT_NAME  = "F-4E"
 
 -- ---------------------------------------------------------------------------
--- Section 2 — Address Map
+-- Section 3 — Address Map
 -- Maps monitored cockpit arguments to their DCS-BIOS address/mask/shift.
 -- Derived from disco-io/data/F-4E.json — same data, Lua format.
 -- Integer encoding: (raw_arg_value / lim_max) * max_value → integer
@@ -47,7 +110,7 @@ local ADDR_ALT_MSL_FT     = 0x0440   -- uint16 feet
 local ADDR_IAS_KTS        = 0x044A   -- uint16 knots
 
 -- ---------------------------------------------------------------------------
--- Section 3 — Binary Packet Builder
+-- Section 4 — Binary Packet Builder
 -- Spec §4.4 / §4.5: little-endian uint16 address + length + data bytes.
 -- The sync sentinel 0x55 0x55 0x55 0x55 must never appear in data.
 -- ---------------------------------------------------------------------------
@@ -93,7 +156,7 @@ local function buildFrame(records)
 end
 
 -- ---------------------------------------------------------------------------
--- Section 4 — Delta Tracker
+-- Section 5 — Delta Tracker
 -- prev_state[address] = last uint16 value sent; avoids redundant writes.
 -- ---------------------------------------------------------------------------
 
@@ -112,8 +175,6 @@ local function encodeArgToWord(raw, map_entry)
     -- Pack into the word using mask/shift
     -- Read current word (may have other bits from other controls at same address)
     local current = prev_state[map_entry.address] or 0
-    -- Clear bits covered by mask
-    current = current - (current % (map_entry.mask + 1)) % map_entry.mask
     -- A proper pack: clear masked bits then set new value
     local cleared = bit.band(current, bit.bnot(map_entry.mask))
     local packed  = bit.bor(cleared, bit.lshift(int_val, map_entry.shift_by))
@@ -121,7 +182,7 @@ local function encodeArgToWord(raw, map_entry)
 end
 
 -- ---------------------------------------------------------------------------
--- Section 5 — Command Dispatch Table
+-- Section 6 — Command Dispatch Table
 -- Used in LuaExportBeforeNextFrame to route incoming commands to cockpit devices.
 -- ---------------------------------------------------------------------------
 
@@ -165,20 +226,44 @@ local udp_in  = nil   -- receive commands from C++ library
 -- ---------------------------------------------------------------------------
 
 function LuaExportStart()
-    local socket = require("socket")
+    if not socket then
+        log.write("DISCO-IO", log.ERROR,
+            "DiscoIOShim: socket unavailable, cannot open UDP sockets")
+        if PrevShim.LuaExportStart then pcall(PrevShim.LuaExportStart) end
+        return
+    end
 
     -- Export socket: send binary frames to DISCO_IO_HOST:EXPORT_PORT
-    udp_out = socket.udp()
-    udp_out:setpeername(DISCO_IO_HOST, EXPORT_PORT)
+    local outOk, outErr = pcall(function()
+        udp_out = socket.udp()
+        udp_out:setpeername(DISCO_IO_HOST, EXPORT_PORT)
+    end)
+    if not outOk then
+        log.write("DISCO-IO", log.ERROR,
+            "DiscoIOShim: failed to open export socket: " .. tostring(outErr))
+    end
 
     -- Import socket: receive plain-text commands from C++ library
-    udp_in = socket.udp()
-    udp_in:setsockname("*", IMPORT_PORT)
-    udp_in:settimeout(0)  -- non-blocking
+    local inOk, inErr = pcall(function()
+        udp_in = socket.udp()
+        udp_in:setsockname("*", IMPORT_PORT)
+        udp_in:settimeout(0)  -- non-blocking
+    end)
+    if not inOk then
+        log.write("DISCO-IO", log.ERROR,
+            "DiscoIOShim: failed to open import socket: " .. tostring(inErr))
+    end
 
     -- Reset delta state
     prev_state    = {}
     update_counter = 0
+
+    log.write("DISCO-IO", log.INFO,
+        "DiscoIOShim started: OUT=" .. DISCO_IO_HOST .. ":" .. EXPORT_PORT ..
+        "  IN=*:" .. IMPORT_PORT)
+
+    -- Chain
+    if PrevShim.LuaExportStart then pcall(PrevShim.LuaExportStart) end
 end
 
 -- ---------------------------------------------------------------------------
@@ -189,6 +274,9 @@ function LuaExportStop()
     if udp_out then udp_out:close(); udp_out = nil end
     if udp_in  then udp_in:close();  udp_in  = nil end
     prev_state = {}
+
+    -- Chain
+    if PrevShim.LuaExportStop then pcall(PrevShim.LuaExportStop) end
 end
 
 -- ---------------------------------------------------------------------------
@@ -197,23 +285,28 @@ end
 -- ---------------------------------------------------------------------------
 
 function LuaExportBeforeNextFrame()
-    if not udp_in then return end
-
-    local cmd = udp_in:receive()
-    while cmd do
-        -- Parse "IDENTIFIER ARGUMENT\n"
-        local id, arg = string.match(cmd, "^(%S+)%s+(.-)%s*$")
-        if id and COMMANDS[id] then
-            local entry = COMMANDS[id]
-            if arg == "INC" or arg == "DEC" then
-                if entry.fixed_step then entry.fixed_step(arg) end
-            elseif tonumber(arg) then
-                if entry.set_state then entry.set_state(arg) end
-            else
-                if entry.action then entry.action(arg) end
+    if udp_in then
+        local cmd = udp_in:receive()
+        while cmd do
+            -- Parse "IDENTIFIER ARGUMENT\n"
+            local id, arg = string.match(cmd, "^(%S+)%s+(.-)%s*$")
+            if id and COMMANDS[id] then
+                local entry = COMMANDS[id]
+                if arg == "INC" or arg == "DEC" then
+                    if entry.fixed_step then entry.fixed_step(arg) end
+                elseif tonumber(arg) then
+                    if entry.set_state then entry.set_state(arg) end
+                else
+                    if entry.action then entry.action(arg) end
+                end
             end
+            cmd = udp_in:receive()
         end
-        cmd = udp_in:receive()
+    end
+
+    -- Chain
+    if PrevShim.LuaExportBeforeNextFrame then
+        pcall(PrevShim.LuaExportBeforeNextFrame)
     end
 end
 
@@ -223,72 +316,77 @@ end
 -- ---------------------------------------------------------------------------
 
 function LuaExportAfterNextFrame()
-    if not udp_out then return end
+    if udp_out then
+        local records = {}
 
-    local records = {}
+        -- 1. MetadataStart: _UPDATE_COUNTER (low byte of word at 0x0000)
+        update_counter = (update_counter + 1) % 256
+        local meta_word = update_counter  -- mask 0x00FF, shift 0
+        if prev_state[ADDR_UPDATE_COUNTER] ~= meta_word then
+            prev_state[ADDR_UPDATE_COUNTER] = meta_word
+            table.insert(records, makeRecord(ADDR_UPDATE_COUNTER, meta_word))
+        end
 
-    -- 1. MetadataStart: _UPDATE_COUNTER (low byte of word at 0x0000)
-    update_counter = (update_counter + 1) % 256
-    local meta_word = update_counter  -- mask 0x00FF, shift 0
-    if prev_state[ADDR_UPDATE_COUNTER] ~= meta_word then
-        prev_state[ADDR_UPDATE_COUNTER] = meta_word
-        table.insert(records, makeRecord(ADDR_UPDATE_COUNTER, meta_word))
+        -- 2. MetadataStart: _ACFT_NAME (string at 0x0002, 24 bytes)
+        local self_data = LoGetSelfData()
+        local acft_name = ""
+        if self_data and self_data.Name then
+            acft_name = self_data.Name
+        end
+        -- Always send on first frame (prev_state won't have the string key)
+        if prev_state["_ACFT_NAME"] ~= acft_name then
+            prev_state["_ACFT_NAME"] = acft_name
+            table.insert(records, makeStringRecord(ADDR_ACFT_NAME, acft_name, 24))
+        end
+
+        -- 3. CommonData: ALT_MSL_FT and IAS_KTS from LoGetSelfData
+        if self_data then
+            -- DCS altitude is in metres; convert to feet
+            local alt_ft = 0
+            if self_data.Position and self_data.Position.y then
+                alt_ft = math.floor(self_data.Position.y * 3.28084 + 0.5)
+            end
+            local alt_word = math.min(65535, math.max(0, alt_ft))
+            if prev_state[ADDR_ALT_MSL_FT] ~= alt_word then
+                prev_state[ADDR_ALT_MSL_FT] = alt_word
+                table.insert(records, makeRecord(ADDR_ALT_MSL_FT, alt_word))
+            end
+
+            -- IAS: LoGetSelfData may provide "TAS" in m/s; convert to knots
+            -- More accurate: use LoGetIndicatedAirSpeed() if available
+            local ias_kts = 0
+            if self_data.TAS then
+                ias_kts = math.floor(self_data.TAS * 1.94384 + 0.5)
+            end
+            local ias_word = math.min(65535, math.max(0, ias_kts))
+            if prev_state[ADDR_IAS_KTS] ~= ias_word then
+                prev_state[ADDR_IAS_KTS] = ias_word
+                table.insert(records, makeRecord(ADDR_IAS_KTS, ias_word))
+            end
+        end
+
+        -- 4. Aircraft-specific args
+        local dev0 = GetDevice(0)
+        for arg_num, map_entry in pairs(ARG_MAP) do
+            local raw = 0
+            if dev0 then
+                raw = dev0:get_argument_value(arg_num) or 0
+            end
+            local word = encodeArgToWord(raw, map_entry)
+            -- Only emit if address word changed
+            if prev_state[map_entry.address] ~= word then
+                prev_state[map_entry.address] = word
+                table.insert(records, makeRecord(map_entry.address, word))
+            end
+        end
+
+        -- 5. Send frame (even if no records, sync sentinel is still useful)
+        local frame = buildFrame(records)
+        pcall(function() udp_out:send(frame) end)
     end
 
-    -- 2. MetadataStart: _ACFT_NAME (string at 0x0002, 24 bytes)
-    local self_data = LoGetSelfData()
-    local acft_name = ""
-    if self_data and self_data.Name then
-        acft_name = self_data.Name
+    -- Chain
+    if PrevShim.LuaExportAfterNextFrame then
+        pcall(PrevShim.LuaExportAfterNextFrame)
     end
-    -- Always send on first frame (prev_state won't have the string key)
-    if prev_state["_ACFT_NAME"] ~= acft_name then
-        prev_state["_ACFT_NAME"] = acft_name
-        table.insert(records, makeStringRecord(ADDR_ACFT_NAME, acft_name, 24))
-    end
-
-    -- 3. CommonData: ALT_MSL_FT and IAS_KTS from LoGetSelfData
-    if self_data then
-        -- DCS altitude is in metres; convert to feet
-        local alt_ft = 0
-        if self_data.Position and self_data.Position.y then
-            alt_ft = math.floor(self_data.Position.y * 3.28084 + 0.5)
-        end
-        local alt_word = math.min(65535, math.max(0, alt_ft))
-        if prev_state[ADDR_ALT_MSL_FT] ~= alt_word then
-            prev_state[ADDR_ALT_MSL_FT] = alt_word
-            table.insert(records, makeRecord(ADDR_ALT_MSL_FT, alt_word))
-        end
-
-        -- IAS: LoGetSelfData may provide "TAS" in m/s; convert to knots
-        -- More accurate: use LoGetIndicatedAirSpeed() if available
-        local ias_kts = 0
-        if self_data.TAS then
-            ias_kts = math.floor(self_data.TAS * 1.94384 + 0.5)
-        end
-        local ias_word = math.min(65535, math.max(0, ias_kts))
-        if prev_state[ADDR_IAS_KTS] ~= ias_word then
-            prev_state[ADDR_IAS_KTS] = ias_word
-            table.insert(records, makeRecord(ADDR_IAS_KTS, ias_word))
-        end
-    end
-
-    -- 4. Aircraft-specific args
-    local dev0 = GetDevice(0)
-    for arg_num, map_entry in pairs(ARG_MAP) do
-        local raw = 0
-        if dev0 then
-            raw = dev0:get_argument_value(arg_num) or 0
-        end
-        local word = encodeArgToWord(raw, map_entry)
-        -- Only emit if address word changed
-        if prev_state[map_entry.address] ~= word then
-            prev_state[map_entry.address] = word
-            table.insert(records, makeRecord(map_entry.address, word))
-        end
-    end
-
-    -- 5. Send frame (even if no records, sync sentinel is still useful)
-    local frame = buildFrame(records)
-    udp_out:send(frame)
 end
