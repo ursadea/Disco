@@ -303,14 +303,6 @@ std::wstring ExportLuaEditor::GenerateDiscoEntry(const std::wstring& /*installPa
     // where Disco is installed or which DCS variant (release/openbeta) is used.
     std::wstringstream entry;
     entry << DISCO_SECTION_BEGIN << L"\n";
-    entry << L"local discoOk, discoErr = pcall(function()\n";
-    entry << L"    local lfs = require(\"lfs\")\n";
-    entry << L"    dofile(lfs.writedir() .. \"Scripts\\\\Disco\\\\DiscoExport.lua\")\n";
-    entry << L"end)\n";
-    entry << L"if not discoOk then\n";
-    entry << L"    log.write(\"DISCO\", log.ERROR,\n";
-    entry << L"        \"DiscoExport.lua failed to load: \" .. tostring(discoErr))\n";
-    entry << L"end\n";
     entry << L"local discoIOOk, discoIOErr = pcall(function()\n";
     entry << L"    local lfs = require(\"lfs\")\n";
     entry << L"    dofile(lfs.writedir() .. \"Scripts\\\\DiscoIO\\\\DiscoIOShim.lua\")\n";

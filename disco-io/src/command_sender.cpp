@@ -67,6 +67,7 @@ void CommandSender::shutdown()
         sock_ = ~static_cast<uintptr_t>(0);
     }
 
+    WSACleanup();
     initialized_ = false;
 }
 

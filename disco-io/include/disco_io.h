@@ -15,6 +15,7 @@
 #include <functional>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace disco_io {
@@ -32,7 +33,7 @@ public:
         uint16_t    export_port    = 5010;            // UDP port DCS sends to
         std::string import_host    = "127.0.0.1";    // DCS host for commands
         uint16_t    import_port    = 7778;            // UDP port DCS listens on
-        std::string local_iface    = "127.0.0.1";    // local interface for multicast join
+        std::string local_iface    = "0.0.0.0";      // local interface for multicast join (0.0.0.0 = default adapter, same one DCS uses)
     };
 
     DiscoIO() = default;
@@ -113,6 +114,10 @@ private:
     // Cache previous integer values to detect changes
     mutable std::unordered_map<std::string, uint16_t>    prev_int_;
     mutable std::unordered_map<std::string, std::string> prev_str_;
+
+    // Track which IDs have been fired at least once (so value=0 on first frame is not suppressed)
+    mutable std::unordered_set<std::string> seen_int_;
+    mutable std::unordered_set<std::string> seen_str_;
 };
 
 } // namespace disco_io

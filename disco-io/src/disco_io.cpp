@@ -154,30 +154,36 @@ void DiscoIO::onSync()
         cb();
     }
 
-    // Fire integer-change callbacks
+    // Fire integer-change callbacks.
+    // Always fire on the FIRST sync for an ID so that a DCS-reported value of 0
+    // is not silently suppressed by the prev==0 / val==0 comparison.
     for (auto& [id, cb] : int_callbacks_) {
         const ControlDef* def = registry_.find(id);
         if (!def) continue;
         for (const auto& out : def->outputs) {
             if (out.type != OutputType::Integer) continue;
-            uint16_t val = buffer_.readInt(out.address, out.mask, out.shift_by);
-            auto& prev = prev_int_[id];
-            if (val != prev) {
+            uint16_t val  = buffer_.readInt(out.address, out.mask, out.shift_by);
+            auto&    prev = prev_int_[id];
+            bool first    = (seen_int_.find(id) == seen_int_.end());
+            if (first || val != prev) {
+                seen_int_.insert(id);
                 prev = val;
                 cb(id, val);
             }
         }
     }
 
-    // Fire string-change callbacks
+    // Fire string-change callbacks (same first-fire logic).
     for (auto& [id, cb] : string_callbacks_) {
         const ControlDef* def = registry_.find(id);
         if (!def) continue;
         for (const auto& out : def->outputs) {
             if (out.type != OutputType::String) continue;
-            std::string val = buffer_.readString(out.address, out.max_length);
-            auto& prev = prev_str_[id];
-            if (val != prev) {
+            std::string val  = buffer_.readString(out.address, out.max_length);
+            auto&       prev = prev_str_[id];
+            bool first       = (seen_str_.find(id) == seen_str_.end());
+            if (first || val != prev) {
+                seen_str_.insert(id);
                 prev = val;
                 cb(id, val);
             }

@@ -6,7 +6,7 @@
 #include <fstream>
 
 // ============================================================================
-// InstallLogger - Writes install_log.json and a plain-text diagnostic log
+// InstallLogger - Writes install_log.json
 // ============================================================================
 
 class InstallLogger {
@@ -55,14 +55,9 @@ public:
 
     static InstallRecord ReadLogFile(const std::wstring& logFilePath);
 
-    // Returns path of the plain-text diagnostic log on the Desktop
-    static std::wstring GetDiagnosticLogPath();
-
 private:
     std::wstring              m_logFilePath;       // JSON log (install_log.json)
-    std::wstring              m_diagLogPath;        // Plain-text log on Desktop
     std::wstring              m_installPath;        // Recorded directly from InstallerConfig
-    std::wofstream            m_diagFile;           // Kept open for incremental writes
     std::vector<std::wstring> m_installedFiles;
     std::vector<std::wstring> m_exportLuaPaths;
     std::vector<std::wstring> m_shortcutPaths;
@@ -70,7 +65,4 @@ private:
     std::vector<std::wstring> m_logLines;
     std::wstring              m_firewallRule;
     mutable std::mutex        m_mutex;
-
-    void WriteToTextLog(const std::wstring& entry);
-    void WriteToTextLogUnlocked(const std::wstring& entry); // call only while holding m_mutex
 };

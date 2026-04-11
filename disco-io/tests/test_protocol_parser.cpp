@@ -38,7 +38,9 @@ std::vector<uint8_t> makeFrame(uint16_t addr, const std::vector<uint8_t>& data)
 } // anonymous namespace
 
 // -----------------------------------------------------------------------------
-// Frame sync fires when four 0x55 bytes are received
+// Frame sync fires after a complete frame (sentinel marks END of prior frame).
+// The first sentinel is skipped — no data precedes it.
+// The second sentinel fires the callback for the first completed frame.
 // -----------------------------------------------------------------------------
 TEST(ProtocolParser, FrameSyncFiresOnFourSyncBytes)
 {
@@ -46,6 +48,11 @@ TEST(ProtocolParser, FrameSyncFiresOnFourSyncBytes)
     int sync_count = 0;
     p.setFrameSyncCallback([&]() { ++sync_count; });
 
+    // First sentinel — skipped (no prior data)
+    feedBytes(p, {0x55, 0x55, 0x55, 0x55});
+    EXPECT_EQ(sync_count, 0);
+
+    // Second sentinel — fires callback for the (empty) first frame
     feedBytes(p, {0x55, 0x55, 0x55, 0x55});
     EXPECT_EQ(sync_count, 1);
 }
@@ -72,7 +79,12 @@ TEST(ProtocolParser, SyncCounterResetsOnNonSyncByte)
     int sync_count = 0;
     p.setFrameSyncCallback([&]() { ++sync_count; });
 
-    feedBytes(p, {0x55, 0x55, 0xAA, 0x55, 0x55, 0x55, 0x55}); // reset at 0xAA, then 4 more
+    // 0xAA resets partial sync; 4 good bytes after = first sentinel (skipped)
+    feedBytes(p, {0x55, 0x55, 0xAA, 0x55, 0x55, 0x55, 0x55});
+    EXPECT_EQ(sync_count, 0);
+
+    // Second sentinel fires for the (empty) first frame
+    feedBytes(p, {0x55, 0x55, 0x55, 0x55});
     EXPECT_EQ(sync_count, 1);
 }
 
@@ -142,15 +154,20 @@ TEST(ProtocolParser, ResetReturnsToSyncWait)
     int sync_count = 0;
     p.setFrameSyncCallback([&]() { ++sync_count; });
 
-    // Feed 2 sync bytes, then reset, then full sync sequence
+    // Feed 2 sync bytes, then reset — first_frame_ is re-armed
     feedBytes(p, {0x55, 0x55});
     p.reset();
+    // First sentinel after reset is skipped (first_frame_ = true again)
+    feedBytes(p, {0x55, 0x55, 0x55, 0x55});
+    EXPECT_EQ(sync_count, 0);
+    // Second sentinel fires
     feedBytes(p, {0x55, 0x55, 0x55, 0x55});
     EXPECT_EQ(sync_count, 1);
 }
 
 // -----------------------------------------------------------------------------
-// addr==0x5555 && len==0x5555 also triggers a frame sync (per spec §4.7)
+// addr==0x5555 && len==0x5555 also triggers a frame sync (per spec §4.7).
+// With deferred semantics: first sentinel skipped, inline fires for frame 1.
 // -----------------------------------------------------------------------------
 TEST(ProtocolParser, InlineFrameSyncSentinel)
 {
@@ -158,12 +175,12 @@ TEST(ProtocolParser, InlineFrameSyncSentinel)
     int sync_count = 0;
     p.setFrameSyncCallback([&]() { ++sync_count; });
 
-    // First, move out of SyncWait with a normal sync
-    feedBytes(p, {0x55, 0x55, 0x55, 0x55}); // sync 1 -> state AddrLow
-    EXPECT_EQ(sync_count, 1);
+    // First sentinel — skipped (first_frame_)
+    feedBytes(p, {0x55, 0x55, 0x55, 0x55}); // sync 1 -> state AddrLow, count=0
+    EXPECT_EQ(sync_count, 0);
 
-    // Emit inline sentinel 0x5555 / 0x5555
+    // Inline sentinel 0x5555/0x5555 — fires callback for completed (empty) frame 1
     feedBytes(p, {0x55, 0x55,   // addr = 0x5555
                   0x55, 0x55}); // len  = 0x5555 -> inline sync
-    EXPECT_EQ(sync_count, 2);
+    EXPECT_EQ(sync_count, 1);
 }

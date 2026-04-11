@@ -21,6 +21,7 @@ void ProtocolParser::reset()
     len_         = 0;
     bytes_rem_   = 0;
     data_offset_ = 0;
+    first_frame_ = true;
 }
 
 void ProtocolParser::processByte(uint8_t byte)
@@ -106,6 +107,18 @@ void ProtocolParser::processByte(uint8_t byte)
 
 void ProtocolParser::onFrameSync()
 {
+    // The DCS-BIOS sync sentinel marks the START of a new frame.  All data
+    // records written since the previous sentinel belong to the *prior* frame
+    // and are now fully committed to the buffer.  We therefore fire user
+    // callbacks here — they read data that is complete — rather than at the
+    // beginning of the frame (before any records are written).
+    //
+    // Exception: the very first sentinel has no preceding data, so skip it.
+    if (first_frame_) {
+        first_frame_ = false;
+        return;
+    }
+
     if (sync_cb_) {
         sync_cb_();
     }

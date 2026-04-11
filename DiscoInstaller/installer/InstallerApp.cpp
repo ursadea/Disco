@@ -84,10 +84,6 @@ bool InstallerApp::OnInit() {
     m_logger = new InstallLogger(logPath);
     m_rollback = new RollbackManager();
 
-    // Announce the diagnostic log path to the user immediately
-    std::wstring diagPath = InstallLogger::GetDiagnosticLogPath();
-    m_logger->Log(L"Diagnostic log is being written to: " + diagPath);
-
     // Run SystemProbe
     InstallerConfig config;
     SystemProbe probe;

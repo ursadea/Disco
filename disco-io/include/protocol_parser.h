@@ -60,6 +60,7 @@ private:
     uint16_t len_         = 0;
     uint16_t bytes_rem_   = 0;
     uint16_t data_offset_ = 0;
+    bool     first_frame_ = true;   // true until the second sentinel (no data before first)
 
     // Accumulator for the current write record (max DCS-BIOS datagram ~1024 B)
     uint8_t  data_buf_[65536]{};

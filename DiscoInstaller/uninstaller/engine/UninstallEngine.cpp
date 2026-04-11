@@ -8,7 +8,6 @@
 #include <shellapi.h>
 #include <shlobj.h>
 #include <shlwapi.h>
-#include <set>
 
 #pragma comment(lib, "shlwapi.lib")
 
@@ -110,7 +109,6 @@ bool UninstallEngine::RemoveDCSIntegration() {
 
     bool allOk = true;
     ExportLuaEditor editor(m_logger);
-    std::set<std::wstring> discoDirsToDelete;
 
     for (const auto& path : m_modifiedExportLuaPaths) {
         m_logger.Log(L"Removing Disco section from: " + path);
@@ -140,36 +138,6 @@ bool UninstallEngine::RemoveDCSIntegration() {
                                       + L" (error " + std::to_wstring(GetLastError()) + L")");
             } while (FindNextFileW(hFind, &ffd));
             FindClose(hFind);
-        }
-
-        // Determine the Scripts\Disco directory associated with this Export.lua.
-        // Export.lua lives in ".../Saved Games/DCS/Scripts/Export.lua"
-        // We created ".../Saved Games/DCS/Scripts/Disco/" during install.
-        std::wstring scriptsDir = path;
-        size_t lastSlash = scriptsDir.find_last_of(L'\\');
-        if (lastSlash != std::wstring::npos) {
-            scriptsDir = scriptsDir.substr(0, lastSlash); // remove "Export.lua"
-            std::wstring discoDir = scriptsDir + L"\\Disco";
-            if (PathFileExistsW(discoDir.c_str())) {
-                discoDirsToDelete.insert(discoDir);
-            }
-        }
-    }
-
-    // Delete collected Disco directories (recursively)
-    for (const auto& discoDir : discoDirsToDelete) {
-        m_logger.Log(L"Removing Disco integration directory: " + discoDir);
-        std::wstring from = discoDir + L'\0';
-        SHFILEOPSTRUCTW op = {};
-        op.wFunc = FO_DELETE;
-        op.pFrom = from.c_str();
-        op.fFlags = FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_SILENT;
-        int result = SHFileOperationW(&op);
-        if (result == 0) {
-            m_logger.Log(L"Removed Disco directory: " + discoDir);
-        } else {
-            m_logger.LogError(L"Failed to remove Disco directory (code " + std::to_wstring(result) + L"): " + discoDir);
-            allOk = false;
         }
     }
 

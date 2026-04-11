@@ -34,7 +34,7 @@ public:
     /// Start the receive thread.
     /// @param multicast_addr  Multicast group address (e.g. "239.255.50.10")
     /// @param port            UDP port to bind (e.g. 5010)
-    /// @param local_iface     Local interface address for multicast join (e.g. "127.0.0.1")
+    /// @param local_iface     Local interface address for multicast join ("0.0.0.0" = OS default, works for same-machine DCS)
     /// @param parser          Non-owning pointer to the parser; must outlive this object
     /// @return true on success, false if socket setup failed
     bool start(const std::string& multicast_addr,

@@ -76,8 +76,8 @@ end
 -- Section 2 — Configuration
 -- ---------------------------------------------------------------------------
 
-local DISCO_IO_HOST  = "127.0.0.1"
-local EXPORT_PORT    = 5010   -- C++ library listens here (multicast 239.255.50.10)
+local DISCO_IO_HOST  = "239.255.50.10"  -- multicast group (C++ joins this group on port 5010)
+local EXPORT_PORT    = 5010   -- C++ library listens on this multicast port
 local IMPORT_PORT    = 7778   -- C++ library sends commands here; DCS listens here
 
 -- DCS aircraft name string (must match LoGetSelfData().Name)
@@ -202,14 +202,39 @@ local COMMANDS = {
     },
 
     -- HUD_MODE: fixed_step interface
-    -- step = 0.1666 per position (6-position knob, lim 0.0-0.9996)
+    -- 6-position knob, lim 0.0–0.9996, step = 1/6 ≈ 0.1666
+    --
+    -- Root cause of "same direction twice fails": performClickableAction is
+    -- deduplicated by DCS — if the value sent equals the last value DCS
+    -- received for that cmd_id the call is silently ignored.  Sending a fixed
+    -- delta of ±0.1666 means the second consecutive INC sends the SAME float
+    -- value as the first, so DCS ignores it.
+    --
+    -- Fix: read the current physical knob position from arg 271, compute the
+    -- ABSOLUTE next position, and send that.  Because the knob has physically
+    -- moved since the last command, the new absolute value always differs →
+    -- DCS never deduplicates it.
     HUD_MODE = {
         device_id = 31,
         cmd_id    = 3001,
         fixed_step = function(arg_str)
-            local step = (arg_str == "INC") and 0.1666 or -0.1666
-            local dev = GetDevice(31)
-            if dev then dev:performClickableAction(3001, step) end
+            local dev0  = GetDevice(0)
+            local dev31 = GetDevice(31)
+            if not dev31 then return end
+            -- Read current physical position (arg 271, range 0.0–0.9996)
+            local current = 0.0
+            if dev0 then
+                current = dev0:get_argument_value(271) or 0.0
+            end
+            -- Compute absolute next position; clamp to valid range [0, 5/6]
+            local step = 1.0 / 6.0
+            local next_val
+            if arg_str == "INC" then
+                next_val = math.min(5.0 / 6.0, current + step)
+            else
+                next_val = math.max(0.0, current - step)
+            end
+            dev31:performClickableAction(3001, next_val)
         end
     },
 }
@@ -339,25 +364,23 @@ function LuaExportAfterNextFrame()
             table.insert(records, makeStringRecord(ADDR_ACFT_NAME, acft_name, 24))
         end
 
-        -- 3. CommonData: ALT_MSL_FT and IAS_KTS from LoGetSelfData
-        if self_data then
-            -- DCS altitude is in metres; convert to feet
-            local alt_ft = 0
-            if self_data.Position and self_data.Position.y then
-                alt_ft = math.floor(self_data.Position.y * 3.28084 + 0.5)
-            end
+        -- 3. CommonData: ALT_MSL_FT and IAS_KTS
+        -- Use dedicated export APIs — more reliable than LoGetSelfData fields.
+        -- LoGetAltitudeAboveSeaLevel() → metres MSL (number or nil)
+        -- LoGetIndicatedAirSpeed()     → m/s IAS    (number or nil)
+        do
+            local raw_alt  = LoGetAltitudeAboveSeaLevel and LoGetAltitudeAboveSeaLevel()
+            local alt_m    = (type(raw_alt) == "number") and raw_alt or 0
+            local alt_ft   = math.floor(alt_m * 3.28084 + 0.5)
             local alt_word = math.min(65535, math.max(0, alt_ft))
             if prev_state[ADDR_ALT_MSL_FT] ~= alt_word then
                 prev_state[ADDR_ALT_MSL_FT] = alt_word
                 table.insert(records, makeRecord(ADDR_ALT_MSL_FT, alt_word))
             end
 
-            -- IAS: LoGetSelfData may provide "TAS" in m/s; convert to knots
-            -- More accurate: use LoGetIndicatedAirSpeed() if available
-            local ias_kts = 0
-            if self_data.TAS then
-                ias_kts = math.floor(self_data.TAS * 1.94384 + 0.5)
-            end
+            local raw_ias  = LoGetIndicatedAirSpeed and LoGetIndicatedAirSpeed()
+            local ias_ms   = (type(raw_ias) == "number") and raw_ias or 0
+            local ias_kts  = math.floor(ias_ms * 1.94384 + 0.5)
             local ias_word = math.min(65535, math.max(0, ias_kts))
             if prev_state[ADDR_IAS_KTS] ~= ias_word then
                 prev_state[ADDR_IAS_KTS] = ias_word

@@ -1,6 +1,5 @@
 #include "InstallLogger.h"
 #include <windows.h>
-#include <shlobj.h>
 #include <fstream>
 #include <sstream>
 #include <iomanip>
@@ -235,63 +234,10 @@ std::wstring GetTimestamp() {
 
 InstallLogger::InstallLogger(const std::wstring& logFilePath)
     : m_logFilePath(logFilePath) {
-
-    m_diagLogPath = GetDiagnosticLogPath();
-
-    // Open text log immediately so entries are visible even if the process crashes.
-    // Imbue with the system locale so non-ASCII wide characters (accented names, etc.)
-    // are encoded correctly rather than replaced with '?' by the default "C" locale.
-    m_diagFile.imbue(std::locale(""));
-    m_diagFile.open(m_diagLogPath, std::ios::out | std::ios::trunc);
-    if (m_diagFile.is_open()) {
-        m_diagFile << L"========================================\n";
-        m_diagFile << L" Disco Flight Assistant - Install Log\n";
-        m_diagFile << L"========================================\n";
-        m_diagFile << L"JSON log: " << logFilePath << L"\n";
-        m_diagFile << L"Diag log: " << m_diagLogPath << L"\n";
-        m_diagFile << L"========================================\n\n";
-        m_diagFile.flush();
-    }
 }
 
 InstallLogger::~InstallLogger() {
     WriteLogFile();
-    if (m_diagFile.is_open()) {
-        m_diagFile << L"\n[Log closed]\n";
-        m_diagFile.close();
-    }
-}
-
-// ============================================================================
-// Private helper: write a line to the plain-text diagnostic log immediately
-// ============================================================================
-
-void InstallLogger::WriteToTextLogUnlocked(const std::wstring& entry) {
-    if (m_diagFile.is_open()) {
-        m_diagFile << entry << L"\n";
-        m_diagFile.flush();
-    }
-    OutputDebugStringW((entry + L"\n").c_str());
-}
-
-void InstallLogger::WriteToTextLog(const std::wstring& entry) {
-    std::lock_guard<std::mutex> lock(m_mutex);
-    WriteToTextLogUnlocked(entry);
-}
-
-// ============================================================================
-// Static: return Desktop path for the diagnostic log
-// ============================================================================
-
-std::wstring InstallLogger::GetDiagnosticLogPath() {
-    wchar_t desktopPath[MAX_PATH] = {};
-    if (SUCCEEDED(SHGetFolderPathW(nullptr, CSIDL_DESKTOPDIRECTORY, nullptr, 0, desktopPath))) {
-        return std::wstring(desktopPath) + L"\\DiscoInstaller_Diagnostic.log";
-    }
-    // Fallback: temp dir
-    wchar_t tempPath[MAX_PATH] = {};
-    GetTempPathW(MAX_PATH, tempPath);
-    return std::wstring(tempPath) + L"DiscoInstaller_Diagnostic.log";
 }
 
 void InstallLogger::SetInstallPath(const std::wstring& installPath) {
@@ -303,14 +249,12 @@ void InstallLogger::Log(const std::wstring& msg) {
     std::lock_guard<std::mutex> lock(m_mutex);
     std::wstring entry = GetTimestamp() + msg;
     m_logLines.push_back(entry);
-    WriteToTextLogUnlocked(entry);
 }
 
 void InstallLogger::LogError(const std::wstring& msg) {
     std::lock_guard<std::mutex> lock(m_mutex);
     std::wstring entry = GetTimestamp() + L"ERROR: " + msg;
     m_logLines.push_back(entry);
-    WriteToTextLogUnlocked(entry);
 }
 
 void InstallLogger::LogWin32Error(const std::wstring& context, unsigned long errorCode) {
@@ -329,7 +273,6 @@ void InstallLogger::LogWin32Error(const std::wstring& context, unsigned long err
                        + L"]: code=" + std::to_wstring(errorCode)
                        + L" - " + sysMsg;
     m_logLines.push_back(entry);
-    WriteToTextLogUnlocked(entry);
 }
 
 void InstallLogger::LogException(const char* what) {
@@ -339,7 +282,6 @@ void InstallLogger::LogException(const char* what) {
     if (len > 1) MultiByteToWideChar(CP_UTF8, 0, what, -1, &wideWhat[0], len - 1);
     std::wstring entry = GetTimestamp() + L"EXCEPTION: " + wideWhat;
     m_logLines.push_back(entry);
-    WriteToTextLogUnlocked(entry);
 }
 
 void InstallLogger::LogInstalledFile(const std::wstring& filePath) {
@@ -347,7 +289,6 @@ void InstallLogger::LogInstalledFile(const std::wstring& filePath) {
     m_installedFiles.push_back(filePath);
     std::wstring entry = GetTimestamp() + L"Installed: " + filePath;
     m_logLines.push_back(entry);
-    WriteToTextLogUnlocked(entry);
 }
 
 void InstallLogger::LogDCSIntegration(const std::wstring& savedGamesPath,
@@ -358,9 +299,6 @@ void InstallLogger::LogDCSIntegration(const std::wstring& savedGamesPath,
     m_logLines.push_back(GetTimestamp() + L"DCS Integration: " + savedGamesPath);
     m_logLines.push_back(GetTimestamp() + L"  Export.lua: " + exportLuaPath);
     m_logLines.push_back(GetTimestamp() + L"  Backup: " + backupPath);
-    WriteToTextLogUnlocked(GetTimestamp() + L"DCS Integration: " + savedGamesPath);
-    WriteToTextLogUnlocked(GetTimestamp() + L"  Export.lua: " + exportLuaPath);
-    WriteToTextLogUnlocked(GetTimestamp() + L"  Backup: " + backupPath);
 }
 
 void InstallLogger::LogRegistryKey(const std::wstring& keyPath) {
@@ -368,7 +306,6 @@ void InstallLogger::LogRegistryKey(const std::wstring& keyPath) {
     m_registryKeys.push_back(keyPath);
     std::wstring entry = GetTimestamp() + L"Registry: " + keyPath;
     m_logLines.push_back(entry);
-    WriteToTextLogUnlocked(entry);
 }
 
 void InstallLogger::LogShortcut(const std::wstring& lnkPath) {
@@ -376,7 +313,6 @@ void InstallLogger::LogShortcut(const std::wstring& lnkPath) {
     m_shortcutPaths.push_back(lnkPath);
     std::wstring entry = GetTimestamp() + L"Shortcut: " + lnkPath;
     m_logLines.push_back(entry);
-    WriteToTextLogUnlocked(entry);
 }
 
 void InstallLogger::WriteLogFile() {
@@ -461,10 +397,6 @@ void InstallLogger::WriteLogFile() {
         installFile.imbue(std::locale(""));
         if (installFile.is_open()) {
             installFile << json;
-        } else {
-            // Non-fatal: write a note to the diagnostic log only (already locked)
-            WriteToTextLogUnlocked(L"[WARNING] Could not write install_log.json to: "
-                                   + installLog);
         }
     }
 }

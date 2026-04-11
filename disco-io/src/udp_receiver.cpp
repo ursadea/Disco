@@ -91,6 +91,11 @@ bool UdpReceiver::start(const std::string& multicast_addr,
         return false;
     }
 
+    std::cout << "[disco-io] UdpReceiver: joined multicast " << multicast_addr
+              << ":" << port
+              << " on interface " << local_iface
+              << " (0.0.0.0 = OS default adapter)\n";
+
     sock_    = static_cast<NativeSocket>(s);
     running_ = true;
 
@@ -117,6 +122,7 @@ void UdpReceiver::stop()
     if (thread_.joinable()) {
         thread_.join();
     }
+    WSACleanup();
 }
 
 // ---------------------------------------------------------------------------

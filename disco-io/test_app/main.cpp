@@ -7,9 +7,11 @@
 //   [2] Master Arm OFF
 //   [3] HUD Mode CW  (INC)
 //   [4] HUD Mode CCW (DEC)
-//   [q] Quit
+//   [5] Display current airspeed
+//   [6] Display current altitude
+//   [7] Quit
 //
-// Callbacks print ALT and IAS whenever their values change.
+// Callbacks print MASTER_ARM and HUD_MODE whenever their values change.
 // A frame counter is printed every 30 frame syncs.
 // =============================================================================
 
@@ -104,7 +106,7 @@ int main()
     // Menu loop
     // ------------------------------------------------------------------
 
-    std::printf("Keys: [1] Arm ON  [2] Arm OFF  [3] HUD CW  [4] HUD CCW  [q] Quit\n\n");
+    std::printf("Keys: [1] Arm ON  [2] Arm OFF  [3] HUD CW  [4] HUD CCW  [5] IAS  [6] ALT  [7] Quit\n\n");
 
     bool running = true;
     while (running) {
@@ -127,6 +129,17 @@ int main()
                 std::printf("[CMD] HUD Mode -> CCW (DEC)\n");
                 io.fixedStep("HUD_MODE", false);
                 break;
+            case '5': {
+                uint16_t ias = io.readInt("IAS_KTS");
+                std::printf("[IAS]  %u kts\n", static_cast<unsigned>(ias));
+                break;
+            }
+            case '6': {
+                uint16_t alt = io.readInt("ALT_MSL_FT");
+                std::printf("[ALT]  %u ft\n", static_cast<unsigned>(alt));
+                break;
+            }
+            case '7':
             case 'q':
             case 'Q':
             case 27: // ESC

@@ -38,17 +38,6 @@ bool DCSIntegration::RunInstall(InstallerConfig& config,
     }
 
     const std::wstring srcDiscoDir = config.payloadRoot + L"\\dcs_scripts";
-    const std::wstring srcExportLua     = srcDiscoDir + L"\\DiscoExport.lua";
-    const std::wstring srcArgumentsLua  = srcDiscoDir + L"\\DiscoArguments.lua";
-
-    if (!PathFileExistsW(srcExportLua.c_str())) {
-        logger.LogError(L"DCS integration: DiscoExport.lua not found in payload at: " + srcExportLua);
-        return false;
-    }
-    if (!PathFileExistsW(srcArgumentsLua.c_str())) {
-        logger.LogError(L"DCS integration: DiscoArguments.lua not found in payload at: " + srcArgumentsLua);
-        return false;
-    }
 
     ExportLuaEditor editor(logger);
     FileOperations fileOps(rollback, logger);
@@ -76,42 +65,6 @@ bool DCSIntegration::RunInstall(InstallerConfig& config,
         }
 
         logger.LogDCSIntegration(dcs->savedGamesPath, exportLuaPath, backupPath);
-
-        // Deploy Lua scripts to Scripts\Disco\ so DCS can find them via the
-        // dofile() entry written into Export.lua above.
-        const std::wstring discoScriptsDir = scriptsDir + L"\\Disco";
-        if (!fileOps.CreateDir(discoScriptsDir)) {
-            logger.LogError(L"Failed to create Scripts\\Disco directory for: " + dcs->name);
-            return false;
-        }
-
-         if (!fileOps.CopyFile(srcExportLua, discoScriptsDir + L"\\DiscoExport.lua")) {
-             logger.LogError(L"Failed to copy DiscoExport.lua for: " + dcs->name);
-             return false;
-         }
-
-         if (!fileOps.CopyFile(srcArgumentsLua, discoScriptsDir + L"\\DiscoArguments.lua")) {
-             logger.LogError(L"Failed to copy DiscoArguments.lua for: " + dcs->name);
-             return false;
-         }
-
-         // Lua 5.4 compatible socket DLL + wrapper (replaces DCS built-in for Lua 5.4 compatibility)
-         const std::wstring srcSocketDll = srcDiscoDir + L"\\socket.dll";
-         const std::wstring srcSocketLua = srcDiscoDir + L"\\socket.lua";
-         if (PathFileExistsW(srcSocketDll.c_str())) {
-             if (!fileOps.CopyFile(srcSocketDll, discoScriptsDir + L"\\socket.dll")) {
-                 logger.LogError(L"Failed to copy socket.dll for: " + dcs->name);
-                 return false;
-             }
-         }
-         if (PathFileExistsW(srcSocketLua.c_str())) {
-             if (!fileOps.CopyFile(srcSocketLua, discoScriptsDir + L"\\socket.lua")) {
-                 logger.LogError(L"Failed to copy socket.lua for: " + dcs->name);
-                 return false;
-             }
-         }
-
-         logger.Log(L"Deployed Disco Lua scripts to: " + discoScriptsDir);
 
          // -----------------------------------------------------------------
          // Deploy Disco-IO files
