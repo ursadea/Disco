@@ -50,9 +50,12 @@ public:
 private:
     void receiveLoop();
 
-    NativeSocket            sock_    = DISCO_INVALID_SOCKET;
+    NativeSocket            sock_                = DISCO_INVALID_SOCKET;
     std::thread             thread_;
-    std::atomic<bool>       running_ {false};
+    std::atomic<bool>       running_             {false};
+    std::atomic<bool>       first_packet_logged_ {false};
+    std::atomic<uint32_t>   first_sender_addr_   {0};
+    std::atomic<uint16_t>   first_sender_port_   {0}; // network byte order
     ProtocolParser*         parser_  = nullptr;  // non-owning
 };
 

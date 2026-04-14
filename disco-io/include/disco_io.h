@@ -29,8 +29,8 @@ public:
     struct Config {
         std::string data_dir       = "data";          // directory containing F-4E.json
         std::string aircraft       = "F-4E";          // base name of the JSON file
-        std::string multicast_addr = "239.255.50.10"; // DCS-BIOS multicast group
-        uint16_t    export_port    = 5010;            // UDP port DCS sends to
+        std::string multicast_addr = "239.255.50.10"; // multicast group (shared with DCS-BIOS; port differentiates us)
+        uint16_t    export_port    = 42674;           // Disco-IO export port (NOT 5010 — that is DCS-BIOS; using our own port avoids cross-contamination)
         std::string import_host    = "127.0.0.1";    // DCS host for commands
         uint16_t    import_port    = 7778;            // UDP port DCS listens on
         std::string local_iface    = "0.0.0.0";      // local interface for multicast join (0.0.0.0 = default adapter, same one DCS uses)
@@ -96,7 +96,7 @@ public:
 
 private:
     // Called from the parser's write callback (receive thread)
-    void onWrite(uint16_t addr, const uint8_t* data, uint16_t len);
+    void onNamedWrite(const std::string& key, const std::string& value);
 
     // Called from the parser's frame-sync callback (receive thread)
     void onSync();

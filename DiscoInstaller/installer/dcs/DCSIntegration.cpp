@@ -124,17 +124,18 @@ bool DCSIntegration::RunInstall(InstallerConfig& config,
 
     // -------------------------------------------------------------------------
     // Disco-IO firewall rules (added once, not per DCS instance)
-    // UDP 5010: inbound multicast export (DCS -> Disco-IO)
-    // UDP 7778: inbound import (Disco-IO -> DCS, DCS listens locally)
+    // UDP 42674: inbound multicast export (DCS -> Disco-IO)
+    // UDP 7778:  inbound import (Disco-IO -> DCS, DCS listens locally)
+    // NOTE: Port 42674 was chosen to avoid collision with DCS-BIOS (port 5010).
     // -------------------------------------------------------------------------
     std::wstring ioPortRulePrefix = L"Disco Flight Assistant Port";
     if (FirewallManager::AddPortRules(
-            5010, 7778,
+            42674, 7778,
             ioPortRulePrefix,
             L"Allow Disco-IO UDP communication for Disco Flight Assistant")) {
-        logger.Log(L"Disco-IO port firewall rules created (UDP 5010/7778)");
+        logger.Log(L"Disco-IO port firewall rules created (UDP 42674/7778)");
         rollback.Push([ioPortRulePrefix]() {
-            FirewallManager::RemovePortRules(5010, 7778, ioPortRulePrefix);
+            FirewallManager::RemovePortRules(42674, 7778, ioPortRulePrefix);
         });
     } else {
         logger.LogError(L"Failed to create Disco-IO port firewall rules (non-fatal)");

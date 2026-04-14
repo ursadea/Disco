@@ -1,125 +1,78 @@
 // =============================================================================
 // disco-io/src/protocol_parser.cpp
-// DCS-BIOS binary protocol state machine — spec §4.7
+// Plain-text UDP datagram parser.
+// Each datagram is one complete frame — no state machine needed.
 // =============================================================================
 
 #include "protocol_parser.h"
 
-#include <cstring>
-
 namespace disco_io {
 
 // ---------------------------------------------------------------------------
-// Public
+// processDatagram
+//
+// Parses a single UDP datagram as a line of TAB-separated KEY:VALUE tokens:
+//   _UPDATE_COUNTER:42\tALT_MSL_FT:57737\tIAS_KTS:270\t_ACFT_NAME:F-4E-45MC\n
+//
+// For each token:
+//   - Split on the first ':' to get key and value.
+//   - Fire write_cb_(key, value).
+//
+// After all tokens, fire sync_cb_() once — but only if at least one token was
+// recognised.  Datagrams with no KEY:VALUE tokens (e.g. binary garbage from
+// an unknown source on the same multicast group) are silently discarded.
 // ---------------------------------------------------------------------------
 
-void ProtocolParser::reset()
+void ProtocolParser::processDatagram(const uint8_t* data, int length)
 {
-    state_       = State::SyncWait;
-    sync_count_  = 0;
-    addr_        = 0;
-    len_         = 0;
-    bytes_rem_   = 0;
-    data_offset_ = 0;
-    first_frame_ = true;
-}
+    if (!data || length <= 0) return;
 
-void ProtocolParser::processByte(uint8_t byte)
-{
-    switch (state_) {
+    const char* p   = reinterpret_cast<const char*>(data);
+    const char* end = p + length;
 
-    // -----------------------------------------------------------------------
-    // SYNC_WAIT: collect 4 consecutive 0x55 bytes
-    // -----------------------------------------------------------------------
-    case State::SyncWait:
-        if (byte == 0x55) {
-            if (++sync_count_ == 4) {
-                sync_count_ = 0;
-                onFrameSync();
-                state_ = State::AddrLow;
+    bool had_token = false;
+
+    while (p < end) {
+        // Skip field separators and line terminators
+        while (p < end &&
+               (*p == '\t' || *p == ' ' || *p == '\n' || *p == '\r')) {
+            ++p;
+        }
+        if (p >= end) break;
+
+        // Find end of this token (next separator or end of buffer)
+        const char* tok_start = p;
+        while (p < end &&
+               *p != '\t' && *p != ' ' && *p != '\n' && *p != '\r') {
+            ++p;
+        }
+        // [tok_start, p) is a single token
+
+        // Find the first ':' within the token
+        const char* colon = tok_start;
+        while (colon < p && *colon != ':') {
+            ++colon;
+        }
+
+        if (colon < p) {
+            // Valid KEY:VALUE token
+            std::string key(tok_start, colon);
+            std::string val(colon + 1, p);
+
+            if (!key.empty()) {
+                had_token = true;        // set regardless of whether write_cb_ is registered
+                if (write_cb_) {
+                    write_cb_(key, val);
+                }
             }
-        } else {
-            sync_count_ = 0;
         }
-        break;
-
-    // -----------------------------------------------------------------------
-    // ADDR_LOW / ADDR_HIGH: read 16-bit little-endian address
-    // -----------------------------------------------------------------------
-    case State::AddrLow:
-        addr_  = static_cast<uint16_t>(byte);
-        state_ = State::AddrHigh;
-        break;
-
-    case State::AddrHigh:
-        addr_ |= static_cast<uint16_t>(byte << 8);
-        state_ = State::LenLow;
-        break;
-
-    // -----------------------------------------------------------------------
-    // LEN_LOW / LEN_HIGH: read 16-bit little-endian length
-    // -----------------------------------------------------------------------
-    case State::LenLow:
-        len_   = static_cast<uint16_t>(byte);
-        state_ = State::LenHigh;
-        break;
-
-    case State::LenHigh:
-        len_ |= static_cast<uint16_t>(byte << 8);
-
-        // Spec: addr==0x5555 && len==0x5555 is treated as a sync sentinel
-        if (addr_ == 0x5555 && len_ == 0x5555) {
-            onFrameSync();
-            state_ = State::AddrLow;
-            break;
-        }
-
-        if (len_ == 0) {
-            // Empty record — stay in address-reading mode
-            state_ = State::AddrLow;
-            break;
-        }
-
-        bytes_rem_   = len_;
-        data_offset_ = 0;
-        state_       = State::Data;
-        break;
-
-    // -----------------------------------------------------------------------
-    // DATA: accumulate bytes; fire write_cb_ when the record is complete
-    // -----------------------------------------------------------------------
-    case State::Data:
-        data_buf_[data_offset_++] = byte;
-        if (--bytes_rem_ == 0) {
-            if (write_cb_) {
-                write_cb_(addr_, data_buf_, len_);
-            }
-            state_ = State::AddrLow;
-        }
-        break;
-
-    } // switch
-}
-
-// ---------------------------------------------------------------------------
-// Private
-// ---------------------------------------------------------------------------
-
-void ProtocolParser::onFrameSync()
-{
-    // The DCS-BIOS sync sentinel marks the START of a new frame.  All data
-    // records written since the previous sentinel belong to the *prior* frame
-    // and are now fully committed to the buffer.  We therefore fire user
-    // callbacks here — they read data that is complete — rather than at the
-    // beginning of the frame (before any records are written).
-    //
-    // Exception: the very first sentinel has no preceding data, so skip it.
-    if (first_frame_) {
-        first_frame_ = false;
-        return;
+        // Tokens without ':' are silently skipped (binary garbage, partial data, etc.)
     }
 
-    if (sync_cb_) {
+    // Fire the frame-sync callback once per datagram, but only if we parsed
+    // at least one token.  This keeps the parser silent when binary data from
+    // an unknown UDP source arrives on the same multicast port.
+    if (had_token && sync_cb_) {
         sync_cb_();
     }
 }

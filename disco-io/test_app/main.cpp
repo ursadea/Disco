@@ -51,11 +51,16 @@ int main()
         std::printf("[HUD]  mode %u\n", static_cast<unsigned>(v));
     });
 
-    // Frame counter — print every 30 syncs
+    io.onStringChange("_ACFT_NAME", [](const std::string& /*id*/, const std::string& v) {
+        std::printf("[ACFT] name='%s'  (DCS live)\n", v.c_str());
+    });
+
+    // Frame counter — print every 5 syncs (~167 ms at 30 Hz) so real values
+    // appear quickly in the console output after connection.
     static int frame_counter = 0;
     io.onFrameSync([&]() {
         ++frame_counter;
-        if (frame_counter % 30 == 0) {
+        if (frame_counter % 5 == 0) {
             uint16_t alt = io.readInt("ALT_MSL_FT");
             uint16_t ias = io.readInt("IAS_KTS");
             std::printf("[SYNC] frame=%d  ALT=%u ft  IAS=%u kts\n",

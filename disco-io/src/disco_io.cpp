@@ -5,7 +5,9 @@
 
 #include "disco_io.h"
 
+#include <cstdlib>
 #include <iostream>
+#include <string>
 
 namespace disco_io {
 
@@ -30,8 +32,8 @@ bool DiscoIO::init(const Config& cfg)
 
     // 3. Wire parser callbacks
     parser_.setWriteCallback(
-        [this](uint16_t addr, const uint8_t* data, uint16_t len) {
-            onWrite(addr, data, len);
+        [this](const std::string& key, const std::string& value) {
+            onNamedWrite(key, value);
         });
 
     parser_.setFrameSyncCallback(
@@ -134,12 +136,49 @@ void DiscoIO::onFrameSync(SyncCb cb)
 }
 
 // ---------------------------------------------------------------------------
-// Private — write callback (receive thread)
+// Private — named-write callback (receive thread)
+// Called by the parser for each KEY:VALUE token in a received datagram.
+// Looks up the control definition by identifier, packs the logical value into
+// the 16-bit word format expected by StateBuffer, and writes it to the buffer.
+// Unknown keys (foreign packets or unregistered controls) are silently ignored.
 // ---------------------------------------------------------------------------
 
-void DiscoIO::onWrite(uint16_t addr, const uint8_t* data, uint16_t len)
+void DiscoIO::onNamedWrite(const std::string& key, const std::string& value)
 {
-    buffer_.write(addr, data, len);
+    const ControlDef* def = registry_.find(key);
+    if (!def) return; // unknown key — silently discard
+
+    for (const auto& out : def->outputs) {
+        if (out.type == OutputType::Integer) {
+            // Parse the logical value (unsigned decimal integer)
+            char* end_ptr = nullptr;
+            const unsigned long logical = std::strtoul(value.c_str(), &end_ptr, 10);
+            if (end_ptr == value.c_str()) return; // no digits parsed — malformed
+
+            // Pack: word = (logical << shift_by) & mask
+            // This is the inverse of StateBuffer::readInt: (word & mask) >> shift_by
+            const uint16_t word = static_cast<uint16_t>(
+                (static_cast<uint32_t>(logical) << out.shift_by) & out.mask);
+
+            const uint8_t bytes[2] = {
+                static_cast<uint8_t>(word & 0xFF),
+                static_cast<uint8_t>((word >> 8) & 0xFF)
+            };
+            buffer_.write(out.address, bytes, 2);
+
+        } else if (out.type == OutputType::String) {
+            // Pad or truncate to exactly max_length bytes
+            std::string padded = value;
+            if (static_cast<uint16_t>(padded.size()) < out.max_length) {
+                padded.resize(out.max_length, '\0');
+            } else {
+                padded.resize(out.max_length);
+            }
+            buffer_.write(out.address,
+                          reinterpret_cast<const uint8_t*>(padded.data()),
+                          out.max_length);
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------

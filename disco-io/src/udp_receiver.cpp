@@ -152,10 +152,31 @@ void UdpReceiver::receiveLoop()
             break;
         }
 
-        if (parser_) {
-            for (int i = 0; i < received; ++i) {
-                parser_->processByte(buf[static_cast<std::size_t>(i)]);
+        // Log the first packet so it is easy to confirm DCS is actually sending.
+        // Also warn if subsequent packets arrive from a different IP — that usually
+        // means DCS-BIOS (or another tool) is sending to the same multicast group
+        // and port, contaminating the stream.
+        {
+            char from_ip[INET_ADDRSTRLEN] = {};
+            inet_ntop(AF_INET, &from.sin_addr, from_ip, sizeof(from_ip));
+
+            if (!first_packet_logged_.exchange(true)) {
+                first_sender_addr_ = from.sin_addr.s_addr;
+                first_sender_port_ = from.sin_port; // network byte order
+                std::cout << "[disco-io] UdpReceiver: first UDP packet received ("
+                          << received << " bytes from " << from_ip << ":"
+                          << ntohs(from.sin_port) << ")\n";
+            } else if (from.sin_addr.s_addr != first_sender_addr_ ||
+                       from.sin_port        != first_sender_port_) {
+                std::cerr << "[disco-io] WARNING: packet from unexpected sender "
+                          << from_ip << ":" << ntohs(from.sin_port)
+                          << " (" << received << " bytes) — possible port collision "
+                          << "with DCS-BIOS or another tool on the same multicast port\n";
             }
+        }
+
+        if (parser_) {
+            parser_->processDatagram(buf.data(), received);
         }
     }
 }

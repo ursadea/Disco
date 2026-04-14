@@ -1,13 +1,20 @@
 #pragma once
 // =============================================================================
 // disco-io/include/protocol_parser.h
-// DCS-BIOS binary export protocol state machine.
-// Feed bytes via processByte(); callbacks fire on write records and frame syncs.
-// Spec reference: DCS-BIOS Technical Spec §4.7
+// Plain-text UDP datagram parser.
+//
+// Each UDP datagram is one complete frame containing TAB-separated KEY:VALUE
+// tokens followed by a newline, e.g.:
+//   _UPDATE_COUNTER:42\tALT_MSL_FT:57737\tIAS_KTS:270\t_ACFT_NAME:F-4E-45MC\n
+//
+// Keys match control identifiers in the F-4E.json registry.
+// No state machine needed — UDP datagrams are atomic so each call to
+// processDatagram() receives exactly one complete frame.
 // =============================================================================
 
 #include <cstdint>
 #include <functional>
+#include <string>
 
 namespace disco_io {
 
@@ -17,58 +24,39 @@ public:
     // Callback types
     // -------------------------------------------------------------------------
 
-    /// Called when a write record is complete.
-    /// addr   — start address of the write (always even)
-    /// data   — pointer to the data bytes (valid only during the callback)
-    /// len    — number of bytes (always even, >= 2)
-    using WriteCb     = std::function<void(uint16_t addr, const uint8_t* data, uint16_t len)>;
+    /// Called for each KEY:VALUE token found in a datagram.
+    /// key   — control identifier (e.g. "ALT_MSL_FT")
+    /// value — string representation of the value (e.g. "57737")
+    using WriteCb     = std::function<void(const std::string& key, const std::string& value)>;
 
-    /// Called on each frame-sync sentinel (0x55 0x55 0x55 0x55).
+    /// Called once per datagram after all tokens have been dispatched.
     using FrameSyncCb = std::function<void()>;
 
     ProtocolParser() = default;
 
     // -------------------------------------------------------------------------
-    // Configuration (call before processByte())
+    // Configuration
     // -------------------------------------------------------------------------
 
     void setWriteCallback    (WriteCb     cb) { write_cb_ = std::move(cb); }
     void setFrameSyncCallback(FrameSyncCb cb) { sync_cb_  = std::move(cb); }
 
     // -------------------------------------------------------------------------
-    // Feed bytes (call from the receive thread for every byte in a datagram)
+    // Process a complete UDP datagram (one frame).
+    // Parses all KEY:VALUE tokens and fires write_cb_ for each, then fires
+    // sync_cb_ once (only if at least one token was recognized).
+    // Safe to call concurrently with setWriteCallback/setFrameSyncCallback
+    // provided callbacks are set before the receive thread starts.
     // -------------------------------------------------------------------------
 
-    void processByte(uint8_t byte);
+    void processDatagram(const uint8_t* data, int length);
 
-    /// Reset to SYNC_WAIT state (e.g. after socket re-open).
-    void reset();
+    /// No-op for the text protocol; kept for API compatibility.
+    void reset() {}
 
 private:
-    enum class State {
-        SyncWait,
-        AddrLow,
-        AddrHigh,
-        LenLow,
-        LenHigh,
-        Data
-    };
-
-    State    state_       = State::SyncWait;
-    uint8_t  sync_count_  = 0;
-    uint16_t addr_        = 0;
-    uint16_t len_         = 0;
-    uint16_t bytes_rem_   = 0;
-    uint16_t data_offset_ = 0;
-    bool     first_frame_ = true;   // true until the second sentinel (no data before first)
-
-    // Accumulator for the current write record (max DCS-BIOS datagram ~1024 B)
-    uint8_t  data_buf_[65536]{};
-
-    WriteCb      write_cb_;
-    FrameSyncCb  sync_cb_;
-
-    void onFrameSync();
+    WriteCb     write_cb_;
+    FrameSyncCb sync_cb_;
 };
 
 } // namespace disco_io

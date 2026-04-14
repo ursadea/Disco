@@ -1,186 +1,199 @@
 // =============================================================================
 // disco-io/tests/test_protocol_parser.cpp
-// Unit tests for ProtocolParser — verifies the DCS-BIOS §4.7 state machine.
+// Unit tests for ProtocolParser — text-based datagram parser.
 // =============================================================================
 
 #include "protocol_parser.h"
 
 #include <gtest/gtest.h>
 #include <cstdint>
+#include <cstring>
+#include <string>
 #include <vector>
 
 using namespace disco_io;
 
 namespace {
 
-// Helper: feed a byte vector through the parser
-void feedBytes(ProtocolParser& p, const std::vector<uint8_t>& bytes)
+// Helper: call processDatagram with a plain C string (includes the '\0' terminator? No — pass strlen)
+void feedString(ProtocolParser& p, const char* str)
 {
-    for (uint8_t b : bytes) {
-        p.processByte(b);
-    }
-}
-
-// Build a minimal valid DCS-BIOS frame:
-//   sync (4x 0x55) | addr_lo | addr_hi | len_lo | len_hi | data...
-std::vector<uint8_t> makeFrame(uint16_t addr, const std::vector<uint8_t>& data)
-{
-    std::vector<uint8_t> frame = {0x55, 0x55, 0x55, 0x55};
-    frame.push_back(static_cast<uint8_t>(addr & 0xFF));
-    frame.push_back(static_cast<uint8_t>((addr >> 8) & 0xFF));
-    uint16_t len = static_cast<uint16_t>(data.size());
-    frame.push_back(static_cast<uint8_t>(len & 0xFF));
-    frame.push_back(static_cast<uint8_t>((len >> 8) & 0xFF));
-    for (uint8_t b : data) frame.push_back(b);
-    return frame;
+    p.processDatagram(reinterpret_cast<const uint8_t*>(str),
+                      static_cast<int>(std::strlen(str)));
 }
 
 } // anonymous namespace
 
 // -----------------------------------------------------------------------------
-// Frame sync fires after a complete frame (sentinel marks END of prior frame).
-// The first sentinel is skipped — no data precedes it.
-// The second sentinel fires the callback for the first completed frame.
+// A single KEY:VALUE token fires the write callback with the correct key/value.
 // -----------------------------------------------------------------------------
-TEST(ProtocolParser, FrameSyncFiresOnFourSyncBytes)
+TEST(ProtocolParser, SingleTokenFiresWriteCallback)
 {
     ProtocolParser p;
-    int sync_count = 0;
-    p.setFrameSyncCallback([&]() { ++sync_count; });
-
-    // First sentinel — skipped (no prior data)
-    feedBytes(p, {0x55, 0x55, 0x55, 0x55});
-    EXPECT_EQ(sync_count, 0);
-
-    // Second sentinel — fires callback for the (empty) first frame
-    feedBytes(p, {0x55, 0x55, 0x55, 0x55});
-    EXPECT_EQ(sync_count, 1);
-}
-
-// -----------------------------------------------------------------------------
-// Frame sync does NOT fire on fewer than four 0x55 bytes
-// -----------------------------------------------------------------------------
-TEST(ProtocolParser, FrameSyncRequiresFourBytes)
-{
-    ProtocolParser p;
-    int sync_count = 0;
-    p.setFrameSyncCallback([&]() { ++sync_count; });
-
-    feedBytes(p, {0x55, 0x55, 0x55}); // only 3
-    EXPECT_EQ(sync_count, 0);
-}
-
-// -----------------------------------------------------------------------------
-// A non-0x55 byte resets the sync counter
-// -----------------------------------------------------------------------------
-TEST(ProtocolParser, SyncCounterResetsOnNonSyncByte)
-{
-    ProtocolParser p;
-    int sync_count = 0;
-    p.setFrameSyncCallback([&]() { ++sync_count; });
-
-    // 0xAA resets partial sync; 4 good bytes after = first sentinel (skipped)
-    feedBytes(p, {0x55, 0x55, 0xAA, 0x55, 0x55, 0x55, 0x55});
-    EXPECT_EQ(sync_count, 0);
-
-    // Second sentinel fires for the (empty) first frame
-    feedBytes(p, {0x55, 0x55, 0x55, 0x55});
-    EXPECT_EQ(sync_count, 1);
-}
-
-// -----------------------------------------------------------------------------
-// Write callback fires with correct address and data
-// -----------------------------------------------------------------------------
-TEST(ProtocolParser, WriteCallbackReceivesCorrectData)
-{
-    ProtocolParser p;
-
-    uint16_t             cb_addr = 0xFFFF;
-    std::vector<uint8_t> cb_data;
-
-    p.setWriteCallback([&](uint16_t addr, const uint8_t* data, uint16_t len) {
-        cb_addr = addr;
-        cb_data.assign(data, data + len);
+    std::string cb_key, cb_val;
+    p.setWriteCallback([&](const std::string& k, const std::string& v) {
+        cb_key = k;
+        cb_val = v;
     });
 
-    // Sync first, then write record at 0x0440 with 2 bytes {0xAB, 0xCD}
-    auto frame = makeFrame(0x0440, {0xAB, 0xCD});
-    feedBytes(p, frame);
+    feedString(p, "ALT_MSL_FT:57737\n");
 
-    EXPECT_EQ(cb_addr, 0x0440u);
-    ASSERT_EQ(cb_data.size(), 2u);
-    EXPECT_EQ(cb_data[0], 0xABu);
-    EXPECT_EQ(cb_data[1], 0xCDu);
+    EXPECT_EQ(cb_key, "ALT_MSL_FT");
+    EXPECT_EQ(cb_val, "57737");
 }
 
 // -----------------------------------------------------------------------------
-// Multiple write records in one stream, only the last is at a specific address
+// Multiple TAB-separated tokens all fire the write callback in order.
 // -----------------------------------------------------------------------------
-TEST(ProtocolParser, MultipleWriteRecords)
+TEST(ProtocolParser, MultipleTabSeparatedTokensFireInOrder)
 {
     ProtocolParser p;
-
-    std::vector<std::pair<uint16_t, std::vector<uint8_t>>> records;
-    p.setWriteCallback([&](uint16_t addr, const uint8_t* data, uint16_t len) {
-        records.push_back({addr, std::vector<uint8_t>(data, data + len)});
+    std::vector<std::pair<std::string, std::string>> records;
+    p.setWriteCallback([&](const std::string& k, const std::string& v) {
+        records.push_back({k, v});
     });
 
-    // Sync
-    feedBytes(p, {0x55, 0x55, 0x55, 0x55});
+    feedString(p, "_UPDATE_COUNTER:42\tALT_MSL_FT:57737\tIAS_KTS:270\n");
 
-    // Record 1: addr=0x0002, data={0x46, 0x2D} ("F-")
-    feedBytes(p, {0x02, 0x00,   // addr 2 LE
-                  0x02, 0x00,   // len 2
-                  0x46, 0x2D}); // 'F', '-'
-
-    // Record 2: addr=0x0440, data={0x34, 0x12}
-    feedBytes(p, {0x40, 0x04,   // addr 0x0440 LE
-                  0x02, 0x00,   // len 2
-                  0x34, 0x12});
-
-    ASSERT_EQ(records.size(), 2u);
-    EXPECT_EQ(records[0].first, 0x0002u);
-    EXPECT_EQ(records[1].first, 0x0440u);
-    EXPECT_EQ(records[1].second[0], 0x34u);
-    EXPECT_EQ(records[1].second[1], 0x12u);
+    ASSERT_EQ(records.size(), 3u);
+    EXPECT_EQ(records[0].first,  "_UPDATE_COUNTER");
+    EXPECT_EQ(records[0].second, "42");
+    EXPECT_EQ(records[1].first,  "ALT_MSL_FT");
+    EXPECT_EQ(records[1].second, "57737");
+    EXPECT_EQ(records[2].first,  "IAS_KTS");
+    EXPECT_EQ(records[2].second, "270");
 }
 
 // -----------------------------------------------------------------------------
-// reset() returns parser to SyncWait state
+// Frame-sync callback fires once per datagram (when at least one token found).
 // -----------------------------------------------------------------------------
-TEST(ProtocolParser, ResetReturnsToSyncWait)
+TEST(ProtocolParser, SyncFiresOncePerDatagram)
 {
     ProtocolParser p;
     int sync_count = 0;
     p.setFrameSyncCallback([&]() { ++sync_count; });
 
-    // Feed 2 sync bytes, then reset — first_frame_ is re-armed
-    feedBytes(p, {0x55, 0x55});
-    p.reset();
-    // First sentinel after reset is skipped (first_frame_ = true again)
-    feedBytes(p, {0x55, 0x55, 0x55, 0x55});
-    EXPECT_EQ(sync_count, 0);
-    // Second sentinel fires
-    feedBytes(p, {0x55, 0x55, 0x55, 0x55});
+    feedString(p, "ALT_MSL_FT:1000\n");
+    EXPECT_EQ(sync_count, 1);
+
+    feedString(p, "ALT_MSL_FT:1001\n");
+    EXPECT_EQ(sync_count, 2);
+}
+
+// -----------------------------------------------------------------------------
+// Frame-sync fires only once per datagram, regardless of how many tokens it has.
+// -----------------------------------------------------------------------------
+TEST(ProtocolParser, SyncFiresOnlyOncePerDatagram)
+{
+    ProtocolParser p;
+    int sync_count = 0;
+    p.setFrameSyncCallback([&]() { ++sync_count; });
+
+    feedString(p, "_UPDATE_COUNTER:1\tALT_MSL_FT:57737\tIAS_KTS:270\tMASTER_ARM_SW:0\tHUD_MODE:2\t_ACFT_NAME:F-4E-45MC\n");
     EXPECT_EQ(sync_count, 1);
 }
 
 // -----------------------------------------------------------------------------
-// addr==0x5555 && len==0x5555 also triggers a frame sync (per spec §4.7).
-// With deferred semantics: first sentinel skipped, inline fires for frame 1.
+// Garbage datagram (no KEY:VALUE tokens) does NOT fire write or sync callbacks.
+// This validates the fix for the mysterious 70-byte foreign UDP packet that
+// previously corrupted the binary protocol state machine.
 // -----------------------------------------------------------------------------
-TEST(ProtocolParser, InlineFrameSyncSentinel)
+TEST(ProtocolParser, GarbageDatagram_NoCallbacks)
+{
+    ProtocolParser p;
+    int write_count = 0;
+    int sync_count  = 0;
+    p.setWriteCallback   ([&](const std::string&, const std::string&) { ++write_count; });
+    p.setFrameSyncCallback([&]()                                       { ++sync_count;  });
+
+    // Raw binary data that contains no ':' character — simulates the 70-byte mystery packet
+    const uint8_t garbage[] = {0x55, 0x55, 0x55, 0x55, 0x00, 0x00, 0x02, 0x00,
+                                0x12, 0x34, 0x56, 0x78, 0xAB, 0xCD, 0xEF, 0x00};
+    p.processDatagram(garbage, static_cast<int>(sizeof(garbage)));
+
+    EXPECT_EQ(write_count, 0);
+    EXPECT_EQ(sync_count,  0);
+}
+
+// -----------------------------------------------------------------------------
+// Tokens without a colon are silently skipped; valid tokens in the same datagram
+// still fire normally.
+// -----------------------------------------------------------------------------
+TEST(ProtocolParser, TokenWithoutColonSkipped)
+{
+    ProtocolParser p;
+    std::vector<std::string> keys;
+    p.setWriteCallback([&](const std::string& k, const std::string&) {
+        keys.push_back(k);
+    });
+
+    // First token has no colon — should be skipped; second is valid
+    feedString(p, "GARBAGE\tALT_MSL_FT:1000\n");
+
+    ASSERT_EQ(keys.size(), 1u);
+    EXPECT_EQ(keys[0], "ALT_MSL_FT");
+}
+
+// -----------------------------------------------------------------------------
+// Empty datagram does not fire any callbacks.
+// -----------------------------------------------------------------------------
+TEST(ProtocolParser, EmptyDatagram_NoCallbacks)
+{
+    ProtocolParser p;
+    int write_count = 0;
+    int sync_count  = 0;
+    p.setWriteCallback    ([&](const std::string&, const std::string&) { ++write_count; });
+    p.setFrameSyncCallback([&]()                                        { ++sync_count;  });
+
+    p.processDatagram(nullptr, 0);
+    EXPECT_EQ(write_count, 0);
+    EXPECT_EQ(sync_count,  0);
+}
+
+// -----------------------------------------------------------------------------
+// reset() is a no-op but must not crash.
+// Parser continues to work normally after reset().
+// -----------------------------------------------------------------------------
+TEST(ProtocolParser, ResetIsNoOpAndParserRemainsUsable)
 {
     ProtocolParser p;
     int sync_count = 0;
     p.setFrameSyncCallback([&]() { ++sync_count; });
 
-    // First sentinel — skipped (first_frame_)
-    feedBytes(p, {0x55, 0x55, 0x55, 0x55}); // sync 1 -> state AddrLow, count=0
-    EXPECT_EQ(sync_count, 0);
+    p.reset(); // must not crash
 
-    // Inline sentinel 0x5555/0x5555 — fires callback for completed (empty) frame 1
-    feedBytes(p, {0x55, 0x55,   // addr = 0x5555
-                  0x55, 0x55}); // len  = 0x5555 -> inline sync
+    feedString(p, "ALT_MSL_FT:999\n");
+    EXPECT_EQ(sync_count, 1);
+}
+
+// -----------------------------------------------------------------------------
+// Full-line datagram matching the shim's actual output format.
+// Validates the complete key set sent by DiscoIOShim.lua.
+// -----------------------------------------------------------------------------
+TEST(ProtocolParser, FullShimDatagram)
+{
+    ProtocolParser p;
+    std::vector<std::pair<std::string, std::string>> records;
+    int sync_count = 0;
+    p.setWriteCallback([&](const std::string& k, const std::string& v) {
+        records.push_back({k, v});
+    });
+    p.setFrameSyncCallback([&]() { ++sync_count; });
+
+    feedString(p,
+        "_UPDATE_COUNTER:123\t"
+        "ALT_MSL_FT:57737\t"
+        "IAS_KTS:270\t"
+        "MASTER_ARM_SW:1\t"
+        "HUD_MODE:3\t"
+        "_ACFT_NAME:F-4E-45MC\n");
+
+    ASSERT_EQ(records.size(), 6u);
+    EXPECT_EQ(records[0].first,  "_UPDATE_COUNTER");  EXPECT_EQ(records[0].second, "123");
+    EXPECT_EQ(records[1].first,  "ALT_MSL_FT");       EXPECT_EQ(records[1].second, "57737");
+    EXPECT_EQ(records[2].first,  "IAS_KTS");          EXPECT_EQ(records[2].second, "270");
+    EXPECT_EQ(records[3].first,  "MASTER_ARM_SW");    EXPECT_EQ(records[3].second, "1");
+    EXPECT_EQ(records[4].first,  "HUD_MODE");         EXPECT_EQ(records[4].second, "3");
+    EXPECT_EQ(records[5].first,  "_ACFT_NAME");       EXPECT_EQ(records[5].second, "F-4E-45MC");
     EXPECT_EQ(sync_count, 1);
 }

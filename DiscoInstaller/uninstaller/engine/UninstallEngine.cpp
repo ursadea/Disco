@@ -283,9 +283,11 @@ bool UninstallEngine::RemoveFirewallRules() {
         allOk = false;
     }
 
-    // Remove Disco-IO port-specific firewall rules (UDP 5010/7778)
-    if (FirewallManager::RemovePortRules(5010, 7778, portRulePrefix)) {
-        m_logger.Log(L"Removed Disco-IO port-specific firewall rules (UDP 5010/7778)");
+    // Remove Disco-IO port-specific firewall rules (UDP 42674/7778)
+    // Note: older installs may have used port 5010 — attempt that removal too (non-fatal either way).
+    FirewallManager::RemovePortRules(5010, 7778, portRulePrefix); // legacy cleanup
+    if (FirewallManager::RemovePortRules(42674, 7778, portRulePrefix)) {
+        m_logger.Log(L"Removed Disco-IO port-specific firewall rules (UDP 42674/7778)");
     } else {
         m_logger.LogError(L"Failed to remove Disco-IO port-specific firewall rules (non-fatal)");
         // Non-fatal: rules may not exist on older installs
