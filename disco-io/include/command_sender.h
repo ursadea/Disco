@@ -1,7 +1,7 @@
 #pragma once
 // =============================================================================
 // disco-io/include/command_sender.h
-// Sends plain-text commands to DCS via UDP (port 7778).
+// Sends plain-text commands to DCS via UDP (port 7780).
 // Stateless: each call formats "<ID> <ARG>\n" and sends in a single sendto().
 // Spec reference: DCS-BIOS Technical Spec §5
 // =============================================================================
@@ -27,10 +27,10 @@ public:
 
     /// Open a UDP socket and configure the destination.
     /// @param host  Destination IP address (default "127.0.0.1")
-    /// @param port  Destination port (default 7778)
+    /// @param port  Destination port (default 7780)
     /// @return true on success
     bool init(const std::string& host = "127.0.0.1",
-              uint16_t           port = 7778);
+              uint16_t           port = 7780);
 
     /// Close the socket.
     void shutdown();
@@ -51,8 +51,13 @@ public:
     /// action — sends "<id> <arg>\n"  (default arg = "TOGGLE")
     void action(const std::string& id, const std::string& arg = "TOGGLE");
 
+    /// clickDevice — sends "CLICK <device_id> <command_id> <value>\n"
+    /// This is the primary command protocol for the new arg_number architecture.
+    void clickDevice(int device_id, int command_id, float value);
+
 private:
     void send(const std::string& id, const std::string& arg);
+    void sendRaw(const std::string& msg);
 
     uintptr_t   sock_ = ~static_cast<uintptr_t>(0); // INVALID_SOCKET
     bool        initialized_ = false;

@@ -1,81 +1,46 @@
 #pragma once
 // =============================================================================
 // disco-io/include/control_types.h
-// Shared data structures for the DCS-BIOS control definition schema.
+// Data structures for the arg_number-based F-4E control definition schema.
+// Matches the JSON produced by tools/DCS-Extractor/extract_dcsbios_f4e.lua.
 // All types are in namespace disco_io.
 // =============================================================================
 
-#include <cstdint>
 #include <string>
-#include <vector>
 
 namespace disco_io {
 
 // ---------------------------------------------------------------------------
-// Output types
-// ---------------------------------------------------------------------------
-
-enum class OutputType {
-    Integer,
-    String
-};
-
-// ---------------------------------------------------------------------------
-// Input interface types  (maps 1:1 to DCS-BIOS protocol command types)
-// ---------------------------------------------------------------------------
-
-enum class InputInterface {
-    SetState,       // <ID> <integer>\n
-    FixedStep,      // <ID> INC\n  |  <ID> DEC\n
-    VariableStep,   // <ID> +N\n   |  <ID> -N\n
-    Action          // <ID> TOGGLE\n  |  <ID> 0\n  |  <ID> 1\n
-};
-
-// ---------------------------------------------------------------------------
-// OutputDef — describes one output slot in the 64 KB address space
-// ---------------------------------------------------------------------------
-
-struct OutputDef {
-    OutputType  type            = OutputType::Integer;
-
-    // --- Integer fields (type == Integer) ---
-    uint16_t    address         = 0;    // address of the 16-bit word (always even)
-    uint16_t    mask            = 0;    // bitmask within that word
-    uint8_t     shift_by        = 0;    // right-shift after masking
-    uint16_t    max_value       = 0;    // maximum decoded integer value
-
-    // --- String fields (type == String) ---
-    uint16_t    max_length      = 0;    // byte length of the string slot
-
-    // --- Informational ---
-    std::string suffix;                 // units / display suffix (e.g. "kts", "")
-    std::string description;
-};
-
-// ---------------------------------------------------------------------------
-// InputDef — describes one input interface on a control
+// InputDef — one cockpit input (button/switch/knob) that Disco can command.
+// Corresponds to one element of the "inputs" array in F-4E.json.
 // ---------------------------------------------------------------------------
 
 struct InputDef {
-    InputInterface  interface_type  = InputInterface::SetState;
-    uint16_t        max_value       = 0;    // set_state / variable_step upper bound
-    int             suggested_step  = 0;    // variable_step default delta
-    std::string     argument;               // action: the expected argument string
-    std::string     description;
+    std::string id;              // unique identifier, e.g. "PLT_KY_28_P_MODE_TEST"
+    std::string type;            // "push_button", "toggle_switch", "potentiometer", etc.
+    int         device_id    = 0;   // DCS device ID for the CLICK command
+    int         command_id   = 0;   // DCS command ID for the CLICK command
+    int         command_id_2 = -1;  // second command ID (e.g. spring-3pos release); -1 if absent
+    int         arg_number   = -1;  // cockpit argument number for readback; -1 if unavailable
+    std::string category;        // e.g. "PLT KY-28"
+    std::string description;     // human-readable label
 };
 
 // ---------------------------------------------------------------------------
-// ControlDef — complete definition of one cockpit control
+// OutputDef — one cockpit output (indicator/gauge/display) Disco can read.
+// Corresponds to one element of the "outputs" array in F-4E.json.
 // ---------------------------------------------------------------------------
 
-struct ControlDef {
-    std::string            identifier;      // e.g. "MASTER_ARM_SW"
-    std::string            category;        // e.g. "Weapons"
-    std::string            description;     // human-readable label
-    std::string            control_type;    // "selector", "led", "display", "action", …
-
-    std::vector<InputDef>  inputs;
-    std::vector<OutputDef> outputs;
+struct OutputDef {
+    std::string id;              // unique identifier, e.g. "PLT_KY_28_P_MODE"
+    std::string type;            // "float", "integer", "string"
+    int         arg_number   = -1;  // cockpit argument number; -1 if export-hook-based
+    float       range_min    = 0.0f;
+    float       range_max    = 1.0f;
+    int         max_value    = 0;   // upper bound for integer-type outputs
+    int         max_length   = 0;   // byte length for string-type outputs
+    std::string category;
+    std::string description;
 };
 
 } // namespace disco_io

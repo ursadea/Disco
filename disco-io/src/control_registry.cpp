@@ -1,17 +1,14 @@
 // =============================================================================
 // disco-io/src/control_registry.cpp
-// Parses the DCS-BIOS JSON schema into in-memory ControlDef objects.
+// Parses the arg_number-based F-4E.json schema into InputDef / OutputDef objects.
 // =============================================================================
 
 #include "control_registry.h"
 
 #include <fstream>
 #include <iostream>
-#include <set>
 #include <stdexcept>
 
-// nlohmann/json is fetched by the parent project's CMake (FetchContent).
-// The include path is provided by target_link_libraries(… nlohmann_json::nlohmann_json).
 #include <nlohmann/json.hpp>
 
 using json = nlohmann::json;
@@ -22,49 +19,50 @@ namespace disco_io {
 // Helpers
 // ---------------------------------------------------------------------------
 
-static OutputType parseOutputType(const std::string& s)
+static InputDef parseInput(const json& j)
 {
-    if (s == "string") return OutputType::String;
-    return OutputType::Integer; // default / "integer"
-}
+    InputDef in;
+    // Use explicit null-safe guards: j.value() throws when the key exists with a JSON null value
+    in.id          = (j.contains("id")          && j["id"].is_string())          ? j["id"].get<std::string>()          : std::string{};
+    in.type        = (j.contains("type")        && j["type"].is_string())        ? j["type"].get<std::string>()        : std::string{};
+    in.device_id   = (j.contains("device_id")  && j["device_id"].is_number())   ? j["device_id"].get<int>()           : 0;
+    in.command_id  = (j.contains("command_id") && j["command_id"].is_number())  ? j["command_id"].get<int>()          : 0;
+    in.arg_number  = (j.contains("arg_number") && j["arg_number"].is_number())  ? j["arg_number"].get<int>()          : -1;
+    in.category    = (j.contains("category")   && j["category"].is_string())    ? j["category"].get<std::string>()    : std::string{};
+    in.description = (j.contains("description")&& j["description"].is_string()) ? j["description"].get<std::string>() : std::string{};
+    in.command_id_2= (j.contains("command_id_2")&& j["command_id_2"].is_number())? j["command_id_2"].get<int>()       : -1;
 
-static InputInterface parseInterface(const std::string& s)
-{
-    if (s == "fixed_step")    return InputInterface::FixedStep;
-    if (s == "variable_step") return InputInterface::VariableStep;
-    if (s == "action")        return InputInterface::Action;
-    return InputInterface::SetState; // default / "set_state"
+    return in;
 }
 
 static OutputDef parseOutput(const json& j)
 {
     OutputDef out;
-    out.type        = parseOutputType(j.value("type", "integer"));
-    out.description = j.value("description", "");
-    out.suffix      = j.value("suffix", "");
+    // Use explicit null-safe guards throughout
+    out.id          = (j.contains("id")          && j["id"].is_string())          ? j["id"].get<std::string>()          : std::string{};
+    out.type        = (j.contains("type")        && j["type"].is_string())        ? j["type"].get<std::string>()        : std::string{};
+    out.category    = (j.contains("category")   && j["category"].is_string())    ? j["category"].get<std::string>()    : std::string{};
+    out.description = (j.contains("description")&& j["description"].is_string()) ? j["description"].get<std::string>() : std::string{};
+    out.max_value   = (j.contains("max_value")  && j["max_value"].is_number())   ? j["max_value"].get<int>()           : 0;
+    out.max_length  = (j.contains("max_length") && j["max_length"].is_number())  ? j["max_length"].get<int>()          : 0;
 
-    if (out.type == OutputType::Integer) {
-        out.address   = j.value("address",   uint16_t{0});
-        out.mask      = j.value("mask",      uint16_t{0xFFFF});
-        out.shift_by  = j.value("shift_by",  uint8_t{0});
-        out.max_value = j.value("max_value", uint16_t{0});
+    // arg_number may be absent or null for export-hook-based outputs
+    if (j.contains("arg_number") && j["arg_number"].is_number()) {
+        out.arg_number = j["arg_number"].get<int>();
     } else {
-        out.address    = j.value("address",    uint16_t{0});
-        out.max_length = j.value("max_length", uint16_t{0});
+        out.arg_number = -1;
+    }
+
+    // range is an optional [min, max] array
+    if (j.contains("range") && j["range"].is_array() && j["range"].size() >= 2) {
+        out.range_min = j["range"][0].get<float>();
+        out.range_max = j["range"][1].get<float>();
+    } else {
+        out.range_min = 0.0f;
+        out.range_max = 1.0f;
     }
 
     return out;
-}
-
-static InputDef parseInput(const json& j)
-{
-    InputDef in;
-    in.interface_type  = parseInterface(j.value("interface", "set_state"));
-    in.max_value       = j.value("max_value",      uint16_t{0});
-    in.suggested_step  = j.value("suggested_step", int{0});
-    in.argument        = j.value("argument",       std::string{});
-    in.description     = j.value("description",    std::string{});
-    return in;
 }
 
 // ---------------------------------------------------------------------------
@@ -93,71 +91,68 @@ bool ControlRegistry::load(const std::string& jsonPath)
         return false;
     }
 
-    controls_.clear();
+    inputs_by_id_.clear();
+    outputs_by_id_.clear();
+    arg_to_output_id_.clear();
 
-    for (auto& [key, val] : root.items()) {
-        ControlDef def;
-        def.identifier   = val.value("identifier",   key);
-        def.category     = val.value("category",     std::string{});
-        def.description  = val.value("description",  std::string{});
-        def.control_type = val.value("control_type", std::string{});
+    // Aircraft name
+    aircraft_name_ = root.value("aircraft", std::string{});
 
-        if (val.contains("inputs") && val["inputs"].is_array()) {
-            for (auto& inp : val["inputs"]) {
-                def.inputs.push_back(parseInput(inp));
+    // Parse inputs array
+    if (root.contains("inputs") && root["inputs"].is_array()) {
+        for (const auto& j : root["inputs"]) {
+            InputDef def = parseInput(j);
+            if (!def.id.empty()) {
+                inputs_by_id_.emplace(def.id, std::move(def));
             }
         }
-
-        if (val.contains("outputs") && val["outputs"].is_array()) {
-            for (auto& out : val["outputs"]) {
-                def.outputs.push_back(parseOutput(out));
-            }
-        }
-
-        controls_.emplace(def.identifier, std::move(def));
     }
 
-    std::cout << "[disco-io] ControlRegistry: loaded " << controls_.size()
-              << " controls from '" << jsonPath << "'\n";
+    // Parse outputs array
+    if (root.contains("outputs") && root["outputs"].is_array()) {
+        for (const auto& j : root["outputs"]) {
+            OutputDef def = parseOutput(j);
+            if (!def.id.empty()) {
+                if (def.arg_number != -1) {
+                    arg_to_output_id_.emplace(def.arg_number, def.id);
+                }
+                outputs_by_id_.emplace(def.id, std::move(def));
+            }
+        }
+    }
+
+    std::cout << "[disco-io] ControlRegistry: loaded " << inputs_by_id_.size()
+              << " inputs + " << outputs_by_id_.size()
+              << " outputs from '" << jsonPath << "'\n";
     return true;
 }
 
 // ---------------------------------------------------------------------------
-// Query
+// Input queries
 // ---------------------------------------------------------------------------
 
-const ControlDef* ControlRegistry::find(const std::string& id) const
+const InputDef* ControlRegistry::findInput(const std::string& id) const
 {
-    auto it = controls_.find(id);
-    return (it != controls_.end()) ? &it->second : nullptr;
+    auto it = inputs_by_id_.find(id);
+    return (it != inputs_by_id_.end()) ? &it->second : nullptr;
 }
 
-std::vector<std::string> ControlRegistry::allIdentifiers() const
+// ---------------------------------------------------------------------------
+// Output queries
+// ---------------------------------------------------------------------------
+
+const OutputDef* ControlRegistry::findOutput(const std::string& id) const
 {
-    std::vector<std::string> ids;
-    ids.reserve(controls_.size());
-    for (auto& [id, _] : controls_) {
-        ids.push_back(id);
-    }
-    return ids;
+    auto it = outputs_by_id_.find(id);
+    return (it != outputs_by_id_.end()) ? &it->second : nullptr;
 }
 
-std::vector<std::string> ControlRegistry::categories() const
+const OutputDef* ControlRegistry::findOutputByArg(int arg_number) const
 {
-    std::set<std::string> cats;
-    for (auto& [_, def] : controls_) {
-        if (!def.category.empty()) cats.insert(def.category);
-    }
-    return std::vector<std::string>(cats.begin(), cats.end());
-}
-
-std::vector<const ControlDef*> ControlRegistry::byCategory(const std::string& cat) const
-{
-    std::vector<const ControlDef*> result;
-    for (auto& [_, def] : controls_) {
-        if (def.category == cat) result.push_back(&def);
-    }
-    return result;
+    if (arg_number < 0) return nullptr;
+    auto it = arg_to_output_id_.find(arg_number);
+    if (it == arg_to_output_id_.end()) return nullptr;
+    return findOutput(it->second);
 }
 
 } // namespace disco_io

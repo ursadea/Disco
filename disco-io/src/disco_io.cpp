@@ -5,9 +5,14 @@
 
 #include "disco_io.h"
 
-#include <cstdlib>
+#include <cstring>
 #include <iostream>
 #include <string>
+
+// nlohmann/json — fetched via FetchContent in CMake
+#include <nlohmann/json.hpp>
+
+using json = nlohmann::json;
 
 namespace disco_io {
 
@@ -17,33 +22,24 @@ namespace disco_io {
 
 bool DiscoIO::init(const Config& cfg)
 {
-    // 1. Load control definitions
+    // 1. Load control definitions from JSON
     std::string jsonPath = cfg.data_dir + "/" + cfg.aircraft + ".json";
     if (!registry_.load(jsonPath)) {
         std::cerr << "[disco-io] DiscoIO::init failed: could not load '" << jsonPath << "'\n";
         return false;
     }
 
-    // 2. Set up command sender (DCS import port)
+    // 2. Set up command sender (→ DCS on import_port)
     if (!sender_.init(cfg.import_host, cfg.import_port)) {
         std::cerr << "[disco-io] DiscoIO::init failed: CommandSender could not open socket\n";
         return false;
     }
 
-    // 3. Wire parser callbacks
-    parser_.setWriteCallback(
-        [this](const std::string& key, const std::string& value) {
-            onNamedWrite(key, value);
-        });
-
-    parser_.setFrameSyncCallback(
-        [this]() {
-            onSync();
-        });
-
-    // 4. Start UDP receiver (DCS export multicast)
-    if (!receiver_.start(cfg.multicast_addr, cfg.export_port,
-                          cfg.local_iface, &parser_)) {
+    // 3. Start UDP receiver (← DCS telemetry JSON on export_port)
+    if (!receiver_.start(cfg.listen_addr, cfg.export_port,
+                         [this](const uint8_t* data, int len) {
+                             onDatagramReceived(data, len);
+                         })) {
         std::cerr << "[disco-io] DiscoIO::init failed: UdpReceiver could not start\n";
         sender_.shutdown();
         return false;
@@ -63,170 +59,103 @@ void DiscoIO::shutdown()
 }
 
 // ---------------------------------------------------------------------------
-// Outbound commands
+// command() — Disco → DCS
+// Looks up the InputDef for 'id' and sends CLICK <device_id> <command_id> <value>
 // ---------------------------------------------------------------------------
 
-void DiscoIO::setState(const std::string& id, int value)
+void DiscoIO::command(const std::string& id, float value)
 {
-    sender_.setState(id, value);
-}
-
-void DiscoIO::fixedStep(const std::string& id, bool increment)
-{
-    sender_.fixedStep(id, increment);
-}
-
-void DiscoIO::variableStep(const std::string& id, int delta)
-{
-    sender_.variableStep(id, delta);
-}
-
-void DiscoIO::action(const std::string& id, const std::string& arg)
-{
-    sender_.action(id, arg);
-}
-
-// ---------------------------------------------------------------------------
-// Inbound state reads
-// ---------------------------------------------------------------------------
-
-uint16_t DiscoIO::readInt(const std::string& id) const
-{
-    const ControlDef* def = registry_.find(id);
-    if (!def) return 0;
-
-    for (const auto& out : def->outputs) {
-        if (out.type == OutputType::Integer) {
-            return buffer_.readInt(out.address, out.mask, out.shift_by);
-        }
+    const InputDef* def = registry_.findInput(id);
+    if (!def) {
+        std::cerr << "[disco-io] command: unknown input id '" << id << "'\n";
+        return;
     }
-    return 0;
-}
-
-std::string DiscoIO::readString(const std::string& id) const
-{
-    const ControlDef* def = registry_.find(id);
-    if (!def) return {};
-
-    for (const auto& out : def->outputs) {
-        if (out.type == OutputType::String) {
-            return buffer_.readString(out.address, out.max_length);
-        }
-    }
-    return {};
+    sender_.clickDevice(def->device_id, def->command_id, value);
 }
 
 // ---------------------------------------------------------------------------
-// Callback registration
+// readFloat() — polled read from arg_values_ map
 // ---------------------------------------------------------------------------
 
-void DiscoIO::onIntChange(const std::string& id, IntCb cb)
+float DiscoIO::readFloat(const std::string& id) const
 {
-    int_callbacks_[id] = std::move(cb);
-}
+    const OutputDef* def = registry_.findOutput(id);
+    if (!def || def->arg_number < 0) return 0.0f;
 
-void DiscoIO::onStringChange(const std::string& id, StringCb cb)
-{
-    string_callbacks_[id] = std::move(cb);
-}
-
-void DiscoIO::onFrameSync(SyncCb cb)
-{
-    sync_callbacks_.push_back(std::move(cb));
+    std::lock_guard<std::mutex> lock(arg_mutex_);
+    auto it = arg_values_.find(def->arg_number);
+    return (it != arg_values_.end()) ? it->second : 0.0f;
 }
 
 // ---------------------------------------------------------------------------
-// Private — named-write callback (receive thread)
-// Called by the parser for each KEY:VALUE token in a received datagram.
-// Looks up the control definition by identifier, packs the logical value into
-// the 16-bit word format expected by StateBuffer, and writes it to the buffer.
-// Unknown keys (foreign packets or unregistered controls) are silently ignored.
+// onArgChange() — register callback for output ID changes
 // ---------------------------------------------------------------------------
 
-void DiscoIO::onNamedWrite(const std::string& key, const std::string& value)
+void DiscoIO::onArgChange(const std::string& id, ArgCb cb)
 {
-    const ControlDef* def = registry_.find(key);
-    if (!def) return; // unknown key — silently discard
-
-    for (const auto& out : def->outputs) {
-        if (out.type == OutputType::Integer) {
-            // Parse the logical value (unsigned decimal integer)
-            char* end_ptr = nullptr;
-            const unsigned long logical = std::strtoul(value.c_str(), &end_ptr, 10);
-            if (end_ptr == value.c_str()) return; // no digits parsed — malformed
-
-            // Pack: word = (logical << shift_by) & mask
-            // This is the inverse of StateBuffer::readInt: (word & mask) >> shift_by
-            const uint16_t word = static_cast<uint16_t>(
-                (static_cast<uint32_t>(logical) << out.shift_by) & out.mask);
-
-            const uint8_t bytes[2] = {
-                static_cast<uint8_t>(word & 0xFF),
-                static_cast<uint8_t>((word >> 8) & 0xFF)
-            };
-            buffer_.write(out.address, bytes, 2);
-
-        } else if (out.type == OutputType::String) {
-            // Pad or truncate to exactly max_length bytes
-            std::string padded = value;
-            if (static_cast<uint16_t>(padded.size()) < out.max_length) {
-                padded.resize(out.max_length, '\0');
-            } else {
-                padded.resize(out.max_length);
-            }
-            buffer_.write(out.address,
-                          reinterpret_cast<const uint8_t*>(padded.data()),
-                          out.max_length);
-        }
-    }
+    arg_callbacks_[id] = std::move(cb);
 }
 
 // ---------------------------------------------------------------------------
-// Private — frame-sync callback (receive thread)
-// Fire all registered callbacks if values have changed.
+// onDatagramReceived() — receive thread
+// Parses incoming JSON telemetry from DiscoExport.lua.
+// Expected format: {"t":..., "ac":"...", "args":{"2791":0.0, "2554":1.0}}
 // ---------------------------------------------------------------------------
 
-void DiscoIO::onSync()
+void DiscoIO::onDatagramReceived(const uint8_t* data, int len)
 {
-    // Fire all frame-sync callbacks
-    for (auto& cb : sync_callbacks_) {
-        cb();
+    if (!data || len <= 0) return;
+
+    json root;
+    try {
+        root = json::parse(data, data + len);
+    } catch (...) {
+        // Not JSON — silently ignore (could be a stray UDP packet)
+        return;
     }
 
-    // Fire integer-change callbacks.
-    // Always fire on the FIRST sync for an ID so that a DCS-reported value of 0
-    // is not silently suppressed by the prev==0 / val==0 comparison.
-    for (auto& [id, cb] : int_callbacks_) {
-        const ControlDef* def = registry_.find(id);
-        if (!def) continue;
-        for (const auto& out : def->outputs) {
-            if (out.type != OutputType::Integer) continue;
-            uint16_t val  = buffer_.readInt(out.address, out.mask, out.shift_by);
-            auto&    prev = prev_int_[id];
-            bool first    = (seen_int_.find(id) == seen_int_.end());
-            if (first || val != prev) {
-                seen_int_.insert(id);
-                prev = val;
-                cb(id, val);
+    if (!root.is_object()) return;
+
+    // Process the "args" section: {"arg_number_str": float_value, ...}
+    if (root.contains("args") && root["args"].is_object()) {
+        for (auto& [key, val] : root["args"].items()) {
+            if (!val.is_number()) continue;
+            try {
+                int   arg_num = std::stoi(key);
+                float f_val   = val.get<float>();
+                onArgUpdate(arg_num, f_val);
+            } catch (...) {
+                // Malformed key — skip
             }
         }
     }
+}
 
-    // Fire string-change callbacks (same first-fire logic).
-    for (auto& [id, cb] : string_callbacks_) {
-        const ControlDef* def = registry_.find(id);
-        if (!def) continue;
-        for (const auto& out : def->outputs) {
-            if (out.type != OutputType::String) continue;
-            std::string val  = buffer_.readString(out.address, out.max_length);
-            auto&       prev = prev_str_[id];
-            bool first       = (seen_str_.find(id) == seen_str_.end());
-            if (first || val != prev) {
-                seen_str_.insert(id);
-                prev = val;
-                cb(id, val);
-            }
-        }
+// ---------------------------------------------------------------------------
+// onArgUpdate() — called for each updated arg_number/value pair
+// Updates arg_values_ and fires any registered callbacks.
+// ---------------------------------------------------------------------------
+
+void DiscoIO::onArgUpdate(int arg_number, float value)
+{
+    // Update the value map
+    {
+        std::lock_guard<std::mutex> lock(arg_mutex_);
+        arg_values_[arg_number] = value;
+    }
+
+    // Check for registered callbacks via the reverse arg→output map
+    const OutputDef* def = registry_.findOutputByArg(arg_number);
+    if (!def) return;
+
+    auto cb_it = arg_callbacks_.find(def->id);
+    if (cb_it == arg_callbacks_.end()) return;
+
+    // Fire if value changed
+    auto& prev = prev_arg_values_[def->id];
+    if (prev != value) {
+        prev = value;
+        cb_it->second(def->id, value);
     }
 }
 

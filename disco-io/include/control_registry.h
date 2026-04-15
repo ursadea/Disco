@@ -1,7 +1,7 @@
 #pragma once
 // =============================================================================
 // disco-io/include/control_registry.h
-// Loads and indexes DCS-BIOS format control definitions from F-4E.json.
+// Loads and indexes the arg_number-based F-4E.json control definitions.
 // Thread-safe for reads after load(); load() itself is not thread-safe.
 // =============================================================================
 
@@ -9,7 +9,6 @@
 
 #include <string>
 #include <unordered_map>
-#include <vector>
 
 namespace disco_io {
 
@@ -17,28 +16,47 @@ class ControlRegistry {
 public:
     ControlRegistry() = default;
 
-    /// Parse the JSON file at jsonPath and populate the internal index.
+    /// Parse the JSON file at jsonPath and populate the internal indexes.
     /// Returns true on success, false on file-not-found or parse error.
     bool load(const std::string& jsonPath);
 
-    /// Look up a control by identifier.
-    /// Returns nullptr if not found.
-    const ControlDef* find(const std::string& id) const;
+    // -------------------------------------------------------------------------
+    // Input queries
+    // -------------------------------------------------------------------------
 
-    /// Return all registered identifier strings.
-    std::vector<std::string> allIdentifiers() const;
+    /// Look up an input by its string ID. Returns nullptr if not found.
+    const InputDef* findInput(const std::string& id) const;
 
-    /// Return the set of unique category strings.
-    std::vector<std::string> categories() const;
+    /// Total number of loaded inputs.
+    std::size_t inputCount() const { return inputs_by_id_.size(); }
 
-    /// Return all controls in a given category.
-    std::vector<const ControlDef*> byCategory(const std::string& cat) const;
+    // -------------------------------------------------------------------------
+    // Output queries
+    // -------------------------------------------------------------------------
 
-    /// Return the total number of registered controls.
-    std::size_t size() const { return controls_.size(); }
+    /// Look up an output by its string ID. Returns nullptr if not found.
+    const OutputDef* findOutput(const std::string& id) const;
+
+    /// Look up an output by its arg_number. Returns nullptr if not found
+    /// or if arg_number == -1 (export-hook-based outputs).
+    const OutputDef* findOutputByArg(int arg_number) const;
+
+    /// Total number of loaded outputs.
+    std::size_t outputCount() const { return outputs_by_id_.size(); }
+
+    // -------------------------------------------------------------------------
+    // Metadata
+    // -------------------------------------------------------------------------
+
+    /// Aircraft identifier string from the JSON root (e.g. "F-4E-45MC").
+    const std::string& aircraftName() const { return aircraft_name_; }
 
 private:
-    std::unordered_map<std::string, ControlDef> controls_;
+    std::unordered_map<std::string, InputDef>  inputs_by_id_;
+    std::unordered_map<std::string, OutputDef> outputs_by_id_;
+    std::unordered_map<int, std::string>       arg_to_output_id_; // arg_number → id
+
+    std::string aircraft_name_;
 };
 
 } // namespace disco_io

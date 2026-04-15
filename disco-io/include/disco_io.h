@@ -1,22 +1,29 @@
 #pragma once
 // =============================================================================
 // disco-io/include/disco_io.h
-// Public API facade for the Disco-IO DCS-BIOS replacement library.
-// Owns and wires together all sub-components.
+// Public API facade for the Disco-IO library.
+// Owns and wires together the control registry, UDP receiver, and command sender.
+//
+// Architecture:
+//   DCS (DiscoExport.lua) → JSON UDP packets on port 7779
+//     → UdpReceiver → onDatagramReceived() → parse JSON "args" section
+//       → arg_values_ map (arg_number → float)
+//
+//   Disco app calls command(id, value)
+//     → registry_.findInput(id) → device_id, command_id
+//       → sender_.clickDevice(device_id, command_id, value)
+//         → "CLICK <device_id> <command_id> <value>\n" UDP to port 7780
 // =============================================================================
 
 #include "command_sender.h"
 #include "control_registry.h"
 #include "control_types.h"
-#include "protocol_parser.h"
-#include "state_buffer.h"
 #include "udp_receiver.h"
 
 #include <functional>
+#include <mutex>
 #include <string>
 #include <unordered_map>
-#include <unordered_set>
-#include <vector>
 
 namespace disco_io {
 
@@ -27,13 +34,12 @@ public:
     // -------------------------------------------------------------------------
 
     struct Config {
-        std::string data_dir       = "data";          // directory containing F-4E.json
-        std::string aircraft       = "F-4E";          // base name of the JSON file
-        std::string multicast_addr = "239.255.50.10"; // multicast group (shared with DCS-BIOS; port differentiates us)
-        uint16_t    export_port    = 42674;           // Disco-IO export port (NOT 5010 — that is DCS-BIOS; using our own port avoids cross-contamination)
-        std::string import_host    = "127.0.0.1";    // DCS host for commands
-        uint16_t    import_port    = 7778;            // UDP port DCS listens on
-        std::string local_iface    = "0.0.0.0";      // local interface for multicast join (0.0.0.0 = default adapter, same one DCS uses)
+        std::string data_dir    = "data";        // directory containing F-4E.json
+        std::string aircraft    = "F-4E";         // base name of the JSON file
+        std::string listen_addr = "0.0.0.0";     // local bind address for telemetry
+        uint16_t    export_port = 7779;           // UDP port receiving telemetry from DCS
+        std::string import_host = "127.0.0.1";   // DCS host to send commands to
+        uint16_t    import_port = 7780;           // UDP port DCS receives commands on
     };
 
     DiscoIO() = default;
@@ -44,49 +50,36 @@ public:
     DiscoIO& operator=(const DiscoIO&) = delete;
 
     /// Initialise all sub-components. Must be called before any other method.
-    /// @return true on success
     bool init(const Config& cfg = {});
 
     /// Tear down all sub-components.
     void shutdown();
 
     // -------------------------------------------------------------------------
-    // Outbound commands  (C++ → DCS)
+    // Outbound commands  (Disco → DCS)
     // -------------------------------------------------------------------------
 
-    void setState    (const std::string& id, int value);
-    void fixedStep   (const std::string& id, bool increment);
-    void variableStep(const std::string& id, int delta);
-    void action      (const std::string& id, const std::string& arg = "TOGGLE");
+    /// Send a CLICK command to DCS using the input definition for 'id'.
+    /// Looks up device_id and command_id from the registry.
+    /// No-op and logs a warning if 'id' is not found.
+    void command(const std::string& id, float value);
 
     // -------------------------------------------------------------------------
-    // Inbound state reads (polled; DCS → buffer → here)
+    // Inbound state reads  (polled; DCS → arg_values_ → here)
     // -------------------------------------------------------------------------
 
-    /// Read an integer value for the named control.
-    /// Returns 0 if the control is not found or has no integer output.
-    uint16_t    readInt   (const std::string& id) const;
-
-    /// Read a string value for the named control.
-    /// Returns "" if the control is not found or has no string output.
-    std::string readString(const std::string& id) const;
+    /// Read the latest float value for the output identified by 'id'.
+    /// Returns 0.0f if the ID is not found or no data has been received yet.
+    float readFloat(const std::string& id) const;
 
     // -------------------------------------------------------------------------
     // Push-model callbacks
     // -------------------------------------------------------------------------
 
-    using IntCb    = std::function<void(const std::string& id, uint16_t value)>;
-    using StringCb = std::function<void(const std::string& id, const std::string& value)>;
-    using SyncCb   = std::function<void()>;
+    using ArgCb = std::function<void(const std::string& id, float value)>;
 
-    /// Register a callback that fires whenever the integer value of 'id' changes.
-    void onIntChange   (const std::string& id, IntCb    cb);
-
-    /// Register a callback that fires whenever the string value of 'id' changes.
-    void onStringChange(const std::string& id, StringCb cb);
-
-    /// Register a callback that fires on every DCS-BIOS frame sync.
-    void onFrameSync(SyncCb cb);
+    /// Register a callback fired whenever the float value of output 'id' changes.
+    void onArgChange(const std::string& id, ArgCb cb);
 
     // -------------------------------------------------------------------------
     // Utilities
@@ -95,29 +88,20 @@ public:
     const ControlRegistry& registry() const { return registry_; }
 
 private:
-    // Called from the parser's write callback (receive thread)
-    void onNamedWrite(const std::string& key, const std::string& value);
+    // Called from the UDP receive thread for each datagram
+    void onDatagramReceived(const uint8_t* data, int len);
 
-    // Called from the parser's frame-sync callback (receive thread)
-    void onSync();
+    // Called internally when a new arg value arrives
+    void onArgUpdate(int arg_number, float value);
 
-    StateBuffer      buffer_;
-    ProtocolParser   parser_;
-    UdpReceiver      receiver_;
-    CommandSender    sender_;
-    ControlRegistry  registry_;
+    UdpReceiver     receiver_;
+    CommandSender   sender_;
+    ControlRegistry registry_;
 
-    std::unordered_map<std::string, IntCb>    int_callbacks_;
-    std::unordered_map<std::string, StringCb> string_callbacks_;
-    std::vector<SyncCb>                       sync_callbacks_;
-
-    // Cache previous integer values to detect changes
-    mutable std::unordered_map<std::string, uint16_t>    prev_int_;
-    mutable std::unordered_map<std::string, std::string> prev_str_;
-
-    // Track which IDs have been fired at least once (so value=0 on first frame is not suppressed)
-    mutable std::unordered_set<std::string> seen_int_;
-    mutable std::unordered_set<std::string> seen_str_;
+    mutable std::mutex                      arg_mutex_;
+    std::unordered_map<int, float>          arg_values_;          // arg_number → latest value
+    std::unordered_map<std::string, ArgCb>  arg_callbacks_;       // output id → callback
+    std::unordered_map<std::string, float>  prev_arg_values_;     // output id → previous value
 };
 
 } // namespace disco_io

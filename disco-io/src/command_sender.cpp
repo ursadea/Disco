@@ -11,6 +11,7 @@
 
 #include "command_sender.h"
 
+#include <cstdio>
 #include <iostream>
 #include <string>
 
@@ -101,6 +102,15 @@ void CommandSender::action(const std::string& id, const std::string& arg)
     send(id, arg);
 }
 
+void CommandSender::clickDevice(int device_id, int command_id, float value)
+{
+    // Format: "CLICK <device_id> <command_id> <value>\n"
+    // value is sent with enough precision for normalised floats (0.0 – 1.0)
+    char buf[128];
+    std::snprintf(buf, sizeof(buf), "CLICK %d %d %.6g\n", device_id, command_id, value);
+    sendRaw(buf);
+}
+
 // ---------------------------------------------------------------------------
 // Private send()
 // ---------------------------------------------------------------------------
@@ -122,6 +132,30 @@ void CommandSender::send(const std::string& id, const std::string& arg)
     int result = sendto(static_cast<SOCKET>(sock_),
                         cmd.c_str(),
                         static_cast<int>(cmd.size()),
+                        0,
+                        reinterpret_cast<sockaddr*>(&dest),
+                        sizeof(dest));
+
+    if (result == SOCKET_ERROR) {
+        std::cerr << "[disco-io] sendto() failed: " << WSAGetLastError() << "\n";
+    }
+}
+
+void CommandSender::sendRaw(const std::string& msg)
+{
+    if (!initialized_) {
+        std::cerr << "[disco-io] CommandSender::sendRaw called before init()\n";
+        return;
+    }
+
+    sockaddr_in dest{};
+    dest.sin_family      = AF_INET;
+    dest.sin_addr.s_addr = dest_addr_;
+    dest.sin_port        = dest_port_;
+
+    int result = sendto(static_cast<SOCKET>(sock_),
+                        msg.c_str(),
+                        static_cast<int>(msg.size()),
                         0,
                         reinterpret_cast<sockaddr*>(&dest),
                         sizeof(dest));
