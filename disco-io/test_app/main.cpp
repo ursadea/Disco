@@ -3,16 +3,14 @@
 // Interactive console test application for the Disco-IO library.
 //
 // Menu:
-//   [1] Master Arm ON
-//   [2] Master Arm OFF
-//   [3] HUD Mode CW  (INC)
-//   [4] HUD Mode CCW (DEC)
-//   [5] Display current airspeed
-//   [6] Display current altitude
-//   [7] Quit
-//
-// Callbacks print MASTER_ARM and HUD_MODE whenever their values change.
-// A frame counter is printed every 30 frame syncs.
+//   [1] Gear DOWN action
+//   [2] Gear UP action
+//   [3] Flaps FULL action
+//   [4] Flaps UP action
+//   [5] Read PLT_GEAR_HANDLE float value
+//   [i] List all inputs (first 10)
+//   [a] List all actions
+//   [q] Quit
 // =============================================================================
 
 #ifndef WIN32_LEAN_AND_MEAN
@@ -32,86 +30,33 @@ int main()
     disco_io::DiscoIO io;
 
     // ------------------------------------------------------------------
-    // Register callbacks before init() so we don't miss early frames
+    // Register arg-change callback for gear handle
     // ------------------------------------------------------------------
-
-    io.onIntChange("ALT_MSL_FT", [](const std::string& /*id*/, uint16_t v) {
-        std::printf("[ALT]  %5u ft\n", static_cast<unsigned>(v));
-    });
-
-    io.onIntChange("IAS_KTS", [](const std::string& /*id*/, uint16_t v) {
-        std::printf("[IAS]  %5u kts\n", static_cast<unsigned>(v));
-    });
-
-    io.onIntChange("MASTER_ARM_SW", [](const std::string& /*id*/, uint16_t v) {
-        std::printf("[MARM] %s\n", v ? "ARM" : "SAFE");
-    });
-
-    io.onIntChange("HUD_MODE", [](const std::string& /*id*/, uint16_t v) {
-        std::printf("[HUD]  mode %u\n", static_cast<unsigned>(v));
-    });
-
-    io.onStringChange("_ACFT_NAME", [](const std::string& /*id*/, const std::string& v) {
-        std::printf("[ACFT] name='%s'  (DCS live)\n", v.c_str());
-    });
-
-    // Frame counter — print every 5 syncs (~167 ms at 30 Hz) so real values
-    // appear quickly in the console output after connection.
-    static int frame_counter = 0;
-    io.onFrameSync([&]() {
-        ++frame_counter;
-        if (frame_counter % 5 == 0) {
-            uint16_t alt = io.readInt("ALT_MSL_FT");
-            uint16_t ias = io.readInt("IAS_KTS");
-            std::printf("[SYNC] frame=%d  ALT=%u ft  IAS=%u kts\n",
-                        frame_counter,
-                        static_cast<unsigned>(alt),
-                        static_cast<unsigned>(ias));
-        }
+    io.onArgChange("PLT_GEAR_HANDLE", [](const std::string& id, float v) {
+        std::printf("[CB] %s = %.3f  (%s)\n",
+                    id.c_str(), v,
+                    v > 0.5f ? "DOWN" : "UP");
     });
 
     // ------------------------------------------------------------------
-    // Initialise
+    // Initialise in receive-enabled mode (listens on port 7779)
     // ------------------------------------------------------------------
-
     disco_io::DiscoIO::Config cfg;
-    cfg.data_dir = "data";
-    cfg.aircraft = "F-4E";
+    cfg.data_dir        = "data";
+    cfg.aircraft        = "F-4E";
+    cfg.receive_enabled = true;
 
     if (!io.init(cfg)) {
         std::fprintf(stderr, "ERROR: DiscoIO::init() failed.\n");
         return 1;
     }
 
-    std::printf("Connected.\n");
-    std::printf("  Multicast : %s:%u  (DCS -> app)\n",
-                cfg.multicast_addr.c_str(), cfg.export_port);
-    std::printf("  Import    : %s:%u  (app -> DCS)\n",
-                cfg.import_host.c_str(), cfg.import_port);
-    std::printf("\n");
-
-    // ------------------------------------------------------------------
-    // Print the available controls from the registry
-    // ------------------------------------------------------------------
-
     const auto& reg = io.registry();
-    std::printf("Loaded %zu controls:\n", reg.size());
-    for (const auto& id : reg.allIdentifiers()) {
-        const auto* def = reg.find(id);
-        if (def) {
-            std::printf("  %-24s  [%s]  %s\n",
-                        def->identifier.c_str(),
-                        def->category.c_str(),
-                        def->description.c_str());
-        }
-    }
-    std::printf("\n");
+    std::printf("Registry loaded: %zu inputs, %zu outputs, %zu actions\n\n",
+                reg.inputCount(), reg.outputCount(), reg.actionCount());
 
-    // ------------------------------------------------------------------
-    // Menu loop
-    // ------------------------------------------------------------------
-
-    std::printf("Keys: [1] Arm ON  [2] Arm OFF  [3] HUD CW  [4] HUD CCW  [5] IAS  [6] ALT  [7] Quit\n\n");
+    std::printf("Keys: [1] Gear DN  [2] Gear UP  [3] Flaps FULL  [4] Flaps UP\n");
+    std::printf("      [5] Read gear handle  [i] List inputs  [a] List actions  [q] Quit\n\n");
 
     bool running = true;
     while (running) {
@@ -119,32 +64,50 @@ int main()
             int ch = _getch();
             switch (ch) {
             case '1':
-                std::printf("[CMD] Master Arm -> ARM\n");
-                io.setState("MASTER_ARM_SW", 1);
+                std::printf("[CMD] GEAR_DOWN\n");
+                io.command("GEAR_DOWN", 0.0f);
                 break;
             case '2':
-                std::printf("[CMD] Master Arm -> SAFE\n");
-                io.setState("MASTER_ARM_SW", 0);
+                std::printf("[CMD] GEAR_UP\n");
+                io.command("GEAR_UP", 0.0f);
                 break;
             case '3':
-                std::printf("[CMD] HUD Mode -> CW (INC)\n");
-                io.fixedStep("HUD_MODE", true);
+                std::printf("[CMD] FLAPS_FULL\n");
+                io.command("FLAPS_FULL", 0.0f);
                 break;
             case '4':
-                std::printf("[CMD] HUD Mode -> CCW (DEC)\n");
-                io.fixedStep("HUD_MODE", false);
+                std::printf("[CMD] FLAPS_UP\n");
+                io.command("FLAPS_UP", 0.0f);
                 break;
             case '5': {
-                uint16_t ias = io.readInt("IAS_KTS");
-                std::printf("[IAS]  %u kts\n", static_cast<unsigned>(ias));
+                float v = io.readFloat("PLT_GEAR_HANDLE");
+                std::printf("[READ] PLT_GEAR_HANDLE = %.3f\n", v);
                 break;
             }
-            case '6': {
-                uint16_t alt = io.readInt("ALT_MSL_FT");
-                std::printf("[ALT]  %u ft\n", static_cast<unsigned>(alt));
+            case 'i':
+            case 'I': {
+                std::printf("[INPUTS] First 10 input IDs:\n");
+                int count = 0;
+                // Print a sampling via the actions list (inputs don't have an
+                // allInputIds() yet; print action IDs instead as a demo).
+                for (const auto& id : reg.allActionIds()) {
+                    const auto* a = reg.findAction(id);
+                    if (a) std::printf("  ACTION %-30s  (%zu steps)\n",
+                                       id.c_str(), a->steps.size());
+                    if (++count >= 10) break;
+                }
                 break;
             }
-            case '7':
+            case 'a':
+            case 'A': {
+                std::printf("[ACTIONS] %zu actions:\n", reg.actionCount());
+                for (const auto& id : reg.allActionIds()) {
+                    const auto* a = reg.findAction(id);
+                    if (a) std::printf("  %-30s  (%zu steps)\n",
+                                       id.c_str(), a->steps.size());
+                }
+                break;
+            }
             case 'q':
             case 'Q':
             case 27: // ESC
@@ -154,7 +117,6 @@ int main()
                 break;
             }
         }
-        // Yield CPU — callbacks fire from the receiver thread independently
         Sleep(10);
     }
 

@@ -1,6 +1,6 @@
 #include "core/application.h"
 #include "dcs/DiscoExportInterface.h"
-#include "dcs/DiscoCommandTable.h"
+#include "disco_io.h"
 // Sequencing classes needed for DCS integration - work without audio (headless mode)
 #if defined(DISCO_HAS_DCS)
 #  include "sequencing/SequenceRunner.h"
@@ -336,7 +336,7 @@ void Application::InitializeSequencing() {
     }
 
     sequenceRunner_  = std::make_unique<SequenceRunner>(
-        voice_manager_.get(), *ui_queue_, exportInterface_.get(), commandTable_.get());
+        voice_manager_.get(), *ui_queue_, discoIO_.get());
     checklistManager_ = std::make_unique<ChecklistManager>(
         voice_manager_.get(), *ui_queue_);
 
@@ -346,9 +346,9 @@ void Application::InitializeSequencing() {
     // Create F-4E aircraft module
     aircraftModule_ = std::make_unique<F4EModule>();
 
-    // Register Direct Control Mode with DiscoExportInterface and command table
+    // Register Direct Control Mode with disco-io command dispatch
     auto directMode = std::make_unique<DirectControlMode>(
-        exportInterface_.get(), aircraftModule_.get(), commandTable_.get());
+        discoIO_.get(), aircraftModule_.get());
     modeController_->RegisterMode("direct_control", std::move(directMode));
 
     // Create Information Mode
@@ -561,14 +561,32 @@ void Application::Shutdown() {
 bool Application::InitializeExportInterface() {
     namespace fs = std::filesystem;
 
-    // Load command table
-    commandTable_ = std::make_unique<DiscoCommandTable>();
-    const std::string tablePath =
-        (fs::path(GetExecutableDir()) / "data" / "F4E_CommandTable.json").string();
+    // ── Disco-IO (command dispatch + control registry) ──────────────────────
+    // Initialized in send-only mode so it does not compete with DiscoExportInterface
+    // for the port-7779 listen socket.  registry() is fully populated for lookups.
+    discoIO_ = std::make_unique<disco_io::DiscoIO>();
+    {
+        const std::string dataDir =
+            (fs::path(GetExecutableDir()) / "data").string();
 
-    if (!commandTable_->LoadFromFile(tablePath)) {
-        logger_->Warning("DiscoCommandTable not loaded — cockpit commands unavailable");
-        // Non-fatal: voice control still works; DCS commands will just fail silently
+        disco_io::DiscoIO::Config ioCfg;
+        ioCfg.data_dir       = dataDir;
+        ioCfg.aircraft       = "F-4E";
+        ioCfg.import_host    = config_->Get<std::string>("dcs.import_host", "127.0.0.1");
+        ioCfg.import_port    = static_cast<uint16_t>(
+                                   config_->Get<int>("dcs.command_port", 7780));
+        ioCfg.receive_enabled = false;   // port 7779 is owned by DiscoExportInterface
+
+        if (!discoIO_->init(ioCfg)) {
+            logger_->Warning("DiscoIO init failed — cockpit command dispatch unavailable");
+            discoIO_.reset();
+        } else {
+            logger_->Info("DiscoIO initialized (send-only, " +
+                          std::to_string(discoIO_->registry().inputCount()) +
+                          " inputs / " +
+                          std::to_string(discoIO_->registry().actionCount()) +
+                          " actions loaded)");
+        }
     }
 
     // Create Export Interface
@@ -606,18 +624,26 @@ bool Application::InitializeExportInterface() {
         });
 #endif
 
-    // ── Argument callbacks (Phase 6) ─────────────────────────────────────────
-    // These args are monitored on the Lua side in DiscoArguments.lua (Phase 2).
-    // Both sides must agree on the arg numbers for callbacks to fire.
+    // ── Argument callbacks — registered by symbolic output ID via disco-io registry ───
+    // The registry maps output IDs to arg_numbers, making callbacks self-documenting
+    // and immune to arg-number changes in future DCS updates.
     //
     // Callbacks run on the DiscoExportInterface receive thread.
     // Rule: only call logger_ and post to uiQueue_ — never call DCS APIs or
     // touch voice_manager_ directly (it may be destroyed first on shutdown).
 
-    // Gear handle — arg 5 (PNT_GEARHANDLE_PILOT, device 20: GEARANDHOOK)
-    // 0.0 = UP, 1.0 = DOWN
+    // Helper: look up arg_number by output ID; returns -1 if not found.
+    auto argNumFor = [this](const std::string& outputId) -> int {
+        if (!discoIO_) return -1;
+        const auto* def = discoIO_->registry().findOutput(outputId);
+        return (def && def->arg_number > 0) ? def->arg_number : -1;
+    };
+
+    // Gear handle — PLT_GEAR_HANDLE  (0.0=UP, 1.0=DOWN)
+    int gearArg = argNumFor("PLT_GEAR_HANDLE");
+    if (gearArg < 0) gearArg = 5;  // fallback to known-good arg if not in registry
     exportInterface_->RegisterArgument(
-        5, "gear_handle",
+        gearArg, "PLT_GEAR_HANDLE",
         [this](int argNum, float newVal, float oldVal) {
             bool isDown  = (newVal > 0.5f);
             bool wasDown = (oldVal > 0.5f);
@@ -625,14 +651,14 @@ bool Application::InitializeExportInterface() {
                 logger_->Info("Gear handle changed: " +
                               std::string(isDown ? "DOWN" : "UP") +
                               " (arg " + std::to_string(argNum) + ")");
-                // TODO: m_wsoResponder->OnGearStateChanged(isDown)
             }
         });
 
-    // Master arm — arg 247 (PNT_MASTER_ARM, device 27: WEAPONS)
-    // 0.0 = SAFE, 1.0 = ARMED
+    // Master arm — PLT_MASTER_ARM_SW  (0.0=SAFE, 1.0=ARMED)
+    int masterArmArg = argNumFor("PLT_MASTER_ARM_SW");
+    if (masterArmArg < 0) masterArmArg = 247;  // fallback
     exportInterface_->RegisterArgument(
-        247, "master_arm",
+        masterArmArg, "PLT_MASTER_ARM_SW",
         [this](int argNum, float newVal, float oldVal) {
             bool isArm  = (newVal > 0.5f);
             bool wasArm = (oldVal > 0.5f);
@@ -640,24 +666,22 @@ bool Application::InitializeExportInterface() {
                 logger_->Info("Master arm changed: " +
                               std::string(isArm ? "ARM" : "SAFE") +
                               " (arg " + std::to_string(argNum) + ")");
-                // TODO: m_wsoResponder->OnMasterArmChanged(isArm)
             }
         });
 
-    // RWR launch button — arg 384 (PNT_APR_MISSILE_LAUNCH_BUTTON, device 67: RWR_INTERFACE)
+    // RWR launch button — PLT_APR_MISSILE_LAUNCH_BUTTON
     // NOTE: This detects the pilot pressing the MISSILE LAUNCH button on the RWR
-    // panel, NOT the RWR missile launch indicator light illuminating.  For actual
-    // launch-warning callouts, the indicator light arg number must be discovered
-    // separately via Witchcraft or DEBUG_DUMP.
+    // panel, NOT the RWR missile launch indicator light illuminating.
+    int rwrLaunchArg = argNumFor("PLT_APR_MISSILE_LAUNCH_BUTTON");
+    if (rwrLaunchArg < 0) rwrLaunchArg = 384;  // fallback
     exportInterface_->RegisterArgument(
-        384, "rwr_launch",
+        rwrLaunchArg, "PLT_APR_MISSILE_LAUNCH_BUTTON",
         [this](int argNum, float newVal, float oldVal) {
             bool isPressed  = (newVal > 0.5f);
             bool wasPressed = (oldVal > 0.5f);
             if (isPressed && !wasPressed) {
                 logger_->Info("RWR launch button pressed (arg " +
                               std::to_string(argNum) + ")");
-                // TODO: m_wsoResponder->OnRwrLaunchButtonPressed()
             }
         });
 
@@ -691,12 +715,14 @@ void Application::ShutdownSubsystems() {
     checklistLibrary_.reset();
 #endif
 
+    // Shutdown disco-io before the export interface (send-only, no thread to stop)
+    discoIO_.reset();
+
     // Shutdown Export Interface last (stops UDP receive thread)
     if (exportInterface_) {
         exportInterface_->Stop();
         exportInterface_.reset();
     }
-    commandTable_.reset();
 
 logger_->Info("Subsystems shutdown complete");
 }

@@ -4,7 +4,6 @@
 #include <filesystem>
 #include <set>
 #include "aircraft/f4e_module.h"
-#include "dcs/DiscoCommandTable.h"
 
 using json = nlohmann::json;
 using namespace disco;

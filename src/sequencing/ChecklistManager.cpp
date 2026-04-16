@@ -18,6 +18,17 @@ ChecklistManager::ChecklistManager(VoiceManager* voice, UIEventQueue& queue)
     : voice_(voice), uiQueue_(queue)
 {}
 
+ChecklistManager::~ChecklistManager() {
+    // Signal all in-flight threads to exit without accessing this any further.
+    stopping_ = true;
+    // Spin-wait (max 2 s) until all detached threads have finished.
+    auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+    while (activeThreads_.load() > 0) {
+        if (std::chrono::steady_clock::now() >= deadline) break;
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 //  Helpers
 // ─────────────────────────────────────────────────────────────────────────────
@@ -51,8 +62,10 @@ bool ChecklistManager::Start(const ChecklistDefinition& def) {
     }
 
     std::thread([this] {
+        activeThreads_++;
         std::this_thread::sleep_for(std::chrono::milliseconds(800));
-        ReadCurrentItem();
+        if (!stopping_) ReadCurrentItem();
+        activeThreads_--;
     }).detach();
 
     return true;
@@ -122,8 +135,10 @@ bool ChecklistManager::HandleInput(const std::string& text) {
     case Action::Retry:
         Speak("Say again?");
         std::thread([this] {
+            activeThreads_++;
             std::this_thread::sleep_for(std::chrono::milliseconds(600));
-            ReadCurrentItem();
+            if (!stopping_) ReadCurrentItem();
+            activeThreads_--;
         }).detach();
         return true;
 
@@ -178,17 +193,21 @@ void ChecklistManager::ReadCurrentItem() {
         // Narrative step — speak and auto-advance without requiring pilot ack.
         Speak(challenge);
         std::thread([this, idx] {
+            activeThreads_++;
             std::this_thread::sleep_for(std::chrono::milliseconds(1200));
 
-            {
-                std::lock_guard<std::mutex> lk(mutex_);
-                if (state_.load() != State::WaitingResponse) return;
-                if (itemIndex_.load() != idx) return;
-                itemIndex_ = idx + 1;
-                PushUIUpdate();
-            }
+            if (!stopping_) {
+                {
+                    std::lock_guard<std::mutex> lk(mutex_);
+                    if (state_.load() != State::WaitingResponse) { activeThreads_--; return; }
+                    if (itemIndex_.load() != idx) { activeThreads_--; return; }
+                    itemIndex_ = idx + 1;
+                    PushUIUpdate();
+                }
 
-            AdvanceOrComplete();
+                AdvanceOrComplete();
+            }
+            activeThreads_--;
         }).detach();
     } else {
         Speak(challenge + "?");
@@ -209,8 +228,10 @@ void ChecklistManager::AdvanceOrComplete() {
     }
 
     std::thread([this] {
+        activeThreads_++;
         std::this_thread::sleep_for(std::chrono::milliseconds(500));
-        ReadCurrentItem();
+        if (!stopping_) ReadCurrentItem();
+        activeThreads_--;
     }).detach();
 }
 

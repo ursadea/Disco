@@ -8,6 +8,7 @@ add_executable(disco_io_unit_tests
     test_state_buffer.cpp
     test_command_sender.cpp
     test_control_registry.cpp
+    test_disco_io.cpp
 )
 
 target_link_libraries(disco_io_unit_tests

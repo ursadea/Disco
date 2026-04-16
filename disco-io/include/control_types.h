@@ -7,6 +7,7 @@
 // =============================================================================
 
 #include <string>
+#include <vector>
 
 namespace disco_io {
 
@@ -41,6 +42,29 @@ struct OutputDef {
     int         max_length   = 0;   // byte length for string-type outputs
     std::string category;
     std::string description;
+};
+
+// ---------------------------------------------------------------------------
+// ActionStep — one DCS click within a named action sequence.
+// References an InputDef by ID and carries the value to send.
+// ---------------------------------------------------------------------------
+
+struct ActionStep {
+    std::string input_id;    // ID of the InputDef to click, e.g. "PLT_GEAR_LEVER"
+    float       value = 0.0f; // value passed to CLICK (e.g. 1.0 for DOWN, 0.0 for UP)
+};
+
+// ---------------------------------------------------------------------------
+// ActionDef — a named, high-level cockpit operation (e.g. "GEAR_DOWN").
+// May consist of one or more ActionSteps (supports guarded/multi-click switches).
+// Corresponds to one element of the "actions" array in F-4E.json.
+// ---------------------------------------------------------------------------
+
+struct ActionDef {
+    std::string              id;          // e.g. "GEAR_DOWN"
+    std::string              description; // e.g. "Landing gear handle DOWN"
+    std::string              category;    // e.g. "Gear & Hook"
+    std::vector<ActionStep>  steps;       // ordered list of clicks to execute
 };
 
 } // namespace disco_io

@@ -1,7 +1,6 @@
 #include "sequencing/SequenceRunner.h"
 #include "ui/ui_event_queue.h"
-#include "dcs/DiscoExportInterface.h"
-#include "dcs/DiscoCommandTable.h"
+#include "disco_io.h"
 
 #ifdef DISCO_HAS_AUDIO
 #  include "audio/voice_manager.h"
@@ -15,11 +14,10 @@ namespace disco {
 
 // ─────────────────────────────────────────────────────────────────────────────
 
-SequenceRunner::SequenceRunner(VoiceManager*         voice,
-                               UIEventQueue&         queue,
-                               DiscoExportInterface* dcs,
-                               DiscoCommandTable*    commandTable)
-    : dcs_(dcs), commandTable_(commandTable), voice_(voice), uiQueue_(queue)
+SequenceRunner::SequenceRunner(VoiceManager*      voice,
+                               UIEventQueue&      queue,
+                               disco_io::DiscoIO* discoIO)
+    : discoIO_(discoIO), voice_(voice), uiQueue_(queue)
 {}
 
 SequenceRunner::~SequenceRunner() {
@@ -133,16 +131,22 @@ void SequenceRunner::RunThread() {
 // ─────────────────────────────────────────────────────────────────────────────
 
 bool SequenceRunner::ExecuteStep(const SequenceStep& step) {
-    // Condition check — arg-gated wait via DiscoExportInterface.
-    // Checked first (before pre-delay) so the delay only fires once the
-    // condition is satisfied. Returns false so RunThread retries this step.
-    if (step.condition.has_value() && dcs_) {
+    // Condition check — arg-gated wait via disco-io registry + readFloat.
+    // If the arg_number is not found in the registry, the condition is skipped
+    // (same behaviour as when discoIO_ is null).
+    // Returns false so RunThread retries this step.
+    if (step.condition.has_value() && discoIO_) {
         const auto& condition = step.condition.value();
         if (condition.argNum > 0) {
-            float val = dcs_->GetArgumentValue(condition.argNum);
-            if (val < condition.threshold) {
-                return false;  // condition not met; caller retries this step
+            const auto* outputDef =
+                discoIO_->registry().findOutputByArg(condition.argNum);
+            if (outputDef) {
+                float val = discoIO_->readFloat(outputDef->id);
+                if (val < condition.threshold) {
+                    return false;  // condition not met; caller retries this step
+                }
             }
+            // Not in registry — skip condition, proceed
         }
     }
 
@@ -152,36 +156,14 @@ bool SequenceRunner::ExecuteStep(const SequenceStep& step) {
     }
     if (abortFlag_.load()) return true;  // let RunThread break cleanly
 
-    // Send cockpit command
-    if (!step.controlId.empty() && dcs_ && commandTable_) {
-        // Look up the action in the command table
-        // step.controlId should be an action name like "GEAR_DOWN"
-        auto action = commandTable_->FindAction(step.controlId);
-
-        if (action.has_value()) {
-            std::cout << "[SequenceRunner] Executing " << step.controlId 
-                      << " (" << action->size() << " click(s))\n";
-
-            // Send each click in the action
-            for (const auto& click : *action) {
-                dcs_->SendClick(click.deviceId, click.cmdId, click.value, click.description);
-
-                // Small delay between multi-step actions (e.g., guarded switches)
-                if (&click != &action->back()) {
-                    std::this_thread::sleep_for(std::chrono::milliseconds(50));
-                }
-            }
+    // Send cockpit command via disco-io (handles action lookup + multi-click internally)
+    if (!step.controlId.empty()) {
+        if (discoIO_) {
+            std::cout << "[SequenceRunner] Executing: " << step.controlId << "\n";
+            discoIO_->command(step.controlId, 0.0f);
         } else {
-            std::cerr << "[SequenceRunner] WARNING: Action not found in command table: " 
+            std::cout << "[SequenceRunner] No DiscoIO — would send: "
                       << step.controlId << "\n";
-            // Non-fatal - continue sequence
-        }
-    } else if (!step.controlId.empty()) {
-        // Log if DCS or command table not available
-        if (!dcs_) {
-            std::cout << "[SequenceRunner] No DCS interface - would send: " << step.controlId << "\n";
-        } else if (!commandTable_) {
-            std::cout << "[SequenceRunner] No command table - cannot execute: " << step.controlId << "\n";
         }
     }
 

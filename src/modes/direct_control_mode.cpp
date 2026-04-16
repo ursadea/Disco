@@ -1,25 +1,20 @@
 #include "modes/direct_control_mode.h"
-#include "dcs/DiscoExportInterface.h"
-#include "dcs/DiscoCommandTable.h"
+#include "disco_io.h"
 #include <random>
 #include <sstream>
 #include <iostream>
 #include <algorithm>
-#include <thread>
-#include <chrono>
 
 namespace disco {
 
-DirectControlMode::DirectControlMode(DiscoExportInterface* dcsInterface, 
-                                     AircraftModule* aircraftModule,
-                                     DiscoCommandTable* commandTable)
-    : dcs_(dcsInterface)
-    , aircraft_(aircraftModule)
-    , commandTable_(commandTable) {
+DirectControlMode::DirectControlMode(disco_io::DiscoIO* discoIO,
+                                     AircraftModule*    aircraftModule)
+    : discoIO_(discoIO)
+    , aircraft_(aircraftModule) {
 
-    // Validate pointers
-    if (!dcs_) {
-        std::cerr << "[DirectControlMode] WARNING: Initialized with null DCS interface!\n";
+    if (!discoIO_) {
+        std::cerr << "[DirectControlMode] WARNING: Initialized with null DiscoIO — "
+                     "cockpit commands will not be sent.\n";
     }
     if (!aircraft_) {
         std::cerr << "[DirectControlMode] WARNING: Initialized with null aircraft module!\n";
@@ -87,7 +82,7 @@ bool DirectControlMode::HandleIntent(const Intent& intent) {
         return false;
     }
 
-    // Step 1: Validate through aircraft module (updates internal state)
+    // Step 1: Validate through aircraft module (updates internal state).
     // Normalize to lowercase — intent JSON uses uppercase control names (e.g. "GEAR",
     // "FLAPS") but F4EModule registers controls with lowercase names ("gear", "flaps").
     std::string controlLower = cmd.command_name;
@@ -98,39 +93,21 @@ bool DirectControlMode::HandleIntent(const Intent& intent) {
         return false;
     }
 
-    // Step 2: Send to DCS via DiscoExportInterface (Phase 5)
-    if (dcs_ && commandTable_) {
-        // Build action name: "{CONTROL}_{POSITION}" e.g. "GEAR_DOWN", "FLAPS_FULL"
-        std::string controlUpper = cmd.command_name;
-        std::transform(controlUpper.begin(), controlUpper.end(), 
-                      controlUpper.begin(), ::toupper);
-        std::string actionName = controlUpper + "_" + position;
+    // Step 2: Send to DCS via disco-io command dispatch.
+    // Action name: "{CONTROL}_{POSITION}" e.g. "GEAR_DOWN", "FLAPS_FULL"
+    std::string controlUpper = cmd.command_name;
+    std::transform(controlUpper.begin(), controlUpper.end(),
+                   controlUpper.begin(), ::toupper);
+    const std::string actionName = controlUpper + "_" + position;
 
-        auto action = commandTable_->FindAction(actionName);
-        if (!action) {
-            std::cout << "[DirectControlMode] No command table entry for: " << actionName << "\n";
-            // Non-fatal — validation succeeded; just no DCS send
-            return true;
-        }
-
-        std::cout << "[DirectControlMode] Sending " << action->size() 
-                  << " click(s) for " << actionName << "\n";
-
-        for (const auto& click : *action) {
-            dcs_->SendClick(click.deviceId, click.cmdId, click.value, click.description);
-            // Inter-click delay for multi-step actions (e.g. guarded switches)
-            if (&click != &action->back()) {
-                std::this_thread::sleep_for(std::chrono::milliseconds(50));
-            }
-        }
-        return true;
+    if (discoIO_) {
+        std::cout << "[DirectControlMode] Sending action: " << actionName << "\n";
+        discoIO_->command(actionName, 0.0f);
+    } else {
+        std::cout << "[DirectControlMode] No DiscoIO — validated only (would send: "
+                  << actionName << ")\n";
     }
 
-    if (!dcs_) {
-        std::cout << "[DirectControlMode] No DCS interface — validated only\n";
-    } else if (!commandTable_) {
-        std::cout << "[DirectControlMode] No command table — cannot send to DCS\n";
-    }
     return true;
 }
 

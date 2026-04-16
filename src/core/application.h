@@ -26,7 +26,12 @@ class ModeController;
 class InformationMode;
 class AircraftModule;
 class DiscoExportInterface;
-class DiscoCommandTable;
+
+} // namespace disco
+
+namespace disco_io { class DiscoIO; }
+
+namespace disco {
 
 class Application {
 public:
@@ -62,7 +67,11 @@ public:
 
     // DCS Export Interface (Phase 3+) — nullptr until InitializeExportInterface() succeeds
     DiscoExportInterface* GetExportInterface()  { return exportInterface_.get(); }
-    DiscoCommandTable*    GetCommandTable()      { return commandTable_.get(); }
+
+    /// Disco-IO command dispatch facade — available after Initialize() succeeds.
+    /// Handles all cockpit command dispatch via the F-4E control registry.
+    /// nullptr until InitializeExportInterface().
+    disco_io::DiscoIO*    GetDiscoIO()           { return discoIO_.get(); }
 
     // Sequencing managers
     SequenceRunner*   GetSequenceRunner();
@@ -114,7 +123,11 @@ private:
 
     // DCS Export Interface
     std::unique_ptr<DiscoExportInterface> exportInterface_;
-    std::unique_ptr<DiscoCommandTable>    commandTable_;
+
+    /// Disco-IO library facade — initialized in send-only mode (receive_enabled=false)
+    /// so it shares the port-7779 listen socket with DiscoExportInterface.
+    /// Handles all cockpit command dispatch via the F-4E control registry.
+    std::unique_ptr<disco_io::DiscoIO>    discoIO_;
 
     // Sequencing managers - available without audio for headless DCS integration
 #if defined(DISCO_HAS_DCS)

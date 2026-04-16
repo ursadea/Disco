@@ -36,13 +36,16 @@ bool DiscoIO::init(const Config& cfg)
     }
 
     // 3. Start UDP receiver (← DCS telemetry JSON on export_port)
-    if (!receiver_.start(cfg.listen_addr, cfg.export_port,
-                         [this](const uint8_t* data, int len) {
-                             onDatagramReceived(data, len);
-                         })) {
-        std::cerr << "[disco-io] DiscoIO::init failed: UdpReceiver could not start\n";
-        sender_.shutdown();
-        return false;
+    //    Skipped when receive_enabled == false (send-only / command-dispatch mode).
+    if (cfg.receive_enabled) {
+        if (!receiver_.start(cfg.listen_addr, cfg.export_port,
+                             [this](const uint8_t* data, int len) {
+                                 onDatagramReceived(data, len);
+                             })) {
+            std::cerr << "[disco-io] DiscoIO::init failed: UdpReceiver could not start\n";
+            sender_.shutdown();
+            return false;
+        }
     }
 
     return true;
@@ -60,17 +63,36 @@ void DiscoIO::shutdown()
 
 // ---------------------------------------------------------------------------
 // command() — Disco → DCS
-// Looks up the InputDef for 'id' and sends CLICK <device_id> <command_id> <value>
+// 1. Looks up the InputDef for 'id' and sends CLICK <device_id> <command_id> <value>
+// 2. If not found as an input, looks up as an ActionDef and executes all steps
+//    using each step's pre-defined value (the 'value' parameter is ignored for actions).
 // ---------------------------------------------------------------------------
 
 void DiscoIO::command(const std::string& id, float value)
 {
+    // Try individual input first
     const InputDef* def = registry_.findInput(id);
-    if (!def) {
-        std::cerr << "[disco-io] command: unknown input id '" << id << "'\n";
+    if (def) {
+        sender_.clickDevice(def->device_id, def->command_id, value);
         return;
     }
-    sender_.clickDevice(def->device_id, def->command_id, value);
+
+    // Fall back to named action — execute each step in order
+    const ActionDef* act = registry_.findAction(id);
+    if (act) {
+        for (const auto& step : act->steps) {
+            const InputDef* step_def = registry_.findInput(step.input_id);
+            if (step_def) {
+                sender_.clickDevice(step_def->device_id, step_def->command_id, step.value);
+            } else {
+                std::cerr << "[disco-io] command: action '" << id
+                          << "' step refers to unknown input '" << step.input_id << "'\n";
+            }
+        }
+        return;
+    }
+
+    std::cerr << "[disco-io] command: unknown id '" << id << "' (not an input or action)\n";
 }
 
 // ---------------------------------------------------------------------------

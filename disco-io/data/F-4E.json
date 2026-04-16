@@ -9625,5 +9625,711 @@
       "category":    "WSO Seat",
       "description": "Seat Height"
     }
-  ]
+  ],
+  "actions": [
+  {
+    "id": "GEAR_DOWN",
+    "description": "Landing gear handle DOWN",
+    "category": "Gear & Hook",
+    "steps": [
+      {
+        "input_id": "PLT_GEAR_LEVER",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "id": "GEAR_UP",
+    "description": "Landing gear handle UP",
+    "category": "Gear & Hook",
+    "steps": [
+      {
+        "input_id": "PLT_GEAR_LEVER",
+        "value": 0.0
+      }
+    ]
+  },
+  {
+    "id": "HOOK_DOWN",
+    "description": "Arresting hook DOWN",
+    "category": "Gear & Hook",
+    "steps": [
+      {
+        "input_id": "PLT_GEAR_ARRESTING_HOOK",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "id": "HOOK_UP",
+    "description": "Arresting hook UP",
+    "category": "Gear & Hook",
+    "steps": [
+      {
+        "input_id": "PLT_GEAR_ARRESTING_HOOK",
+        "value": 0.0
+      }
+    ]
+  },
+  {
+    "id": "ANTISKID_ON",
+    "description": "Anti-skid ON",
+    "category": "Gear & Hook",
+    "steps": [
+      {
+        "input_id": "PLT_GEAR_ANTI_SKID",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "id": "ANTISKID_OFF",
+    "description": "Anti-skid OFF",
+    "category": "Gear & Hook",
+    "steps": [
+      {
+        "input_id": "PLT_GEAR_ANTI_SKID",
+        "value": 0.0
+      }
+    ]
+  },
+  {
+    "id": "SPEED_BRAKE_OUT",
+    "description": "Speed brake EXTEND",
+    "category": "Control Surfaces",
+    "steps": [
+      {
+        "input_id": "PLT_THROTTLE_SPEED_BRAKE",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "id": "SPEED_BRAKE_IN",
+    "description": "Speed brake RETRACT",
+    "category": "Control Surfaces",
+    "steps": [
+      {
+        "input_id": "PLT_THROTTLE_SPEED_BRAKE",
+        "value": -1.0
+      }
+    ]
+  },
+  {
+    "id": "SPEED_BRAKE_STOP",
+    "description": "Speed brake STOP",
+    "category": "Control Surfaces",
+    "steps": [
+      {
+        "input_id": "PLT_THROTTLE_SPEED_BRAKE",
+        "value": 0.0
+      }
+    ]
+  },
+  {
+    "id": "FLAPS_UP",
+    "description": "Flaps/Slats UP",
+    "category": "Control Surfaces",
+    "steps": [
+      {
+        "input_id": "PLT_CONTROLS_FLAPS_SLATS",
+        "value": 0.0
+      }
+    ]
+  },
+  {
+    "id": "FLAPS_HALF",
+    "description": "Flaps/Slats HALF",
+    "category": "Control Surfaces",
+    "steps": [
+      {
+        "input_id": "PLT_CONTROLS_FLAPS_SLATS",
+        "value": 0.5
+      }
+    ]
+  },
+  {
+    "id": "FLAPS_FULL",
+    "description": "Flaps/Slats FULL",
+    "category": "Control Surfaces",
+    "steps": [
+      {
+        "input_id": "PLT_CONTROLS_FLAPS_SLATS",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "id": "MASTER_ARM_ARM",
+    "description": "Master Arm switch ARM",
+    "category": "Weapons",
+    "steps": [
+      {
+        "input_id": "PLT_WPN_MASTER_ARM",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "id": "MASTER_ARM_SAFE",
+    "description": "Master Arm switch SAFE",
+    "category": "Weapons",
+    "steps": [
+      {
+        "input_id": "PLT_WPN_MASTER_ARM",
+        "value": 0.0
+      }
+    ]
+  },
+  {
+    "id": "RWR_HANDOFF",
+    "description": "Pilot RWR HANDOFF button",
+    "category": "PLT RWR",
+    "steps": [
+      {
+        "input_id": "PLT_RWR_HANDOFF",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "id": "RWR_PRIORITY",
+    "description": "Pilot RWR PRIORITY/OPEN mode button",
+    "category": "PLT RWR",
+    "steps": [
+      {
+        "input_id": "PLT_RWR_PRIORITY_MODE",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "id": "RWR_SEARCH",
+    "description": "Pilot RWR SEARCH mode button",
+    "category": "PLT RWR",
+    "steps": [
+      {
+        "input_id": "PLT_RWR_SEARCH",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "id": "RWR_LOW_ALT",
+    "description": "Pilot RWR LOW ALT mode button",
+    "category": "PLT RWR",
+    "steps": [
+      {
+        "input_id": "PLT_RWR_LOW_ALTITUDE_MODE",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "id": "RWR_TGT_SEP",
+    "description": "Pilot RWR TARGET SEPARATION button",
+    "category": "PLT RWR",
+    "steps": [
+      {
+        "input_id": "PLT_RWR_TARGET_SEPARATION",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "id": "RWR_SYS_TEST",
+    "description": "Pilot RWR SYSTEM TEST button",
+    "category": "PLT RWR",
+    "steps": [
+      {
+        "input_id": "PLT_RWR_SYSTEM_TEST",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "id": "RWR_UNKNOWN",
+    "description": "Pilot RWR UNKNOWN emitter button",
+    "category": "PLT RWR",
+    "steps": [
+      {
+        "input_id": "PLT_RWR_UNKNOWN",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "id": "RWR_POWER_ON",
+    "description": "Pilot RWR System Power ON",
+    "category": "PLT RWR",
+    "steps": [
+      {
+        "input_id": "PLT_RWR_SYSTEM_POWER",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "id": "RWR_POWER_OFF",
+    "description": "Pilot RWR System Power OFF",
+    "category": "PLT RWR",
+    "steps": [
+      {
+        "input_id": "PLT_RWR_SYSTEM_POWER",
+        "value": 0.0
+      }
+    ]
+  },
+  {
+    "id": "WSO_RWR_HANDOFF",
+    "description": "WSO RWR HANDOFF button",
+    "category": "WSO RWR",
+    "steps": [
+      {
+        "input_id": "WSO_RWR_HANDOFF",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "id": "WSO_RWR_POWER_ON",
+    "description": "WSO RWR System Power ON",
+    "category": "WSO RWR",
+    "steps": [
+      {
+        "input_id": "WSO_RWR_SYSTEM_POWER",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "id": "WSO_RWR_POWER_OFF",
+    "description": "WSO RWR System Power OFF",
+    "category": "WSO RWR",
+    "steps": [
+      {
+        "input_id": "WSO_RWR_SYSTEM_POWER",
+        "value": 0.0
+      }
+    ]
+  },
+  {
+    "id": "WSO_RWR_LOW_ALT",
+    "description": "WSO RWR LOW ALT mode button",
+    "category": "WSO RWR",
+    "steps": [
+      {
+        "input_id": "WSO_RWR_LOW_ALTITUDE_MODE",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "id": "WSO_RWR_TGT_SEP",
+    "description": "WSO RWR TARGET SEPARATION button",
+    "category": "WSO RWR",
+    "steps": [
+      {
+        "input_id": "WSO_RWR_TARGET_SEPARATION",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "id": "WSO_RWR_SYS_TEST",
+    "description": "WSO RWR SYSTEM TEST button",
+    "category": "WSO RWR",
+    "steps": [
+      {
+        "input_id": "WSO_RWR_SYSTEM_TEST",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "id": "NAV_LIGHTS_DIM",
+    "description": "Navigation lights DIM",
+    "category": "Exterior Lights",
+    "steps": [
+      {
+        "input_id": "PLT_EXT_LIGHT_TAIL_BRIGHTNESS",
+        "value": 0.5
+      }
+    ]
+  },
+  {
+    "id": "NAV_LIGHTS_BRIGHT",
+    "description": "Navigation lights BRIGHT",
+    "category": "Exterior Lights",
+    "steps": [
+      {
+        "input_id": "PLT_EXT_LIGHT_TAIL_BRIGHTNESS",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "id": "NAV_LIGHTS_OFF",
+    "description": "Navigation lights OFF",
+    "category": "Exterior Lights",
+    "steps": [
+      {
+        "input_id": "PLT_EXT_LIGHT_TAIL_BRIGHTNESS",
+        "value": 0.0
+      }
+    ]
+  },
+  {
+    "id": "CANOPY_OPEN",
+    "description": "Canopy OPEN",
+    "category": "Canopy",
+    "steps": [
+      {
+        "input_id": "PLT_GEAR_DRAG_CHUTE_RELEASE",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "id": "CANOPY_CLOSE",
+    "description": "Canopy CLOSE",
+    "category": "Canopy",
+    "steps": [
+      {
+        "input_id": "PLT_GEAR_DRAG_CHUTE_RELEASE",
+        "value": 0.0
+      }
+    ]
+  },
+  {
+    "id": "LANDING_LIGHT_ON",
+    "description": "Landing lights ON",
+    "category": "Exterior Lights",
+    "steps": [
+      {
+        "input_id": "PLT_EXT_LIGHT_TAXI_LAND",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "id": "LANDING_LIGHT_OFF",
+    "description": "Landing lights OFF",
+    "category": "Exterior Lights",
+    "steps": [
+      {
+        "input_id": "PLT_EXT_LIGHT_TAXI_LAND",
+        "value": 0.0
+      }
+    ]
+  },
+  {
+    "id": "POSITION_LIGHTS_ON",
+    "description": "Position lights ON",
+    "category": "Exterior Lights",
+    "steps": [
+      {
+        "input_id": "PLT_EXT_LIGHT_FORMATION_BRIGHTNESS",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "id": "POSITION_LIGHTS_OFF",
+    "description": "Position lights OFF",
+    "category": "Exterior Lights",
+    "steps": [
+      {
+        "input_id": "PLT_EXT_LIGHT_FORMATION_BRIGHTNESS",
+        "value": 0.0
+      }
+    ]
+  },
+  {
+    "id": "TAXI_LIGHT_ON",
+    "description": "Taxi lights ON",
+    "category": "Exterior Lights",
+    "steps": [
+      {
+        "input_id": "PLT_EXT_LIGHT_FORMATION_MODE",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "id": "TAXI_LIGHT_OFF",
+    "description": "Taxi lights OFF",
+    "category": "Exterior Lights",
+    "steps": [
+      {
+        "input_id": "PLT_EXT_LIGHT_FORMATION_MODE",
+        "value": 0.0
+      }
+    ]
+  },
+  {
+    "id": "SPEED_BRAKE_HOLD",
+    "description": "Speed brake HOLD (center position)",
+    "category": "Control Surfaces",
+    "steps": [
+      {
+        "input_id": "PLT_THROTTLE_SPEED_BRAKE",
+        "value": 0.0
+      }
+    ]
+  },
+  {
+    "id": "ENGINE_L_MASTER_ON",
+    "description": "Left engine master ON",
+    "category": "Engine Controls",
+    "steps": [
+      {
+        "input_id": "PLT_ENGINE_MASTER_L",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "id": "ENGINE_L_MASTER_OFF",
+    "description": "Left engine master OFF",
+    "category": "Engine Controls",
+    "steps": [
+      {
+        "input_id": "PLT_ENGINE_MASTER_L",
+        "value": -1.0
+      }
+    ]
+  },
+  {
+    "id": "ENGINE_R_MASTER_ON",
+    "description": "Right engine master ON",
+    "category": "Engine Controls",
+    "steps": [
+      {
+        "input_id": "PLT_ENGINE_MASTER_R",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "id": "ENGINE_R_MASTER_OFF",
+    "description": "Right engine master OFF",
+    "category": "Engine Controls",
+    "steps": [
+      {
+        "input_id": "PLT_ENGINE_MASTER_R",
+        "value": -1.0
+      }
+    ]
+  },
+  {
+    "id": "ENGINE_L_START",
+    "description": "Left engine start",
+    "category": "Engine Controls",
+    "steps": [
+      {
+        "input_id": "PLT_ENGINE_START",
+        "value": -1.0
+      }
+    ]
+  },
+  {
+    "id": "ENGINE_R_START",
+    "description": "Right engine start",
+    "category": "Engine Controls",
+    "steps": [
+      {
+        "input_id": "PLT_ENGINE_START",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "id": "AUTOPILOT_ON",
+    "description": "Autopilot ON",
+    "category": "Autopilot",
+    "steps": [
+      {
+        "input_id": "PLT_AFCS_AUTOPILOT",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "id": "AUTOPILOT_OFF",
+    "description": "Autopilot OFF",
+    "category": "Autopilot",
+    "steps": [
+      {
+        "input_id": "PLT_AFCS_AUTOPILOT",
+        "value": -1.0
+      }
+    ]
+  },
+  {
+    "id": "ALT_HOLD_ON",
+    "description": "Altitude hold ON",
+    "category": "Autopilot",
+    "steps": [
+      {
+        "input_id": "PLT_AFCS_ALT_HOLD",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "id": "ALT_HOLD_OFF",
+    "description": "Altitude hold OFF",
+    "category": "Autopilot",
+    "steps": [
+      {
+        "input_id": "PLT_AFCS_ALT_HOLD",
+        "value": -1.0
+      }
+    ]
+  },
+  {
+    "id": "STAB_AUG_YAW_ON",
+    "description": "Stability augmentation YAW ON",
+    "category": "Stability Augmentation",
+    "steps": [
+      {
+        "input_id": "PLT_AFCS_STAB_AUG_YAW",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "id": "STAB_AUG_YAW_OFF",
+    "description": "Stability augmentation YAW OFF",
+    "category": "Stability Augmentation",
+    "steps": [
+      {
+        "input_id": "PLT_AFCS_STAB_AUG_YAW",
+        "value": -1.0
+      }
+    ]
+  },
+  {
+    "id": "STAB_AUG_ROLL_ON",
+    "description": "Stability augmentation ROLL ON",
+    "category": "Stability Augmentation",
+    "steps": [
+      {
+        "input_id": "PLT_AFCS_STAB_AUG_ROLL",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "id": "STAB_AUG_ROLL_OFF",
+    "description": "Stability augmentation ROLL OFF",
+    "category": "Stability Augmentation",
+    "steps": [
+      {
+        "input_id": "PLT_AFCS_STAB_AUG_ROLL",
+        "value": -1.0
+      }
+    ]
+  },
+  {
+    "id": "STAB_AUG_PITCH_ON",
+    "description": "Stability augmentation PITCH ON",
+    "category": "Stability Augmentation",
+    "steps": [
+      {
+        "input_id": "PLT_AFCS_STAB_AUG_PITCH",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "id": "STAB_AUG_PITCH_OFF",
+    "description": "Stability augmentation PITCH OFF",
+    "category": "Stability Augmentation",
+    "steps": [
+      {
+        "input_id": "PLT_AFCS_STAB_AUG_PITCH",
+        "value": -1.0
+      }
+    ]
+  },
+  {
+    "id": "MASTER_CAUTION_RESET",
+    "description": "Master caution RESET",
+    "category": "Warnings",
+    "steps": [
+      {
+        "input_id": "PLT_WCA_MASTER_CAUTION_RESET",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "id": "RADAR_POWER_UP",
+    "description": "Radar power rotary step UP",
+    "category": "Radar",
+    "steps": [
+      {
+        "input_id": "WSO_RADAR_POWER",
+        "value": 0.25
+      }
+    ]
+  },
+  {
+    "id": "RADAR_POWER_DOWN",
+    "description": "Radar power rotary step DOWN",
+    "category": "Radar",
+    "steps": [
+      {
+        "input_id": "WSO_RADAR_POWER",
+        "value": -0.25
+      }
+    ]
+  },
+  {
+    "id": "PITOT_HEAT_ON",
+    "description": "Pitot heat ON",
+    "category": "Pitot Static",
+    "steps": [
+      {
+        "input_id": "PLT_PITOT_HEAT",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "id": "PITOT_HEAT_OFF",
+    "description": "Pitot heat OFF",
+    "category": "Pitot Static",
+    "steps": [
+      {
+        "input_id": "PLT_PITOT_HEAT",
+        "value": -1.0
+      }
+    ]
+  },
+  {
+    "id": "CANOPY_UNLOCK",
+    "description": "Canopy UNLOCK",
+    "category": "Canopy",
+    "steps": [
+      {
+        "input_id": "PLT_CANOPY_MANUAL_UNLOCK",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "id": "COUNTERMEASURE_DISPENSE",
+    "description": "Countermeasure DISPENSE",
+    "category": "Countermeasures",
+    "steps": [
+      {
+        "input_id": "PLT_THROTTLE_CM_DISPENSE",
+        "value": 1.0
+      }
+    ]
+  }
+]
 }

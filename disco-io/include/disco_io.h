@@ -40,6 +40,10 @@ public:
         uint16_t    export_port = 7779;           // UDP port receiving telemetry from DCS
         std::string import_host = "127.0.0.1";   // DCS host to send commands to
         uint16_t    import_port = 7780;           // UDP port DCS receives commands on
+        /// When false the UDP receiver is not started (send-only / command-dispatch mode).
+        /// readFloat() will always return 0.0f and onArgChange() callbacks never fire.
+        /// Use this when another component (e.g. DiscoExportInterface) already owns port 7779.
+        bool        receive_enabled = true;
     };
 
     DiscoIO() = default;

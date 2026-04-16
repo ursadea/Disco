@@ -335,42 +335,42 @@
         {
           "name": "IntentControlIDsMatchAircraftDcsBiosIds",
           "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_naming_alignment.cpp",
-          "line": 100
+          "line": 99
         },
         {
           "name": "IntentValuesMatchAircraftValidPositions",
           "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_naming_alignment.cpp",
-          "line": 137
+          "line": 136
         },
         {
           "name": "AircraftDcsBiosIdsUseProperCase",
           "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_naming_alignment.cpp",
-          "line": 178
+          "line": 177
         },
         {
           "name": "AircraftValidPositionsUseProperCase",
           "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_naming_alignment.cpp",
-          "line": 198
+          "line": 197
         },
         {
           "name": "CommandTableActionsFollowNamingPattern",
           "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_naming_alignment.cpp",
-          "line": 219
+          "line": 218
         },
         {
           "name": "ThreeLayerConsistency",
           "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_naming_alignment.cpp",
-          "line": 252
+          "line": 251
         },
         {
           "name": "KnownControlsAreAligned",
           "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_naming_alignment.cpp",
-          "line": 284
+          "line": 283
         },
         {
           "name": "RequiredDataFilesExist",
           "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_naming_alignment.cpp",
-          "line": 329
+          "line": 328
         }
       ]
     },

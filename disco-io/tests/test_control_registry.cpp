@@ -155,6 +155,7 @@ TEST(ControlRegistryLoad, ReturnsFalseForMissingFile)
     EXPECT_FALSE(reg.load("no_such_file.json"));
     EXPECT_EQ(reg.inputCount(),  0u);
     EXPECT_EQ(reg.outputCount(), 0u);
+    EXPECT_EQ(reg.actionCount(), 0u);
 }
 
 // -----------------------------------------------------------------------------
@@ -166,4 +167,92 @@ TEST_F(ControlRegistryTest, SeatHeightOutputHasNegativeRangeMin)
     ASSERT_NE(def, nullptr);
     EXPECT_FLOAT_EQ(def->range_min, -1.0f);
     EXPECT_FLOAT_EQ(def->range_max,  1.0f);
+}
+
+// =============================================================================
+// Action tests
+// =============================================================================
+
+// -----------------------------------------------------------------------------
+// actionCount — 64 actions migrated from F4E_CommandTable.json
+// -----------------------------------------------------------------------------
+TEST_F(ControlRegistryTest, ActionCountMatchesJson)
+{
+    EXPECT_EQ(reg_.actionCount(), 64u);
+}
+
+// -----------------------------------------------------------------------------
+// allActionIds — non-empty, contains known entries
+// -----------------------------------------------------------------------------
+TEST_F(ControlRegistryTest, AllActionIdsNonEmpty)
+{
+    const auto& ids = reg_.allActionIds();
+    EXPECT_EQ(ids.size(), reg_.actionCount());
+    // First action in file should be GEAR_DOWN
+    ASSERT_FALSE(ids.empty());
+    EXPECT_EQ(ids.front(), "GEAR_DOWN");
+}
+
+// -----------------------------------------------------------------------------
+// findAction — known single-step action
+// -----------------------------------------------------------------------------
+TEST_F(ControlRegistryTest, FindActionGearDown)
+{
+    const ActionDef* act = reg_.findAction("GEAR_DOWN");
+    ASSERT_NE(act, nullptr);
+
+    EXPECT_EQ(act->id,          "GEAR_DOWN");
+    EXPECT_EQ(act->category,    "Gear & Hook");
+    EXPECT_FALSE(act->description.empty());
+
+    ASSERT_EQ(act->steps.size(), 1u);
+    EXPECT_EQ(act->steps[0].input_id, "PLT_GEAR_LEVER");
+    EXPECT_FLOAT_EQ(act->steps[0].value, 1.0f);
+}
+
+// -----------------------------------------------------------------------------
+// findAction — opposite value of same input (GEAR_UP)
+// -----------------------------------------------------------------------------
+TEST_F(ControlRegistryTest, FindActionGearUp)
+{
+    const ActionDef* act = reg_.findAction("GEAR_UP");
+    ASSERT_NE(act, nullptr);
+    ASSERT_EQ(act->steps.size(), 1u);
+    EXPECT_EQ(act->steps[0].input_id, "PLT_GEAR_LEVER");
+    EXPECT_FLOAT_EQ(act->steps[0].value, 0.0f);
+}
+
+// -----------------------------------------------------------------------------
+// findAction — action with negative value (SPEED_BRAKE_IN)
+// -----------------------------------------------------------------------------
+TEST_F(ControlRegistryTest, FindActionSpeedBrakeIn)
+{
+    const ActionDef* act = reg_.findAction("SPEED_BRAKE_IN");
+    ASSERT_NE(act, nullptr);
+    ASSERT_EQ(act->steps.size(), 1u);
+    EXPECT_FLOAT_EQ(act->steps[0].value, -1.0f);
+}
+
+// -----------------------------------------------------------------------------
+// findAction — step input_id resolves to a real input in the registry
+// -----------------------------------------------------------------------------
+TEST_F(ControlRegistryTest, ActionStepInputIdResolvesInRegistry)
+{
+    const ActionDef* act = reg_.findAction("MASTER_ARM_ARM");
+    ASSERT_NE(act, nullptr);
+    ASSERT_FALSE(act->steps.empty());
+
+    // The input_id in the step must exist in the inputs map
+    const InputDef* inp = reg_.findInput(act->steps[0].input_id);
+    ASSERT_NE(inp, nullptr) << "Step input_id '" << act->steps[0].input_id
+                            << "' not found in registry inputs";
+}
+
+// -----------------------------------------------------------------------------
+// findAction — returns nullptr for unknown ID
+// -----------------------------------------------------------------------------
+TEST_F(ControlRegistryTest, FindActionReturnsNullForUnknown)
+{
+    EXPECT_EQ(reg_.findAction("DOES_NOT_EXIST"), nullptr);
+    EXPECT_EQ(reg_.findAction(""),              nullptr);
 }

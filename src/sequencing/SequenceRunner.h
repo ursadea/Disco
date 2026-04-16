@@ -8,12 +8,10 @@
 #include <condition_variable>
 #include <string>
 
+namespace disco_io { class DiscoIO; }
+
 namespace disco {
 
-// Forward-declarations keep DCS/audio headers out of this header
-// DiscoExportInterface is defined in Phase 3 (src/dcs/DiscoExportInterface.h)
-class DiscoExportInterface;
-class DiscoCommandTable;
 class VoiceManager;
 
 // =============================================================================
@@ -29,10 +27,9 @@ class SequenceRunner {
 public:
     enum class State { Idle, Running, Paused, Completed, Aborted };
 
-    // dcs / voice / commandTable may be nullptr (steps requiring them are silently skipped).
-    SequenceRunner(VoiceManager* voice, UIEventQueue& queue, 
-                   DiscoExportInterface* dcs = nullptr,
-                   DiscoCommandTable* commandTable = nullptr);
+    // discoIO may be nullptr (steps requiring it are silently skipped).
+    SequenceRunner(VoiceManager* voice, UIEventQueue& queue,
+                   disco_io::DiscoIO* discoIO = nullptr);
     ~SequenceRunner();
 
     // Non-copyable, non-movable
@@ -63,10 +60,9 @@ private:
     bool ExecuteStep(const SequenceStep& step);
     void PushUIUpdate();
 
-    DiscoExportInterface* dcs_;       // Phase 5: wired for click commands
-    DiscoCommandTable*    commandTable_;  // Command table for action lookup
-    VoiceManager*         voice_;
-    UIEventQueue&         uiQueue_;
+    disco_io::DiscoIO* discoIO_;   // command dispatch + control registry
+    VoiceManager*      voice_;
+    UIEventQueue&      uiQueue_;
 
     SequenceDefinition current_;
     std::atomic<int>   stepIndex_{ 0 };

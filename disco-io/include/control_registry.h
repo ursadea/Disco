@@ -9,6 +9,7 @@
 
 #include <string>
 #include <unordered_map>
+#include <vector>
 
 namespace disco_io {
 
@@ -45,6 +46,20 @@ public:
     std::size_t outputCount() const { return outputs_by_id_.size(); }
 
     // -------------------------------------------------------------------------
+    // Action queries
+    // -------------------------------------------------------------------------
+
+    /// Look up a named action by its string ID (e.g. "GEAR_DOWN").
+    /// Returns nullptr if not found.
+    const ActionDef* findAction(const std::string& id) const;
+
+    /// Total number of loaded actions.
+    std::size_t actionCount() const { return actions_by_id_.size(); }
+
+    /// All action IDs in load order.
+    const std::vector<std::string>& allActionIds() const { return action_ids_; }
+
+    // -------------------------------------------------------------------------
     // Metadata
     // -------------------------------------------------------------------------
 
@@ -55,6 +70,8 @@ private:
     std::unordered_map<std::string, InputDef>  inputs_by_id_;
     std::unordered_map<std::string, OutputDef> outputs_by_id_;
     std::unordered_map<int, std::string>       arg_to_output_id_; // arg_number → id
+    std::unordered_map<std::string, ActionDef> actions_by_id_;
+    std::vector<std::string>                   action_ids_;        // preserves load order
 
     std::string aircraft_name_;
 };

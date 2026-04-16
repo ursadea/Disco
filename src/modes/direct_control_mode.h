@@ -5,11 +5,9 @@
 #include <map>
 #include <string>
 
-namespace disco {
+namespace disco_io { class DiscoIO; }
 
-// Forward declaration — defined in Phase 3 (src/dcs/DiscoExportInterface.h)
-class DiscoExportInterface;
-class DiscoCommandTable;
+namespace disco {
 
 /**
  * @brief Mode 1: Direct Pilot Control
@@ -19,9 +17,8 @@ class DiscoCommandTable;
  */
 class DirectControlMode : public ModeHandler {
 public:
-    DirectControlMode(DiscoExportInterface* dcsInterface, 
-                     AircraftModule* aircraftModule,
-                     DiscoCommandTable* commandTable = nullptr);
+    DirectControlMode(disco_io::DiscoIO* discoIO,
+                      AircraftModule*    aircraftModule);
     ~DirectControlMode() override = default;
 
     std::string GetModeName() const override { return "direct_control"; }
@@ -37,9 +34,8 @@ public:
     void SetAircraftModule(AircraftModule* module) { aircraft_ = module; }
 
 private:
-    DiscoExportInterface* dcs_;
-    AircraftModule* aircraft_;
-    DiscoCommandTable* commandTable_;
+    disco_io::DiscoIO* discoIO_;
+    AircraftModule*    aircraft_;
 
     // Generate confirmation responses
     std::string GenerateConfirmation(const std::string& control,

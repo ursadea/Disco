@@ -1,55 +1,30 @@
 #include <gtest/gtest.h>
 #include "sequencing/SequenceRunner.h"
 #include "sequencing/SequenceDefinition.h"
-#include "dcs/DiscoExportInterface.h"
-#include "dcs/DiscoCommandTable.h"
 #include "ui/ui_event_queue.h"
-#include <filesystem>
 #include <thread>
 #include <chrono>
 
 using namespace disco;
-namespace fs = std::filesystem;
 using namespace std::chrono_literals;
 
 /**
  * @brief Integration test for Mode 2: Pilot Semi-Automation (Sequences)
  * 
- * Tests sequence execution: loading, start/pause/resume/abort, DCS dispatch, progress feedback
+ * Tests sequence execution: loading, start/pause/resume/abort, progress feedback.
+ * DiscoIO is nullptr in tests (no DCS connection); steps are validated but not sent.
  */
 class Mode2IntegrationTest : public ::testing::Test {
 protected:
     std::unique_ptr<UIEventQueue> uiQueue_;
-    std::unique_ptr<DiscoExportInterface> exportInterface_;
-    std::unique_ptr<DiscoCommandTable> commandTable_;
     std::unique_ptr<SequenceRunner> sequenceRunner_;
     
     void SetUp() override {
         uiQueue_ = std::make_unique<UIEventQueue>();
-        exportInterface_ = std::make_unique<DiscoExportInterface>(uiQueue_.get());
         
-        // Load command table
-        fs::path tablePath = FindDataFile("data/F4E_CommandTable.json");
-        commandTable_ = std::make_unique<DiscoCommandTable>();
-        bool loaded = commandTable_->LoadFromFile(tablePath.string());
-        ASSERT_TRUE(loaded) << "Failed to load command table";
-        
-        // Create SequenceRunner (voice=nullptr for tests)
+        // Create SequenceRunner (voice=nullptr, discoIO=nullptr for tests)
         sequenceRunner_ = std::make_unique<SequenceRunner>(
-            nullptr, *uiQueue_, exportInterface_.get(), commandTable_.get());
-    }
-    
-    fs::path FindDataFile(const std::string& relativePath) {
-        fs::path current = fs::current_path();
-        for (int i = 0; i < 8; ++i) {
-            fs::path candidate = current / relativePath;
-            if (fs::exists(candidate)) {
-                return candidate;
-            }
-            if (!current.has_parent_path()) break;
-            current = current.parent_path();
-        }
-        return relativePath;
+            nullptr, *uiQueue_, nullptr);
     }
     
     // Helper to create a simple test sequence
@@ -234,21 +209,15 @@ TEST_F(Mode2IntegrationTest, HandlesEmptySequence) {
 }
 
 // ============================================================================
-// Integration with Command Table
+// ============================================================================
+// (Action lookup is now tested via disco_io_unit_tests; no commandTable here.)
 // ============================================================================
 
-TEST_F(Mode2IntegrationTest, LooksUpActionsInCommandTable) {
+TEST_F(Mode2IntegrationTest, StepsHaveNonEmptyControlIds) {
     auto seq = CreateTestSequence();
-    
-    bool allActionsFound = true;
     for (const auto& step : seq.steps) {
-        auto action = commandTable_->FindAction(step.controlId);
-        if (!action.has_value()) {
-            allActionsFound = false;
-            std::cerr << "Missing action in command table: " << step.controlId << "\n";
-        }
+        EXPECT_FALSE(step.controlId.empty())
+            << "Step '" << step.description << "' has empty controlId";
     }
-    
-    EXPECT_TRUE(allActionsFound) 
-        << "Sequence references actions not in command table";
 }
+

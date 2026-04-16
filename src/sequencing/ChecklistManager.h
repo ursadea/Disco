@@ -2,8 +2,10 @@
 #include "sequencing/ChecklistDefinition.h"
 #include "ui/ui_event_queue.h"
 #include <atomic>
+#include <chrono>
 #include <mutex>
 #include <string>
+#include <thread>
 
 namespace disco {
 
@@ -26,7 +28,7 @@ public:
 
     // voice may be nullptr (speech calls are silently skipped).
     ChecklistManager(VoiceManager* voice, UIEventQueue& queue);
-    ~ChecklistManager() = default;
+    ~ChecklistManager();
 
     // Non-copyable, non-movable
     ChecklistManager(const ChecklistManager&)            = delete;
@@ -67,6 +69,12 @@ private:
     std::atomic<int>        itemIndex_{ 0 };
     std::atomic<State>      state_{ State::Idle };
     mutable std::mutex      mutex_;
+
+    // Thread-lifetime safety: detached threads check stopping_ before accessing
+    // this and decrement activeThreads_ on exit.  The destructor waits for
+    // activeThreads_ to reach zero before tearing down members.
+    std::atomic<bool>       stopping_{ false };
+    std::atomic<int>        activeThreads_{ 0 };
 };
 
 } // namespace disco

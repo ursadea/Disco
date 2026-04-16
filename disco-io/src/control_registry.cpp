@@ -1,6 +1,7 @@
 // =============================================================================
 // disco-io/src/control_registry.cpp
-// Parses the arg_number-based F-4E.json schema into InputDef / OutputDef objects.
+// Parses the arg_number-based F-4E.json schema into InputDef / OutputDef /
+// ActionDef objects.
 // =============================================================================
 
 #include "control_registry.h"
@@ -94,6 +95,8 @@ bool ControlRegistry::load(const std::string& jsonPath)
     inputs_by_id_.clear();
     outputs_by_id_.clear();
     arg_to_output_id_.clear();
+    actions_by_id_.clear();
+    action_ids_.clear();
 
     // Aircraft name
     aircraft_name_ = root.value("aircraft", std::string{});
@@ -124,6 +127,38 @@ bool ControlRegistry::load(const std::string& jsonPath)
     std::cout << "[disco-io] ControlRegistry: loaded " << inputs_by_id_.size()
               << " inputs + " << outputs_by_id_.size()
               << " outputs from '" << jsonPath << "'\n";
+
+    // Parse actions array
+    if (root.contains("actions") && root["actions"].is_array()) {
+        for (const auto& j : root["actions"]) {
+            if (!j.is_object()) continue;
+
+            ActionDef act;
+            act.id          = (j.contains("id")          && j["id"].is_string())          ? j["id"].get<std::string>()          : std::string{};
+            act.description = (j.contains("description") && j["description"].is_string()) ? j["description"].get<std::string>() : std::string{};
+            act.category    = (j.contains("category")    && j["category"].is_string())    ? j["category"].get<std::string>()    : std::string{};
+
+            if (act.id.empty()) continue;
+
+            if (j.contains("steps") && j["steps"].is_array()) {
+                for (const auto& s : j["steps"]) {
+                    if (!s.is_object()) continue;
+                    ActionStep step;
+                    step.input_id = (s.contains("input_id") && s["input_id"].is_string()) ? s["input_id"].get<std::string>() : std::string{};
+                    step.value    = (s.contains("value")    && s["value"].is_number())    ? s["value"].get<float>()           : 0.0f;
+                    if (!step.input_id.empty()) {
+                        act.steps.push_back(std::move(step));
+                    }
+                }
+            }
+
+            action_ids_.push_back(act.id);
+            actions_by_id_.emplace(act.id, std::move(act));
+        }
+    }
+
+    std::cout << "[disco-io] ControlRegistry: loaded " << actions_by_id_.size()
+              << " actions from '" << jsonPath << "'\n";
     return true;
 }
 
@@ -153,6 +188,16 @@ const OutputDef* ControlRegistry::findOutputByArg(int arg_number) const
     auto it = arg_to_output_id_.find(arg_number);
     if (it == arg_to_output_id_.end()) return nullptr;
     return findOutput(it->second);
+}
+
+// ---------------------------------------------------------------------------
+// Action queries
+// ---------------------------------------------------------------------------
+
+const ActionDef* ControlRegistry::findAction(const std::string& id) const
+{
+    auto it = actions_by_id_.find(id);
+    return (it != actions_by_id_.end()) ? &it->second : nullptr;
 }
 
 } // namespace disco_io

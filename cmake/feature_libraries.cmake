@@ -39,7 +39,10 @@ add_library(disco_core_base STATIC
     ${DISCO_CORE_BASE_HEADERS}
 )
 
-target_include_directories(disco_core_base PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_include_directories(disco_core_base PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/disco-io/include   # application.cpp uses DiscoIO directly
+)
 target_link_libraries(disco_core_base PUBLIC nlohmann_json::nlohmann_json)
 
 # voice pipeline — application.cpp needs this flag to compile the
@@ -60,7 +63,6 @@ set(DISCO_CORE_DCS_SOURCES
     src/dcs/mock_dcs_connection.cpp
     src/dcs/control_definitions.cpp
     src/dcs/DiscoExportInterface.cpp
-    src/dcs/DiscoCommandTable.cpp
 )
 
 set(DISCO_CORE_DCS_HEADERS
@@ -70,7 +72,6 @@ set(DISCO_CORE_DCS_HEADERS
     src/dcs/mock_dcs_connection.h
     src/dcs/control_definitions.h
     src/dcs/DiscoExportInterface.h
-    src/dcs/DiscoCommandTable.h
 )
 
 add_library(disco_core_dcs STATIC
@@ -82,6 +83,7 @@ target_include_directories(disco_core_dcs PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src
 target_link_libraries(disco_core_dcs 
     PUBLIC 
         disco_core_base
+        disco_io       # disco-io command dispatch + control registry
         ws2_32  # Winsock for UDP
 )
 target_compile_definitions(disco_core_dcs PUBLIC DISCO_HAS_DCS=1)
