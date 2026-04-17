@@ -96,6 +96,15 @@ void DiscoIO::command(const std::string& id, float value)
 }
 
 // ---------------------------------------------------------------------------
+// sendRaw() — forward raw string to DCS command port
+// ---------------------------------------------------------------------------
+
+void DiscoIO::sendRaw(const std::string& msg)
+{
+    sender_.sendRaw(msg);
+}
+
+// ---------------------------------------------------------------------------
 // readFloat() — polled read from arg_values_ map
 // ---------------------------------------------------------------------------
 

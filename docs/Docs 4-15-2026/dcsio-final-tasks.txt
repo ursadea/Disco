@@ -24,3 +24,6 @@ Blocked — requires running the app with DCS
 4. Documentation (optional)
 Update architecture docs to reflect the DiscoIO command-dispatch path
 Document the send-only mode and why it shares port 7779 with DiscoExportInterface
+
+
+5. Fix installer so Lua scripts are properly installed.

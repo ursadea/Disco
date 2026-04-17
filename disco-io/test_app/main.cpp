@@ -56,7 +56,9 @@ int main()
                 reg.inputCount(), reg.outputCount(), reg.actionCount());
 
     std::printf("Keys: [1] Gear DN  [2] Gear UP  [3] Flaps FULL  [4] Flaps UP\n");
-    std::printf("      [5] Read gear handle  [i] List inputs  [a] List actions  [q] Quit\n\n");
+    std::printf("      [5] Read gear handle  [i] List inputs  [a] List actions\n");
+    std::printf("      [s] Send INDICATOR_SCAN (check dcs.log for RWR indicator ID)\n");
+    std::printf("      [q] Quit\n\n");
 
     bool running = true;
     while (running) {
@@ -112,6 +114,11 @@ int main()
             case 'Q':
             case 27: // ESC
                 running = false;
+                break;
+            case 's':
+            case 'S':
+                std::printf("[CMD] INDICATOR_SCAN -> check dcs.log for indicator IDs\n");
+                io.sendRaw("INDICATOR_SCAN\n");
                 break;
             default:
                 break;

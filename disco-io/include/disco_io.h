@@ -68,6 +68,10 @@ public:
     /// No-op and logs a warning if 'id' is not found.
     void command(const std::string& id, float value);
 
+    /// Send a raw string datagram directly to DCS (port 7780).
+    /// Useful for debug/diagnostic commands such as "INDICATOR_SCAN\n".
+    void sendRaw(const std::string& msg);
+
     // -------------------------------------------------------------------------
     // Inbound state reads  (polled; DCS → arg_values_ → here)
     // -------------------------------------------------------------------------

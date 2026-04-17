@@ -162,7 +162,7 @@ bool UninstallEngine::RemoveDCSIntegration() {
             }
         }
 
-        // Remove Scripts\DiscoIO\ directory tree (contains DiscoIOShim.lua + data)
+        // Remove Scripts\DiscoIO\ directory tree (legacy shim, kept for backwards compat)
         std::wstring discoIODir = scriptsDir + L"\\DiscoIO";
         if (PathFileExistsW(discoIODir.c_str())) {
             m_logger.Log(L"Removing Disco-IO directory: " + discoIODir);
@@ -177,6 +177,25 @@ bool UninstallEngine::RemoveDCSIntegration() {
             } else {
                 m_logger.LogError(L"Failed to remove Disco-IO directory (code "
                                   + std::to_wstring(ioResult) + L"): " + discoIODir);
+                allOk = false;
+            }
+        }
+
+        // Remove Scripts\Disco\ directory tree (contains DiscoExport.lua + DiscoArguments.lua)
+        std::wstring discoDir = scriptsDir + L"\\Disco";
+        if (PathFileExistsW(discoDir.c_str())) {
+            m_logger.Log(L"Removing Disco directory: " + discoDir);
+            std::wstring fromDisco = discoDir + L'\0';
+            SHFILEOPSTRUCTW opDisco = {};
+            opDisco.wFunc  = FO_DELETE;
+            opDisco.pFrom  = fromDisco.c_str();
+            opDisco.fFlags = FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_SILENT;
+            int discoResult = SHFileOperationW(&opDisco);
+            if (discoResult == 0) {
+                m_logger.Log(L"Removed Disco directory: " + discoDir);
+            } else {
+                m_logger.LogError(L"Failed to remove Disco directory (code "
+                                  + std::to_wstring(discoResult) + L"): " + discoDir);
                 allOk = false;
             }
         }

@@ -10,7 +10,7 @@
     "24": "ENGINECONTROLS",
     "25": "CONTROLSURFACES",
     "27": "WEAPONS",
-    "36": "PITOTSTATIC",
+    "36": "PITOTSTATIC", 
     "52": "RADAR",
     "67": "RWR_INTERFACE",
     "69": "EXTERIOR_LIGHTS"

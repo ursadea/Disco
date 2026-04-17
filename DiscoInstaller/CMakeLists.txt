@@ -308,15 +308,16 @@ if(DISCO_EMBED_PAYLOAD)
         COMMAND ${CMAKE_COMMAND} -E copy
             "${CMAKE_SOURCE_DIR}/disco-io/include/disco_io.h"
             "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/disco_io.h"
-        # Disco-IO: shim goes to dcs_scripts/DiscoIO/ (its own subdirectory)
-        # and data JSON to dcs_scripts/DiscoIO_F-4E.json -- both deployed by
-        # DCSIntegration at install time to Scripts\DiscoIO\.
+        # Disco Lua scripts: staged to dcs_scripts/Disco/ and deployed by
+        # DCSIntegration at install time to Scripts\Disco\.
+        COMMAND ${CMAKE_COMMAND} -E make_directory
+            "${CMAKE_CURRENT_BINARY_DIR}/staging/dcs_scripts/Disco"
         COMMAND ${CMAKE_COMMAND} -E copy
-            "${CMAKE_SOURCE_DIR}/disco-io/lua/DiscoIOShim.lua"
-            "${CMAKE_CURRENT_BINARY_DIR}/staging/dcs_scripts/DiscoIOShim.lua"
+            "${CMAKE_SOURCE_DIR}/dcs_scripts/Disco/DiscoExport.lua"
+            "${CMAKE_CURRENT_BINARY_DIR}/staging/dcs_scripts/Disco/DiscoExport.lua"
         COMMAND ${CMAKE_COMMAND} -E copy
-            "${CMAKE_SOURCE_DIR}/disco-io/data/F-4E.json"
-            "${CMAKE_CURRENT_BINARY_DIR}/staging/dcs_scripts/DiscoIO_F-4E.json"
+            "${CMAKE_SOURCE_DIR}/dcs_scripts/Disco/DiscoArguments.lua"
+            "${CMAKE_CURRENT_BINARY_DIR}/staging/dcs_scripts/Disco/DiscoArguments.lua"
         # Copy TTS model (vits-piper with espeak-ng-data for phonemization)
         COMMAND ${CMAKE_COMMAND} -E copy_directory
             "${CMAKE_SOURCE_DIR}/voice_engine/models/tts"
@@ -334,8 +335,8 @@ if(DISCO_EMBED_PAYLOAD)
         # a different build tree (DISCO_PAYLOAD_BIN_DIR).
         "${DISCO_PAYLOAD_BIN_DIR}/DiscoFlightAssistant.exe"
         "${DISCO_PAYLOAD_BIN_DIR}/DiscoUninstaller.exe"
-        "${CMAKE_SOURCE_DIR}/disco-io/lua/DiscoIOShim.lua"
-        "${CMAKE_SOURCE_DIR}/disco-io/data/F-4E.json"
+        "${CMAKE_SOURCE_DIR}/dcs_scripts/Disco/DiscoExport.lua"
+        "${CMAKE_SOURCE_DIR}/dcs_scripts/Disco/DiscoArguments.lua"
         ${CMAKE_CURRENT_SOURCE_DIR}/installer/resources/app_icon.ico
         # disco_io.h — header for developers linking against disco_io
         "${CMAKE_SOURCE_DIR}/disco-io/include/disco_io.h"

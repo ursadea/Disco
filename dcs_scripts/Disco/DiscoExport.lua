@@ -708,13 +708,47 @@ function processCommand(data)
         local devId, cmdId, value =
             data:match("^CLICK%s+(%d+)%s+(%d+)%s+([%d%.%-%+]+)")
         if devId and cmdId and value then
+            local devIdNum = tonumber(devId)
+            local cmdIdNum = tonumber(cmdId)
+            local valueNum = tonumber(value)
             local ok, err = pcall(function()
-                local dev = GetDevice(tonumber(devId))
-                if dev and type(dev) == "userdata" then
-                    dev:performClickableAction(tonumber(cmdId), tonumber(value))
+                log.write("DISCO", log.INFO,
+                    "CLICK dev=" .. devIdNum .. " cmd=" .. cmdIdNum .. " val=" .. valueNum)
+
+                local clicked = false
+
+                -- Primary: GetDevice(devId):performClickableAction(cmd, val)
+                -- This is the proven working pattern in the export VM.
+                local dev = GetDevice(devIdNum)
+                local devType = type(dev)
+                if dev and devType ~= "number" then
+                    dev:performClickableAction(cmdIdNum, valueNum)
+                    log.write("DISCO", log.INFO,
+                        "CLICK OK GetDevice(" .. devIdNum .. ")")
+                    clicked = true
                 else
                     log.write("DISCO", log.WARNING,
-                        "CLICK: GetDevice(" .. devId .. ") invalid")
+                        "CLICK GetDevice(" .. devIdNum .. ") returned " .. devType .. " - trying device 0 proxy")
+                end
+
+                -- Fallback: device 0 is always available and proxies clicks
+                -- to the correct cockpit device in some Heatblur modules.
+                if not clicked then
+                    local dev0 = GetDevice(0)
+                    if dev0 and type(dev0) ~= "number" then
+                        dev0:performClickableAction(cmdIdNum, valueNum)
+                        log.write("DISCO", log.INFO,
+                            "CLICK OK GetDevice(0) proxy cmd=" .. cmdIdNum)
+                        clicked = true
+                    else
+                        log.write("DISCO", log.WARNING,
+                            "CLICK GetDevice(0) also unavailable - type=" .. type(dev0))
+                    end
+                end
+
+                if not clicked then
+                    log.write("DISCO", log.WARNING,
+                        "CLICK FAILED dev=" .. devIdNum .. " cmd=" .. cmdIdNum)
                 end
             end)
             if not ok then
@@ -819,10 +853,30 @@ function processCommand(data)
     elseif cmd == "DEBUG_DUMP" then
         discoDebugDump()
 
+    elseif cmd == "INDICATOR_SCAN" then
+        scanIndicators()
+
     elseif cmd == "PING" then
         -- No-op placeholder for future round-trip latency measurement
         return
     end
+end
+
+-- =============================================================================
+-- SECTION 4b -- Indicator scanner (for discovering RWR indicator_id)
+-- =============================================================================
+
+-- Scan indicator IDs 0-30 and log any non-empty content.
+-- Call via: send "INDICATOR_SCAN\n" to port 7780
+function scanIndicators()
+    log.write("DISCO", log.INFO, "=== INDICATOR SCAN START ===")
+    for i = 0, 30 do
+        local ok, result = pcall(list_indication, i)
+        if ok and result and #result > 0 then
+            log.write("DISCO", log.INFO, "indicator[" .. i .. "]: " .. result:sub(1, 500))
+        end
+    end
+    log.write("DISCO", log.INFO, "=== INDICATOR SCAN END ===")
 end
 
 -- =============================================================================

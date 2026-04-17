@@ -55,9 +55,12 @@ public:
     /// This is the primary command protocol for the new arg_number architecture.
     void clickDevice(int device_id, int command_id, float value);
 
+    /// sendRaw — sends an arbitrary string datagram to DCS.
+    /// Useful for diagnostic commands such as "INDICATOR_SCAN\n".
+    void sendRaw(const std::string& msg);
+
 private:
     void send(const std::string& id, const std::string& arg);
-    void sendRaw(const std::string& msg);
 
     uintptr_t   sock_ = ~static_cast<uintptr_t>(0); // INVALID_SOCKET
     bool        initialized_ = false;
