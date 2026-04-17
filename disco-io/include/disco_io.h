@@ -90,6 +90,18 @@ public:
     void onArgChange(const std::string& id, ArgCb cb);
 
     // -------------------------------------------------------------------------
+    // RWR state  (ALR-46 display via indicator 11)
+    // -------------------------------------------------------------------------
+
+    using RwrCb = std::function<void(const RwrState&)>;
+
+    /// Returns a snapshot of the latest RWR state.
+    RwrState rwrState() const;
+
+    /// Register a callback fired whenever the RWR state changes.
+    void onRwrUpdate(RwrCb cb);
+
+    // -------------------------------------------------------------------------
     // Utilities
     // -------------------------------------------------------------------------
 
@@ -102,6 +114,9 @@ private:
     // Called internally when a new arg value arrives
     void onArgUpdate(int arg_number, float value);
 
+    // Called internally when an "rwr" JSON object string is received
+    void onRwrData(const std::string& rwrJson);
+
     UdpReceiver     receiver_;
     CommandSender   sender_;
     ControlRegistry registry_;
@@ -110,6 +125,10 @@ private:
     std::unordered_map<int, float>          arg_values_;          // arg_number → latest value
     std::unordered_map<std::string, ArgCb>  arg_callbacks_;       // output id → callback
     std::unordered_map<std::string, float>  prev_arg_values_;     // output id → previous value
+
+    mutable std::mutex  rwr_mutex_;
+    RwrState            rwr_state_;
+    RwrCb               rwr_callback_;
 };
 
 } // namespace disco_io

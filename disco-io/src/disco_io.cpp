@@ -128,6 +128,63 @@ void DiscoIO::onArgChange(const std::string& id, ArgCb cb)
 }
 
 // ---------------------------------------------------------------------------
+// rwrState() — thread-safe snapshot of latest RWR state
+// ---------------------------------------------------------------------------
+
+RwrState DiscoIO::rwrState() const
+{
+    std::lock_guard<std::mutex> lock(rwr_mutex_);
+    return rwr_state_;
+}
+
+// ---------------------------------------------------------------------------
+// onRwrUpdate() — register callback for RWR state changes
+// ---------------------------------------------------------------------------
+
+void DiscoIO::onRwrUpdate(RwrCb cb)
+{
+    std::lock_guard<std::mutex> lock(rwr_mutex_);
+    rwr_callback_ = std::move(cb);
+}
+
+// ---------------------------------------------------------------------------
+// onRwrData() — parse "rwr" JSON object and fire callback if state changed
+// ---------------------------------------------------------------------------
+
+void DiscoIO::onRwrData(const std::string& rwrJson)
+{
+    json obj;
+    try {
+        obj = json::parse(rwrJson);
+    } catch (...) {
+        return;
+    }
+    if (!obj.is_object()) return;
+
+    RwrState s;
+    s.bearing     = obj.value("bearing",     -1);
+    s.launch      = obj.value("launch",      false);
+    s.priority    = obj.value("priority",    false);
+    s.contacts    = obj.value("contacts",    0);
+    s.threat_type = obj.value("type",        -1);
+
+    RwrCb cb;
+    {
+        std::lock_guard<std::mutex> lock(rwr_mutex_);
+        if (s.bearing     == rwr_state_.bearing     &&
+            s.launch      == rwr_state_.launch       &&
+            s.priority    == rwr_state_.priority     &&
+            s.contacts    == rwr_state_.contacts     &&
+            s.threat_type == rwr_state_.threat_type) {
+            return;
+        }
+        rwr_state_ = s;
+        cb = rwr_callback_;
+    }
+    if (cb) cb(s);
+}
+
+// ---------------------------------------------------------------------------
 // onDatagramReceived() — receive thread
 // Parses incoming JSON telemetry from DiscoExport.lua.
 // Expected format: {"t":..., "ac":"...", "args":{"2791":0.0, "2554":1.0}}
@@ -159,6 +216,11 @@ void DiscoIO::onDatagramReceived(const uint8_t* data, int len)
                 // Malformed key — skip
             }
         }
+    }
+
+    // Process the "rwr" section
+    if (root.contains("rwr") && root["rwr"].is_object()) {
+        onRwrData(root["rwr"].dump());
     }
 }
 

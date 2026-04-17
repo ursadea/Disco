@@ -67,4 +67,17 @@ struct ActionDef {
     std::vector<ActionStep>  steps;       // ordered list of clicks to execute
 };
 
+// ---------------------------------------------------------------------------
+// RwrState — snapshot of the F-4E ALR-46 RWR display (from indicator 11).
+// Populated by parsing the "rwr" JSON object emitted by DiscoExport.lua.
+// ---------------------------------------------------------------------------
+
+struct RwrState {
+    int  bearing    = -1;    // bearing to priority threat (0-359), -1 = none
+    bool launch     = false; // true when missile launch indicator active
+    bool priority   = false; // true when priority diamond is displayed
+    int  contacts   = 0;     // number of active threat slots
+    int  threat_type = -1;   // numeric threat type code from slot 2, -1 = none
+};
+
 } // namespace disco_io

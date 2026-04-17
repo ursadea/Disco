@@ -38,6 +38,16 @@ int main()
                     v > 0.5f ? "DOWN" : "UP");
     });
 
+    // Register RWR push callback
+    io.onRwrUpdate([](const disco_io::RwrState& rwr) {
+        std::printf("[RWR] bearing=%d launch=%s priority=%s contacts=%d type=%d\n",
+                    rwr.bearing,
+                    rwr.launch    ? "YES" : "no",
+                    rwr.priority  ? "YES" : "no",
+                    rwr.contacts,
+                    rwr.threat_type);
+    });
+
     // ------------------------------------------------------------------
     // Initialise in receive-enabled mode (listens on port 7779)
     // ------------------------------------------------------------------
@@ -57,7 +67,7 @@ int main()
 
     std::printf("Keys: [1] Gear DN  [2] Gear UP  [3] Flaps FULL  [4] Flaps UP\n");
     std::printf("      [5] Read gear handle  [i] List inputs  [a] List actions\n");
-    std::printf("      [s] Send INDICATOR_SCAN (check dcs.log for RWR indicator ID)\n");
+    std::printf("      [s] INDICATOR_SCAN  [r] RWR_DUMP  [w] Read RWR state\n");
     std::printf("      [q] Quit\n\n");
 
     bool running = true;
@@ -120,6 +130,22 @@ int main()
                 std::printf("[CMD] INDICATOR_SCAN -> check dcs.log for indicator IDs\n");
                 io.sendRaw("INDICATOR_SCAN\n");
                 break;
+            case 'r':
+            case 'R':
+                std::printf("[CMD] RWR_DUMP -> full indicator[11] content in dcs.log\n");
+                io.sendRaw("RWR_DUMP\n");
+                break;
+            case 'w':
+            case 'W': {
+                auto rwr = io.rwrState();
+                std::printf("[RWR] bearing=%d launch=%s priority=%s contacts=%d type=%d\n",
+                            rwr.bearing,
+                            rwr.launch    ? "YES" : "no",
+                            rwr.priority  ? "YES" : "no",
+                            rwr.contacts,
+                            rwr.threat_type);
+                break;
+            }
             default:
                 break;
             }

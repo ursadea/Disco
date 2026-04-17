@@ -1,0 +1,553 @@
+Done.
+PS C:\Users\conbe\DevProjects\repos\Disco\out\build\x64-release\bin> .\disco_io_test.exe
+=== Disco-IO Test App ===
+Initialising...
+[disco-io] ControlRegistry: loaded 631 inputs + 489 outputs from 'data/F-4E.json'
+[disco-io] ControlRegistry: loaded 64 actions from 'data/F-4E.json'
+[disco-io] UdpReceiver: listening on 0.0.0.0:7779
+Registry loaded: 631 inputs, 489 outputs, 64 actions
+
+Keys: [1] Gear DN  [2] Gear UP  [3] Flaps FULL  [4] Flaps UP
+      [5] Read gear handle  [i] List inputs  [a] List actions
+      [s] INDICATOR_SCAN  [r] RWR_DUMP  [w] Read RWR state
+      [q] Quit
+
+[disco-io] UdpReceiver: first UDP packet received (1288 bytes from 127.0.0.1:50654)
+[RWR] bearing=10 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=15 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=15 launch=no priority=YES contacts=3 type=2
+[CMD] RWR_DUMP -> full indicator[11] content in dcs.log
+[RWR] bearing=10 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=5 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=-1 launch=no priority=no contacts=0 type=-1
+[RWR] bearing=0 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=5 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=5 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=5 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=5 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=5 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=5 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=5 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=5 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=5 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=5 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=5 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=5 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=5 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=5 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=5 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=5 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=5 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=5 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=5 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=5 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=5 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=5 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=5 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=5 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=5 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=5 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=5 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=5 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=5 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=0 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=355 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=350 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=290 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=290 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=290 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=290 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=290 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=290 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=290 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=290 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=290 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=290 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=290 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=290 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=290 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=280 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=280 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=280 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=280 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=280 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=280 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=280 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=280 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=280 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=280 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=280 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=280 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=275 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=275 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=275 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=275 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=275 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=275 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=275 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=275 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=275 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=275 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=275 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=275 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=275 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=275 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=265 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=265 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=265 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=265 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=265 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=265 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=265 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=265 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=265 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=265 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=265 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=265 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=265 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=265 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=250 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=2 type=2
+[CMD] RWR_DUMP -> full indicator[11] content in dcs.log
+[RWR] bearing=255 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=255 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=260 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=265 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=265 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=265 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=265 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=265 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=265 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=265 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=265 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=265 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=265 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=265 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=265 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=265 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=265 launch=no priority=YES contacts=2 type=2
+[RWR] bearing=270 launch=no priority=YES contacts=3 type=2
+[RWR] bearing=270 launch=no priority=YES contacts=2 type=2
+
+Shutting down...
+Done.
+PS C:\Users\conbe\DevProjects\repos\Disco\out\build\x64-release\bin> .\disco_io_test.exe
+=== Disco-IO Test App ===
+Initialising...
+[disco-io] ControlRegistry: loaded 631 inputs + 489 outputs from 'data/F-4E.json'
+[disco-io] ControlRegistry: loaded 64 actions from 'data/F-4E.json'
+[disco-io] UdpReceiver: listening on 0.0.0.0:7779
+Registry loaded: 631 inputs, 489 outputs, 64 actions
+
+Keys: [1] Gear DN  [2] Gear UP  [3] Flaps FULL  [4] Flaps UP
+      [5] Read gear handle  [i] List inputs  [a] List actions
+      [s] INDICATOR_SCAN  [r] RWR_DUMP  [w] Read RWR state
+      [q] Quit
+
+[disco-io] UdpReceiver: first UDP packet received (1298 bytes from 127.0.0.1:49688)
+[RWR] bearing=10 launch=no priority=YES contacts=3 type=8
+[RWR] bearing=15 launch=no priority=YES contacts=3 type=8
+[RWR] bearing=10 launch=no priority=YES contacts=3 type=8
+[RWR] bearing=5 launch=no priority=YES contacts=3 type=8
+[RWR] bearing=0 launch=no priority=YES contacts=3 type=8
+[RWR] bearing=5 launch=no priority=YES contacts=3 type=8
+[RWR] bearing=0 launch=no priority=YES contacts=3 type=8
+[RWR] bearing=5 launch=no priority=YES contacts=3 type=8
+[RWR] bearing=10 launch=no priority=YES contacts=3 type=8
+[CMD] INDICATOR_SCAN -> check dcs.log for indicator IDs
+[CMD] RWR_DUMP -> full indicator[11] content in dcs.log
+[RWR] bearing=15 launch=no priority=YES contacts=3 type=8
+[CMD] RWR_DUMP -> full indicator[11] content in dcs.log
+[RWR] bearing=20 launch=no priority=YES contacts=3 type=8
+[RWR] bearing=15 launch=no priority=YES contacts=3 type=8
+[RWR] bearing=80 launch=no priority=YES contacts=3 type=8
+[RWR] bearing=100 launch=no priority=YES contacts=3 type=8
+[RWR] bearing=165 launch=no priority=YES contacts=3 type=8
+[RWR] bearing=160 launch=no priority=YES contacts=3 type=8
+[RWR] bearing=155 launch=no priority=YES contacts=3 type=8
+[RWR] bearing=-1 launch=no priority=no contacts=0 type=-1
+[RWR] bearing=280 launch=no priority=YES contacts=3 type=8
+[RWR] bearing=275 launch=no priority=YES contacts=3 type=8
+[RWR] bearing=270 launch=no priority=YES contacts=3 type=8
+[RWR] bearing=265 launch=no priority=YES contacts=3 type=8
+
+Shutting down...
+Done.
+PS C:\Users\conbe\DevProjects\repos\Disco\out\build\x64-release\bin> .\disco_io_test.exe
+=== Disco-IO Test App ===
+Initialising...
+[disco-io] ControlRegistry: loaded 631 inputs + 489 outputs from 'data/F-4E.json'
+[disco-io] ControlRegistry: loaded 64 actions from 'data/F-4E.json'
+[disco-io] UdpReceiver: listening on 0.0.0.0:7779
+Registry loaded: 631 inputs, 489 outputs, 64 actions
+
+Keys: [1] Gear DN  [2] Gear UP  [3] Flaps FULL  [4] Flaps UP
+      [5] Read gear handle  [i] List inputs  [a] List actions
+      [s] INDICATOR_SCAN  [r] RWR_DUMP  [w] Read RWR state
+      [q] Quit
+
+[disco-io] UdpReceiver: first UDP packet received (1282 bytes from 127.0.0.1:62284)
+[RWR] bearing=180 launch=no priority=YES contacts=3 type=-1
+[RWR] bearing=185 launch=no priority=YES contacts=3 type=-1
+[RWR] bearing=165 launch=no priority=YES contacts=3 type=-1
+[RWR] bearing=160 launch=no priority=YES contacts=3 type=-1
+[RWR] bearing=155 launch=no priority=YES contacts=3 type=-1
+[RWR] bearing=160 launch=no priority=YES contacts=3 type=-1
+[RWR] bearing=0 launch=no priority=YES contacts=4 type=-1
+[RWR] bearing=160 launch=no priority=YES contacts=4 type=-1
+[RWR] bearing=0 launch=no priority=YES contacts=4 type=-1
+[RWR] bearing=5 launch=no priority=YES contacts=4 type=-1
+[RWR] bearing=70 launch=no priority=YES contacts=4 type=-1
+[RWR] bearing=65 launch=no priority=YES contacts=4 type=-1
+[RWR] bearing=70 launch=no priority=YES contacts=4 type=-1
+[RWR] bearing=245 launch=no priority=YES contacts=4 type=-1
+[CMD] RWR_DUMP -> full indicator[11] content in dcs.log
+[RWR] bearing=245 launch=no priority=YES contacts=4 type=-1
+[RWR] bearing=240 launch=no priority=YES contacts=4 type=-1
+[CMD] RWR_DUMP -> full indicator[11] content in dcs.log
+[RWR] bearing=235 launch=no priority=YES contacts=4 type=-1

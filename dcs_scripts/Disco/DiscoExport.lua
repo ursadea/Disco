@@ -283,6 +283,95 @@ local function fmtBool(v)
     return "false"
 end
 
+-- =============================================================================
+-- RWR parser — reads indicator 11 (F-4E ALR-46 RWR) and returns a JSON string
+-- or nil if nothing useful is present.
+--
+-- Indicator 11 structure (confirmed from live dumps):
+--   Field 1 (UUID)  : bearing to priority threat, numeric string "0"-"359"
+--   Field 2 (UUID)  : threat type code (integer string, e.g. "6" for MiG-21)
+--   "rwr_priority_diamond" : named field (empty value), present when priority threat tracked
+--   Fields 3-6 (UUID): additional threat slots, empty when unused
+--
+-- Launch is indicated by an "M" value in any UUID slot.
+--
+-- Emitted JSON:
+--   ,"rwr":{"bearing":355,"launch":false,"priority":true,"contacts":1,"type":6}
+-- =============================================================================
+
+local function buildRwrJSON()
+    local ok, raw = pcall(list_indication, 11)
+    if not ok or not raw or #raw == 0 then return nil end
+
+    -- Collect all non-separator, non-empty lines as alternating key/value pairs.
+    local fields = {}
+    for line in raw:gmatch("[^\n]+") do
+        line = line:match("^%s*(.-)%s*$")
+        if line ~= "" and not line:match("^%-%-%-") then
+            table.insert(fields, line)
+        end
+    end
+
+    local bearing    = -1
+    local launch     = false
+    local priority   = false
+    local contactCnt = 0      -- number of active threat slots
+    local threatType = -1     -- numeric type code from slot 2 (-1 = none)
+    local uuidCount  = 0
+
+    local i = 2  -- skip "base" at fields[1]
+    while i <= #fields do
+        local key = fields[i]
+        local val = fields[i + 1] or ""
+        i = i + 2
+
+        if key == "rwr_priority_diamond" then
+            -- Named flag — no value follows (val here is the next key).
+            -- Back up one so the next iteration picks up val as a key.
+            priority = true
+            i = i - 1
+
+        elseif key:match("^{") then
+            uuidCount = uuidCount + 1
+
+            if uuidCount == 1 then
+                -- Bearing slot
+                local b = tonumber(val)
+                if b then bearing = b end
+
+            elseif uuidCount == 2 then
+                -- Threat type code slot (integer) or empty
+                local t = tonumber(val)
+                if t then
+                    threatType = t
+                    contactCnt = contactCnt + 1
+                elseif val == "M" then
+                    launch = true
+                    contactCnt = contactCnt + 1
+                end
+
+            else
+                -- Additional contact slots 3+
+                if val ~= "" and val ~= " " then
+                    if val == "M" then
+                        launch = true
+                    end
+                    contactCnt = contactCnt + 1
+                end
+            end
+        end
+    end
+
+    return string.format(
+        ',"rwr":{"bearing":%d,"launch":%s,"priority":%s,"contacts":%d,"type":%d}',
+        bearing,
+        launch   and "true" or "false",
+        priority and "true" or "false",
+        contactCnt,
+        threatType
+    )
+end
+
 -- Returns a nested JSON string for the current frame, or nil on error.
 function buildPacket(modelTime)
     local ok, result = pcall(function()
@@ -517,7 +606,10 @@ function buildPacket(modelTime)
             argsJSON = ',"args":{' .. table.concat(parts, ",") .. "}"
         end
 
-        -- ── 2.10 Assemble nested JSON ────────────────────────────────────
+        -- ── 2.10 RWR ─────────────────────────────────────────────────────
+        local rwrJSON = buildRwrJSON() or ""
+
+        -- ── 2.11 Assemble nested JSON ────────────────────────────────────
         return string.format(
             '{"t":%.3f,"ac":"%s",' ..
             '"flight":{' ..
@@ -564,7 +656,7 @@ function buildPacket(modelTime)
                 '"unit":"%s","group":"%s",' ..
                 '"coalition":%d,"radar_on":%s' ..
             '}' ..
-            '%s%s}',  -- args and contacts appended
+            '%s%s%s}',  -- argsJSON, contactsJSON, rwrJSON
             modelTime,
             escapeJSON(acType),
             -- flight
@@ -604,9 +696,10 @@ function buildPacket(modelTime)
             fmtNum(lat,6), fmtNum(lon,6),
             escapeJSON(unitName), escapeJSON(groupName),
             coalId, fmtBool(radarOn),
-            -- args and contacts
+            -- args, contacts, rwr
             argsJSON,
-            contactsJSON
+            contactsJSON,
+            rwrJSON
         )
     end)
 
@@ -856,6 +949,9 @@ function processCommand(data)
     elseif cmd == "INDICATOR_SCAN" then
         scanIndicators()
 
+    elseif cmd == "RWR_DUMP" then
+        dumpRWRIndicator()
+
     elseif cmd == "PING" then
         -- No-op placeholder for future round-trip latency measurement
         return
@@ -877,6 +973,24 @@ function scanIndicators()
         end
     end
     log.write("DISCO", log.INFO, "=== INDICATOR SCAN END ===")
+end
+
+-- Dump full content of a single indicator in 1000-char chunks.
+-- Triggered by "RWR_DUMP\n" (hardcoded to indicator 11).
+function dumpRWRIndicator()
+    local id = 11
+    local ok, result = pcall(list_indication, id)
+    if not ok or not result then
+        log.write("DISCO", log.WARNING, "RWR_DUMP: list_indication(" .. id .. ") failed")
+        return
+    end
+    local total = #result
+    log.write("DISCO", log.INFO, "=== RWR_DUMP indicator[" .. id .. "] len=" .. total .. " ===")
+    local chunk = 1000
+    for pos = 1, total, chunk do
+        log.write("DISCO", log.INFO, "RWR[" .. pos .. "]: " .. result:sub(pos, pos + chunk - 1))
+    end
+    log.write("DISCO", log.INFO, "=== RWR_DUMP END ===")
 end
 
 -- =============================================================================
