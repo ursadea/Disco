@@ -121,6 +121,11 @@ local lastArgValues   = {}   -- [argNum] = float, last exported value
 local frameCount      = 0
 local worldObjectsEnabled = true  -- toggled by WORLDOBJECTS command
 
+-- RWR CSV logging state
+local rwrLogPath  = nil   -- cached absolute path to disco_rwr_log.csv
+local rwrLogReady = false -- true once the header row has been written
+local lastRwrSig  = nil   -- "bearing|sym1,sym2,..." change-detection key
+
 -- World objects cache (rate-limited to ~1Hz)
 local lastWorldObjTime  = 0
 local cachedContacts    = {}
@@ -284,22 +289,66 @@ local function fmtBool(v)
 end
 
 -- =============================================================================
+-- RWR CSV logging helpers
+-- =============================================================================
+
+local function getRwrLogPath()
+    if not rwrLogPath then
+        local lfs = require("lfs")
+        rwrLogPath = lfs.writedir() .. "Logs\\disco_rwr_log.csv"
+    end
+    return rwrLogPath
+end
+
+local function ensureRwrLogHeader()
+    if rwrLogReady then return end
+    rwrLogReady = true
+    local path = getRwrLogPath()
+    local ok, f = pcall(io.open, path, "w")
+    if ok and f then
+        f:write("time,bearing,sym,contacts,launch,syms\n")
+        f:close()
+        log.write("DISCO", log.INFO, "RWR log created: " .. path)
+    else
+        log.write("DISCO", log.WARNING, "RWR log: could not create " .. path)
+    end
+end
+
+local function appendRwrCSV(modelTime, bearing, sym, contacts, launch, allSyms)
+    ensureRwrLogHeader()
+    local path = getRwrLogPath()
+    local ok, f = pcall(io.open, path, "a")
+    if ok and f then
+        f:write(string.format("%.3f,%d,%s,%d,%d,%s\n",
+            modelTime,
+            bearing,
+            (sym ~= "" and sym or "?"),
+            contacts,
+            launch and 1 or 0,
+            table.concat(allSyms, ";")
+        ))
+        f:close()
+    end
+end
+
+-- =============================================================================
 -- RWR parser — reads indicator 11 (F-4E ALR-46 RWR) and returns a JSON string
 -- or nil if nothing useful is present.
 --
--- Indicator 11 structure (confirmed from live dumps):
---   Field 1 (UUID)  : bearing to priority threat, numeric string "0"-"359"
---   Field 2 (UUID)  : threat type code (integer string, e.g. "6" for MiG-21)
---   "rwr_priority_diamond" : named field (empty value), present when priority threat tracked
---   Fields 3-6 (UUID): additional threat slots, empty when unused
---
--- Launch is indicated by an "M" value in any UUID slot.
+-- Indicator 11 element layout (from alr46_page.lua):
+--   UUID slot 1  : set_bearing text   → bearing to priority contact ("0"-"359")
+--   UUID slot 2  : set_file text      → priority contact symbol ("2","6","H","M",…)
+--   UUID slots   : rwr_priority_diamond / rwr_launch_circle
+--                  (ceTexPoly — named, no value follows in list_indication)
+--   UUID slots 3–20: move_contact 0–17 → each contact's symbol, or "" when unused
+--                  (16 real contacts + 2 special symbol slots)
 --
 -- Emitted JSON:
---   ,"rwr":{"bearing":355,"launch":false,"priority":true,"contacts":1,"type":6}
+--   ,"rwr":{"bearing":355,"launch":false,"priority":true,
+--            "contacts":2,"type":6,"sym":"6","syms":["6","H"]}
 -- =============================================================================
 
-local function buildRwrJSON()
+local function buildRwrJSON(modelTime)
     local ok, raw = pcall(list_indication, 11)
     if not ok or not raw or #raw == 0 then return nil end
 
@@ -312,12 +361,12 @@ local function buildRwrJSON()
         end
     end
 
-    local bearing    = -1
-    local launch     = false
-    local priority   = false
-    local contactCnt = 0      -- number of active threat slots
-    local threatType = -1     -- numeric type code from slot 2 (-1 = none)
-    local uuidCount  = 0
+    local bearing     = -1
+    local launch      = false
+    local priority    = false
+    local prioritySym = ""     -- raw symbol string for priority contact (slot 2)
+    local allSyms     = {}     -- all active contact symbols (raw strings)
+    local uuidCount   = 0
 
     local i = 2  -- skip "base" at fields[1]
     while i <= #fields do
@@ -325,50 +374,80 @@ local function buildRwrJSON()
         local val = fields[i + 1] or ""
         i = i + 2
 
+        -- Named texture elements — no value token follows; back up one.
         if key == "rwr_priority_diamond" then
-            -- Named flag — no value follows (val here is the next key).
-            -- Back up one so the next iteration picks up val as a key.
             priority = true
+            i = i - 1
+
+        elseif key == "rwr_launch_circle" then
             i = i - 1
 
         elseif key:match("^{") then
             uuidCount = uuidCount + 1
 
             if uuidCount == 1 then
-                -- Bearing slot
+                -- set_bearing: bearing to priority contact
                 local b = tonumber(val)
                 if b then bearing = b end
 
             elseif uuidCount == 2 then
-                -- Threat type code slot (integer) or empty
-                local t = tonumber(val)
-                if t then
-                    threatType = t
-                    contactCnt = contactCnt + 1
-                elseif val == "M" then
-                    launch = true
-                    contactCnt = contactCnt + 1
+                -- set_file: priority contact symbol
+                if val ~= "" and val ~= " " then
+                    prioritySym = val
+                    table.insert(allSyms, val)
+                    if val == "M" then launch = true end
                 end
 
-            else
-                -- Additional contact slots 3+
+            elseif uuidCount <= 20 then
+                -- move_contact 0–17: individual contact symbols
                 if val ~= "" and val ~= " " then
-                    if val == "M" then
-                        launch = true
-                    end
-                    contactCnt = contactCnt + 1
+                    table.insert(allSyms, val)
+                    if val == "M" then launch = true end
                 end
             end
+            -- uuidCount > 20: ceSimpleLineObject or other elements — ignore
         end
     end
 
+    local contactCnt = #allSyms
+
+    -- CSV: write a row whenever the contact set (or bearing) changes.
+    local sig = tostring(bearing) .. "|" .. table.concat(allSyms, ",")
+    if contactCnt > 0 then
+        if sig ~= lastRwrSig then
+            lastRwrSig = sig
+            appendRwrCSV(modelTime or 0, bearing, prioritySym, contactCnt, launch, allSyms)
+        end
+    elseif lastRwrSig ~= nil then
+        -- Contacts all gone — log the cleared state once.
+        lastRwrSig = nil
+        appendRwrCSV(modelTime or 0, -1, "", 0, false, {})
+    end
+
+    -- Build the "syms" JSON array (raw symbol strings).
+    local symsJSON
+    if contactCnt > 0 then
+        local parts = {}
+        for _, s in ipairs(allSyms) do
+            table.insert(parts, '"' .. escapeJSON(s) .. '"')
+        end
+        symsJSON = '"syms":[' .. table.concat(parts, ",") .. "]"
+    else
+        symsJSON = '"syms":[]'
+    end
+
+    -- "type" kept for backward compatibility (tonumber of priority symbol, -1 if non-numeric).
+    local threatType = tonumber(prioritySym) or -1
+
     return string.format(
-        ',"rwr":{"bearing":%d,"launch":%s,"priority":%s,"contacts":%d,"type":%d}',
+        ',"rwr":{"bearing":%d,"launch":%s,"priority":%s,"contacts":%d,"type":%d,"sym":"%s",%s}',
         bearing,
         launch   and "true" or "false",
         priority and "true" or "false",
         contactCnt,
-        threatType
+        threatType,
+        escapeJSON(prioritySym),
+        symsJSON
     )
 end
 
@@ -607,7 +686,7 @@ function buildPacket(modelTime)
         end
 
         -- ── 2.10 RWR ─────────────────────────────────────────────────────
-        local rwrJSON = buildRwrJSON() or ""
+        local rwrJSON = buildRwrJSON(modelTime) or ""
 
         -- ── 2.11 Assemble nested JSON ────────────────────────────────────
         return string.format(

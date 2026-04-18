@@ -73,11 +73,21 @@ struct ActionDef {
 // ---------------------------------------------------------------------------
 
 struct RwrState {
-    int  bearing    = -1;    // bearing to priority threat (0-359), -1 = none
-    bool launch     = false; // true when missile launch indicator active
-    bool priority   = false; // true when priority diamond is displayed
-    int  contacts   = 0;     // number of active threat slots
-    int  threat_type = -1;   // numeric threat type code from slot 2, -1 = none
+    int  bearing      = -1;    // bearing to priority contact (0-359), -1 = none
+    bool launch       = false; // true when any "M" symbol is active
+    bool priority     = false; // true when priority diamond is displayed
+    int  contacts     = 0;     // total active contact symbols
+
+    // Priority contact symbol: raw string from the set_file text element.
+    // Examples: "2" (SA-2), "6" (SA-6), "H" (Hawk), "M" (missile), "" (none).
+    std::string priority_sym;
+
+    // Backward-compat numeric type: tonumber(priority_sym), or -1 if non-numeric.
+    int threat_type = -1;
+
+    // All active contact symbols from slots 2–20, in order of appearance.
+    // Mirrors the allSyms array built by buildRwrJSON() in DiscoExport.lua.
+    std::vector<std::string> all_syms;
 };
 
 // ---------------------------------------------------------------------------

@@ -162,20 +162,31 @@ void DiscoIO::onRwrData(const std::string& rwrJson)
     if (!obj.is_object()) return;
 
     RwrState s;
-    s.bearing     = obj.value("bearing",     -1);
-    s.launch      = obj.value("launch",      false);
-    s.priority    = obj.value("priority",    false);
-    s.contacts    = obj.value("contacts",    0);
-    s.threat_type = obj.value("type",        -1);
+    s.bearing      = obj.value("bearing",  -1);
+    s.launch       = obj.value("launch",   false);
+    s.priority     = obj.value("priority", false);
+    s.contacts     = obj.value("contacts", 0);
+    s.priority_sym = obj.value("sym",      std::string{});
+    s.threat_type  = obj.value("type",     -1);
+
+    if (obj.contains("syms") && obj["syms"].is_array()) {
+        for (const auto& el : obj["syms"]) {
+            if (el.is_string()) {
+                s.all_syms.push_back(el.get<std::string>());
+            }
+        }
+    }
 
     RwrCb cb;
     {
         std::lock_guard<std::mutex> lock(rwr_mutex_);
-        if (s.bearing     == rwr_state_.bearing     &&
-            s.launch      == rwr_state_.launch       &&
-            s.priority    == rwr_state_.priority     &&
-            s.contacts    == rwr_state_.contacts     &&
-            s.threat_type == rwr_state_.threat_type) {
+        if (s.bearing      == rwr_state_.bearing      &&
+            s.launch       == rwr_state_.launch        &&
+            s.priority     == rwr_state_.priority      &&
+            s.contacts     == rwr_state_.contacts      &&
+            s.threat_type  == rwr_state_.threat_type   &&
+            s.priority_sym == rwr_state_.priority_sym  &&
+            s.all_syms     == rwr_state_.all_syms) {
             return;
         }
         rwr_state_ = s;

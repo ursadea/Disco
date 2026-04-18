@@ -217,13 +217,26 @@ int main()
                 name = " (" + it->second.name + ")";
         }
 
-        std::printf("[RWR] bearing=%3d launch=%s priority=%s contacts=%d type=%d%s\n",
+        // Build all-syms display string
+        std::string symsStr;
+        if (!rwr.all_syms.empty()) {
+            symsStr = " syms=[";
+            for (size_t k = 0; k < rwr.all_syms.size(); ++k) {
+                if (k) symsStr += ',';
+                symsStr += rwr.all_syms[k];
+            }
+            symsStr += ']';
+        }
+
+        std::printf("[RWR] bearing=%3d launch=%s priority=%s contacts=%d sym=%s type=%d%s%s\n",
                     rwr.bearing,
                     rwr.launch   ? "YES" : "no",
                     rwr.priority ? "YES" : "no",
                     rwr.contacts,
+                    rwr.priority_sym.empty() ? "?" : rwr.priority_sym.c_str(),
                     rwr.threat_type,
-                    name.c_str());
+                    name.c_str(),
+                    symsStr.c_str());
 
         record_rwr_type(rwr.threat_type);
     });
@@ -318,13 +331,24 @@ int main()
                     if (it != g_rwr_map.end() && !it->second.name.empty())
                         name = " (" + it->second.name + ")";
                 }
-                std::printf("[RWR] bearing=%3d launch=%s priority=%s contacts=%d type=%d%s\n",
+                std::string symsStr2;
+                if (!rwr.all_syms.empty()) {
+                    symsStr2 = " syms=[";
+                    for (size_t k = 0; k < rwr.all_syms.size(); ++k) {
+                        if (k) symsStr2 += ',';
+                        symsStr2 += rwr.all_syms[k];
+                    }
+                    symsStr2 += ']';
+                }
+                std::printf("[RWR] bearing=%3d launch=%s priority=%s contacts=%d sym=%s type=%d%s%s\n",
                             rwr.bearing,
                             rwr.launch   ? "YES" : "no",
                             rwr.priority ? "YES" : "no",
                             rwr.contacts,
+                            rwr.priority_sym.empty() ? "?" : rwr.priority_sym.c_str(),
                             rwr.threat_type,
-                            name.c_str());
+                            name.c_str(),
+                            symsStr2.c_str());
                 break;
             }
             case 'm':

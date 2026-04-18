@@ -36,7 +36,7 @@ struct InstallerConfig {
     bool          isAdmin            = false;
     bool          isX64              = false;
     uint64_t      availableDiskBytes = 0;
-    uint64_t      requiredDiskBytes  = 262144000;  // ~250 MB default
+    uint64_t      requiredDiskBytes  = 650 * 1024 * 1024;  // ~650 MB default
 
     // Populated by existing installation detection
     bool          existingInstallFound  = false;
