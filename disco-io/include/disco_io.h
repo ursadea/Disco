@@ -102,6 +102,18 @@ public:
     void onRwrUpdate(RwrCb cb);
 
     // -------------------------------------------------------------------------
+    // Flight state  (IAS, TAS, Mach, altitude, VS, heading, AoA)
+    // -------------------------------------------------------------------------
+
+    using FlightCb = std::function<void(const FlightState&)>;
+
+    /// Returns a snapshot of the latest flight state.
+    FlightState flightState() const;
+
+    /// Register a callback fired whenever the flight state changes.
+    void onFlightUpdate(FlightCb cb);
+
+    // -------------------------------------------------------------------------
     // Utilities
     // -------------------------------------------------------------------------
 
@@ -117,6 +129,9 @@ private:
     // Called internally when an "rwr" JSON object string is received
     void onRwrData(const std::string& rwrJson);
 
+    // Called internally when a "flight" JSON object string is received
+    void onFlightData(const std::string& flightJson);
+
     UdpReceiver     receiver_;
     CommandSender   sender_;
     ControlRegistry registry_;
@@ -129,6 +144,10 @@ private:
     mutable std::mutex  rwr_mutex_;
     RwrState            rwr_state_;
     RwrCb               rwr_callback_;
+
+    mutable std::mutex  flight_mutex_;
+    FlightState         flight_state_;
+    FlightCb            flight_callback_;
 };
 
 } // namespace disco_io

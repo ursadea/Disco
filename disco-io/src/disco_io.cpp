@@ -185,6 +185,69 @@ void DiscoIO::onRwrData(const std::string& rwrJson)
 }
 
 // ---------------------------------------------------------------------------
+// flightState() — thread-safe snapshot of latest flight state
+// ---------------------------------------------------------------------------
+
+FlightState DiscoIO::flightState() const
+{
+    std::lock_guard<std::mutex> lock(flight_mutex_);
+    return flight_state_;
+}
+
+// ---------------------------------------------------------------------------
+// onFlightUpdate() — register callback for flight state changes
+// ---------------------------------------------------------------------------
+
+void DiscoIO::onFlightUpdate(FlightCb cb)
+{
+    std::lock_guard<std::mutex> lock(flight_mutex_);
+    flight_callback_ = std::move(cb);
+}
+
+// ---------------------------------------------------------------------------
+// onFlightData() — parse "flight" JSON object and fire callback if changed
+// ---------------------------------------------------------------------------
+
+void DiscoIO::onFlightData(const std::string& flightJson)
+{
+    json obj;
+    try {
+        obj = json::parse(flightJson);
+    } catch (...) {
+        return;
+    }
+    if (!obj.is_object()) return;
+
+    FlightState s;
+    s.ias  = obj.value("ias",  0.0f);
+    s.tas  = obj.value("tas",  0.0f);
+    s.mach = obj.value("mach", 0.0f);
+    s.alt  = obj.value("alt",  0.0f);
+    s.agl  = obj.value("agl",  0.0f);
+    s.vs   = obj.value("vs",   0.0f);
+    s.hdg  = obj.value("hdg",  0.0f);
+    s.aoa  = obj.value("aoa",  0.0f);
+
+    FlightCb cb;
+    {
+        std::lock_guard<std::mutex> lock(flight_mutex_);
+        if (s.ias  == flight_state_.ias  &&
+            s.tas  == flight_state_.tas  &&
+            s.mach == flight_state_.mach &&
+            s.alt  == flight_state_.alt  &&
+            s.agl  == flight_state_.agl  &&
+            s.vs   == flight_state_.vs   &&
+            s.hdg  == flight_state_.hdg  &&
+            s.aoa  == flight_state_.aoa) {
+            return;
+        }
+        flight_state_ = s;
+        cb = flight_callback_;
+    }
+    if (cb) cb(s);
+}
+
+// ---------------------------------------------------------------------------
 // onDatagramReceived() — receive thread
 // Parses incoming JSON telemetry from DiscoExport.lua.
 // Expected format: {"t":..., "ac":"...", "args":{"2791":0.0, "2554":1.0}}
@@ -221,6 +284,11 @@ void DiscoIO::onDatagramReceived(const uint8_t* data, int len)
     // Process the "rwr" section
     if (root.contains("rwr") && root["rwr"].is_object()) {
         onRwrData(root["rwr"].dump());
+    }
+
+    // Process the "flight" section
+    if (root.contains("flight") && root["flight"].is_object()) {
+        onFlightData(root["flight"].dump());
     }
 }
 

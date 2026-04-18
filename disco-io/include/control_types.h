@@ -80,4 +80,20 @@ struct RwrState {
     int  threat_type = -1;   // numeric threat type code from slot 2, -1 = none
 };
 
+// ---------------------------------------------------------------------------
+// FlightState — snapshot of key flight parameters from the "flight" JSON
+// section emitted by DiscoExport.lua every frame.
+// ---------------------------------------------------------------------------
+
+struct FlightState {
+    float ias  = 0.0f;  // indicated airspeed (knots)
+    float tas  = 0.0f;  // true airspeed (knots)
+    float mach = 0.0f;  // Mach number
+    float alt  = 0.0f;  // altitude MSL (feet)
+    float agl  = 0.0f;  // altitude AGL (feet)
+    float vs   = 0.0f;  // vertical speed (ft/min)
+    float hdg  = 0.0f;  // magnetic heading (degrees)
+    float aoa  = 0.0f;  // angle of attack (degrees)
+};
+
 } // namespace disco_io
