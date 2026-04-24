@@ -91,19 +91,171 @@ struct RwrState {
 };
 
 // ---------------------------------------------------------------------------
-// FlightState — snapshot of key flight parameters from the "flight" JSON
-// section emitted by DiscoExport.lua every frame.
+// FlightState — snapshot of flight parameters from the "flight" JSON section.
+// Populated from LoGet* calls in DiscoExport.lua every frame (20 Hz).
 // ---------------------------------------------------------------------------
 
 struct FlightState {
-    float ias  = 0.0f;  // indicated airspeed (knots)
-    float tas  = 0.0f;  // true airspeed (knots)
-    float mach = 0.0f;  // Mach number
-    float alt  = 0.0f;  // altitude MSL (feet)
-    float agl  = 0.0f;  // altitude AGL (feet)
-    float vs   = 0.0f;  // vertical speed (ft/min)
-    float hdg  = 0.0f;  // magnetic heading (degrees)
-    float aoa  = 0.0f;  // angle of attack (degrees)
+    // Core airspeed / altitude
+    float ias       = 0.0f;  // indicated airspeed (m/s, Lua converts via Lo*)
+    float tas       = 0.0f;  // true airspeed (m/s)
+    float mach      = 0.0f;  // Mach number
+    float alt       = 0.0f;  // altitude MSL (metres)
+    float agl       = 0.0f;  // altitude AGL (metres)
+    float vs        = 0.0f;  // vertical speed (m/s)
+    float hdg       = 0.0f;  // magnetic heading (radians)
+    float aoa       = 0.0f;  // angle of attack (radians)
+
+    // Attitude (from LoGetADIPitchBankYaw)
+    float pitch     = 0.0f;  // pitch angle (radians, nose-up positive)
+    float bank      = 0.0f;  // bank angle (radians, right-wing-down positive)
+    float yaw       = 0.0f;  // yaw angle (radians)
+
+    // Sideslip / slip ball
+    float sideslip  = 0.0f;  // sideslip angle (radians)
+    float slip_ball = 0.0f;  // slip/skid ball position (-1..+1)
+
+    // G forces (from LoGetAccelerationUnits)
+    float gx        = 0.0f;  // lateral G
+    float gy        = 0.0f;  // vertical G (normal load factor)
+    float gz        = 0.0f;  // longitudinal G
+
+    // Body-axis velocity vector (from LoGetVectorVelocity, m/s)
+    float vx        = 0.0f;
+    float vy        = 0.0f;
+    float vz        = 0.0f;
+
+    // Wind vector (from LoGetVectorWindVelocity, m/s)
+    float wx        = 0.0f;
+    float wy        = 0.0f;
+    float wz        = 0.0f;
+};
+
+// ---------------------------------------------------------------------------
+// NavState — navigation / HSI data from the "nav" JSON section.
+// Populated from LoGetControlPanel_HSI, LoGetNavigationInfo, etc.
+// ---------------------------------------------------------------------------
+
+struct NavState {
+    float hsi_hdg     = 0.0f;  // HSI heading pointer (radians)
+    float hsi_course  = 0.0f;  // selected course (radians)
+    float hsi_bearing = 0.0f;  // bearing pointer (radians)
+    float hsi_dev     = 0.0f;  // course deviation (radians)
+    float glide_dev   = 0.0f;  // ILS glide slope deviation
+    float side_dev    = 0.0f;  // ILS localizer deviation
+    float radar_alt   = 0.0f;  // radar altimeter reading (metres)
+    float baro_mmhg   = 0.0f;  // barometric pressure (mmHg)
+
+    std::string mode;           // nav master mode string
+    std::string submode;        // nav submode string
+    std::string acs;            // ACS mode string
+
+    int         wp_num    = 0;  // current waypoint number
+    float       wp_speed  = 0.0f; // required waypoint speed (m/s)
+    std::string wp_action;      // waypoint action string
+};
+
+// ---------------------------------------------------------------------------
+// EngineState — engine parameters from the "engine" JSON section.
+// Populated from LoGetEngineInfo in DiscoExport.lua.
+// ---------------------------------------------------------------------------
+
+struct EngineState {
+    float rpm_l       = 0.0f;  // left engine RPM (%)
+    float rpm_r       = 0.0f;  // right engine RPM (%)
+    float temp_l      = 0.0f;  // left EGT (°C)
+    float temp_r      = 0.0f;  // right EGT (°C)
+    float fuel_flow_l = 0.0f;  // left fuel flow (kg/s)
+    float fuel_flow_r = 0.0f;  // right fuel flow (kg/s)
+    float hyd_l       = 0.0f;  // left hydraulic pressure (kg/cm²)
+    float hyd_r       = 0.0f;  // right hydraulic pressure (kg/cm²)
+    float fuel_int    = 0.0f;  // internal fuel (kg)
+    float fuel_ext    = 0.0f;  // external fuel (kg)
+};
+
+// ---------------------------------------------------------------------------
+// MechState — aircraft mechanization from the "mech" JSON section.
+// Populated from LoGetMechInfo in DiscoExport.lua.
+// All positions are normalized 0.0–1.0 unless noted.
+// ---------------------------------------------------------------------------
+
+struct MechState {
+    float gear       = 0.0f;  // landing gear position (0=up, 1=down)
+    float flaps      = 0.0f;  // flap position (0=retracted, 1=fully deployed)
+    float speedbrake = 0.0f;  // speed brake position (0=closed, 1=fully open)
+    float hook       = 0.0f;  // arresting hook (0=up, 1=down)
+    float canopy     = 0.0f;  // canopy position (0=closed, 1=open)
+    float elev_l     = 0.0f;  // left elevator deflection (-1..+1)
+    float elev_r     = 0.0f;  // right elevator deflection (-1..+1)
+    float ail_l      = 0.0f;  // left aileron deflection (-1..+1)
+    float ail_r      = 0.0f;  // right aileron deflection (-1..+1)
+    float rudder     = 0.0f;  // rudder deflection (-1..+1)
+};
+
+// ---------------------------------------------------------------------------
+// WeaponsState — weapons and countermeasures from the "weapons" JSON section.
+// Populated from LoGetPayloadInfo + LoGetSnares in DiscoExport.lua.
+// ---------------------------------------------------------------------------
+
+struct WeaponsState {
+    int station = 0;  // currently selected weapon station
+    int cannon  = 0;  // 20mm cannon rounds remaining
+    int chaff   = 0;  // chaff cartridges remaining
+    int flare   = 0;  // flare cartridges remaining
+};
+
+// ---------------------------------------------------------------------------
+// WarningsState — master caution panel from the "warnings" JSON section.
+// Populated from LoGetMCPState in DiscoExport.lua.
+// ---------------------------------------------------------------------------
+
+struct WarningsState {
+    bool master_warn = false;  // master warning light
+    bool ap_on       = false;  // autopilot engaged
+    bool canopy_open = false;  // canopy not locked
+    bool stall       = false;  // stall warning
+    bool gear_fail   = false;  // landing gear system failure
+    bool radar_fail  = false;  // radar system failure
+    bool eng_l_fail  = false;  // left engine failure
+    bool eng_r_fail  = false;  // right engine failure
+};
+
+// ---------------------------------------------------------------------------
+// PositionState — aircraft identification / geo position from "position".
+// Populated from LoGetSelfData in DiscoExport.lua.
+// ---------------------------------------------------------------------------
+
+struct PositionState {
+    float lat        = 0.0f;  // geodetic latitude (degrees)
+    float lon        = 0.0f;  // geodetic longitude (degrees)
+    std::string unit;          // DCS unit name
+    std::string group;         // DCS group name
+    int   coalition  = 0;      // coalition ID (0=neutral, 1=red, 2=blue)
+    bool  radar_on   = false;  // radar emitting
+};
+
+// ---------------------------------------------------------------------------
+// ContactEntry — a single nearby aircraft contact from the "contacts" array.
+// Populated from LoGetWorldObjects("units") in DiscoExport.lua (1 Hz, 20nm).
+// ---------------------------------------------------------------------------
+
+struct ContactEntry {
+    int         id        = 0;    // DCS world object ID
+    std::string name;             // unit name
+    int         coalition = 0;    // coalition ID
+    float       hdg       = 0.0f; // heading (radians)
+    float       alt       = 0.0f; // altitude MSL (metres)
+    float       lat       = 0.0f; // geodetic latitude (degrees)
+    float       lon       = 0.0f; // geodetic longitude (degrees)
+    float       dist      = 0.0f; // slant range (metres)
+};
+
+// ---------------------------------------------------------------------------
+// ContactsState — snapshot of all contacts from the last "contacts" update.
+// ---------------------------------------------------------------------------
+
+struct ContactsState {
+    std::vector<ContactEntry> contacts;
 };
 
 } // namespace disco_io

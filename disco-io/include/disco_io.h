@@ -6,13 +6,25 @@
 //
 // Architecture:
 //   DCS (DiscoExport.lua) → JSON UDP packets on port 7779
-//     → UdpReceiver → onDatagramReceived() → parse JSON "args" section
-//       → arg_values_ map (arg_number → float)
+//     → UdpReceiver → onDatagramReceived() → parse JSON sections
+//       → state structs + push callbacks
 //
 //   Disco app calls command(id, value)
 //     → registry_.findInput(id) → device_id, command_id
 //       → sender_.clickDevice(device_id, command_id, value)
 //         → "CLICK <device_id> <command_id> <value>\n" UDP to port 7780
+//
+// Telemetry sections parsed from each 20 Hz packet:
+//   "args"     → individual cockpit arg deltas  → onArgChange callbacks
+//   "flight"   → airspeed/altitude/attitude/vectors → onFlightUpdate
+//   "nav"      → HSI / ILS / nav mode / waypoints  → onNavUpdate
+//   "engine"   → RPM / EGT / fuel flow / hydraulics → onEngineUpdate
+//   "mech"     → gear / flaps / control surfaces    → onMechUpdate
+//   "weapons"  → weapon stations / cannon / CM      → onWeaponsUpdate
+//   "warnings" → master caution panel flags         → onWarningsUpdate
+//   "position" → lat/lon / unit/group identity      → onPositionUpdate
+//   "contacts" → nearby aircraft (1 Hz, 20nm)       → onContactsUpdate
+//   "rwr"      → ALR-46 RWR display (indicator 11)  → onRwrUpdate
 // =============================================================================
 
 #include "command_sender.h"
@@ -41,7 +53,7 @@ public:
         std::string import_host = "127.0.0.1";   // DCS host to send commands to
         uint16_t    import_port = 7780;           // UDP port DCS receives commands on
         /// When false the UDP receiver is not started (send-only / command-dispatch mode).
-        /// readFloat() will always return 0.0f and onArgChange() callbacks never fire.
+        /// readFloat() will always return 0.0f and callbacks never fire.
         /// Use this when another component (e.g. DiscoExportInterface) already owns port 7779.
         bool        receive_enabled = true;
     };
@@ -102,7 +114,7 @@ public:
     void onRwrUpdate(RwrCb cb);
 
     // -------------------------------------------------------------------------
-    // Flight state  (IAS, TAS, Mach, altitude, VS, heading, AoA)
+    // Flight state  (airspeed, altitude, attitude, G, velocity vectors)
     // -------------------------------------------------------------------------
 
     using FlightCb = std::function<void(const FlightState&)>;
@@ -112,6 +124,90 @@ public:
 
     /// Register a callback fired whenever the flight state changes.
     void onFlightUpdate(FlightCb cb);
+
+    // -------------------------------------------------------------------------
+    // Navigation state  (HSI, ILS, nav mode, waypoints)
+    // -------------------------------------------------------------------------
+
+    using NavCb = std::function<void(const NavState&)>;
+
+    /// Returns a snapshot of the latest navigation state.
+    NavState navState() const;
+
+    /// Register a callback fired whenever the navigation state changes.
+    void onNavUpdate(NavCb cb);
+
+    // -------------------------------------------------------------------------
+    // Engine state  (RPM, EGT, fuel flow, hydraulics, fuel quantities)
+    // -------------------------------------------------------------------------
+
+    using EngineCb = std::function<void(const EngineState&)>;
+
+    /// Returns a snapshot of the latest engine state.
+    EngineState engineState() const;
+
+    /// Register a callback fired whenever the engine state changes.
+    void onEngineUpdate(EngineCb cb);
+
+    // -------------------------------------------------------------------------
+    // Mechanization state  (gear, flaps, speedbrake, hook, canopy, surfaces)
+    // -------------------------------------------------------------------------
+
+    using MechCb = std::function<void(const MechState&)>;
+
+    /// Returns a snapshot of the latest mechanization state.
+    MechState mechState() const;
+
+    /// Register a callback fired whenever the mechanization state changes.
+    void onMechUpdate(MechCb cb);
+
+    // -------------------------------------------------------------------------
+    // Weapons state  (stations, cannon, chaff, flares)
+    // -------------------------------------------------------------------------
+
+    using WeaponsCb = std::function<void(const WeaponsState&)>;
+
+    /// Returns a snapshot of the latest weapons state.
+    WeaponsState weaponsState() const;
+
+    /// Register a callback fired whenever the weapons state changes.
+    void onWeaponsUpdate(WeaponsCb cb);
+
+    // -------------------------------------------------------------------------
+    // Warnings state  (master caution panel flags)
+    // -------------------------------------------------------------------------
+
+    using WarningsCb = std::function<void(const WarningsState&)>;
+
+    /// Returns a snapshot of the latest warnings state.
+    WarningsState warningsState() const;
+
+    /// Register a callback fired whenever the warnings state changes.
+    void onWarningsUpdate(WarningsCb cb);
+
+    // -------------------------------------------------------------------------
+    // Position state  (lat/lon, unit/group identity, coalition, radar)
+    // -------------------------------------------------------------------------
+
+    using PositionCb = std::function<void(const PositionState&)>;
+
+    /// Returns a snapshot of the latest position state.
+    PositionState positionState() const;
+
+    /// Register a callback fired whenever the position state changes.
+    void onPositionUpdate(PositionCb cb);
+
+    // -------------------------------------------------------------------------
+    // Contacts state  (nearby aircraft within 20nm, updated at 1 Hz)
+    // -------------------------------------------------------------------------
+
+    using ContactsCb = std::function<void(const ContactsState&)>;
+
+    /// Returns a snapshot of the latest contacts state.
+    ContactsState contactsState() const;
+
+    /// Register a callback fired whenever the contacts list is updated.
+    void onContactsUpdate(ContactsCb cb);
 
     // -------------------------------------------------------------------------
     // Utilities
@@ -126,11 +222,16 @@ private:
     // Called internally when a new arg value arrives
     void onArgUpdate(int arg_number, float value);
 
-    // Called internally when an "rwr" JSON object string is received
-    void onRwrData(const std::string& rwrJson);
-
-    // Called internally when a "flight" JSON object string is received
-    void onFlightData(const std::string& flightJson);
+    // Per-section JSON parse handlers (each receives the section object dump)
+    void onRwrData(const std::string& json);
+    void onFlightData(const std::string& json);
+    void onNavData(const std::string& json);
+    void onEngineData(const std::string& json);
+    void onMechData(const std::string& json);
+    void onWeaponsData(const std::string& json);
+    void onWarningsData(const std::string& json);
+    void onPositionData(const std::string& json);
+    void onContactsData(const std::string& json);  // receives the contacts array dump
 
     UdpReceiver     receiver_;
     CommandSender   sender_;
@@ -144,10 +245,46 @@ private:
     mutable std::mutex  rwr_mutex_;
     RwrState            rwr_state_;
     RwrCb               rwr_callback_;
+    bool                rwr_initialized_      = false;
 
     mutable std::mutex  flight_mutex_;
     FlightState         flight_state_;
     FlightCb            flight_callback_;
+    bool                flight_initialized_   = false;
+
+    mutable std::mutex  nav_mutex_;
+    NavState            nav_state_;
+    NavCb               nav_callback_;
+    bool                nav_initialized_      = false;
+
+    mutable std::mutex  engine_mutex_;
+    EngineState         engine_state_;
+    EngineCb            engine_callback_;
+    bool                engine_initialized_   = false;
+
+    mutable std::mutex  mech_mutex_;
+    MechState           mech_state_;
+    MechCb              mech_callback_;
+    bool                mech_initialized_     = false;
+
+    mutable std::mutex  weapons_mutex_;
+    WeaponsState        weapons_state_;
+    WeaponsCb           weapons_callback_;
+    bool                weapons_initialized_  = false;
+
+    mutable std::mutex  warnings_mutex_;
+    WarningsState       warnings_state_;
+    WarningsCb          warnings_callback_;
+    bool                warnings_initialized_ = false;
+
+    mutable std::mutex  position_mutex_;
+    PositionState       position_state_;
+    PositionCb          position_callback_;
+    bool                position_initialized_ = false;
+
+    mutable std::mutex  contacts_mutex_;
+    ContactsState       contacts_state_;
+    ContactsCb          contacts_callback_;
 };
 
 } // namespace disco_io

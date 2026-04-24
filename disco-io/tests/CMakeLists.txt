@@ -4,7 +4,6 @@
 # =============================================================================
 
 add_executable(disco_io_unit_tests
-    test_protocol_parser.cpp
     test_state_buffer.cpp
     test_command_sender.cpp
     test_control_registry.cpp

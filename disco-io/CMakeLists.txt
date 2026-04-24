@@ -22,7 +22,6 @@ endif()
 
 add_library(disco_io STATIC
     src/state_buffer.cpp
-    src/protocol_parser.cpp
     src/udp_receiver.cpp
     src/command_sender.cpp
     src/control_registry.cpp
