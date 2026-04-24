@@ -62,11 +62,21 @@ bool UdpReceiver::start(const std::string& listen_addr,
     setsockopt(s, SOL_SOCKET, SO_REUSEADDR,
                reinterpret_cast<const char*>(&reuse), sizeof(reuse));
 
-    // --- Bind to INADDR_ANY:port ---
+    // --- Parse listen address ---
+    in_addr listen_in_addr{};
+    int pton_result = inet_pton(AF_INET, listen_addr.c_str(), &listen_in_addr);
+    if (pton_result != 1) {
+        std::cerr << "[disco-io] invalid listen_addr '" << listen_addr << "'\n";
+        closesocket(s);
+        WSACleanup();
+        return false;
+    }
+
+    // --- Bind to listen_addr:port ---
     sockaddr_in addr{};
     addr.sin_family      = AF_INET;
     addr.sin_port        = htons(port);
-    addr.sin_addr.s_addr = INADDR_ANY;
+    addr.sin_addr.s_addr = listen_in_addr.s_addr;
 
     if (bind(s, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) == SOCKET_ERROR) {
         std::cerr << "[disco-io] bind() failed: " << WSAGetLastError() << "\n";
@@ -76,7 +86,7 @@ bool UdpReceiver::start(const std::string& listen_addr,
     }
 
     // --- Optionally join multicast group if listen_addr is a multicast address ---
-    uint32_t addr_n = inet_addr(listen_addr.c_str());
+    uint32_t addr_n = listen_in_addr.s_addr;
     // Multicast range: 224.0.0.0 – 239.255.255.255  (first byte 0xE0–0xEF)
     uint8_t first_byte = static_cast<uint8_t>(ntohl(addr_n) >> 24);
     if (first_byte >= 0xE0 && first_byte <= 0xEF) {
@@ -94,7 +104,7 @@ bool UdpReceiver::start(const std::string& listen_addr,
         std::cout << "[disco-io] UdpReceiver: joined multicast " << listen_addr
                   << ":" << port << "\n";
     } else {
-        std::cout << "[disco-io] UdpReceiver: listening on 0.0.0.0:" << port << "\n";
+        std::cout << "[disco-io] UdpReceiver: listening on " << listen_addr << ":" << port << "\n";
     }
 
     sock_    = static_cast<NativeSocket>(s);

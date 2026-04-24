@@ -47,7 +47,17 @@ bool CommandSender::init(const std::string& host, uint16_t port)
     }
 
     // Store destination for use in send()
-    dest_addr_ = inet_addr(host.c_str());
+    in_addr parsed_addr{};
+    int pton_result = inet_pton(AF_INET, host.c_str(), &parsed_addr);
+    if (pton_result != 1) {
+        std::cerr << "[disco-io] CommandSender: invalid destination IPv4 address '"
+                  << host << "'\n";
+        closesocket(s);
+        WSACleanup();
+        return false;
+    }
+
+    dest_addr_ = parsed_addr.s_addr;
     dest_port_ = htons(port);
 
     sock_        = static_cast<uintptr_t>(s);

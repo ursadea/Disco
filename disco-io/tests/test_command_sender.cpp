@@ -1,121 +1,237 @@
 // =============================================================================
 // disco-io/tests/test_command_sender.cpp
-// Unit tests for CommandSender — verifies the formatted command strings.
-//
-// NOTE: These tests do NOT actually open a socket or send UDP packets.
-// Instead they exercise the string-formatting logic by calling the public
-// command methods on an uninitialised sender and relying on the fact that
-// an uninitialised sender logs an error and returns without crashing.
-//
-// To verify the actual wire format we use a thin subclass that captures
-// the (id, arg) pair before the socket send.
+// Wire-format tests for CommandSender using a local loopback UDP capture socket.
 // =============================================================================
+
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <winsock2.h>
+#include <ws2tcpip.h>
+#pragma comment(lib, "ws2_32.lib")
 
 #include "command_sender.h"
 
 #include <gtest/gtest.h>
+#include <array>
+#include <chrono>
 #include <string>
-#include <utility>
-#include <vector>
 
 using namespace disco_io;
 
 namespace {
 
-// ---------------------------------------------------------------------------
-// TestSender — exposes the formatted (id, arg) pairs without touching sockets
-// We derive privately so we can intercept the private send() by duplicating
-// the formatting logic; instead we re-implement the public API to capture.
-// ---------------------------------------------------------------------------
+class WsaSession {
+public:
+    WsaSession()
+    {
+        WSADATA data{};
+        ok_ = (WSAStartup(MAKEWORD(2, 2), &data) == 0);
+    }
 
-struct CapturedCommand {
-    std::string id;
-    std::string arg;
+    ~WsaSession()
+    {
+        if (ok_) {
+            WSACleanup();
+        }
+    }
+
+    bool ok() const { return ok_; }
+
+private:
+    bool ok_ = false;
 };
 
-// A helper that reproduces the same formatting as CommandSender without I/O.
-std::string formatSetState(const std::string& id, int value)
-{
-    return id + " " + std::to_string(value) + "\n";
-}
+class UdpCaptureSocket {
+public:
+    bool initLoopback()
+    {
+        sock_ = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+        if (sock_ == INVALID_SOCKET) {
+            return false;
+        }
 
-std::string formatFixedStep(const std::string& id, bool increment)
-{
-    return id + " " + (increment ? "INC" : "DEC") + "\n";
-}
+        sockaddr_in addr{};
+        addr.sin_family = AF_INET;
+        addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+        addr.sin_port = htons(0);
 
-std::string formatVariableStep(const std::string& id, int delta)
-{
-    std::string arg;
-    if (delta >= 0)
-        arg = "+" + std::to_string(delta);
-    else
-        arg = std::to_string(delta);
-    return id + " " + arg + "\n";
-}
+        if (bind(sock_, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) == SOCKET_ERROR) {
+            closesocket(sock_);
+            sock_ = INVALID_SOCKET;
+            return false;
+        }
 
-std::string formatAction(const std::string& id, const std::string& arg)
-{
-    return id + " " + arg + "\n";
-}
+        sockaddr_in bound{};
+        int bound_len = sizeof(bound);
+        if (getsockname(sock_, reinterpret_cast<sockaddr*>(&bound), &bound_len) == SOCKET_ERROR) {
+            closesocket(sock_);
+            sock_ = INVALID_SOCKET;
+            return false;
+        }
+
+        port_ = ntohs(bound.sin_port);
+        return true;
+    }
+
+    ~UdpCaptureSocket()
+    {
+        if (sock_ != INVALID_SOCKET) {
+            closesocket(sock_);
+        }
+    }
+
+    uint16_t port() const { return port_; }
+
+    bool receive(std::string& out_msg, int timeout_ms = 500)
+    {
+        fd_set readfds;
+        FD_ZERO(&readfds);
+        FD_SET(sock_, &readfds);
+
+        timeval tv{};
+        tv.tv_sec = timeout_ms / 1000;
+        tv.tv_usec = (timeout_ms % 1000) * 1000;
+
+        int ready = select(0, &readfds, nullptr, nullptr, &tv);
+        if (ready <= 0) {
+            return false;
+        }
+
+        std::array<char, 256> buf{};
+        sockaddr_in from{};
+        int from_len = sizeof(from);
+        int recv_len = recvfrom(sock_, buf.data(), static_cast<int>(buf.size()), 0,
+                                reinterpret_cast<sockaddr*>(&from), &from_len);
+        if (recv_len <= 0) {
+            return false;
+        }
+
+        out_msg.assign(buf.data(), static_cast<size_t>(recv_len));
+        return true;
+    }
+
+private:
+    SOCKET sock_ = INVALID_SOCKET;
+    uint16_t port_ = 0;
+};
 
 } // anonymous namespace
 
-// -----------------------------------------------------------------------------
-// setState — "<ID> <value>\n"
-// -----------------------------------------------------------------------------
-TEST(CommandSender, SetStateFormatsCorrectly)
+TEST(CommandSender, SetStateSendsExpectedPayload)
 {
-    EXPECT_EQ(formatSetState("MASTER_ARM_SW", 1),  "MASTER_ARM_SW 1\n");
-    EXPECT_EQ(formatSetState("MASTER_ARM_SW", 0),  "MASTER_ARM_SW 0\n");
-    EXPECT_EQ(formatSetState("SOME_SWITCH",   42), "SOME_SWITCH 42\n");
-    EXPECT_EQ(formatSetState("SOME_SWITCH",  -1),  "SOME_SWITCH -1\n");
+    WsaSession wsa;
+    ASSERT_TRUE(wsa.ok());
+
+    UdpCaptureSocket cap;
+    ASSERT_TRUE(cap.initLoopback());
+
+    CommandSender s;
+    ASSERT_TRUE(s.init("127.0.0.1", cap.port()));
+    s.setState("MASTER_ARM_SW", 1);
+
+    std::string msg;
+    ASSERT_TRUE(cap.receive(msg));
+    EXPECT_EQ(msg, "MASTER_ARM_SW 1\n");
+    s.shutdown();
 }
 
-// -----------------------------------------------------------------------------
-// fixedStep — "<ID> INC\n" or "<ID> DEC\n"
-// -----------------------------------------------------------------------------
-TEST(CommandSender, FixedStepFormatsCorrectly)
+TEST(CommandSender, FixedStepSendsExpectedPayload)
 {
-    EXPECT_EQ(formatFixedStep("HUD_MODE", true),  "HUD_MODE INC\n");
-    EXPECT_EQ(formatFixedStep("HUD_MODE", false), "HUD_MODE DEC\n");
+    WsaSession wsa;
+    ASSERT_TRUE(wsa.ok());
+
+    UdpCaptureSocket cap;
+    ASSERT_TRUE(cap.initLoopback());
+
+    CommandSender s;
+    ASSERT_TRUE(s.init("127.0.0.1", cap.port()));
+    s.fixedStep("HUD_MODE", true);
+
+    std::string msg;
+    ASSERT_TRUE(cap.receive(msg));
+    EXPECT_EQ(msg, "HUD_MODE INC\n");
+    s.shutdown();
 }
 
-// -----------------------------------------------------------------------------
-// variableStep — "<ID> +N\n" or "<ID> -N\n"
-// -----------------------------------------------------------------------------
-TEST(CommandSender, VariableStepPositiveDelta)
+TEST(CommandSender, VariableStepSendsExpectedPayload)
 {
-    EXPECT_EQ(formatVariableStep("SOME_KNOB", 3200), "SOME_KNOB +3200\n");
+    WsaSession wsa;
+    ASSERT_TRUE(wsa.ok());
+
+    UdpCaptureSocket cap;
+    ASSERT_TRUE(cap.initLoopback());
+
+    CommandSender s;
+    ASSERT_TRUE(s.init("127.0.0.1", cap.port()));
+    s.variableStep("SOME_KNOB", -3200);
+
+    std::string msg;
+    ASSERT_TRUE(cap.receive(msg));
+    EXPECT_EQ(msg, "SOME_KNOB -3200\n");
+    s.shutdown();
 }
 
-TEST(CommandSender, VariableStepNegativeDelta)
+TEST(CommandSender, ActionSendsExpectedPayload)
 {
-    EXPECT_EQ(formatVariableStep("SOME_KNOB", -3200), "SOME_KNOB -3200\n");
+    WsaSession wsa;
+    ASSERT_TRUE(wsa.ok());
+
+    UdpCaptureSocket cap;
+    ASSERT_TRUE(cap.initLoopback());
+
+    CommandSender s;
+    ASSERT_TRUE(s.init("127.0.0.1", cap.port()));
+    s.action("SOME_BTN", "TOGGLE");
+
+    std::string msg;
+    ASSERT_TRUE(cap.receive(msg));
+    EXPECT_EQ(msg, "SOME_BTN TOGGLE\n");
+    s.shutdown();
 }
 
-TEST(CommandSender, VariableStepZeroDelta)
+TEST(CommandSender, ClickDeviceSendsExpectedPayload)
 {
-    EXPECT_EQ(formatVariableStep("SOME_KNOB", 0), "SOME_KNOB +0\n");
+    WsaSession wsa;
+    ASSERT_TRUE(wsa.ok());
+
+    UdpCaptureSocket cap;
+    ASSERT_TRUE(cap.initLoopback());
+
+    CommandSender s;
+    ASSERT_TRUE(s.init("127.0.0.1", cap.port()));
+    s.clickDevice(2, 3001, 0.5f);
+
+    std::string msg;
+    ASSERT_TRUE(cap.receive(msg));
+    EXPECT_EQ(msg, "CLICK 2 3001 0.5\n");
+    s.shutdown();
 }
 
-// -----------------------------------------------------------------------------
-// action — "<ID> <arg>\n"
-// -----------------------------------------------------------------------------
-TEST(CommandSender, ActionToggle)
+TEST(CommandSender, SendRawSendsExpectedPayload)
 {
-    EXPECT_EQ(formatAction("SOME_BTN", "TOGGLE"), "SOME_BTN TOGGLE\n");
+    WsaSession wsa;
+    ASSERT_TRUE(wsa.ok());
+
+    UdpCaptureSocket cap;
+    ASSERT_TRUE(cap.initLoopback());
+
+    CommandSender s;
+    ASSERT_TRUE(s.init("127.0.0.1", cap.port()));
+    s.sendRaw("INDICATOR_SCAN\n");
+
+    std::string msg;
+    ASSERT_TRUE(cap.receive(msg));
+    EXPECT_EQ(msg, "INDICATOR_SCAN\n");
+    s.shutdown();
 }
 
-TEST(CommandSender, ActionCustomArg)
+TEST(CommandSender, InitFailsForInvalidHost)
 {
-    EXPECT_EQ(formatAction("SOME_BTN", "0"), "SOME_BTN 0\n");
-    EXPECT_EQ(formatAction("SOME_BTN", "1"), "SOME_BTN 1\n");
+    CommandSender s;
+    EXPECT_FALSE(s.init("not-an-ip", 7780));
 }
 
-// -----------------------------------------------------------------------------
-// Uninitialised sender must not crash when commands are called
-// -----------------------------------------------------------------------------
 TEST(CommandSender, UninitialisedSenderDoesNotCrash)
 {
     CommandSender s;

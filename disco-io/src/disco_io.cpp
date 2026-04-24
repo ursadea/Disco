@@ -16,6 +16,23 @@ using json = nlohmann::json;
 
 namespace disco_io {
 
+namespace {
+
+template <typename Callback, typename... Args>
+void invokeNoThrow(const char* name, const Callback& cb, Args&&... args)
+{
+    if (!cb) return;
+    try {
+        cb(std::forward<Args>(args)...);
+    } catch (const std::exception& e) {
+        std::cerr << "[disco-io] callback '" << name << "' threw exception: " << e.what() << "\n";
+    } catch (...) {
+        std::cerr << "[disco-io] callback '" << name << "' threw unknown exception\n";
+    }
+}
+
+} // namespace
+
 // ---------------------------------------------------------------------------
 // init()
 // ---------------------------------------------------------------------------
@@ -124,6 +141,7 @@ float DiscoIO::readFloat(const std::string& id) const
 
 void DiscoIO::onArgChange(const std::string& id, ArgCb cb)
 {
+    std::lock_guard<std::mutex> lock(arg_callbacks_mutex_);
     arg_callbacks_[id] = std::move(cb);
 }
 
@@ -279,14 +297,8 @@ void DiscoIO::onContactsUpdate(ContactsCb cb)
 // onRwrData() — parse "rwr" JSON object and fire callback if state changed
 // ---------------------------------------------------------------------------
 
-void DiscoIO::onRwrData(const std::string& rwrJson)
+void DiscoIO::onRwrData(const json& obj)
 {
-    json obj;
-    try {
-        obj = json::parse(rwrJson);
-    } catch (...) {
-        return;
-    }
     if (!obj.is_object()) return;
 
     RwrState s;
@@ -321,21 +333,15 @@ void DiscoIO::onRwrData(const std::string& rwrJson)
         rwr_initialized_ = true;
         cb = rwr_callback_;
     }
-    if (cb) cb(s);
+    invokeNoThrow("onRwrUpdate", cb, s);
 }
 
 // ---------------------------------------------------------------------------
 // onFlightData() — parse "flight" JSON object and fire callback if changed
 // ---------------------------------------------------------------------------
 
-void DiscoIO::onFlightData(const std::string& flightJson)
+void DiscoIO::onFlightData(const json& obj)
 {
-    json obj;
-    try {
-        obj = json::parse(flightJson);
-    } catch (...) {
-        return;
-    }
     if (!obj.is_object()) return;
 
     FlightState s;
@@ -399,21 +405,15 @@ void DiscoIO::onFlightData(const std::string& flightJson)
         flight_initialized_ = true;
         cb = flight_callback_;
     }
-    if (cb) cb(s);
+    invokeNoThrow("onFlightUpdate", cb, s);
 }
 
 // ---------------------------------------------------------------------------
 // onNavData() — parse "nav" JSON object and fire callback if changed
 // ---------------------------------------------------------------------------
 
-void DiscoIO::onNavData(const std::string& navJson)
+void DiscoIO::onNavData(const json& obj)
 {
-    json obj;
-    try {
-        obj = json::parse(navJson);
-    } catch (...) {
-        return;
-    }
     if (!obj.is_object()) return;
 
     NavState s;
@@ -455,21 +455,15 @@ void DiscoIO::onNavData(const std::string& navJson)
         nav_initialized_ = true;
         cb = nav_callback_;
     }
-    if (cb) cb(s);
+    invokeNoThrow("onNavUpdate", cb, s);
 }
 
 // ---------------------------------------------------------------------------
 // onEngineData() — parse "engine" JSON object and fire callback if changed
 // ---------------------------------------------------------------------------
 
-void DiscoIO::onEngineData(const std::string& engineJson)
+void DiscoIO::onEngineData(const json& obj)
 {
-    json obj;
-    try {
-        obj = json::parse(engineJson);
-    } catch (...) {
-        return;
-    }
     if (!obj.is_object()) return;
 
     EngineState s;
@@ -503,21 +497,15 @@ void DiscoIO::onEngineData(const std::string& engineJson)
         engine_initialized_ = true;
         cb = engine_callback_;
     }
-    if (cb) cb(s);
+    invokeNoThrow("onEngineUpdate", cb, s);
 }
 
 // ---------------------------------------------------------------------------
 // onMechData() — parse "mech" JSON object and fire callback if changed
 // ---------------------------------------------------------------------------
 
-void DiscoIO::onMechData(const std::string& mechJson)
+void DiscoIO::onMechData(const json& obj)
 {
-    json obj;
-    try {
-        obj = json::parse(mechJson);
-    } catch (...) {
-        return;
-    }
     if (!obj.is_object()) return;
 
     MechState s;
@@ -551,21 +539,15 @@ void DiscoIO::onMechData(const std::string& mechJson)
         mech_initialized_ = true;
         cb = mech_callback_;
     }
-    if (cb) cb(s);
+    invokeNoThrow("onMechUpdate", cb, s);
 }
 
 // ---------------------------------------------------------------------------
 // onWeaponsData() — parse "weapons" JSON object and fire callback if changed
 // ---------------------------------------------------------------------------
 
-void DiscoIO::onWeaponsData(const std::string& weaponsJson)
+void DiscoIO::onWeaponsData(const json& obj)
 {
-    json obj;
-    try {
-        obj = json::parse(weaponsJson);
-    } catch (...) {
-        return;
-    }
     if (!obj.is_object()) return;
 
     WeaponsState s;
@@ -587,21 +569,15 @@ void DiscoIO::onWeaponsData(const std::string& weaponsJson)
         weapons_initialized_ = true;
         cb = weapons_callback_;
     }
-    if (cb) cb(s);
+    invokeNoThrow("onWeaponsUpdate", cb, s);
 }
 
 // ---------------------------------------------------------------------------
 // onWarningsData() — parse "warnings" JSON object and fire callback if changed
 // ---------------------------------------------------------------------------
 
-void DiscoIO::onWarningsData(const std::string& warningsJson)
+void DiscoIO::onWarningsData(const json& obj)
 {
-    json obj;
-    try {
-        obj = json::parse(warningsJson);
-    } catch (...) {
-        return;
-    }
     if (!obj.is_object()) return;
 
     WarningsState s;
@@ -631,21 +607,15 @@ void DiscoIO::onWarningsData(const std::string& warningsJson)
         warnings_initialized_ = true;
         cb = warnings_callback_;
     }
-    if (cb) cb(s);
+    invokeNoThrow("onWarningsUpdate", cb, s);
 }
 
 // ---------------------------------------------------------------------------
 // onPositionData() — parse "position" JSON object and fire callback if changed
 // ---------------------------------------------------------------------------
 
-void DiscoIO::onPositionData(const std::string& positionJson)
+void DiscoIO::onPositionData(const json& obj)
 {
-    json obj;
-    try {
-        obj = json::parse(positionJson);
-    } catch (...) {
-        return;
-    }
     if (!obj.is_object()) return;
 
     PositionState s;
@@ -671,7 +641,7 @@ void DiscoIO::onPositionData(const std::string& positionJson)
         position_initialized_ = true;
         cb = position_callback_;
     }
-    if (cb) cb(s);
+    invokeNoThrow("onPositionUpdate", cb, s);
 }
 
 // ---------------------------------------------------------------------------
@@ -679,14 +649,8 @@ void DiscoIO::onPositionData(const std::string& positionJson)
 // Contacts are rate-limited to 1 Hz in Lua; always fire when section is present.
 // ---------------------------------------------------------------------------
 
-void DiscoIO::onContactsData(const std::string& contactsJson)
+void DiscoIO::onContactsData(const json& arr)
 {
-    json arr;
-    try {
-        arr = json::parse(contactsJson);
-    } catch (...) {
-        return;
-    }
     if (!arr.is_array()) return;
 
     ContactsState s;
@@ -711,7 +675,7 @@ void DiscoIO::onContactsData(const std::string& contactsJson)
         contacts_state_ = s;
         cb = contacts_callback_;
     }
-    if (cb) cb(s);
+    invokeNoThrow("onContactsUpdate", cb, s);
 }
 
 // ---------------------------------------------------------------------------
@@ -765,47 +729,47 @@ void DiscoIO::onDatagramReceived(const uint8_t* data, int len)
 
     // "flight" — airspeed, altitude, attitude, G forces, velocity vectors
     if (root.contains("flight") && root["flight"].is_object()) {
-        onFlightData(root["flight"].dump());
+        onFlightData(root["flight"]);
     }
 
     // "nav" — HSI, ILS, nav mode, waypoints
     if (root.contains("nav") && root["nav"].is_object()) {
-        onNavData(root["nav"].dump());
+        onNavData(root["nav"]);
     }
 
     // "engine" — RPM, EGT, fuel flow, hydraulics, fuel quantities
     if (root.contains("engine") && root["engine"].is_object()) {
-        onEngineData(root["engine"].dump());
+        onEngineData(root["engine"]);
     }
 
     // "mech" — gear, flaps, speedbrake, hook, canopy, control surfaces
     if (root.contains("mech") && root["mech"].is_object()) {
-        onMechData(root["mech"].dump());
+        onMechData(root["mech"]);
     }
 
     // "weapons" — weapon stations, cannon shells, chaff, flares
     if (root.contains("weapons") && root["weapons"].is_object()) {
-        onWeaponsData(root["weapons"].dump());
+        onWeaponsData(root["weapons"]);
     }
 
     // "warnings" — master caution panel flags
     if (root.contains("warnings") && root["warnings"].is_object()) {
-        onWarningsData(root["warnings"].dump());
+        onWarningsData(root["warnings"]);
     }
 
     // "position" — geodetic position, unit identity, coalition
     if (root.contains("position") && root["position"].is_object()) {
-        onPositionData(root["position"].dump());
+        onPositionData(root["position"]);
     }
 
     // "contacts" — nearby aircraft array (1 Hz, up to 20 contacts within 20nm)
     if (root.contains("contacts") && root["contacts"].is_array()) {
-        onContactsData(root["contacts"].dump());
+        onContactsData(root["contacts"]);
     }
 
     // "rwr" — ALR-46 RWR display state
     if (root.contains("rwr") && root["rwr"].is_object()) {
-        onRwrData(root["rwr"].dump());
+        onRwrData(root["rwr"]);
     }
 }
 
@@ -826,14 +790,23 @@ void DiscoIO::onArgUpdate(int arg_number, float value)
     const OutputDef* def = registry_.findOutputByArg(arg_number);
     if (!def) return;
 
-    auto cb_it = arg_callbacks_.find(def->id);
-    if (cb_it == arg_callbacks_.end()) return;
+    ArgCb cb;
+    bool changed = false;
+    {
+        std::lock_guard<std::mutex> lock(arg_callbacks_mutex_);
+        auto cb_it = arg_callbacks_.find(def->id);
+        if (cb_it == arg_callbacks_.end()) return;
 
-    // Fire if value changed
-    auto& prev = prev_arg_values_[def->id];
-    if (prev != value) {
-        prev = value;
-        cb_it->second(def->id, value);
+        auto prev_it = prev_arg_values_.find(def->id);
+        if (prev_it == prev_arg_values_.end() || prev_it->second != value) {
+            prev_arg_values_[def->id] = value;
+            cb = cb_it->second;
+            changed = true;
+        }
+    }
+
+    if (changed) {
+        invokeNoThrow("onArgChange", cb, def->id, value);
     }
 }
 

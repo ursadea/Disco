@@ -97,14 +97,60 @@ TEST(DiscoIOPreInit, StateGettersReturnDefaultsBeforeInit)
 
 class DiscoIOInitTest : public ::testing::Test {
 protected:
+    static uint16_t reserveEphemeralPort()
+    {
+        WSADATA data{};
+        if (WSAStartup(MAKEWORD(2, 2), &data) != 0) {
+            return 0;
+        }
+
+        SOCKET s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+        if (s == INVALID_SOCKET) {
+            WSACleanup();
+            return 0;
+        }
+
+        sockaddr_in addr{};
+        addr.sin_family = AF_INET;
+        addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+        addr.sin_port = htons(0);
+
+        if (bind(s, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) == SOCKET_ERROR) {
+            closesocket(s);
+            WSACleanup();
+            return 0;
+        }
+
+        sockaddr_in bound{};
+        int bound_len = sizeof(bound);
+        if (getsockname(s, reinterpret_cast<sockaddr*>(&bound), &bound_len) == SOCKET_ERROR) {
+            closesocket(s);
+            WSACleanup();
+            return 0;
+        }
+
+        const uint16_t port = ntohs(bound.sin_port);
+        closesocket(s);
+        WSACleanup();
+        return port;
+    }
+
     void SetUp() override {
+        export_port_ = reserveEphemeralPort();
+        import_port_ = reserveEphemeralPort();
+
+        if (export_port_ == 0 || import_port_ == 0) {
+            init_ok_ = false;
+            return;
+        }
+
         DiscoIO::Config cfg;
         cfg.data_dir    = kDataDir;
         cfg.aircraft    = "F-4E";
         cfg.listen_addr = "0.0.0.0";
-        cfg.export_port = 27779;   // test-only port — not used by real DCS
+        cfg.export_port = export_port_;
         cfg.import_host = "127.0.0.1";
-        cfg.import_port = 27780;
+        cfg.import_port = import_port_;
         init_ok_ = io_.init(cfg);
     }
 
@@ -123,7 +169,7 @@ protected:
 
         sockaddr_in dest{};
         dest.sin_family = AF_INET;
-        dest.sin_port   = htons(27779);
+        dest.sin_port   = htons(export_port_);
         inet_pton(AF_INET, "127.0.0.1", &dest.sin_addr);
         sendto(sock, payload.c_str(), static_cast<int>(payload.size()), 0,
                reinterpret_cast<sockaddr*>(&dest), sizeof(dest));
@@ -139,6 +185,8 @@ protected:
 
     DiscoIO io_;
     bool    init_ok_ = false;
+    uint16_t export_port_ = 0;
+    uint16_t import_port_ = 0;
 };
 
 // -----------------------------------------------------------------------------
@@ -146,7 +194,7 @@ protected:
 // -----------------------------------------------------------------------------
 TEST_F(DiscoIOInitTest, InitSucceeds)
 {
-    ASSERT_TRUE(init_ok_) << "DiscoIO::init() failed — check that ports 27779/27780 are free "
+    ASSERT_TRUE(init_ok_) << "DiscoIO::init() failed — check that dynamic test ports are available "
                              "and that data/F-4E.json was copied next to the binary.";
 }
 

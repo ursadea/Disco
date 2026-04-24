@@ -37,6 +37,10 @@
 #include <string>
 #include <unordered_map>
 
+// nlohmann/json forward declarations are not sufficient for references in API;
+// include here for private parser helper signatures.
+#include <nlohmann/json.hpp>
+
 namespace disco_io {
 
 class DiscoIO {
@@ -216,22 +220,24 @@ public:
     const ControlRegistry& registry() const { return registry_; }
 
 private:
+    using json = nlohmann::json;
+
     // Called from the UDP receive thread for each datagram
     void onDatagramReceived(const uint8_t* data, int len);
 
     // Called internally when a new arg value arrives
     void onArgUpdate(int arg_number, float value);
 
-    // Per-section JSON parse handlers (each receives the section object dump)
-    void onRwrData(const std::string& json);
-    void onFlightData(const std::string& json);
-    void onNavData(const std::string& json);
-    void onEngineData(const std::string& json);
-    void onMechData(const std::string& json);
-    void onWeaponsData(const std::string& json);
-    void onWarningsData(const std::string& json);
-    void onPositionData(const std::string& json);
-    void onContactsData(const std::string& json);  // receives the contacts array dump
+    // Per-section JSON handlers (called with already-parsed section values)
+    void onRwrData(const json& section);
+    void onFlightData(const json& section);
+    void onNavData(const json& section);
+    void onEngineData(const json& section);
+    void onMechData(const json& section);
+    void onWeaponsData(const json& section);
+    void onWarningsData(const json& section);
+    void onPositionData(const json& section);
+    void onContactsData(const json& section);  // receives contacts array
 
     UdpReceiver     receiver_;
     CommandSender   sender_;
@@ -239,6 +245,7 @@ private:
 
     mutable std::mutex                      arg_mutex_;
     std::unordered_map<int, float>          arg_values_;          // arg_number → latest value
+    mutable std::mutex                      arg_callbacks_mutex_;
     std::unordered_map<std::string, ArgCb>  arg_callbacks_;       // output id → callback
     std::unordered_map<std::string, float>  prev_arg_values_;     // output id → previous value
 

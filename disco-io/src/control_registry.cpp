@@ -98,6 +98,8 @@ bool ControlRegistry::load(const std::string& jsonPath)
     actions_by_id_.clear();
     action_ids_.clear();
 
+    bool load_ok = true;
+
     // Aircraft name
     aircraft_name_ = root.value("aircraft", std::string{});
 
@@ -106,7 +108,12 @@ bool ControlRegistry::load(const std::string& jsonPath)
         for (const auto& j : root["inputs"]) {
             InputDef def = parseInput(j);
             if (!def.id.empty()) {
-                inputs_by_id_.emplace(def.id, std::move(def));
+                auto [it, inserted] = inputs_by_id_.emplace(def.id, std::move(def));
+                if (!inserted) {
+                    std::cerr << "[disco-io] ControlRegistry: duplicate input id '"
+                              << it->first << "' in '" << jsonPath << "'\n";
+                    load_ok = false;
+                }
             }
         }
     }
@@ -117,9 +124,19 @@ bool ControlRegistry::load(const std::string& jsonPath)
             OutputDef def = parseOutput(j);
             if (!def.id.empty()) {
                 if (def.arg_number != -1) {
-                    arg_to_output_id_.emplace(def.arg_number, def.id);
+                    auto [arg_it, arg_inserted] = arg_to_output_id_.emplace(def.arg_number, def.id);
+                    if (!arg_inserted) {
+                        std::cerr << "[disco-io] ControlRegistry: duplicate output arg_number '"
+                                  << def.arg_number << "' maps to both '" << arg_it->second
+                                  << "' and '" << def.id << "' in '" << jsonPath << "'\n";
+                    }
                 }
-                outputs_by_id_.emplace(def.id, std::move(def));
+                auto [out_it, out_inserted] = outputs_by_id_.emplace(def.id, std::move(def));
+                if (!out_inserted) {
+                    std::cerr << "[disco-io] ControlRegistry: duplicate output id '"
+                              << out_it->first << "' in '" << jsonPath << "'\n";
+                    load_ok = false;
+                }
             }
         }
     }
@@ -138,7 +155,12 @@ bool ControlRegistry::load(const std::string& jsonPath)
             act.description = (j.contains("description") && j["description"].is_string()) ? j["description"].get<std::string>() : std::string{};
             act.category    = (j.contains("category")    && j["category"].is_string())    ? j["category"].get<std::string>()    : std::string{};
 
-            if (act.id.empty()) continue;
+            if (act.id.empty()) {
+                std::cerr << "[disco-io] ControlRegistry: action with missing/empty id in '"
+                          << jsonPath << "'\n";
+                load_ok = false;
+                continue;
+            }
 
             if (j.contains("steps") && j["steps"].is_array()) {
                 for (const auto& s : j["steps"]) {
@@ -148,18 +170,40 @@ bool ControlRegistry::load(const std::string& jsonPath)
                     step.value    = (s.contains("value")    && s["value"].is_number())    ? s["value"].get<float>()           : 0.0f;
                     if (!step.input_id.empty()) {
                         act.steps.push_back(std::move(step));
+                    } else {
+                        std::cerr << "[disco-io] ControlRegistry: action '" << act.id
+                                  << "' contains step with missing/empty input_id in '"
+                                  << jsonPath << "'\n";
+                        load_ok = false;
                     }
                 }
             }
 
-            action_ids_.push_back(act.id);
-            actions_by_id_.emplace(act.id, std::move(act));
+            if (act.steps.empty()) {
+                std::cerr << "[disco-io] ControlRegistry: action '" << act.id
+                          << "' has no valid steps in '" << jsonPath << "'\n";
+                load_ok = false;
+            }
+
+            auto [act_it, act_inserted] = actions_by_id_.emplace(act.id, std::move(act));
+            if (!act_inserted) {
+                std::cerr << "[disco-io] ControlRegistry: duplicate action id '"
+                          << act_it->first << "' in '" << jsonPath << "'\n";
+                load_ok = false;
+            } else {
+                action_ids_.push_back(act_it->first);
+            }
         }
     }
 
     std::cout << "[disco-io] ControlRegistry: loaded " << actions_by_id_.size()
               << " actions from '" << jsonPath << "'\n";
-    return true;
+    if (!load_ok) {
+        std::cerr << "[disco-io] ControlRegistry: load failed due to schema validation errors in '"
+                  << jsonPath << "'\n";
+    }
+
+    return load_ok;
 }
 
 // ---------------------------------------------------------------------------

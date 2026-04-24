@@ -1,0 +1,387 @@
+disco-io — Architecture & Developer Reference
+==============================================
+Date: 2026-04-23
+Status: Production-ready (pending live DCS verification)
+
+
+OVERVIEW
+--------
+disco-io is a static C++20 library that connects the Disco flight assistant to
+DCS World via UDP. It replaces the legacy DCS-BIOS binary protocol with a
+JSON-over-UDP telemetry stream emitted by DiscoExport.lua.
+
+Responsibilities:
+  - Receive JSON telemetry from DCS on UDP port 7779 (20 Hz, 10 sections)
+  - Parse each telemetry section into a typed state struct
+  - Fire push-model callbacks when state changes
+  - Maintain polled-read accessors for each section
+  - Send CLICK commands to DCS on UDP port 7780
+  - Index cockpit control definitions from data/F-4E.json (631 inputs,
+    489 outputs, 64 named actions)
+
+Aircraft supported: F-4E Phantom II (F-4E-45MC module, DCS World)
+
+
+ARCHITECTURE
+------------
+
+  DCS World ──[DiscoExport.lua]──> UDP 7779 (JSON, 20 Hz)
+                                        │
+                                  UdpReceiver
+                                   (Win32 thread)
+                                        │
+                              DiscoIO::onDatagramReceived()
+                                        │
+                  ┌─────────────────────┼───────────────────────┐
+                  │  parse sections     │                        │
+                "flight"           "engine"              "contacts"
+                "nav"              "mech"                "rwr"
+                "warnings"         "weapons"             "args"
+                "position"
+                  │                                             │
+              state structs                              onArgChange
+            + push callbacks                              callbacks
+            (mutex-protected)
+
+
+  Disco app ──> command("GEAR_DOWN")
+                    │
+               ControlRegistry::findAction()
+                    │  per step: findInput()
+               CommandSender::clickDevice()
+                    │
+              UDP 7780 ──> DCS World
+              "CLICK <device_id> <command_id> <value>\n"
+
+
+TELEMETRY PACKET FORMAT
+-----------------------
+DiscoExport.lua emits one JSON object per frame at 20 Hz on port 7779.
+Contacts are included at 1 Hz when aircraft are within 20nm.
+
+{
+  "t":    <model_time_seconds>,
+  "ac":   "F-4E-45MC",
+  "flight":   { ... 22 fields ... },
+  "nav":      { ... 14 fields ... },
+  "engine":   { ... 10 fields ... },
+  "mech":     { ... 10 fields ... },
+  "weapons":  { ...  4 fields ... },
+  "warnings": { ...  8 fields ... },
+  "position": { ...  6 fields ... },
+  "args":     { "<arg_number>": <float>, ... },  -- delta-only, omitted if no change
+  "contacts": [ { ... }, ... ],                  -- 1 Hz, omitted between updates
+  "rwr":      { ... }                            -- omitted when RWR inactive
+}
+
+Each section is parsed independently. Presence of a section in a packet is
+not guaranteed (e.g. "rwr" only appears when the ALR-46 is active).
+
+
+COMMAND PROTOCOL
+----------------
+Commands are sent as plain-text UDP datagrams to port 7780:
+
+  CLICK <device_id> <command_id> <value>\n
+
+Example:
+  CLICK 6 3042 1.0\n   -- gear handle DOWN
+
+The device_id and command_id are looked up from F-4E.json. Named actions
+execute multiple CLICK datagrams in sequence (e.g. lift guard + move handle).
+
+
+CALLBACK SEMANTICS
+------------------
+1. Callbacks fire on the UDP receive thread. Copy data out quickly.
+   Do not call shutdown() from inside a callback.
+
+2. First-packet guarantee: a callback fires on the very first receipt of a
+   section, regardless of whether all fields are zero/false. This is
+   intentional — callers need to initialize their state from the first packet.
+
+3. Subsequent packets: callback fires only when at least one field differs
+   from the previous state (change-detection per section).
+
+4. Contacts exception: onContactsUpdate fires on every packet that contains
+   the "contacts" section, even if the contact list is identical. Lua
+   rate-limits contact emission to 1 Hz, so this is acceptable.
+
+5. Only one callback per section is supported. Registering a second callback
+   replaces the first.
+
+
+THREAD SAFETY
+-------------
+- All state accessors (flightState(), navState(), etc.) are mutex-protected
+  and safe to call from any thread.
+- Callback registration (onFlightUpdate(), etc.) takes the section mutex.
+  Registering a callback while the receive thread is running is safe but
+  may result in the callback being invoked from the receive thread immediately
+  after registration if a packet arrives concurrently.
+- ControlRegistry is read-only after init(); all registry lookups are
+  lock-free after that point.
+- arg_callbacks_ and prev_arg_values_ are only written at registration time
+  (single writer) and read from the receive thread. Concurrent registration
+  from multiple threads is not safe.
+
+
+DATA FILE: data/F-4E.json
+--------------------------
+Schema (JSON root object):
+  {
+    "aircraft": "F-4E-45MC",
+    "inputs":   [ { InputDef }, ... ],    -- 631 entries
+    "outputs":  [ { OutputDef }, ... ],   -- 489 entries
+    "actions":  [ { ActionDef }, ... ]    --  64 entries
+  }
+
+InputDef:
+  id          string   unique identifier, e.g. "PLT_GEAR_LEVER"
+  type        string   push_button | toggle_switch | spring_3pos |
+                       potentiometer | multiposition_switch | etc.
+  device_id   int      DCS device ID for CLICK
+  command_id  int      DCS command ID for CLICK
+  command_id_2 int     optional; second CLICK for spring-3pos release
+  arg_number  int      cockpit arg for readback; -1 if unavailable
+  category    string   logical group, e.g. "PLT Gear & Hook"
+  description string   human-readable label
+
+OutputDef:
+  id          string   unique identifier, e.g. "PLT_ALTIMETER"
+  type        string   float | integer | string
+  arg_number  int      cockpit argument number; -1 if export-hook-based
+  range_min   float    lower bound (float outputs)
+  range_max   float    upper bound (float outputs)
+  max_value   int      upper bound (integer outputs)
+  max_length  int      byte length (string outputs)
+  category    string
+  description string
+
+ActionDef:
+  id          string   unique identifier, e.g. "GEAR_DOWN"
+  description string
+  category    string
+  steps       array    [ { "input_id": "...", "value": 0.0 }, ... ]
+
+To add a new action: add an entry to the "actions" array. No code changes
+required. Actions are data-driven and resolved at runtime.
+
+
+PUBLIC API SUMMARY
+------------------
+All types are in namespace disco_io.
+
+  // Lifecycle
+  bool init(const Config& cfg = {})
+  void shutdown()
+
+  // Commands (Disco → DCS)
+  void command(const std::string& id, float value = 0.0f)
+  void sendRaw(const std::string& msg)
+
+  // Polled reads
+  float readFloat(const std::string& output_id) const
+  FlightState    flightState()    const
+  NavState       navState()       const
+  EngineState    engineState()    const
+  MechState      mechState()      const
+  WeaponsState   weaponsState()   const
+  WarningsState  warningsState()  const
+  PositionState  positionState()  const
+  ContactsState  contactsState()  const
+  RwrState       rwrState()       const
+
+  // Push-model callbacks
+  void onArgChange(const std::string& output_id, ArgCb)
+  void onFlightUpdate(FlightCb)
+  void onNavUpdate(NavCb)
+  void onEngineUpdate(EngineCb)
+  void onMechUpdate(MechCb)
+  void onWeaponsUpdate(WeaponsCb)
+  void onWarningsUpdate(WarningsCb)
+  void onPositionUpdate(PositionCb)
+  void onContactsUpdate(ContactsCb)
+  void onRwrUpdate(RwrCb)
+
+  // Registry access (read-only after init)
+  const ControlRegistry& registry() const
+
+Config fields (all have defaults):
+  data_dir        = "data"         directory containing F-4E.json
+  aircraft        = "F-4E"         JSON filename without extension
+  listen_addr     = "0.0.0.0"      bind address for telemetry socket
+  export_port     = 7779           UDP port receiving telemetry
+  import_host     = "127.0.0.1"    DCS host for commands
+  import_port     = 7780           UDP port DCS receives commands on
+  receive_enabled = true           false = send-only, no receive socket
+
+
+STATE STRUCT FIELD REFERENCE
+-----------------------------
+All angles in radians unless noted. All speeds in m/s. All altitudes in m.
+
+FlightState (22 fields)
+  ias, tas        indicated / true airspeed
+  mach            Mach number
+  alt             altitude MSL
+  agl             altitude AGL
+  vs              vertical speed
+  hdg             magnetic heading
+  aoa             angle of attack
+  pitch           pitch angle (nose-up positive)
+  bank            bank angle (right-wing-down positive)
+  yaw             yaw angle
+  sideslip        sideslip angle
+  slip_ball       slip/skid ball position (-1..+1)
+  gx, gy, gz      lateral / vertical / longitudinal G forces
+  vx, vy, vz      body-axis velocity vector (m/s)
+  wx, wy, wz      wind vector (m/s)
+
+NavState (14 fields)
+  hsi_hdg         HSI heading pointer
+  hsi_course      selected course
+  hsi_bearing     bearing pointer
+  hsi_dev         course deviation
+  glide_dev       ILS glide slope deviation
+  side_dev        ILS localizer deviation
+  radar_alt       radar altimeter (m)
+  baro_mmhg       barometric pressure (mmHg)
+  mode            nav master mode string
+  submode         nav submode string
+  acs             ACS mode string
+  wp_num          current waypoint number
+  wp_speed        required waypoint speed (m/s)
+  wp_action       waypoint action string
+
+EngineState (10 fields)
+  rpm_l, rpm_r    engine RPM (%)
+  temp_l, temp_r  EGT (°C)
+  fuel_flow_l/r   fuel flow (kg/s)
+  hyd_l, hyd_r    hydraulic pressure (kg/cm²)
+  fuel_int        internal fuel (kg)
+  fuel_ext        external fuel (kg)
+
+MechState (10 fields) — normalized 0.0–1.0 unless noted
+  gear            landing gear (0=up, 1=down)
+  flaps           flap position (0=retracted, 1=deployed)
+  speedbrake      speed brake (0=closed, 1=open)
+  hook            arresting hook (0=up, 1=down)
+  canopy          canopy (0=closed, 1=open)
+  elev_l, elev_r  elevator deflection (-1..+1)
+  ail_l, ail_r    aileron deflection (-1..+1)
+  rudder          rudder deflection (-1..+1)
+
+WeaponsState (4 fields)
+  station         currently selected weapon station
+  cannon          20mm rounds remaining
+  chaff           chaff cartridges remaining
+  flare           flare cartridges remaining
+
+WarningsState (8 fields)
+  master_warn     master warning light
+  ap_on           autopilot engaged
+  canopy_open     canopy not locked
+  stall           stall warning
+  gear_fail       landing gear system failure
+  radar_fail      radar system failure
+  eng_l_fail      left engine failure
+  eng_r_fail      right engine failure
+
+PositionState (6 fields)
+  lat, lon        geodetic position (degrees)
+  unit            DCS unit name
+  group           DCS group name
+  coalition       0=neutral, 1=red, 2=blue
+  radar_on        radar emitting
+
+ContactEntry (8 fields) — vector in ContactsState::contacts, max 20
+  id              DCS world object ID
+  name            unit name
+  coalition       0=neutral, 1=red, 2=blue
+  hdg             heading (radians)
+  alt             altitude MSL (m)
+  lat, lon        geodetic position (degrees)
+  dist            slant range (m)
+
+RwrState (7 fields)
+  bearing         bearing to priority contact (0-359 deg), -1 = none
+  launch          true when any missile symbol active
+  priority        true when priority diamond displayed
+  contacts        total active contact symbol count
+  priority_sym    raw symbol string ("2", "6", "H", "M", etc.)
+  threat_type     numeric parse of priority_sym; -1 if non-numeric
+  all_syms        vector<string> of all active symbols from slots 2-20
+
+
+BUILD NOTES
+-----------
+CMake options:
+  DISCO_BUILD_IO_TESTS=ON    build disco_io_unit_tests (requires GTest)
+  DISCO_BUILD_TESTS=ON       enables DISCO_BUILD_IO_TESTS by default
+
+The MSVC developer environment must be active before invoking cmake or
+the compiler cannot find standard library headers:
+  call "C:\Program Files\Microsoft Visual Studio\18\Insiders\VC\Auxiliary\Build\vcvarsall.bat" x64
+
+Tests must be run from the binary directory so that data/F-4E.json is
+found at the relative path "data/F-4E.json":
+  cd out\build\x64-release\bin && disco_io_unit_tests.exe
+
+Test suite: 61 tests across 6 suites (as of 2026-04-23)
+  ProtocolParser tests removed — legacy tab-delimited protocol deleted.
+
+
+KNOWN GAPS / DEFERRED WORK
+---------------------------
+1. ECS inputs (TEMP_CONTROL_SWITCH, TEMP_CONTROL_KNOB)
+   device_id and command_id are unknown. Marked ID? in the extractor output
+   (tools/F-4E Cockpit Control IDs.txt, lines ~404/412). Requires a live
+   DCS session with DEBUG_DUMP enabled to resolve. Do not guess these IDs —
+   wrong values would silently actuate the wrong cockpit switch.
+
+2. 19 null-arg outputs
+   UHF channel digits, IFF code digits, AVTR timers, and CM counters have
+   no arg_number and no list_indication export. Cannot be read without a
+   custom DCS Lua export hook. True data gap.
+
+3. Production verification
+   All code paths need a live DCS run with the F-4E loaded:
+   - Confirm JSON arrives on port 7779 at ~20 Hz
+   - Confirm CLICK datagrams arrive on port 7780 and actuate the cockpit
+   - Exercise all 10 telemetry sections
+   - Verify contact list populates within 20nm
+
+4. RWR completeness
+   ALR-46 symbols are parsed from indicator 11 set_file text elements.
+   Coverage depends on what DiscoExport.lua exposes from the indicator.
+   Verify full threat library coverage with live RWR contacts.
+
+
+FILE LAYOUT
+-----------
+disco-io/
+  CMakeLists.txt
+  data/
+    F-4E.json                   canonical control definitions
+  include/
+    disco_io.h                  public facade (DiscoIO class + Config)
+    control_types.h             all state structs + registry types
+    control_registry.h          ControlRegistry class
+    command_sender.h            outbound UDP command writer
+    udp_receiver.h              inbound UDP datagram thread
+    state_buffer.h              raw byte buffer for cockpit args
+  src/
+    disco_io.cpp                DiscoIO implementation + all section parsers
+    control_registry.cpp        JSON load + index build
+    command_sender.cpp          CLICK packet formatter + WinSock2 socket
+    udp_receiver.cpp            WinSock2 receive thread
+    state_buffer.cpp            buffer read/write helpers
+  test_app/
+    main.cpp                    standalone console test application
+  tests/
+    CMakeLists.txt
+    test_disco_io.cpp           UDP-injection tests for all 10 sections
+    test_state_buffer.cpp
+    test_command_sender.cpp
+    test_control_registry.cpp
