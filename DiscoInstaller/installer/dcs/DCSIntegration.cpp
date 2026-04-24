@@ -82,24 +82,24 @@ bool DCSIntegration::RunInstall(InstallerConfig& config,
              return false;
          }
 
-         if (PathFileExistsW(srcDiscoExport.c_str())) {
-             if (!fileOps.CopyFile(srcDiscoExport, discoDir + L"\\DiscoExport.lua")) {
-                 logger.LogError(L"Failed to copy DiscoExport.lua for: " + dcs->name);
-                 return false;
-             }
-         } else {
-             logger.LogError(L"DiscoExport.lua not found in payload — Disco will not export telemetry");
+         if (!PathFileExistsW(srcDiscoExport.c_str())) {
+             logger.LogError(L"DiscoExport.lua not found in payload at: " + srcDiscoExport);
+             return false;
+         }
+         if (!fileOps.CopyFile(srcDiscoExport, discoDir + L"\\DiscoExport.lua")) {
+             logger.LogError(L"Failed to copy DiscoExport.lua for: " + dcs->name);
+             return false;
          }
 
-         if (PathFileExistsW(srcDiscoArguments.c_str())) {
-             if (!fileOps.CopyFile(srcDiscoArguments, discoDir + L"\\DiscoArguments.lua")) {
-                 logger.LogError(L"Failed to copy DiscoArguments.lua for: " + dcs->name);
-                 return false;
-             }
-             logger.Log(L"Deployed Disco export scripts to: " + discoDir);
-         } else {
-             logger.LogError(L"DiscoArguments.lua not found in payload — argument monitoring disabled");
+         if (!PathFileExistsW(srcDiscoArguments.c_str())) {
+             logger.LogError(L"DiscoArguments.lua not found in payload at: " + srcDiscoArguments);
+             return false;
          }
+         if (!fileOps.CopyFile(srcDiscoArguments, discoDir + L"\\DiscoArguments.lua")) {
+             logger.LogError(L"Failed to copy DiscoArguments.lua for: " + dcs->name);
+             return false;
+         }
+         logger.Log(L"Deployed Disco export scripts to: " + discoDir);
 
         // Rollback: restore backup or remove injected entry.
         // Capture logger by pointer rather than by reference so the lambda's

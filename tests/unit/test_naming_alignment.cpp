@@ -30,7 +30,7 @@ protected:
         LoadIntentFile("data/intents/f4e_intents.json");
         
         // Load command table
-        LoadCommandTable("data/F4E_CommandTable.json");
+        LoadCommandTable("disco-io/data/F-4E.json");
     }
     
     void LoadIntentFile(const std::string& path) {
@@ -217,18 +217,18 @@ TEST_F(NamingAlignmentTest, AircraftValidPositionsUseProperCase) {
 
 TEST_F(NamingAlignmentTest, CommandTableActionsFollowNamingPattern) {
     ASSERT_TRUE(commandTableData_.contains("actions"))
-        << "Command table missing 'actions' object";
+        << "Command table missing 'actions' array";
     
     const auto& actions = commandTableData_["actions"];
-    
-    for (auto it = actions.begin(); it != actions.end(); ++it) {
-        std::string actionName = it.key();
-        
-        // Skip comment entries
-        if (actionName.starts_with("_note_") || actionName.starts_with("_comment_")) {
-            continue;
-        }
-        
+    ASSERT_TRUE(actions.is_array())
+        << "'actions' must be a JSON array";
+
+    for (const auto& action : actions) {
+        ASSERT_TRUE(action.contains("id") && action["id"].is_string())
+            << "Action entry missing 'id' field";
+
+        std::string actionName = action["id"].get<std::string>();
+
         // Check UPPERCASE_WITH_UNDERSCORES
         for (char c : actionName) {
             EXPECT_TRUE(std::isupper(c) || std::isdigit(c) || c == '_')
@@ -328,7 +328,7 @@ TEST_F(NamingAlignmentTest, KnownControlsAreAligned) {
 TEST_F(NamingAlignmentTest, RequiredDataFilesExist) {
     std::vector<std::string> requiredFiles = {
         "data/intents/f4e_intents.json",
-        "data/F4E_CommandTable.json"
+        "disco-io/data/F-4E.json"
     };
     
     for (const auto& file : requiredFiles) {

@@ -122,9 +122,9 @@ local frameCount      = 0
 local worldObjectsEnabled = true  -- toggled by WORLDOBJECTS command
 
 -- RWR CSV logging state
-local rwrLogPath  = nil   -- cached absolute path to disco_rwr_log.csv
-local rwrLogReady = false -- true once the header row has been written
-local lastRwrSig  = nil   -- "bearing|sym1,sym2,..." change-detection key
+local rwrLogPath   = nil   -- cached absolute path to disco_rwr_log.csv
+local rwrLogReady  = false -- true once the header row has been written
+local rwrSeenCounts = {}   -- [sym] = max count seen this session; log only when exceeded
 
 -- World objects cache (rate-limited to ~1Hz)
 local lastWorldObjTime  = 0
@@ -411,17 +411,27 @@ local function buildRwrJSON(modelTime)
 
     local contactCnt = #allSyms
 
-    -- CSV: write a row whenever the contact set (or bearing) changes.
-    local sig = tostring(bearing) .. "|" .. table.concat(allSyms, ",")
+    -- CSV: write a row only when a symbol appears more times than ever seen this session.
     if contactCnt > 0 then
-        if sig ~= lastRwrSig then
-            lastRwrSig = sig
+        local currCounts = {}
+        for _, s in ipairs(allSyms) do
+            currCounts[s] = (currCounts[s] or 0) + 1
+        end
+        local hasNew = false
+        for s, n in pairs(currCounts) do
+            if n > (rwrSeenCounts[s] or 0) then
+                hasNew = true
+                break
+            end
+        end
+        if hasNew then
+            for s, n in pairs(currCounts) do
+                if n > (rwrSeenCounts[s] or 0) then
+                    rwrSeenCounts[s] = n
+                end
+            end
             appendRwrCSV(modelTime or 0, bearing, prioritySym, contactCnt, launch, allSyms)
         end
-    elseif lastRwrSig ~= nil then
-        -- Contacts all gone — log the cleared state once.
-        lastRwrSig = nil
-        appendRwrCSV(modelTime or 0, -1, "", 0, false, {})
     end
 
     -- Build the "syms" JSON array (raw symbol strings).

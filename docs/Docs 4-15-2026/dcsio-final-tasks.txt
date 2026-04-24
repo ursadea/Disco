@@ -26,4 +26,8 @@ Update architecture docs to reflect the DiscoIO command-dispatch path
 Document the send-only mode and why it shares port 7779 with DiscoExportInterface
 
 
-5. Fix installer so Lua scripts are properly installed.
+5. Fix installer so Lua scripts are properly installed. [DONE]
+   - DCSIntegration.cpp: hard-fail (return false) when DiscoExport.lua or DiscoArguments.lua
+     not found in payload instead of silently logging an error and continuing.
+   - UninstallEngine.cpp: fixed stale comment (DiscoIOShim.lua), removed stale legacy
+     port-rule cleanup for UDP 42674/7778 (old DCS-BIOS ports, never used by current arch).

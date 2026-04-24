@@ -141,8 +141,8 @@ bool UninstallEngine::RemoveDCSIntegration() {
         }
     }
 
-    // Remove Disco-IO directory (Scripts\DiscoIO\) which contains DiscoIOShim.lua
-    // and the data subdirectory.  The entire tree is removed in one operation.
+    // Remove Scripts\DiscoIO\ directory tree (legacy shim — created by older
+    // installs that deployed DiscoIOShim.lua; kept for backwards compatibility).
     for (const auto& path : m_modifiedExportLuaPaths) {
         std::wstring scriptsDir = path;
         size_t lastSlash = scriptsDir.find_last_of(L'\\');
@@ -300,16 +300,6 @@ bool UninstallEngine::RemoveFirewallRules() {
     } else {
         m_logger.LogError(L"Failed to remove port-specific firewall rules");
         allOk = false;
-    }
-
-    // Remove Disco-IO port-specific firewall rules (UDP 42674/7778)
-    // Note: older installs may have used port 5010 — attempt that removal too (non-fatal either way).
-    FirewallManager::RemovePortRules(5010, 7778, portRulePrefix); // legacy cleanup
-    if (FirewallManager::RemovePortRules(42674, 7778, portRulePrefix)) {
-        m_logger.Log(L"Removed Disco-IO port-specific firewall rules (UDP 42674/7778)");
-    } else {
-        m_logger.LogError(L"Failed to remove Disco-IO port-specific firewall rules (non-fatal)");
-        // Non-fatal: rules may not exist on older installs
     }
 
     return allOk;
