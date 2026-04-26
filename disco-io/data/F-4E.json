@@ -5679,6 +5679,24 @@
       "arg_number":   5011,
       "category":     "PLT Left Wall",
       "description":  "Hide/Show Electronic Flight Bag (EFB)"
+    },
+    {
+      "id":           "PLT_ECS_TEMP_CONTROL_SWITCH",
+      "type":         "3_pos_switch",
+      "device_id":    null,
+      "command_id":   null,
+      "arg_number":   null,
+      "category":     "PLT ECS",
+      "description":  "Temperature Mode switch (COLD/AUTO/HOT) — TODO: not simulated by F-4E module (devices.TODO in clickabledata.lua)"
+    },
+    {
+      "id":           "PLT_ECS_TEMP_CONTROL_KNOB",
+      "type":         "axis",
+      "device_id":    null,
+      "command_id":   null,
+      "arg_number":   null,
+      "category":     "PLT ECS",
+      "description":  "Temperature Control knob — TODO: not simulated by F-4E module (devices.TODO in clickabledata.lua)"
     }
   ],
   "outputs": [

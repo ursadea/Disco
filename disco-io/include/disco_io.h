@@ -52,7 +52,7 @@ public:
     struct Config {
         std::string data_dir    = "data";        // directory containing F-4E.json
         std::string aircraft    = "F-4E";         // base name of the JSON file
-        std::string listen_addr = "0.0.0.0";     // local bind address for telemetry
+        std::string listen_addr = "127.0.0.1";   // local bind address for telemetry (loopback by default; DCS runs on the same machine)
         uint16_t    export_port = 7779;           // UDP port receiving telemetry from DCS
         std::string import_host = "127.0.0.1";   // DCS host to send commands to
         uint16_t    import_port = 7780;           // UDP port DCS receives commands on

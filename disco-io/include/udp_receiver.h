@@ -32,14 +32,17 @@ public:
     UdpReceiver& operator=(const UdpReceiver&) = delete;
 
     /// Start the receive thread.
-    /// @param listen_addr  Local bind address; use "0.0.0.0" to listen on all interfaces.
+    /// @param listen_addr  Local bind address; use "127.0.0.1" (default) for loopback-only.
     ///                     Pass a multicast group address to join that group automatically.
     /// @param port         UDP port to bind.
     /// @param callback     Invoked on the receive thread for each datagram.
+    /// @param allowed_sender  If non-empty, only datagrams from this IP are accepted after
+    ///                        the first packet has been seen.  Empty string = any sender.
     /// @return true on success, false if socket setup failed.
     bool start(const std::string& listen_addr,
                uint16_t           port,
-               DatagramCallback   callback);
+               DatagramCallback   callback,
+               const std::string& allowed_sender = {});
 
     /// Signal the receive thread to stop and join it.
     void stop();
@@ -55,6 +58,7 @@ private:
     std::atomic<bool>       first_packet_logged_ {false};
     std::atomic<uint32_t>   first_sender_addr_   {0};
     std::atomic<uint16_t>   first_sender_port_   {0}; // network byte order
+    std::atomic<uint32_t>   allowed_sender_addr_ {0}; // 0 = any; set from first packet or explicit config
     DatagramCallback        callback_;
 };
 

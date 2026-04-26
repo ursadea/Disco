@@ -1,0 +1,41 @@
+Bottom line
+No direct remote code execution path is visible in disco-io itself.
+The realistic attack surface is unauthenticated UDP input leading to telemetry spoofing and denial-of-service, with possible downstream impact if higher layers trust this data.
+Key findings
+1.	High: Unauthenticated network telemetry injection
+•	UdpReceiver binds to configurable address/port and accepts any sender (recvfrom + unconditional callback).
+•	Evidence: disco-io/src/udp_receiver.cpp:75-83, 148-178; default bind is 0.0.0.0 in config (disco-io/include/disco_io.h:55-57).
+•	Impact: Any host that can reach UDP/7779 can inject fake flight/nav/args data and influence application behavior.
+2.	Medium: No sender allowlist or message authentication
+•	Receiver logs first sender but does not enforce sender identity.
+•	Evidence: udp_receiver.cpp:166-177.
+•	Impact: Spoofed packets are treated as trusted telemetry.
+3.	Medium: DoS via packet flood / expensive parse path
+•	Every datagram is JSON-parsed and processed; no rate limit/backpressure.
+•	Evidence: disco-io/src/disco_io.cpp:702-773.
+•	Impact: CPU exhaustion, lag, dropped functionality (especially if exposed beyond localhost).
+4.	Medium: Callback execution can be abused for service degradation
+•	Callbacks run synchronously from receive thread (exceptions caught, but heavy callbacks still block).
+•	Evidence: callback invocation path in disco_io.cpp:22-32, 808-810, and section handlers.
+•	Impact: Remote packet flood can indirectly stall app pipeline.
+5.	Low: Config/path trust assumptions
+•	Registry path is data_dir + "/" + aircraft + ".json" with no normalization.
+•	Evidence: disco_io.cpp:43.
+•	Impact: If config is attacker-controlled locally, can force loading unexpected JSON paths (integrity issue, not direct machine compromise).
+Compromise assessment
+•	Direct machine compromise (RCE/privilege escalation) through disco-io alone: not evident from reviewed code.
+•	Practical cyberattack paths: spoofing telemetry and DoS are clearly feasible if UDP endpoint is reachable.
+•	Potential broader compromise: depends on consumer code that reacts to telemetry/callbacks.
+Priority fixes
+1.	Default to loopback-only
+•	Change default listen_addr from 0.0.0.0 to 127.0.0.1 for safer default.
+2.	Enforce sender validation
+•	Add allowlist (expected_ip, optional expected_port) and drop others.
+3.	Add message authentication
+•	Add HMAC/signature field in telemetry packets (Lua exporter + receiver verification).
+4.	Add DoS controls
+•	Packet size cap (drop oversized), rate limiting, and parse budget.
+•	Consider receive-queue decoupling so network thread cannot be starved by callback work.
+5.	Harden operationally
+•	Document firewall rule: block external access to telemetry port.
+•	Keep import_host default loopback; warn when non-loopback is configured.

@@ -34,13 +34,25 @@ UdpReceiver::~UdpReceiver()
 
 bool UdpReceiver::start(const std::string& listen_addr,
                         uint16_t           port,
-                        DatagramCallback   callback)
+                        DatagramCallback   callback,
+                        const std::string& allowed_sender)
 {
     if (running_.load()) {
         return false; // already running
     }
 
     callback_ = std::move(callback);
+
+    // Pre-configure allowed sender if an explicit IP was supplied.
+    // When empty, the first packet's source IP becomes the allowed sender.
+    if (!allowed_sender.empty()) {
+        in_addr allowed_in{};
+        if (inet_pton(AF_INET, allowed_sender.c_str(), &allowed_in) == 1) {
+            allowed_sender_addr_.store(allowed_in.s_addr, std::memory_order_relaxed);
+        } else {
+            std::cerr << "[disco-io] UdpReceiver: invalid allowed_sender '" << allowed_sender << "' — ignored\n";
+        }
+    }
 
     // --- Init Winsock ---
     WSADATA wsaData{};
@@ -162,15 +174,29 @@ void UdpReceiver::receiveLoop()
             break;
         }
 
-        // Log first packet
+        // Log first packet and lock in sender IP for subsequent validation.
         if (!first_packet_logged_.exchange(true)) {
             char from_ip[INET_ADDRSTRLEN] = {};
             inet_ntop(AF_INET, &from.sin_addr, from_ip, sizeof(from_ip));
-            first_sender_addr_ = from.sin_addr.s_addr;
+            first_sender_addr_.store(from.sin_addr.s_addr, std::memory_order_relaxed);
             first_sender_port_ = from.sin_port;
+            // If no explicit allowed_sender was configured, lock to first sender now.
+            if (allowed_sender_addr_.load(std::memory_order_relaxed) == 0) {
+                allowed_sender_addr_.store(from.sin_addr.s_addr, std::memory_order_relaxed);
+            }
             std::cout << "[disco-io] UdpReceiver: first UDP packet received ("
                       << received << " bytes from " << from_ip << ":"
-                      << ntohs(from.sin_port) << ")\n";
+                      << ntohs(from.sin_port) << "); sender locked\n";
+        } else {
+            // Enforce sender allowlist — drop packets from unexpected sources.
+            uint32_t allowed = allowed_sender_addr_.load(std::memory_order_relaxed);
+            if (allowed != 0 && from.sin_addr.s_addr != allowed) {
+                char from_ip[INET_ADDRSTRLEN] = {};
+                inet_ntop(AF_INET, &from.sin_addr, from_ip, sizeof(from_ip));
+                std::cerr << "[disco-io] UdpReceiver: dropping packet from unexpected sender "
+                          << from_ip << " (not allowlisted)\n";
+                continue;
+            }
         }
 
         if (callback_) {

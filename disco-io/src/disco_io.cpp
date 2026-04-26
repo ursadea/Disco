@@ -39,6 +39,17 @@ void invokeNoThrow(const char* name, const Callback& cb, Args&&... args)
 
 bool DiscoIO::init(const Config& cfg)
 {
+    // 0. Validate aircraft name — reject path traversal characters.
+    //    The name is used directly in a file path: data_dir + "/" + aircraft + ".json"
+    const auto& ac = cfg.aircraft;
+    if (ac.empty() ||
+        ac.find("..") != std::string::npos ||
+        ac.find('/')  != std::string::npos ||
+        ac.find('\\') != std::string::npos) {
+        std::cerr << "[disco-io] DiscoIO::init failed: invalid aircraft name '" << ac << "'\n";
+        return false;
+    }
+
     // 1. Load control definitions from JSON
     std::string jsonPath = cfg.data_dir + "/" + cfg.aircraft + ".json";
     if (!registry_.load(jsonPath)) {
@@ -702,6 +713,15 @@ void DiscoIO::onContactsData(const json& arr)
 void DiscoIO::onDatagramReceived(const uint8_t* data, int len)
 {
     if (!data || len <= 0) return;
+
+    // Reject oversized datagrams before parsing.
+    // Legitimate DCS telemetry packets are well under 32 KB; anything larger
+    // is malformed or a deliberate flood and should not reach json::parse.
+    static constexpr int kMaxPacketBytes = 32 * 1024;
+    if (len > kMaxPacketBytes) {
+        std::cerr << "[disco-io] dropping oversized datagram (" << len << " bytes)\n";
+        return;
+    }
 
     json root;
     try {
