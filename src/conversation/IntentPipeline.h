@@ -46,6 +46,9 @@ public:
     void SetChecklistEnabled(bool enabled) { checklistEnabled_ = enabled; }
     bool IsChecklistEnabled() const { return checklistEnabled_; }
 
+    void SetSemiAutoEnabled(bool enabled) { semiAutoEnabled_ = enabled; }
+    bool IsSemiAutoEnabled() const { return semiAutoEnabled_; }
+
     // Load intent phrase table for the given aircraft string.
     // Maps e.g. "F-4E-45MC" → <dataDir>/intents/f4e_intents.json.
     // Thread-safe.
@@ -63,6 +66,9 @@ private:
     void Dispatch(const IntentResult& result, const std::string& rawText);
     void HandleDirectControl(const IntentResult& result);
     void HandleRunSequence(const IntentResult& result);
+    void HandleAbortSequence();
+    void HandlePauseSequence();
+    void HandleResumeSequence();
     void HandleStartChecklist(const IntentResult& result);
     void HandleQueryState(const IntentResult& result);
     void HandleUnknown(const std::string& rawText);
@@ -77,6 +83,7 @@ private:
     InformationMode*  informationMode_;
     UIEventQueue&     uiQueue_;
     bool              checklistEnabled_ = true;
+    bool              semiAutoEnabled_  = true;
 
     PhraseResolver resolver_;
     std::string    dataDir_;        // root of the data/ directory (exe-relative)

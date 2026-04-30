@@ -1,0 +1,39 @@
+{
+    "id": "f4e_fence_out",
+    "name": "Fence Out",
+    "aircraft": "F-4E-45MC",
+    "steps": [
+        {
+            "id": "step_master_arm",
+            "description": "Master arm safe",
+            "control": "MASTER_ARM_SAFE",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 300,
+            "speak": "Master arm safe."
+        },
+        {
+            "id": "step_fuze",
+            "description": "Fuze arm safe",
+            "control": "FUZE_ARM_SAFE",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 500,
+            "speak": "Fuze safe."
+        },
+        {
+            "id": "step_interlock",
+            "description": "Interlock OUT",
+            "control": "INTERLOCK_OUT",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 300,
+            "speak": null
+        },
+        {
+            "id": "step_radar_standby",
+            "description": "Radar to standby",
+            "control": "RADAR_POWER_STANDBY",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 500,
+            "speak": "Radar standby. Fence out complete."
+        }
+    ]
+}

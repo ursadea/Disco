@@ -21,6 +21,10 @@ public:
         return m_chkChecklist && m_chkChecklist->GetValue();
     }
 
+    bool IsSemiAutoEnabled() const {
+        return m_chkSemiAuto && m_chkSemiAuto->GetValue();
+    }
+
 private:
     // Mode checkboxes (Modes 1–8)
     wxCheckBox* m_chkDirect   = nullptr;  // Mode 1 — Direct Pilot Control

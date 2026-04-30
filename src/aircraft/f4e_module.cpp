@@ -99,6 +99,60 @@ void F4EModule::InitializeControls() {
         "OFF",
         "Taxi light switch"
     });
+
+    // Weapon selector knob (8-position)
+    controls_.push_back({
+        "weapon_select",
+        "WEAPON_SELECT",
+        {"ROCKETS", "ARM", "TV", "C", "B", "A", "AGM12", "BOMBS"},
+        "ROCKETS",
+        "Weapon selector knob"
+    });
+
+    // Fuze arming switch (4-position)
+    controls_.push_back({
+        "fuze_arm",
+        "FUZE_ARM",
+        {"SAFE", "NOSE", "TAIL", "BOTH"},
+        "SAFE",
+        "Fuze arming switch"
+    });
+
+    // Gun rate switch (toggle)
+    controls_.push_back({
+        "gun_rate",
+        "GUN_RATE",
+        {"LOW", "HIGH"},
+        "LOW",
+        "Gun rate switch"
+    });
+
+    // Weapon interlock switch (toggle)
+    controls_.push_back({
+        "interlock",
+        "INTERLOCK",
+        {"OUT", "IN"},
+        "OUT",
+        "Weapon interlock switch"
+    });
+
+    // WSO radar power knob (5-position)
+    controls_.push_back({
+        "radar_power",
+        "RADAR_POWER",
+        {"OFF", "TEST", "STANDBY", "OPERATE", "EMERGENCY"},
+        "OFF",
+        "WSO radar power knob"
+    });
+
+    // WSO radar mode knob (6-position)
+    controls_.push_back({
+        "radar_mode",
+        "RADAR_MODE",
+        {"BST", "RADAR", "MAP", "AIR_GROUND", "BEACON", "TV"},
+        "BST",
+        "WSO radar mode knob"
+    });
 }
 
 void F4EModule::InitializeWeapons() {

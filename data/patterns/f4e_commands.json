@@ -273,6 +273,102 @@
       "confidence": 0.9,
       "priority": 0.9,
       "description": "Training: systems operation"
+    },
+    {
+      "regex": "(?:cold\\s+start|run\\s+cold\\s+start|begin\\s+cold\\s+start|cold\\s+start\\s+sequence)",
+      "intent_type": "command",
+      "command": "cold_start",
+      "confidence": 0.95,
+      "priority": 1.2,
+      "description": "Cold start sequence"
+    },
+    {
+      "regex": "(?:select|weapons?\\s+to)\\s+(rockets?(?:\\s+and\\s+dispensers?)?|arm|tv|maverick|sidewinders?|aim.?nine|bravo|charlie|bullpup|agm.?twelve|bombs?)",
+      "intent_type": "command",
+      "command": "weapon_select",
+      "param_mapping": {
+        "1": "weapon"
+      },
+      "param_transform": {
+        "rocket": "rockets",
+        "maverick": "tv",
+        "sidewinder": "a",
+        "sidewinders": "a",
+        "aim nine": "a",
+        "aim-9": "a",
+        "bullpup": "agm12",
+        "agm twelve": "agm12",
+        "agm-12": "agm12",
+        "bomb": "bombs"
+      },
+      "confidence": 0.92,
+      "priority": 1.1,
+      "description": "Weapon selector knob"
+    },
+    {
+      "regex": "fuze\\s+(safe|nose|tail|both|arming\\s+safe|arming\\s+nose|arming\\s+tail|arming\\s+both)",
+      "intent_type": "command",
+      "command": "fuze_arm",
+      "param_mapping": {
+        "1": "position"
+      },
+      "confidence": 0.93,
+      "priority": 1.1,
+      "description": "Fuze arming switch"
+    },
+    {
+      "regex": "gun\\s+rate\\s+(high|low)",
+      "intent_type": "command",
+      "command": "gun_rate",
+      "param_mapping": {
+        "1": "rate"
+      },
+      "confidence": 0.93,
+      "priority": 1.0,
+      "description": "Gun rate switch"
+    },
+    {
+      "regex": "(?:weapon\\s+)?interlock\\s+(in|out)",
+      "intent_type": "command",
+      "command": "interlock",
+      "param_mapping": {
+        "1": "position"
+      },
+      "confidence": 0.93,
+      "priority": 1.0,
+      "description": "Weapon interlock switch"
+    },
+    {
+      "regex": "radar\\s+(?:power\\s+)?(off|test|standby|operate|on|emergency)",
+      "intent_type": "command",
+      "command": "radar_power",
+      "param_mapping": {
+        "1": "state"
+      },
+      "param_transform": {
+        "on": "operate"
+      },
+      "confidence": 0.93,
+      "priority": 1.1,
+      "description": "Radar power knob"
+    },
+    {
+      "regex": "radar\\s+(?:mode\\s+)?(boresight|search|map|ground\\s+map|air.?ground|beacon|tv)",
+      "intent_type": "command",
+      "command": "radar_mode",
+      "param_mapping": {
+        "1": "mode"
+      },
+      "param_transform": {
+        "boresight": "bst",
+        "search": "radar",
+        "ground map": "map",
+        "air ground": "air_ground",
+        "air-ground": "air_ground"
+      },
+      "confidence": 0.93,
+      "priority": 1.1,
+      "description": "Radar mode knob"
     }
   ]
 }

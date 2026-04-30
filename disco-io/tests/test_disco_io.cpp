@@ -205,9 +205,9 @@ TEST_F(DiscoIOInitTest, RegistryAccessibleAfterInit)
 {
     if (!init_ok_) GTEST_SKIP() << "init() failed";
 
-    EXPECT_EQ(io_.registry().inputCount(),  631u);
+    EXPECT_EQ(io_.registry().inputCount(),  633u);
     EXPECT_EQ(io_.registry().outputCount(), 489u);
-    EXPECT_EQ(io_.registry().actionCount(),  64u);
+    EXPECT_EQ(io_.registry().actionCount(),  91u);
 }
 
 // -----------------------------------------------------------------------------

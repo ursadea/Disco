@@ -1,0 +1,39 @@
+{
+    "id": "f4e_a2a_setup",
+    "name": "Air to Air Setup",
+    "aircraft": "F-4E-45MC",
+    "steps": [
+        {
+            "id": "step_master_arm",
+            "description": "Master arm ON",
+            "control": "MASTER_ARM_ARM",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 300,
+            "speak": "Master arm hot."
+        },
+        {
+            "id": "step_weapon_select",
+            "description": "Weapon select: Sidewinders",
+            "control": "WEAPON_SELECT_A",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 500,
+            "speak": "Sidewinders selected."
+        },
+        {
+            "id": "step_radar_power",
+            "description": "Radar to operate",
+            "control": "RADAR_POWER_OPERATE",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 800,
+            "speak": null
+        },
+        {
+            "id": "step_radar_mode",
+            "description": "Radar mode search",
+            "control": "RADAR_MODE_RADAR",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 500,
+            "speak": "Radar in search mode. Configured for air-to-air."
+        }
+    ]
+}

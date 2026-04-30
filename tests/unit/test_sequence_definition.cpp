@@ -157,7 +157,7 @@ TEST(SequenceDefinitionTest, ActualRigForLandingFileLoads) {
     ASSERT_TRUE(ok) << "f4e_rig_for_landing.json failed to parse";
     EXPECT_EQ(def.id, "f4e_rig_for_landing");
     EXPECT_FALSE(def.steps.empty());
-    EXPECT_EQ(def.steps[0].controlId, "FLAP_LEVER");
+    EXPECT_EQ(def.steps[0].controlId, "FLAPS_FULL");
 }
 
 // ---------------------------------------------------------------------------

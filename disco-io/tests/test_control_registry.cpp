@@ -37,11 +37,11 @@ TEST_F(ControlRegistryTest, AircraftNameIsCorrect)
 }
 
 // -----------------------------------------------------------------------------
-// Counts — 631 inputs, 489 outputs
+// Counts — 633 inputs, 489 outputs
 // -----------------------------------------------------------------------------
 TEST_F(ControlRegistryTest, InputCountMatchesJson)
 {
-    EXPECT_EQ(reg_.inputCount(), 631u);
+    EXPECT_EQ(reg_.inputCount(), 633u);
 }
 
 TEST_F(ControlRegistryTest, OutputCountMatchesJson)
@@ -174,11 +174,11 @@ TEST_F(ControlRegistryTest, SeatHeightOutputHasNegativeRangeMin)
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-// actionCount — 64 actions migrated from F4E_CommandTable.json
+// actionCount — 91 actions migrated from F4E_CommandTable.json
 // -----------------------------------------------------------------------------
 TEST_F(ControlRegistryTest, ActionCountMatchesJson)
 {
-    EXPECT_EQ(reg_.actionCount(), 64u);
+    EXPECT_EQ(reg_.actionCount(), 91u);
 }
 
 // -----------------------------------------------------------------------------

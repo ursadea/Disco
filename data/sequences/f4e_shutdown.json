@@ -1,0 +1,31 @@
+{
+    "id": "f4e_shutdown",
+    "name": "Engine Shutdown",
+    "aircraft": "F-4E-45MC",
+    "steps": [
+        {
+            "id": "step_throttles",
+            "description": "Throttles to idle (manual)",
+            "control": "",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 3000,
+            "speak": "Set throttles to idle. Shutting down engines."
+        },
+        {
+            "id": "step_engine_l_off",
+            "description": "Left engine master OFF",
+            "control": "ENGINE_L_MASTER_OFF",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 500,
+            "speak": "Left engine off."
+        },
+        {
+            "id": "step_engine_r_off",
+            "description": "Right engine master OFF",
+            "control": "ENGINE_R_MASTER_OFF",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 500,
+            "speak": "Right engine off. Shutdown complete."
+        }
+    ]
+}

@@ -204,6 +204,7 @@ void DiscoModePanel::SyncChecklistEnabledToCore() {
     auto* pipeline = wxGetApp().GetCoreApp().GetIntentPipeline();
     if (pipeline) {
         pipeline->SetChecklistEnabled(IsChecklistEnabled());
+        pipeline->SetSemiAutoEnabled(IsSemiAutoEnabled());
     }
 }
 

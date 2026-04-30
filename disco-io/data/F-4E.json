@@ -10348,6 +10348,376 @@
         "value": 1.0
       }
     ]
+  },
+  {
+    "id": "GUN_RATE_LOW",
+    "description": "Gun rate LOW",
+    "category": "Weapons",
+    "steps": [
+      { "input_id": "PLT_WPN_GUN_RATE", "value": 0.0 }
+    ]
+  },
+  {
+    "id": "GUN_RATE_HIGH",
+    "description": "Gun rate HIGH",
+    "category": "Weapons",
+    "steps": [
+      { "input_id": "PLT_WPN_GUN_RATE", "value": 1.0 }
+    ]
+  },
+  {
+    "id": "INTERLOCK_OUT",
+    "description": "Weapon interlock OUT",
+    "category": "Weapons",
+    "steps": [
+      { "input_id": "PLT_WPN_INTERLOCK", "value": 0.0 }
+    ]
+  },
+  {
+    "id": "INTERLOCK_IN",
+    "description": "Weapon interlock IN",
+    "category": "Weapons",
+    "steps": [
+      { "input_id": "PLT_WPN_INTERLOCK", "value": 1.0 }
+    ]
+  },
+  {
+    "id": "FUZE_ARM_SAFE",
+    "description": "Fuze arming SAFE",
+    "category": "Weapons",
+    "steps": [
+      { "input_id": "PLT_WPN_FUZE_ARM", "value": -0.25 },
+      { "input_id": "PLT_WPN_FUZE_ARM", "value": -0.25 },
+      { "input_id": "PLT_WPN_FUZE_ARM", "value": -0.25 }
+    ]
+  },
+  {
+    "id": "FUZE_ARM_NOSE",
+    "description": "Fuze arming NOSE",
+    "category": "Weapons",
+    "steps": [
+      { "input_id": "PLT_WPN_FUZE_ARM", "value": -0.25 },
+      { "input_id": "PLT_WPN_FUZE_ARM", "value": -0.25 },
+      { "input_id": "PLT_WPN_FUZE_ARM", "value": -0.25 },
+      { "input_id": "PLT_WPN_FUZE_ARM", "value": 0.25 }
+    ]
+  },
+  {
+    "id": "FUZE_ARM_TAIL",
+    "description": "Fuze arming TAIL",
+    "category": "Weapons",
+    "steps": [
+      { "input_id": "PLT_WPN_FUZE_ARM", "value": -0.25 },
+      { "input_id": "PLT_WPN_FUZE_ARM", "value": -0.25 },
+      { "input_id": "PLT_WPN_FUZE_ARM", "value": -0.25 },
+      { "input_id": "PLT_WPN_FUZE_ARM", "value": 0.25 },
+      { "input_id": "PLT_WPN_FUZE_ARM", "value": 0.25 }
+    ]
+  },
+  {
+    "id": "FUZE_ARM_BOTH",
+    "description": "Fuze arming NOSE AND TAIL",
+    "category": "Weapons",
+    "steps": [
+      { "input_id": "PLT_WPN_FUZE_ARM", "value": -0.25 },
+      { "input_id": "PLT_WPN_FUZE_ARM", "value": -0.25 },
+      { "input_id": "PLT_WPN_FUZE_ARM", "value": -0.25 },
+      { "input_id": "PLT_WPN_FUZE_ARM", "value": 0.25 },
+      { "input_id": "PLT_WPN_FUZE_ARM", "value": 0.25 },
+      { "input_id": "PLT_WPN_FUZE_ARM", "value": 0.25 }
+    ]
+  },
+  {
+    "id": "WEAPON_SELECT_ROCKETS",
+    "description": "Weapon select ROCKETS AND DISPENSERS",
+    "category": "Weapons",
+    "steps": [
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 }
+    ]
+  },
+  {
+    "id": "WEAPON_SELECT_ARM",
+    "description": "Weapon select ARM",
+    "category": "Weapons",
+    "steps": [
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 }
+    ]
+  },
+  {
+    "id": "WEAPON_SELECT_TV",
+    "description": "Weapon select TV (Maverick)",
+    "category": "Weapons",
+    "steps": [
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 }
+    ]
+  },
+  {
+    "id": "WEAPON_SELECT_C",
+    "description": "Weapon select C",
+    "category": "Weapons",
+    "steps": [
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 }
+    ]
+  },
+  {
+    "id": "WEAPON_SELECT_B",
+    "description": "Weapon select B",
+    "category": "Weapons",
+    "steps": [
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 }
+    ]
+  },
+  {
+    "id": "WEAPON_SELECT_A",
+    "description": "Weapon select A (Sidewinder)",
+    "category": "Weapons",
+    "steps": [
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 }
+    ]
+  },
+  {
+    "id": "WEAPON_SELECT_AGM12",
+    "description": "Weapon select AGM-12 Bullpup",
+    "category": "Weapons",
+    "steps": [
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 }
+    ]
+  },
+  {
+    "id": "WEAPON_SELECT_BOMBS",
+    "description": "Weapon select BOMBS",
+    "category": "Weapons",
+    "steps": [
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 }
+    ]
+  },
+  {
+    "id": "RADAR_POWER_OFF",
+    "description": "Radar power OFF",
+    "category": "Radar",
+    "steps": [
+      { "input_id": "WSO_RADAR_POWER", "value": -0.25 },
+      { "input_id": "WSO_RADAR_POWER", "value": -0.25 },
+      { "input_id": "WSO_RADAR_POWER", "value": -0.25 },
+      { "input_id": "WSO_RADAR_POWER", "value": -0.25 }
+    ]
+  },
+  {
+    "id": "RADAR_POWER_TEST",
+    "description": "Radar power TEST",
+    "category": "Radar",
+    "steps": [
+      { "input_id": "WSO_RADAR_POWER", "value": -0.25 },
+      { "input_id": "WSO_RADAR_POWER", "value": -0.25 },
+      { "input_id": "WSO_RADAR_POWER", "value": -0.25 },
+      { "input_id": "WSO_RADAR_POWER", "value": -0.25 },
+      { "input_id": "WSO_RADAR_POWER", "value": 0.25 }
+    ]
+  },
+  {
+    "id": "RADAR_POWER_STANDBY",
+    "description": "Radar power STANDBY",
+    "category": "Radar",
+    "steps": [
+      { "input_id": "WSO_RADAR_POWER", "value": -0.25 },
+      { "input_id": "WSO_RADAR_POWER", "value": -0.25 },
+      { "input_id": "WSO_RADAR_POWER", "value": -0.25 },
+      { "input_id": "WSO_RADAR_POWER", "value": -0.25 },
+      { "input_id": "WSO_RADAR_POWER", "value": 0.25 },
+      { "input_id": "WSO_RADAR_POWER", "value": 0.25 }
+    ]
+  },
+  {
+    "id": "RADAR_POWER_OPERATE",
+    "description": "Radar power OPERATION",
+    "category": "Radar",
+    "steps": [
+      { "input_id": "WSO_RADAR_POWER", "value": -0.25 },
+      { "input_id": "WSO_RADAR_POWER", "value": -0.25 },
+      { "input_id": "WSO_RADAR_POWER", "value": -0.25 },
+      { "input_id": "WSO_RADAR_POWER", "value": -0.25 },
+      { "input_id": "WSO_RADAR_POWER", "value": 0.25 },
+      { "input_id": "WSO_RADAR_POWER", "value": 0.25 },
+      { "input_id": "WSO_RADAR_POWER", "value": 0.25 }
+    ]
+  },
+  {
+    "id": "RADAR_POWER_EMERGENCY",
+    "description": "Radar power EMERGENCY",
+    "category": "Radar",
+    "steps": [
+      { "input_id": "WSO_RADAR_POWER", "value": -0.25 },
+      { "input_id": "WSO_RADAR_POWER", "value": -0.25 },
+      { "input_id": "WSO_RADAR_POWER", "value": -0.25 },
+      { "input_id": "WSO_RADAR_POWER", "value": -0.25 },
+      { "input_id": "WSO_RADAR_POWER", "value": 0.25 },
+      { "input_id": "WSO_RADAR_POWER", "value": 0.25 },
+      { "input_id": "WSO_RADAR_POWER", "value": 0.25 },
+      { "input_id": "WSO_RADAR_POWER", "value": 0.25 }
+    ]
+  },
+  {
+    "id": "RADAR_MODE_BST",
+    "description": "Radar mode BORESIGHT",
+    "category": "Radar",
+    "steps": [
+      { "input_id": "WSO_RADAR_MODE", "value": -0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": -0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": -0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": -0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": -0.2 }
+    ]
+  },
+  {
+    "id": "RADAR_MODE_RADAR",
+    "description": "Radar mode SEARCH",
+    "category": "Radar",
+    "steps": [
+      { "input_id": "WSO_RADAR_MODE", "value": -0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": -0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": -0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": -0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": -0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": 0.2 }
+    ]
+  },
+  {
+    "id": "RADAR_MODE_MAP",
+    "description": "Radar mode GROUND MAP",
+    "category": "Radar",
+    "steps": [
+      { "input_id": "WSO_RADAR_MODE", "value": -0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": -0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": -0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": -0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": -0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": 0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": 0.2 }
+    ]
+  },
+  {
+    "id": "RADAR_MODE_AIR_GROUND",
+    "description": "Radar mode AIR GROUND",
+    "category": "Radar",
+    "steps": [
+      { "input_id": "WSO_RADAR_MODE", "value": -0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": -0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": -0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": -0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": -0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": 0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": 0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": 0.2 }
+    ]
+  },
+  {
+    "id": "RADAR_MODE_BEACON",
+    "description": "Radar mode BEACON",
+    "category": "Radar",
+    "steps": [
+      { "input_id": "WSO_RADAR_MODE", "value": -0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": -0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": -0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": -0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": -0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": 0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": 0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": 0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": 0.2 }
+    ]
+  },
+  {
+    "id": "RADAR_MODE_TV",
+    "description": "Radar mode TV",
+    "category": "Radar",
+    "steps": [
+      { "input_id": "WSO_RADAR_MODE", "value": -0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": -0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": -0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": -0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": -0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": 0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": 0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": 0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": 0.2 },
+      { "input_id": "WSO_RADAR_MODE", "value": 0.2 }
+    ]
   }
 ]
 }

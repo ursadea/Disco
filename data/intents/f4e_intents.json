@@ -369,6 +369,471 @@
                 "never mind the checklist"
             ],
             "response": "Checklist aborted."
+        },
+        {
+            "name": "cold_start",
+            "type": "RunSequence",
+            "resource_id": "cold_start_f4e",
+            "phrases": [
+                "cold start",
+                "run cold start",
+                "start cold start sequence",
+                "begin cold start",
+                "cold start sequence"
+            ],
+            "response": null
+        },
+        {
+            "name": "weapon_select_rockets",
+            "type": "DirectControl",
+            "control": "WEAPON_SELECT",
+            "value": "ROCKETS",
+            "phrases": [
+                "select rockets",
+                "weapon select rockets",
+                "rockets and dispensers",
+                "select rockets and dispensers"
+            ],
+            "response": "Weapon select: rockets."
+        },
+        {
+            "name": "weapon_select_arm",
+            "type": "DirectControl",
+            "control": "WEAPON_SELECT",
+            "value": "ARM",
+            "phrases": [
+                "weapon select arm",
+                "select arm position",
+                "weapons to arm"
+            ],
+            "response": "Weapon select: arm."
+        },
+        {
+            "name": "weapon_select_tv",
+            "type": "DirectControl",
+            "control": "WEAPON_SELECT",
+            "value": "TV",
+            "phrases": [
+                "select maverick",
+                "weapon select tv",
+                "select tv guided",
+                "mavericks selected"
+            ],
+            "response": "Weapon select: TV."
+        },
+        {
+            "name": "weapon_select_a",
+            "type": "DirectControl",
+            "control": "WEAPON_SELECT",
+            "value": "A",
+            "phrases": [
+                "select sidewinders",
+                "weapon select alpha",
+                "sidewinders selected",
+                "select aim nine",
+                "weapons to alpha"
+            ],
+            "response": "Weapon select: alpha. Sidewinders."
+        },
+        {
+            "name": "weapon_select_b",
+            "type": "DirectControl",
+            "control": "WEAPON_SELECT",
+            "value": "B",
+            "phrases": [
+                "weapon select bravo",
+                "weapons to bravo",
+                "select bravo position"
+            ],
+            "response": "Weapon select: bravo."
+        },
+        {
+            "name": "weapon_select_c",
+            "type": "DirectControl",
+            "control": "WEAPON_SELECT",
+            "value": "C",
+            "phrases": [
+                "weapon select charlie",
+                "weapons to charlie",
+                "select charlie position"
+            ],
+            "response": "Weapon select: charlie."
+        },
+        {
+            "name": "weapon_select_agm12",
+            "type": "DirectControl",
+            "control": "WEAPON_SELECT",
+            "value": "AGM12",
+            "phrases": [
+                "select bullpup",
+                "weapon select agm twelve",
+                "agm twelve selected",
+                "select agm twelve"
+            ],
+            "response": "Weapon select: AGM-12 Bullpup."
+        },
+        {
+            "name": "weapon_select_bombs",
+            "type": "DirectControl",
+            "control": "WEAPON_SELECT",
+            "value": "BOMBS",
+            "phrases": [
+                "select bombs",
+                "weapon select bombs",
+                "bombs selected",
+                "weapons to bombs"
+            ],
+            "response": "Weapon select: bombs."
+        },
+        {
+            "name": "fuze_arm_safe",
+            "type": "DirectControl",
+            "control": "FUZE_ARM",
+            "value": "SAFE",
+            "phrases": [
+                "fuze safe",
+                "fuze arming safe",
+                "safe the fuze",
+                "fuze to safe"
+            ],
+            "response": "Fuze arming safe."
+        },
+        {
+            "name": "fuze_arm_nose",
+            "type": "DirectControl",
+            "control": "FUZE_ARM",
+            "value": "NOSE",
+            "phrases": [
+                "fuze nose",
+                "fuze arming nose",
+                "nose fuze",
+                "fuze to nose"
+            ],
+            "response": "Fuze arming nose."
+        },
+        {
+            "name": "fuze_arm_tail",
+            "type": "DirectControl",
+            "control": "FUZE_ARM",
+            "value": "TAIL",
+            "phrases": [
+                "fuze tail",
+                "fuze arming tail",
+                "tail fuze",
+                "fuze to tail"
+            ],
+            "response": "Fuze arming tail."
+        },
+        {
+            "name": "fuze_arm_both",
+            "type": "DirectControl",
+            "control": "FUZE_ARM",
+            "value": "BOTH",
+            "phrases": [
+                "fuze both",
+                "fuze arming both",
+                "nose and tail fuze",
+                "fuze to both"
+            ],
+            "response": "Fuze arming nose and tail."
+        },
+        {
+            "name": "gun_rate_high",
+            "type": "DirectControl",
+            "control": "GUN_RATE",
+            "value": "HIGH",
+            "phrases": [
+                "gun rate high",
+                "high rate of fire",
+                "guns to high"
+            ],
+            "response": "Gun rate high."
+        },
+        {
+            "name": "gun_rate_low",
+            "type": "DirectControl",
+            "control": "GUN_RATE",
+            "value": "LOW",
+            "phrases": [
+                "gun rate low",
+                "low rate of fire",
+                "guns to low"
+            ],
+            "response": "Gun rate low."
+        },
+        {
+            "name": "interlock_in",
+            "type": "DirectControl",
+            "control": "INTERLOCK",
+            "value": "IN",
+            "phrases": [
+                "interlock in",
+                "weapon interlock in",
+                "set interlock in"
+            ],
+            "response": "Interlock in."
+        },
+        {
+            "name": "interlock_out",
+            "type": "DirectControl",
+            "control": "INTERLOCK",
+            "value": "OUT",
+            "phrases": [
+                "interlock out",
+                "weapon interlock out",
+                "set interlock out"
+            ],
+            "response": "Interlock out."
+        },
+        {
+            "name": "radar_power_off",
+            "type": "DirectControl",
+            "control": "RADAR_POWER",
+            "value": "OFF",
+            "phrases": [
+                "radar off",
+                "radar power off",
+                "turn off radar",
+                "shut down radar"
+            ],
+            "response": "Radar off."
+        },
+        {
+            "name": "radar_power_test",
+            "type": "DirectControl",
+            "control": "RADAR_POWER",
+            "value": "TEST",
+            "phrases": [
+                "radar test",
+                "radar power test",
+                "radar to test"
+            ],
+            "response": "Radar to test."
+        },
+        {
+            "name": "radar_power_standby",
+            "type": "DirectControl",
+            "control": "RADAR_POWER",
+            "value": "STANDBY",
+            "phrases": [
+                "radar standby",
+                "radar to standby",
+                "put radar in standby"
+            ],
+            "response": "Radar to standby."
+        },
+        {
+            "name": "radar_power_operate",
+            "type": "DirectControl",
+            "control": "RADAR_POWER",
+            "value": "OPERATE",
+            "phrases": [
+                "radar operate",
+                "radar on",
+                "radar to operate",
+                "turn on radar",
+                "bring up radar"
+            ],
+            "response": "Radar operating."
+        },
+        {
+            "name": "radar_power_emergency",
+            "type": "DirectControl",
+            "control": "RADAR_POWER",
+            "value": "EMERGENCY",
+            "phrases": [
+                "radar emergency",
+                "radar to emergency",
+                "emergency radar"
+            ],
+            "response": "Radar to emergency."
+        },
+        {
+            "name": "radar_mode_bst",
+            "type": "DirectControl",
+            "control": "RADAR_MODE",
+            "value": "BST",
+            "phrases": [
+                "radar boresight",
+                "radar mode boresight",
+                "boresight mode"
+            ],
+            "response": "Radar mode: boresight."
+        },
+        {
+            "name": "radar_mode_radar",
+            "type": "DirectControl",
+            "control": "RADAR_MODE",
+            "value": "RADAR",
+            "phrases": [
+                "radar search mode",
+                "radar mode search",
+                "air to air radar",
+                "set radar to search"
+            ],
+            "response": "Radar mode: search."
+        },
+        {
+            "name": "radar_mode_map",
+            "type": "DirectControl",
+            "control": "RADAR_MODE",
+            "value": "MAP",
+            "phrases": [
+                "radar map mode",
+                "radar ground map",
+                "ground mapping radar",
+                "set radar to map"
+            ],
+            "response": "Radar mode: ground map."
+        },
+        {
+            "name": "radar_mode_air_ground",
+            "type": "DirectControl",
+            "control": "RADAR_MODE",
+            "value": "AIR_GROUND",
+            "phrases": [
+                "radar air ground mode",
+                "air to ground radar",
+                "set radar to air ground"
+            ],
+            "response": "Radar mode: air-ground."
+        },
+        {
+            "name": "radar_mode_beacon",
+            "type": "DirectControl",
+            "control": "RADAR_MODE",
+            "value": "BEACON",
+            "phrases": [
+                "radar beacon mode",
+                "beacon mode",
+                "set radar to beacon"
+            ],
+            "response": "Radar mode: beacon."
+        },
+        {
+            "name": "radar_mode_tv",
+            "type": "DirectControl",
+            "control": "RADAR_MODE",
+            "value": "TV",
+            "phrases": [
+                "radar tv mode",
+                "tv mode radar",
+                "set radar to tv"
+            ],
+            "response": "Radar mode: TV."
+        },
+        {
+            "name": "configure_for_bombing",
+            "type": "RunSequence",
+            "resource_id": "f4e_a2g_setup",
+            "phrases": [
+                "configure for bombing",
+                "configure for bomb run",
+                "rig for bombing",
+                "configure for bomb attack",
+                "set up for bomb run",
+                "set up for air to ground",
+                "air to ground config",
+                "let's drop some iron",
+                "time to move some mud",
+                "bomb run setup"
+            ],
+            "response": null
+        },
+        {
+            "name": "configure_for_air_to_air",
+            "type": "RunSequence",
+            "resource_id": "f4e_a2a_setup",
+            "phrases": [
+                "configure for air to air",
+                "set up for air to air",
+                "air to air config",
+                "prep for bandits",
+                "set up for dogfight",
+                "let's go hunting",
+                "arm air to air",
+                "ready for intercept",
+                "missile config",
+                "sidewinder config"
+            ],
+            "response": null
+        },
+        {
+            "name": "fence_in",
+            "type": "RunSequence",
+            "resource_id": "f4e_fence_in",
+            "phrases": [
+                "fence in",
+                "crossing the fence",
+                "fence check in",
+                "entering threat area",
+                "going hot",
+                "fence in check"
+            ],
+            "response": null
+        },
+        {
+            "name": "fence_out",
+            "type": "RunSequence",
+            "resource_id": "f4e_fence_out",
+            "phrases": [
+                "fence out",
+                "fence check out",
+                "exiting threat area",
+                "clear of threat",
+                "safe it up",
+                "fence out check"
+            ],
+            "response": null
+        },
+        {
+            "name": "engine_shutdown",
+            "type": "RunSequence",
+            "resource_id": "f4e_shutdown",
+            "phrases": [
+                "shutdown engines",
+                "engine shutdown",
+                "shut it down",
+                "cut engines",
+                "kill engines",
+                "engines off",
+                "shut down"
+            ],
+            "response": null
+        },
+        {
+            "name": "abort_sequence",
+            "type": "AbortSequence",
+            "phrases": [
+                "abort sequence",
+                "stop sequence",
+                "cancel sequence",
+                "abort abort abort",
+                "stop stop stop"
+            ],
+            "response": null
+        },
+        {
+            "name": "pause_sequence",
+            "type": "PauseSequence",
+            "phrases": [
+                "pause sequence",
+                "hold sequence",
+                "sequence hold",
+                "pause automation"
+            ],
+            "response": null
+        },
+        {
+            "name": "resume_sequence",
+            "type": "ResumeSequence",
+            "phrases": [
+                "resume sequence",
+                "continue sequence",
+                "sequence continue",
+                "resume automation"
+            ],
+            "response": null
         }
     ]
 }

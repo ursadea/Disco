@@ -5,9 +5,8 @@
     "steps": [
         {
             "id": "step_flaps",
-            "description": "Flaps down",
-            "control": "FLAP_LEVER",
-            "value": "1",
+            "description": "Flaps full down",
+            "control": "FLAPS_FULL",
             "pre_delay_ms": 0,
             "post_delay_ms": 500,
             "speak": "Flaps coming down."
@@ -15,38 +14,42 @@
         {
             "id": "step_hook",
             "description": "Hook down",
-            "control": "HOOK_HANDLE",
-            "value": "1",
+            "control": "HOOK_DOWN",
             "pre_delay_ms": 0,
             "post_delay_ms": 300,
             "speak": null
         },
         {
             "id": "step_master_arm",
-            "description": "Master Arm safe",
-            "control": "MASTER_ARM",
-            "value": "0",
+            "description": "Master arm safe",
+            "control": "MASTER_ARM_SAFE",
             "pre_delay_ms": 0,
             "post_delay_ms": 200,
             "speak": "Master arm safe."
         },
         {
-            "id": "step_radar",
+            "id": "step_radar_standby",
             "description": "Radar to standby",
-            "control": "RADAR_OPERATE",
-            "value": "0",
+            "control": "RADAR_POWER_STANDBY",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 500,
+            "speak": null
+        },
+        {
+            "id": "step_position_lights",
+            "description": "Position lights on",
+            "control": "POSITION_LIGHTS_ON",
             "pre_delay_ms": 0,
             "post_delay_ms": 200,
             "speak": null
         },
         {
-            "id": "step_lights",
-            "description": "Exterior lights on",
-            "control": "EXT_LIGHTS",
-            "value": "1",
+            "id": "step_landing_light",
+            "description": "Landing light on",
+            "control": "LANDING_LIGHT_ON",
             "pre_delay_ms": 0,
             "post_delay_ms": 200,
-            "speak": "Exterior lights on."
+            "speak": "Exterior lights on. Rig for landing complete."
         }
     ]
 }

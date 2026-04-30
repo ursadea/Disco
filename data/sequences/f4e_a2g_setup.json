@@ -1,0 +1,47 @@
+{
+    "id": "f4e_a2g_setup",
+    "name": "Air to Ground Setup",
+    "aircraft": "F-4E-45MC",
+    "steps": [
+        {
+            "id": "step_master_arm",
+            "description": "Master arm ON",
+            "control": "MASTER_ARM_ARM",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 300,
+            "speak": "Master arm hot."
+        },
+        {
+            "id": "step_weapon_select",
+            "description": "Weapon select: bombs",
+            "control": "WEAPON_SELECT_BOMBS",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 500,
+            "speak": "Bombs selected."
+        },
+        {
+            "id": "step_fuze",
+            "description": "Fuze arm: nose and tail",
+            "control": "FUZE_ARM_BOTH",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 500,
+            "speak": "Fuze arming nose and tail."
+        },
+        {
+            "id": "step_radar_power",
+            "description": "Radar to operate",
+            "control": "RADAR_POWER_OPERATE",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 800,
+            "speak": null
+        },
+        {
+            "id": "step_radar_mode",
+            "description": "Radar mode air-ground",
+            "control": "RADAR_MODE_AIR_GROUND",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 500,
+            "speak": "Radar in air-ground mode. Configured for bomb run."
+        }
+    ]
+}

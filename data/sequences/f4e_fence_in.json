@@ -1,0 +1,39 @@
+{
+    "id": "f4e_fence_in",
+    "name": "Fence In",
+    "aircraft": "F-4E-45MC",
+    "steps": [
+        {
+            "id": "step_master_arm",
+            "description": "Master arm ON",
+            "control": "MASTER_ARM_ARM",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 300,
+            "speak": "Master arm hot."
+        },
+        {
+            "id": "step_fuze",
+            "description": "Fuze arm: nose and tail",
+            "control": "FUZE_ARM_BOTH",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 500,
+            "speak": "Fuze arming nose and tail."
+        },
+        {
+            "id": "step_interlock",
+            "description": "Interlock IN",
+            "control": "INTERLOCK_IN",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 300,
+            "speak": null
+        },
+        {
+            "id": "step_radar_power",
+            "description": "Radar to operate",
+            "control": "RADAR_POWER_OPERATE",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 800,
+            "speak": "Radar operating. Fence in complete."
+        }
+    ]
+}

@@ -1,85 +1,95 @@
 {
-  "id": "cold_start_f4e",
-  "display_name": "F-4E Cold Start",
-  "trigger_phrase": "cold start",
-  "steps": [
-    {
-      "type": "tts",
-      "text": "Starting cold start sequence. Stand by.",
-      "delay_after_ms": 500
-    },
-    {
-      "type": "bios",
-      "id": "BATTERY_PWR",
-      "value": 1,
-      "delay_after_ms": 800
-    },
-    {
-      "type": "bios",
-      "id": "INVERTER_SWITCH",
-      "value": 1,
-      "delay_after_ms": 500
-    },
-    {
-      "type": "tts",
-      "text": "Battery and inverter online.",
-      "delay_after_ms": 1500
-    },
-    {
-      "type": "bios",
-      "id": "FUEL_BOOST_PUMP_FWD",
-      "value": 1,
-      "delay_after_ms": 400
-    },
-    {
-      "type": "bios",
-      "id": "FUEL_BOOST_PUMP_AFT",
-      "value": 1,
-      "delay_after_ms": 400
-    },
-    {
-      "type": "tts",
-      "text": "Fuel pumps on. Starting right engine.",
-      "delay_after_ms": 2000
-    },
-    {
-      "type": "bios",
-      "id": "ENG_START_RIGHT",
-      "value": 1,
-      "delay_after_ms": 8000
-    },
-    {
-      "type": "tts",
-      "text": "Right engine stabilizing.",
-      "delay_after_ms": 5000
-    },
-    {
-      "type": "bios",
-      "id": "GENERATOR_R",
-      "value": 1,
-      "delay_after_ms": 500
-    },
-    {
-      "type": "tts",
-      "text": "Right generator online. Left engine start.",
-      "delay_after_ms": 2000
-    },
-    {
-      "type": "bios",
-      "id": "ENG_START_LEFT",
-      "value": 1,
-      "delay_after_ms": 8000
-    },
-    {
-      "type": "bios",
-      "id": "GENERATOR_L",
-      "value": 1,
-      "delay_after_ms": 500
-    },
-    {
-      "type": "tts",
-      "text": "Both engines running. Cold start complete.",
-      "delay_after_ms": 0
-    }
-  ]
+    "id": "cold_start_f4e",
+    "name": "Cold Start",
+    "aircraft": "F-4E-45MC",
+    "steps": [
+        {
+            "id": "step_announce",
+            "description": "Announce cold start",
+            "control": "",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 500,
+            "speak": "Starting cold start sequence. Stand by."
+        },
+        {
+            "id": "step_battery",
+            "description": "Battery ON (manual)",
+            "control": "",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 2000,
+            "speak": "Set battery to ON."
+        },
+        {
+            "id": "step_inverter",
+            "description": "Inverter ON (manual)",
+            "control": "",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 2000,
+            "speak": "Set inverter switch to ON."
+        },
+        {
+            "id": "step_fuel_pumps",
+            "description": "Fuel boost pumps ON (manual)",
+            "control": "",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 2000,
+            "speak": "Set fuel boost pumps forward and aft to ON."
+        },
+        {
+            "id": "step_engine_masters",
+            "description": "Engine masters ON",
+            "control": "ENGINE_L_MASTER_ON",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 500,
+            "speak": null
+        },
+        {
+            "id": "step_engine_r_master",
+            "description": "Right engine master ON",
+            "control": "ENGINE_R_MASTER_ON",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 1000,
+            "speak": "Engine masters on. Starting right engine."
+        },
+        {
+            "id": "step_start_right",
+            "description": "Start right engine",
+            "control": "ENGINE_R_START",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 10000,
+            "speak": null
+        },
+        {
+            "id": "step_right_stable",
+            "description": "Right engine stabilizing",
+            "control": "",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 3000,
+            "speak": "Right engine stabilizing. Monitor RPM and EGT."
+        },
+        {
+            "id": "step_start_left",
+            "description": "Start left engine",
+            "control": "ENGINE_L_START",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 10000,
+            "speak": "Starting left engine."
+        },
+        {
+            "id": "step_left_stable",
+            "description": "Left engine stabilizing",
+            "control": "",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 3000,
+            "speak": "Left engine stabilizing."
+        },
+        {
+            "id": "step_generators",
+            "description": "Generators ON (manual)",
+            "control": "",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 1000,
+            "speak": "Set generators to ON. Cold start complete."
+        }
+    ]
 }

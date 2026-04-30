@@ -144,7 +144,16 @@ void IntentPipeline::Dispatch(const IntentResult& result,
                                const std::string& rawText) {
     switch (result.type) {
     case IntentType::DirectControl:  HandleDirectControl(result);  break;
-    case IntentType::RunSequence:    HandleRunSequence(result);    break;
+    case IntentType::RunSequence:
+        if (semiAutoEnabled_) {
+            HandleRunSequence(result);
+        } else {
+            Speak("Semi-automation is disabled. Enable it in the Mode tab.");
+        }
+        break;
+    case IntentType::AbortSequence:  HandleAbortSequence();        break;
+    case IntentType::PauseSequence:  HandlePauseSequence();        break;
+    case IntentType::ResumeSequence: HandleResumeSequence();       break;
     case IntentType::StartChecklist:
         if (checklistEnabled_) {
             HandleStartChecklist(result);
@@ -225,6 +234,60 @@ void IntentPipeline::HandleRunSequence(const IntentResult& result) {
         return;
     }
     // SequenceRunner speaks its own "Beginning <name>" preamble
+#else
+    Speak("Sequencing requires DCS and audio subsystems.");
+#endif
+}
+
+void IntentPipeline::HandleAbortSequence() {
+#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+    if (!seq_) {
+        Speak("Sequence runner is not available.");
+        return;
+    }
+    seq_->Abort();
+    Speak("Sequence aborted.");
+
+    UIEvent mev;
+    mev.type = UIEventType::SEQUENCE_UPDATE;
+    mev.text = "SEQ: aborted";
+    uiQueue_.Push(mev);
+#else
+    Speak("Sequencing requires DCS and audio subsystems.");
+#endif
+}
+
+void IntentPipeline::HandlePauseSequence() {
+#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+    if (!seq_) {
+        Speak("Sequence runner is not available.");
+        return;
+    }
+    seq_->Pause();
+    Speak("Sequence paused.");
+
+    UIEvent mev;
+    mev.type = UIEventType::SEQUENCE_UPDATE;
+    mev.text = "SEQ: paused";
+    uiQueue_.Push(mev);
+#else
+    Speak("Sequencing requires DCS and audio subsystems.");
+#endif
+}
+
+void IntentPipeline::HandleResumeSequence() {
+#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+    if (!seq_) {
+        Speak("Sequence runner is not available.");
+        return;
+    }
+    seq_->Resume();
+    Speak("Resuming sequence.");
+
+    UIEvent mev;
+    mev.type = UIEventType::SEQUENCE_UPDATE;
+    mev.text = "SEQ: running";
+    uiQueue_.Push(mev);
 #else
     Speak("Sequencing requires DCS and audio subsystems.");
 #endif
