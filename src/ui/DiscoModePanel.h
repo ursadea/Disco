@@ -25,6 +25,10 @@ public:
         return m_chkSemiAuto && m_chkSemiAuto->GetValue();
     }
 
+    bool IsInfoModeEnabled() const {
+        return m_chkInfo && m_chkInfo->GetValue();
+    }
+
 private:
     // Mode checkboxes (Modes 1–8)
     wxCheckBox* m_chkDirect   = nullptr;  // Mode 1 — Direct Pilot Control

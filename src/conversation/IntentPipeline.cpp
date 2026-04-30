@@ -167,7 +167,13 @@ void IntentPipeline::Dispatch(const IntentResult& result,
             Speak("Checklist aborted.");
         }
         break;
-    case IntentType::QueryState:     HandleQueryState(result);     break;
+    case IntentType::QueryState:
+        if (infoModeEnabled_) {
+            HandleQueryState(result);
+        } else {
+            Speak("Information mode is disabled. Enable it in the Mode tab.");
+        }
+        break;
     default:                         HandleUnknown(rawText);       break;
     }
 }
