@@ -13,6 +13,7 @@ class ChecklistManager;
 class ChecklistLibrary;
 class ModeController;
 class InformationMode;
+class WSOControlMode;
 
 // =============================================================================
 //  IntentPipeline — central ASR-to-action dispatcher
@@ -31,7 +32,7 @@ class InformationMode;
 // =============================================================================
 class IntentPipeline {
 public:
-    // voice, seq, checklist, modeController, informationMode may all be nullptr.
+    // voice, seq, checklist, modeController, informationMode, wsoMode may all be nullptr.
     // dataDir: absolute path to the data/ directory (e.g. exe_dir/data).
     //          Defaults to "data" (CWD-relative) for backward compatibility.
     IntentPipeline(VoiceManager*     voice,
@@ -40,6 +41,7 @@ public:
                    ChecklistLibrary* checklistLibrary,
                    ModeController*   modeController,
                    InformationMode*  informationMode,
+                   WSOControlMode*   wsoMode,
                    UIEventQueue&     queue,
                    std::string       dataDir = "data");
 
@@ -51,6 +53,9 @@ public:
 
     void SetInfoModeEnabled(bool enabled) { infoModeEnabled_ = enabled; }
     bool IsInfoModeEnabled() const { return infoModeEnabled_; }
+
+    void SetWsoModeEnabled(bool enabled) { wsoModeEnabled_ = enabled; }
+    bool IsWsoModeEnabled() const { return wsoModeEnabled_; }
 
     // Load intent phrase table for the given aircraft string.
     // Maps e.g. "F-4E-45MC" → <dataDir>/intents/f4e_intents.json.
@@ -68,6 +73,7 @@ public:
 private:
     void Dispatch(const IntentResult& result, const std::string& rawText);
     void HandleDirectControl(const IntentResult& result);
+    void HandleWSOControl(const IntentResult& result);
     void HandleRunSequence(const IntentResult& result);
     void HandleAbortSequence();
     void HandlePauseSequence();
@@ -78,12 +84,15 @@ private:
     void PushTrace(const IntentResult& result, const std::string& raw);
     void Speak(const std::string& text);  // null-safe voice call
 
+    bool              wsoModeEnabled_   = true;
+
     VoiceManager*     voice_;
     SequenceRunner*   seq_;
     ChecklistManager* checklist_;
     ChecklistLibrary* checklistLibrary_;
     ModeController*   modeController_;
     InformationMode*  informationMode_;
+    WSOControlMode*   wsoMode_;
     UIEventQueue&     uiQueue_;
     bool              checklistEnabled_ = true;
     bool              semiAutoEnabled_  = true;

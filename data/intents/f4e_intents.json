@@ -834,6 +834,370 @@
                 "resume automation"
             ],
             "response": null
+        },
+
+        {
+            "name": "wso_radar_operate",
+            "type": "WSOControl",
+            "control": "wso_radar_power",
+            "value": "OPR",
+            "phrases": [
+                "wso radar operate",
+                "wso radar on",
+                "wso radar power operate",
+                "radar operate",
+                "radar operating",
+                "radar on",
+                "radar power on",
+                "bring radar online",
+                "activate radar",
+                "radar power operate",
+                "turn the radar on"
+            ],
+            "response": "Radar operating."
+        },
+        {
+            "name": "wso_radar_standby",
+            "type": "WSOControl",
+            "control": "wso_radar_power",
+            "value": "STANDBY",
+            "phrases": [
+                "wso radar standby",
+                "wso radar to standby",
+                "radar standby",
+                "radar to standby",
+                "put radar in standby",
+                "standby radar",
+                "radar in standby"
+            ],
+            "response": "Radar to standby."
+        },
+        {
+            "name": "wso_radar_off",
+            "type": "WSOControl",
+            "control": "wso_radar_power",
+            "value": "OFF",
+            "phrases": [
+                "radar off",
+                "radar power off",
+                "shut down radar",
+                "kill the radar",
+                "radar offline",
+                "turn off radar"
+            ],
+            "response": "Radar offline."
+        },
+        {
+            "name": "wso_radar_test",
+            "type": "WSOControl",
+            "control": "wso_radar_power",
+            "value": "TEST",
+            "phrases": [
+                "radar test",
+                "radar to test",
+                "test the radar",
+                "radar self test"
+            ],
+            "response": "Radar in test."
+        },
+        {
+            "name": "wso_radar_mode_pd",
+            "type": "WSOControl",
+            "control": "wso_radar_mode",
+            "value": "PD_SEARCH",
+            "phrases": [
+                "radar pulse doppler",
+                "pulse doppler",
+                "set radar to pulse doppler",
+                "PD search",
+                "pulse doppler search",
+                "radar to PD"
+            ],
+            "response": "Pulse-Doppler search."
+        },
+        {
+            "name": "wso_radar_mode_pulse",
+            "type": "WSOControl",
+            "control": "wso_radar_mode",
+            "value": "AI_SEARCH",
+            "phrases": [
+                "radar pulse",
+                "radar AI search",
+                "set radar to pulse",
+                "AI search mode",
+                "pulse search",
+                "radar to pulse"
+            ],
+            "response": "AI search mode."
+        },
+        {
+            "name": "wso_radar_mode_track",
+            "type": "WSOControl",
+            "control": "wso_radar_mode",
+            "value": "TRACK",
+            "phrases": [
+                "radar track",
+                "radar to track",
+                "single target track",
+                "track mode",
+                "STT mode"
+            ],
+            "response": "Single target track."
+        },
+        {
+            "name": "wso_radar_mode_map",
+            "type": "WSOControl",
+            "control": "wso_radar_mode",
+            "value": "MAP",
+            "phrases": [
+                "radar ground map",
+                "radar mapping",
+                "set radar to map",
+                "ground mapping mode",
+                "radar to map mode"
+            ],
+            "response": "Ground mapping mode."
+        },
+        {
+            "name": "wso_radar_range_20",
+            "type": "WSOControl",
+            "control": "wso_radar_range",
+            "value": "20",
+            "phrases": [
+                "set radar range twenty",
+                "radar range twenty miles",
+                "twenty mile range",
+                "radar twenty"
+            ],
+            "response": "Radar range 20 miles."
+        },
+        {
+            "name": "wso_radar_range_50",
+            "type": "WSOControl",
+            "control": "wso_radar_range",
+            "value": "50",
+            "phrases": [
+                "set radar range fifty",
+                "radar range fifty miles",
+                "fifty mile range",
+                "radar fifty"
+            ],
+            "response": "Radar range 50 miles."
+        },
+        {
+            "name": "wso_radar_range_100",
+            "type": "WSOControl",
+            "control": "wso_radar_range",
+            "value": "100",
+            "phrases": [
+                "set radar range one hundred",
+                "radar range hundred miles",
+                "hundred mile range",
+                "radar one hundred",
+                "radar range one zero zero"
+            ],
+            "response": "Radar range 100 miles."
+        },
+        {
+            "name": "wso_tacan_off",
+            "type": "WSOControl",
+            "control": "wso_tacan_mode",
+            "value": "OFF",
+            "phrases": [
+                "TACAN off",
+                "turn off TACAN",
+                "kill TACAN",
+                "TACAN power off"
+            ],
+            "response": "TACAN off."
+        },
+        {
+            "name": "wso_tacan_receive",
+            "type": "WSOControl",
+            "control": "wso_tacan_mode",
+            "value": "REC",
+            "phrases": [
+                "TACAN receive",
+                "set TACAN to receive",
+                "TACAN to receive",
+                "TACAN receive only"
+            ],
+            "response": "TACAN receive."
+        },
+        {
+            "name": "wso_tacan_tr",
+            "type": "WSOControl",
+            "control": "wso_tacan_mode",
+            "value": "TR",
+            "phrases": [
+                "TACAN transmit receive",
+                "TACAN T R",
+                "set TACAN TR",
+                "TACAN to transmit",
+                "TACAN transmit"
+            ],
+            "response": "TACAN transmit-receive."
+        },
+        {
+            "name": "wso_tacan_air_to_air",
+            "type": "WSOControl",
+            "control": "wso_tacan_mode",
+            "value": "AA",
+            "phrases": [
+                "TACAN air to air",
+                "TACAN AA mode",
+                "set TACAN air air",
+                "TACAN air air"
+            ],
+            "response": "TACAN air-to-air."
+        },
+        {
+            "name": "wso_ecm_on",
+            "type": "WSOControl",
+            "control": "wso_ecm_power",
+            "value": "OPR",
+            "phrases": [
+                "ECM on",
+                "electronic countermeasures on",
+                "activate ECM",
+                "jamming on",
+                "ECM operate",
+                "ECM power on"
+            ],
+            "response": "ECM active."
+        },
+        {
+            "name": "wso_ecm_standby",
+            "type": "WSOControl",
+            "control": "wso_ecm_power",
+            "value": "STANDBY",
+            "phrases": [
+                "ECM standby",
+                "ECM to standby",
+                "electronic countermeasures standby"
+            ],
+            "response": "ECM standby."
+        },
+        {
+            "name": "wso_ecm_off",
+            "type": "WSOControl",
+            "control": "wso_ecm_power",
+            "value": "OFF",
+            "phrases": [
+                "ECM off",
+                "electronic countermeasures off",
+                "deactivate ECM",
+                "jamming off",
+                "ECM power off"
+            ],
+            "response": "ECM off."
+        },
+        {
+            "name": "wso_chaff_dispense",
+            "type": "WSOControl",
+            "control": "wso_chaff",
+            "value": "DISPENSE",
+            "phrases": [
+                "dispense chaff",
+                "chaff now",
+                "pop chaff",
+                "chaff chaff chaff",
+                "deploy chaff"
+            ],
+            "response": "Chaff away."
+        },
+        {
+            "name": "wso_flare_dispense",
+            "type": "WSOControl",
+            "control": "wso_flare",
+            "value": "DISPENSE",
+            "phrases": [
+                "dispense flare",
+                "flare now",
+                "pop flare",
+                "flares out",
+                "flare flare flare",
+                "deploy flares"
+            ],
+            "response": "Flares away."
+        },
+        {
+            "name": "wso_countermeasures_go",
+            "type": "WSOControl",
+            "control": "wso_countermeasures",
+            "value": "GO",
+            "phrases": [
+                "countermeasures go",
+                "deploy countermeasures",
+                "break break chaff flare",
+                "countermeasures deploy",
+                "dispense countermeasures"
+            ],
+            "response": "Countermeasures go."
+        },
+        {
+            "name": "wso_iff_normal",
+            "type": "WSOControl",
+            "control": "wso_iff_master",
+            "value": "NORMAL",
+            "phrases": [
+                "IFF normal",
+                "set IFF normal",
+                "IFF to normal",
+                "IFF on normal"
+            ],
+            "response": "IFF normal."
+        },
+        {
+            "name": "wso_iff_standby",
+            "type": "WSOControl",
+            "control": "wso_iff_master",
+            "value": "STBY",
+            "phrases": [
+                "IFF standby",
+                "set IFF standby",
+                "IFF to standby"
+            ],
+            "response": "IFF standby."
+        },
+        {
+            "name": "wso_iff_off",
+            "type": "WSOControl",
+            "control": "wso_iff_master",
+            "value": "OFF",
+            "phrases": [
+                "IFF off",
+                "turn off IFF",
+                "kill IFF",
+                "IFF power off"
+            ],
+            "response": "IFF off."
+        },
+        {
+            "name": "wso_ins_nav",
+            "type": "WSOControl",
+            "control": "wso_ins_mode",
+            "value": "NAV",
+            "phrases": [
+                "INS navigate",
+                "INS to nav",
+                "INS navigation mode",
+                "inertial nav on"
+            ],
+            "response": "INS navigation."
+        },
+        {
+            "name": "wso_ins_align",
+            "type": "WSOControl",
+            "control": "wso_ins_mode",
+            "value": "ALIGN",
+            "phrases": [
+                "INS align",
+                "INS to align",
+                "align inertial nav",
+                "start INS alignment"
+            ],
+            "response": "INS aligning."
         }
     ]
 }

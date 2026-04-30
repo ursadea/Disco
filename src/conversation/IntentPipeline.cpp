@@ -4,6 +4,7 @@
 #include "sequencing/ChecklistLibrary.h"
 #include "conversation/intent.h"
 #include "modes/information_mode.h"
+#include "modes/wso_control_mode.h"
 
 #ifdef DISCO_HAS_AUDIO
 #  include "audio/voice_manager.h"
@@ -30,6 +31,7 @@ IntentPipeline::IntentPipeline(VoiceManager*     voice,
                                  ChecklistLibrary* checklistLibrary,
                                  ModeController*   modeController,
                                  InformationMode*  informationMode,
+                                 WSOControlMode*   wsoMode,
                                 UIEventQueue&     queue,
                                 std::string       dataDir)
     : voice_(voice)
@@ -38,6 +40,7 @@ IntentPipeline::IntentPipeline(VoiceManager*     voice,
     , checklistLibrary_(checklistLibrary)
     , modeController_(modeController)
     , informationMode_(informationMode)
+    , wsoMode_(wsoMode)
     , uiQueue_(queue)
     , dataDir_(std::move(dataDir))
 {}
@@ -172,6 +175,13 @@ void IntentPipeline::Dispatch(const IntentResult& result,
             HandleQueryState(result);
         } else {
             Speak("Information mode is disabled. Enable it in the Mode tab.");
+        }
+        break;
+    case IntentType::WSOControl:
+        if (wsoModeEnabled_) {
+            HandleWSOControl(result);
+        } else {
+            Speak("WSO control mode is disabled. Enable it in the Mode tab.");
         }
         break;
     default:                         HandleUnknown(rawText);       break;
@@ -338,6 +348,42 @@ void IntentPipeline::HandleQueryState(const IntentResult& result) {
     UIEvent mev;
     mev.type = UIEventType::SEQUENCE_UPDATE;
     mev.text = "INFO";
+    uiQueue_.Push(mev);
+}
+
+void IntentPipeline::HandleWSOControl(const IntentResult& result) {
+#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+    if (wsoMode_) {
+        auto cmdIntent = std::make_unique<CommandIntent>();
+        cmdIntent->command_name = result.controlId;
+        cmdIntent->confidence   = result.score;
+        cmdIntent->parameters["position"] = result.controlValue;
+
+        bool handled = wsoMode_->HandleIntent(*cmdIntent);
+
+        std::string response;
+        if (!result.responseText.empty()) {
+            response = result.responseText;
+        } else if (handled) {
+            response = wsoMode_->GenerateResponse(*cmdIntent);
+        } else {
+            response = "WSO: unable to execute that command.";
+        }
+
+        Speak(response);
+    } else {
+        // WSOControlMode not wired — speak a static fallback so the command
+        // is at least acknowledged in headless / partial builds.
+        Speak(result.responseText.empty() ? "WSO, Roger." : result.responseText);
+    }
+#else
+    Speak("WSO control requires DCS and audio subsystems.");
+#endif
+
+    // Mode badge
+    UIEvent mev;
+    mev.type = UIEventType::SEQUENCE_UPDATE;
+    mev.text = "WSO";
     uiQueue_.Push(mev);
 }
 

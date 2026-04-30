@@ -34,6 +34,7 @@ bool PhraseResolver::LoadFromFile(const std::string& path) {
             else if (t == "StartChecklist") e.type = IntentType::StartChecklist;
             else if (t == "AbortChecklist") e.type = IntentType::AbortChecklist;
             else if (t == "QueryState")     e.type = IntentType::QueryState;
+            else if (t == "WSOControl")     e.type = IntentType::WSOControl;
             else                            e.type = IntentType::Unknown;
 
             e.controlId    = entry.value("control",     "");
