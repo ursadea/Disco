@@ -37,6 +37,8 @@ bool PhraseResolver::LoadFromFile(const std::string& path) {
             else if (t == "QueryState")     e.type = IntentType::QueryState;
             else if (t == "WSOControl")        e.type = IntentType::WSOControl;
             else if (t == "WSOTaskAutomation") e.type = IntentType::WSOTaskAutomation;
+            else if (t == "Educational")       e.type = IntentType::Educational;
+            else if (t == "Continue")          e.type = IntentType::Continue;
             else                               e.type = IntentType::Unknown;
 
             e.controlId    = entry.value("control",     "");
@@ -121,6 +123,41 @@ IntentResult PhraseResolver::Resolve(const std::string& text) const {
     }
 
     return best;
+}
+
+std::vector<IntentResult> PhraseResolver::ResolveTopN(const std::string& text, int n) const {
+    const std::string normalized = Normalize(text);
+    std::vector<IntentResult> candidates;
+
+    std::lock_guard<std::mutex> lk(mutex_);
+    for (const auto& entry : entries_) {
+        float bestEntryScore = 0.0f;
+        for (const auto& phrase : entry.phrases) {
+            float s = MatchScore(normalized, phrase);
+            bestEntryScore = std::max(bestEntryScore, s);
+        }
+        if (bestEntryScore > 0.0f) {
+            IntentResult r;
+            r.score        = bestEntryScore;
+            r.intentName   = entry.name;
+            r.type         = entry.type;
+            r.controlId    = entry.controlId;
+            r.controlValue = entry.controlValue;
+            r.resourceId   = entry.resourceId;
+            r.responseText = entry.responseText;
+            candidates.push_back(r);
+        }
+    }
+
+    std::sort(candidates.begin(), candidates.end(),
+              [](const IntentResult& a, const IntentResult& b) {
+                  return a.score > b.score;
+              });
+
+    if (static_cast<int>(candidates.size()) > n) {
+        candidates.resize(static_cast<size_t>(n));
+    }
+    return candidates;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

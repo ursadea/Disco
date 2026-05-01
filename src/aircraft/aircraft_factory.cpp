@@ -1,5 +1,6 @@
 #include "aircraft/aircraft_module.h"
 #include "aircraft/f4e_module.h"
+#include "aircraft/f14_module.h"
 #include <algorithm>
 #include <cctype>
 
@@ -20,19 +21,18 @@ std::unique_ptr<AircraftModule> AircraftFactory::Create(const std::string& aircr
         return std::make_unique<F4EModule>();
     }
     
-    // Add more aircraft here as they're implemented
-    // if (type == "f14" || type == "f14b" || type == "tomcat") {
-    //     return std::make_unique<F14Module>();
-    // }
+    // F-14B Tomcat
+    if (type == "f14" || type == "f14b" || type == "tomcat") {
+        return std::make_unique<F14Module>();
+    }
     
     return nullptr;
 }
 
 std::vector<std::string> AircraftFactory::GetSupportedAircraft() {
     return {
-        "F-4E Phantom II"
-        // Add more as implemented
-        // "F-14B Tomcat"
+        "F-4E Phantom II",
+        "F-14B Tomcat"
     };
 }
 

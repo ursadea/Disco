@@ -6,6 +6,8 @@
 #include "modes/information_mode.h"
 #include "modes/wso_control_mode.h"
 #include "modes/wso_task_automation_mode.h"
+#include "modes/educational_mode.h"
+#include "ai_monitor/ai_crew_monitor.h"
 
 #ifdef DISCO_HAS_AUDIO
 #  include "audio/voice_manager.h"
@@ -132,7 +134,19 @@ void IntentPipeline::ProcessSpeech(const std::string& text, float confidence) {
     }
 #endif
 
+    // If disambiguation is pending, route to that handler first
+    if (disambigPending_) {
+        if (HandleDisambiguation(text)) return;
+        // Fell through — proceed with normal resolution
+    }
+
     IntentResult result = resolver_.Resolve(text);
+
+    // Low-confidence zone: try to ask for clarification
+    if (result.score >= kDisambigLow && result.score < kDisambigHigh) {
+        if (DisambiguateIfNeeded(result, text)) return;
+    }
+
     PushTrace(result, text);
     Dispatch(result, text);
 }
@@ -200,6 +214,16 @@ void IntentPipeline::Dispatch(const IntentResult& result,
             Speak("WSO task automation is disabled. Enable it in the Mode tab.");
         }
         break;
+    case IntentType::Educational:
+        if (eduModeEnabled_) {
+            HandleEducational(result);
+        } else {
+            Speak("Educational mode is disabled. Enable it in the Mode tab.");
+        }
+        break;
+    case IntentType::Continue:
+        HandleContinue();
+        break;
     default:                         HandleUnknown(rawText);
                                      FireBanter(BanterTrigger::UnknownCommand);
                                      break;
@@ -208,6 +232,17 @@ void IntentPipeline::Dispatch(const IntentResult& result,
 
 void IntentPipeline::HandleDirectControl(const IntentResult& result) {
 #if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+    // ── AI crew safety gate ───────────────────────────────────────────────────
+    if (aiMonitor_ && !aiMonitor_->CanExecuteCommand(result.controlId)) {
+        const auto level = aiMonitor_->GetActivityLevel();
+        if (level == AIActivityLevel::EMERGENCY) {
+            Speak("Negative — AI crew is handling an emergency.");
+        } else {
+            Speak("Standby — AI crew is tactically engaged.");
+        }
+        return;
+    }
+
     if (modeController_) {
         auto cmdIntent = std::make_unique<CommandIntent>();
         cmdIntent->command_name = result.controlId;
@@ -457,6 +492,54 @@ void IntentPipeline::HandleWSOTaskAutomation(const IntentResult& result) {
     uiQueue_.Push(mev);
 }
 
+void IntentPipeline::HandleEducational(const IntentResult& result) {
+    if (!eduMode_) {
+        Speak("Educational mode is not available.");
+        return;
+    }
+
+    if (result.resourceId.empty()) {
+        Speak("I don't know which lesson you want. Try 'how do I fire a Maverick' or 'walk me through engine start'.");
+        return;
+    }
+
+    std::string firstStep = eduMode_->StartLesson(result.resourceId);
+    if (firstStep.empty()) {
+        Speak("I don't have a lesson on that topic yet.");
+        return;
+    }
+
+    Speak(firstStep);
+
+    // Mode badge
+    UIEvent mev;
+    mev.type = UIEventType::SEQUENCE_UPDATE;
+    mev.text = "LESSON";
+    uiQueue_.Push(mev);
+}
+
+void IntentPipeline::HandleContinue() {
+    if (!eduMode_ || !eduMode_->IsActive()) {
+        Speak("Nothing to continue.");
+        return;
+    }
+
+    std::string step = eduMode_->NextStep();
+    if (step.empty()) {
+        Speak("Lesson complete.");
+    } else {
+        Speak(step);
+    }
+
+    // Clear badge when lesson finishes
+    if (!eduMode_->IsActive()) {
+        UIEvent mev;
+        mev.type = UIEventType::SEQUENCE_UPDATE;
+        mev.text = "IDLE";
+        uiQueue_.Push(mev);
+    }
+}
+
 void IntentPipeline::HandleUnknown(const std::string& rawText) {
     // Provide audible feedback for recognized speech that doesn't resolve to a
     // mapped intent. This keeps the TTS path observable in debug sessions.
@@ -497,6 +580,125 @@ void IntentPipeline::FireBanter(BanterTrigger trigger) {
     if (!banter_) return;
     std::string line = banter_->MaybeFire(trigger);
     if (!line.empty()) Speak(line);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Disambiguation
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Called when the top-1 result has moderate confidence [kDisambigLow, kDisambigHigh).
+// Returns true if disambiguation was triggered (caller should not dispatch).
+// Returns false when only one viable candidate exists → caller may dispatch it.
+bool IntentPipeline::DisambiguateIfNeeded(const IntentResult& best,
+                                           const std::string& raw) {
+    // Ask PhraseResolver for the top 2 candidates without the 0.6 gate
+    auto candidates = resolver_.ResolveTopN(raw, 2);
+    if (candidates.size() < 2) {
+        // Single candidate — proceed normally even at moderate confidence
+        return false;
+    }
+
+    const float gap = candidates[0].score - candidates[1].score;
+    if (gap >= kDisambigGap || candidates[1].score < 0.35f) {
+        // Clear winner — no need to ask
+        return false;
+    }
+
+    // Both candidates are plausible — ask the user
+    disambigCandidates_ = candidates;
+    disambigPending_    = true;
+    disambigExpiry_     = std::chrono::steady_clock::now()
+                          + std::chrono::seconds(kDisambigTimeoutSec);
+
+    // Build a human-readable prompt using the intent name
+    auto prettyName = [](const std::string& id) {
+        std::string out = id;
+        for (char& c : out) if (c == '_') c = ' ';
+        return out;
+    };
+
+    const std::string prompt =
+        "Did you mean \"" + prettyName(candidates[0].intentName) +
+        "\", or \"" + prettyName(candidates[1].intentName) + "\"?";
+    Speak(prompt);
+
+    UIEvent mev;
+    mev.type = UIEventType::SEQUENCE_UPDATE;
+    mev.text = "DISAMBIG";
+    uiQueue_.Push(mev);
+
+    std::cout << "[IntentPipeline] Disambiguation: \""
+              << candidates[0].intentName << "\" (" << candidates[0].score
+              << ") vs \""
+              << candidates[1].intentName << "\" (" << candidates[1].score << ")\n";
+    return true;
+}
+
+// Handles input when disambiguation is pending.
+// Returns true if the input resolved (disambig handled/cancelled).
+bool IntentPipeline::HandleDisambiguation(const std::string& raw) {
+    using clock = std::chrono::steady_clock;
+
+    // Timeout check
+    if (clock::now() > disambigExpiry_) {
+        disambigPending_ = false;
+        disambigCandidates_.clear();
+        return false; // fall through to normal resolution
+    }
+
+    const std::string norm = [&]() {
+        std::string s = raw;
+        std::transform(s.begin(), s.end(), s.begin(),
+                       [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+        return s;
+    }();
+
+    // "cancel" / "never mind" / "forget it" → cancel
+    if (norm.find("cancel") != std::string::npos ||
+        norm.find("never mind") != std::string::npos ||
+        norm.find("forget") != std::string::npos) {
+        Speak("Okay, cancelling.");
+        disambigPending_ = false;
+        disambigCandidates_.clear();
+        return true;
+    }
+
+    // "first" / "one" / "alpha" → pick candidate 0
+    bool pickFirst  = (norm.find("first") != std::string::npos ||
+                       norm == "one" || norm == "alpha");
+    // "second" / "two" / "bravo" → pick candidate 1
+    bool pickSecond = (norm.find("second") != std::string::npos ||
+                       norm == "two" || norm == "bravo");
+
+    // If they just repeated the full phrase, re-resolve and pick closest match
+    if (!pickFirst && !pickSecond) {
+        auto top2 = resolver_.ResolveTopN(raw, 2);
+        if (!top2.empty() && top2[0].score >= 0.60f) {
+            // Check if it closely matches one of our pending candidates
+            for (int i = 0; i < static_cast<int>(disambigCandidates_.size()); ++i) {
+                if (top2[0].intentName == disambigCandidates_[i].intentName) {
+                    if (i == 0) pickFirst  = true;
+                    else        pickSecond = true;
+                    break;
+                }
+            }
+        }
+    }
+
+    if (!pickFirst && !pickSecond) {
+        // Still ambiguous — re-prompt once
+        Speak("Say \"first\" or \"second\".");
+        return true;
+    }
+
+    const IntentResult& chosen = pickFirst ? disambigCandidates_[0]
+                                           : disambigCandidates_[1];
+    disambigPending_ = false;
+    disambigCandidates_.clear();
+
+    PushTrace(chosen, raw);
+    Dispatch(chosen, raw);
+    return true;
 }
 
 } // namespace disco

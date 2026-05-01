@@ -120,7 +120,8 @@ DiscoTTS::AudioResult DiscoTTS::Synthesize(const std::string& text)
     // SherpaOnnxOfflineTtsGenerate does everything:
     //   text → espeak phonemization → VITS inference → float32 audio
     const SherpaOnnxGeneratedAudio* audio =
-        SherpaOnnxOfflineTtsGenerate(tts_, text.c_str(), speakerId_, speedScale_);
+        SherpaOnnxOfflineTtsGenerate(tts_, text.c_str(), speakerId_,
+                                     speedScale_ * kEmotionSpeeds[static_cast<int>(emotion_)]);
 
     if (!audio || audio->n == 0) {
         std::cerr << "[DiscoTTS] Synthesis failed for: \"" << text << "\"\n";
@@ -151,6 +152,15 @@ bool DiscoTTS::SynthesizeToFile(const std::string& text,
     return WriteWAV(wavPath, result.samples.data(),
                     static_cast<int>(result.samples.size()),
                     result.sampleRate);
+}
+
+// ============================================================================
+void DiscoTTS::SetEmotion(EmotionLevel level) {
+    emotion_ = level;
+    std::cout << "[DiscoTTS] Emotion set to "
+              << (level == EmotionLevel::CALM   ? "CALM"   :
+                  level == EmotionLevel::URGENT ? "URGENT" : "NORMAL")
+              << " (speed ×" << kEmotionSpeeds[static_cast<int>(level)] << ")\n";
 }
 
 // ============================================================================

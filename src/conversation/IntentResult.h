@@ -15,6 +15,8 @@ enum class IntentType {
     QueryState,      // Mode 3: ask about a value (future)
     WSOControl,          // Mode 5: single DCS-BIOS write (WSO/RIO back seat)
     WSOTaskAutomation,   // Mode 6: multi-step WSO/RIO task sequence
+    Educational,         // Mode 4: start a named step-by-step lesson
+    Continue,            // Mode 4: advance to the next lesson step
 };
 
 struct IntentResult {

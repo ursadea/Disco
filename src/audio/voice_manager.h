@@ -2,6 +2,7 @@
 
 #include "util/thread_safe_queue.h"
 #include "ui/ui_event_queue.h"
+#include "core/emotion_level.h"
 #include <thread>
 #include <atomic>
 #include <string>
@@ -97,6 +98,18 @@ public:
      * Thread-safe (pointer is read-only after initialization completes).
      */
     void SetUIEventQueue(UIEventQueue* queue);
+
+    /**
+     * @brief Set the emotional register for TTS output.
+     * Delegates to DiscoTTS::SetEmotion(); no-op if TTS is not initialized.
+     * Thread-safe.
+     *
+     * CALM   → 0.85× speed  (emergencies, careful callouts)
+     * NORMAL → 1.00× speed  (default)
+     * URGENT → 1.20× speed  (combat, time-critical)
+     */
+    void SetEmotion(EmotionLevel level);
+    EmotionLevel GetEmotion() const;
     
 private:
     // Audio capture thread: mic -> queue

@@ -617,6 +617,117 @@
             "response": "Gun rate low."
         },
         {
+            "name": "ripple_qty_1",
+            "type": "DirectControl",
+            "control": "RIPPLE_QTY",
+            "value": "1",
+            "phrases": [
+                "ripple quantity one",
+                "set ripple one",
+                "ripple one"
+            ],
+            "response": "Ripple quantity: one."
+        },
+        {
+            "name": "ripple_qty_2",
+            "type": "DirectControl",
+            "control": "RIPPLE_QTY",
+            "value": "2",
+            "phrases": [
+                "ripple quantity two",
+                "set ripple two",
+                "ripple two"
+            ],
+            "response": "Ripple quantity: two."
+        },
+        {
+            "name": "ripple_qty_4",
+            "type": "DirectControl",
+            "control": "RIPPLE_QTY",
+            "value": "4",
+            "phrases": [
+                "ripple quantity four",
+                "set ripple four",
+                "ripple four",
+                "set ripple quantity four"
+            ],
+            "response": "Ripple quantity: four."
+        },
+        {
+            "name": "ripple_qty_6",
+            "type": "DirectControl",
+            "control": "RIPPLE_QTY",
+            "value": "6",
+            "phrases": [
+                "ripple quantity six",
+                "set ripple six",
+                "ripple six"
+            ],
+            "response": "Ripple quantity: six."
+        },
+        {
+            "name": "ripple_qty_8",
+            "type": "DirectControl",
+            "control": "RIPPLE_QTY",
+            "value": "8",
+            "phrases": [
+                "ripple quantity eight",
+                "set ripple eight",
+                "ripple eight"
+            ],
+            "response": "Ripple quantity: eight."
+        },
+        {
+            "name": "ripple_interval_50",
+            "type": "DirectControl",
+            "control": "RIPPLE_INTERVAL",
+            "value": "50",
+            "phrases": [
+                "ripple interval fifty",
+                "set interval fifty",
+                "interval fifty milliseconds",
+                "set ripple interval fifty"
+            ],
+            "response": "Ripple interval: fifty milliseconds."
+        },
+        {
+            "name": "ripple_interval_100",
+            "type": "DirectControl",
+            "control": "RIPPLE_INTERVAL",
+            "value": "100",
+            "phrases": [
+                "ripple interval one hundred",
+                "set interval one hundred",
+                "interval hundred milliseconds",
+                "set ripple interval one hundred"
+            ],
+            "response": "Ripple interval: one hundred milliseconds."
+        },
+        {
+            "name": "ripple_interval_150",
+            "type": "DirectControl",
+            "control": "RIPPLE_INTERVAL",
+            "value": "150",
+            "phrases": [
+                "ripple interval one fifty",
+                "set interval one fifty",
+                "interval one fifty milliseconds"
+            ],
+            "response": "Ripple interval: one fifty milliseconds."
+        },
+        {
+            "name": "ripple_interval_200",
+            "type": "DirectControl",
+            "control": "RIPPLE_INTERVAL",
+            "value": "200",
+            "phrases": [
+                "ripple interval two hundred",
+                "set interval two hundred",
+                "interval two hundred milliseconds"
+            ],
+            "response": "Ripple interval: two hundred milliseconds."
+        },
+        {
             "name": "interlock_in",
             "type": "DirectControl",
             "control": "INTERLOCK",
@@ -853,6 +964,20 @@
                 "kill engines",
                 "engines off",
                 "shut down"
+            ],
+            "response": null
+        },
+        {
+            "name": "hot_pit",
+            "type": "RunSequence",
+            "resource_id": "f4e_hot_pit",
+            "phrases": [
+                "hot pit",
+                "hot pit ready",
+                "prepare for hot pit",
+                "ready for hot pit",
+                "hot pit refuel",
+                "hot pit rearm"
             ],
             "response": null
         },
@@ -1316,6 +1441,61 @@
                 "wso ECM go",
                 "wso start jamming",
                 "wso ECM on"
+            ],
+            "response": null
+        },
+        {
+            "name": "edu_maverick",
+            "type": "Educational",
+            "resource_id": "f4e_maverick",
+            "phrases": [
+                "how do i fire a maverick",
+                "teach me maverick",
+                "explain maverick employment",
+                "maverick tutorial",
+                "how do i use mavericks",
+                "maverick employment"
+            ],
+            "response": null
+        },
+        {
+            "name": "edu_engine_start",
+            "type": "Educational",
+            "resource_id": "f4e_engine_start",
+            "phrases": [
+                "how do i start the engines",
+                "teach me engine start",
+                "walk me through engine start",
+                "explain engine start",
+                "how do i start up"
+            ],
+            "response": null
+        },
+        {
+            "name": "edu_carrier_landing",
+            "type": "Educational",
+            "resource_id": "f4e_carrier_landing",
+            "phrases": [
+                "walk me through carrier landing",
+                "how do i carrier land",
+                "teach me carrier landing",
+                "explain carrier landing",
+                "carrier landing tutorial"
+            ],
+            "response": null
+        },
+        {
+            "name": "edu_continue",
+            "type": "Continue",
+            "resource_id": "",
+            "phrases": [
+                "next",
+                "go on",
+                "got it",
+                "continue lesson",
+                "okay go on",
+                "roger continue",
+                "next step"
             ],
             "response": null
         }

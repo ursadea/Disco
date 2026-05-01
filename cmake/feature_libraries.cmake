@@ -242,9 +242,11 @@ set(DISCO_CORE_REMAINING_SOURCES
     src/modes/information_mode.cpp
     src/modes/wso_control_mode.cpp
     src/modes/wso_task_automation_mode.cpp
+    src/modes/educational_mode.cpp
     
     src/aircraft/aircraft_factory.cpp
     src/aircraft/f4e_module.cpp
+    src/aircraft/f14_module.cpp
     
     src/sequencing/SequenceDefinition.cpp
     src/sequencing/ChecklistDefinition.cpp
@@ -275,9 +277,11 @@ set(DISCO_CORE_REMAINING_HEADERS
     src/modes/information_mode.h
     src/modes/wso_control_mode.h
     src/modes/wso_task_automation_mode.h
+    src/modes/educational_mode.h
     
     src/aircraft/aircraft_module.h
     src/aircraft/f4e_module.h
+    src/aircraft/f14_module.h
     
     src/sequencing/SequenceDefinition.h
     src/sequencing/ChecklistDefinition.h

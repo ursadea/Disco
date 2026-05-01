@@ -59,6 +59,7 @@ target_include_directories(disco_voice_engine PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/include"
     "${SHERPA_INCLUDE}"
     "${MINIAUDIO_INCLUDE_DIR}"
+    "${CMAKE_SOURCE_DIR}/src"
 )
 
 target_link_libraries(disco_voice_engine PUBLIC "${SHERPA_LIB}")

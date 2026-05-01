@@ -38,6 +38,10 @@ public:
     // Returns IntentType::Unknown if no phrase scores >= 0.6.
     IntentResult Resolve(const std::string& text) const;
 
+    // Return the top-N candidates sorted by descending score (no minimum gate).
+    // Useful for disambiguation when confidence is moderate.
+    std::vector<IntentResult> ResolveTopN(const std::string& text, int n) const;
+
 private:
     // Lowercase + strip non-alphanumeric + collapse spaces.
     static std::string Normalize(const std::string& text);

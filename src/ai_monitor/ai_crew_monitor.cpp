@@ -4,7 +4,7 @@
 
 namespace disco {
 
-AICrewMonitor::AICrewMonitor(DCSManager& dcs_manager, ConfigManager& config, EventBus& event_bus)
+AICrewMonitor::AICrewMonitor(DCSManager* dcs_manager, ConfigManager& config, EventBus& event_bus)
     : dcs_manager_(dcs_manager)
     , config_(config)
     , event_bus_(event_bus)
@@ -177,39 +177,60 @@ void AICrewMonitor::UpdateActivityState() {
 }
 
 bool AICrewMonitor::DetectEmergency() const {
-    // Check DCS state for emergency conditions
-    // Note: This would require specific DCS-BIOS addresses
-    // For now, we'll return false (no emergency detection yet)
-    
-    // Future implementation:
-    // - Check fire warning lights
-    // - Check hydraulic failure
-    // - Check engine failures
-    // - Check electrical failures
-    // - Check ejection seat armed
-    
+    if (!dcs_manager_ || !dcs_manager_->IsConnected()) return false;
+
+    // Left engine fire warning (bit 0 of ADDR_FIRE_L)
+    uint16_t fireL = dcs_manager_->GetStateValue(ADDR_FIRE_L);
+    if (fireL & ADDR_FIRE_MASK) {
+        std::cout << "[AICrewMonitor] LEFT ENGINE FIRE detected\n";
+        return true;
+    }
+
+    // Right engine fire warning (bit 0 of ADDR_FIRE_R)
+    uint16_t fireR = dcs_manager_->GetStateValue(ADDR_FIRE_R);
+    if (fireR & ADDR_FIRE_MASK) {
+        std::cout << "[AICrewMonitor] RIGHT ENGINE FIRE detected\n";
+        return true;
+    }
+
+    // Hydraulic caution
+    uint16_t hyd = dcs_manager_->GetStateValue(ADDR_HYD_CAUTION);
+    if (hyd & ADDR_HYD_MASK) {
+        std::cout << "[AICrewMonitor] HYDRAULIC CAUTION detected\n";
+        return true;
+    }
+
+    // RWR missile launch warning
+    uint16_t rwr = dcs_manager_->GetStateValue(ADDR_RWR_LAUNCH);
+    if (rwr & ADDR_RWR_MASK) {
+        std::cout << "[AICrewMonitor] MISSILE LAUNCH WARNING detected\n";
+        return true;
+    }
+
     return false;
 }
 
 bool AICrewMonitor::DetectTacticalActivity() const {
-    // Check DCS state for tactical engagement
-    // Note: This would require specific DCS-BIOS addresses
-    
-    // Future implementation:
-    // - Check radar mode (STT = locked on target)
-    // - Check tracked targets > 0
-    // - Check weapons armed and ready
-    // - Check missile launch
-    // - Check RWR threats
-    
+    if (!dcs_manager_ || !dcs_manager_->IsConnected()) return false;
+
+    // Master arm on = weapons hot = tactical mode
+    uint16_t masterArm = dcs_manager_->GetStateValue(ADDR_MASTER_ARM);
+    if (masterArm & ADDR_ARM_MASK) {
+        // WSO radar in PULSE mode (value 2) indicates active radar tracking
+        uint16_t radarMode = dcs_manager_->GetStateValue(ADDR_RADAR_MODE);
+        if (radarMode >= 1) { // Any active radar mode (RADAR=1, MAP=2, etc.)
+            return true;
+        }
+        // Master arm on even without active radar = tactical
+        return true;
+    }
+
     return false;
 }
 
 bool AICrewMonitor::DetectRoutineActivity() const {
-    // Check for routine AI activity
-    // This is the default state when connected but not emergency/tactical
-    
-    return dcs_manager_.IsConnected();
+    // Routine when DCS is connected and no emergency/tactical conditions
+    return dcs_manager_ && dcs_manager_->IsConnected();
 }
 
 void AICrewMonitor::OnActivityChanged(const AIActivityState& old_state, const AIActivityState& new_state) {

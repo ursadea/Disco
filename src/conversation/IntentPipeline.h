@@ -2,8 +2,10 @@
 #include "conversation/PhraseResolver.h"
 #include "banter/banter_engine.h"
 #include "ui/ui_event_queue.h"
+#include <chrono>
 #include <mutex>
 #include <string>
+#include <vector>
 
 namespace disco {
 
@@ -16,6 +18,8 @@ class ModeController;
 class InformationMode;
 class WSOControlMode;
 class WSOTaskAutomationMode;
+class EducationalMode;
+class AICrewMonitor;
 
 // =============================================================================
 //  IntentPipeline — central ASR-to-action dispatcher
@@ -27,6 +31,8 @@ class WSOTaskAutomationMode;
 //         DirectControl  → ModeController::HandleIntent() (via DirectControlMode)
 //         RunSequence    → SequenceRunner::Start()
 //         StartChecklist → ChecklistManager::Start()
+//         Educational    → EducationalMode::StartLesson()
+//         Continue       → EducationalMode::NextStep()
 //         Unknown        → silence or "say again"
 //
 //  All member pointers are nullable; subsystem calls are skipped when null.
@@ -52,6 +58,12 @@ public:
     // silently skipped when nullptr.  Ownership stays with the caller.
     void SetBanterEngine(BanterEngine* banter) { banter_ = banter; }
 
+    // Wire an EducationalMode for Mode 4 step-by-step lessons.
+    void SetEducationalMode(EducationalMode* edu) { eduMode_ = edu; }
+
+    // Wire an AICrewMonitor to gate weapon commands during emergencies.
+    void SetAICrewMonitor(AICrewMonitor* monitor) { aiMonitor_ = monitor; }
+
     void SetChecklistEnabled(bool enabled) { checklistEnabled_ = enabled; }
     bool IsChecklistEnabled() const { return checklistEnabled_; }
 
@@ -66,6 +78,9 @@ public:
 
     void SetWsoTaskModeEnabled(bool enabled) { wsoTaskModeEnabled_ = enabled; }
     bool IsWsoTaskModeEnabled() const { return wsoTaskModeEnabled_; }
+
+    void SetEduModeEnabled(bool enabled) { eduModeEnabled_ = enabled; }
+    bool IsEduModeEnabled() const { return eduModeEnabled_; }
 
     // Load intent phrase table for the given aircraft string.
     // Maps e.g. "F-4E-45MC" → <dataDir>/intents/f4e_intents.json.
@@ -91,13 +106,22 @@ private:
     void HandleResumeSequence();
     void HandleStartChecklist(const IntentResult& result);
     void HandleQueryState(const IntentResult& result);
+    void HandleEducational(const IntentResult& result);
+    void HandleContinue();
     void HandleUnknown(const std::string& rawText);
+
+    // Disambiguation: when score is [0.55, 0.70) and two candidates are close,
+    // ask the user to choose between them verbally.
+    bool DisambiguateIfNeeded(const IntentResult& best, const std::string& raw);
+    bool HandleDisambiguation(const std::string& raw);
+
     void PushTrace(const IntentResult& result, const std::string& raw);
     void Speak(const std::string& text);    // null-safe voice call
     void FireBanter(BanterTrigger trigger); // null-safe banter fire + speak
 
     bool              wsoModeEnabled_     = true;
     bool              wsoTaskModeEnabled_ = true;
+    bool              eduModeEnabled_     = true;
 
     VoiceManager*          voice_;
     SequenceRunner*        seq_;
@@ -107,7 +131,9 @@ private:
     InformationMode*       informationMode_;
     WSOControlMode*        wsoMode_;
     WSOTaskAutomationMode* wsoTaskMode_;
-    BanterEngine*          banter_ = nullptr;
+    EducationalMode*       eduMode_  = nullptr;
+    BanterEngine*          banter_   = nullptr;
+    AICrewMonitor*         aiMonitor_ = nullptr;
     UIEventQueue&     uiQueue_;
     bool              checklistEnabled_ = true;
     bool              semiAutoEnabled_  = true;
@@ -117,6 +143,17 @@ private:
     std::string    dataDir_;        // root of the data/ directory (exe-relative)
     std::string    currentAircraft_;
     std::mutex     aircraftMutex_;  // guards currentAircraft_ + resolver_ reload
+
+    // Disambiguation state
+    static constexpr float kDisambigLow  = 0.55f; // below → "say again"
+    static constexpr float kDisambigHigh = 0.70f; // above → dispatch directly
+    static constexpr float kDisambigGap  = 0.20f; // max score gap between top-2 to trigger
+    static constexpr int   kDisambigTimeoutSec = 30;
+
+    bool                     disambigPending_ = false;
+    std::vector<IntentResult> disambigCandidates_;
+    std::chrono::steady_clock::time_point disambigExpiry_;
 };
 
 } // namespace disco
+
