@@ -1,0 +1,56 @@
+{
+  "aircraft": "F-4E",
+  "global_cooldown_sec": 30,
+  "per_trigger_cooldown_sec": 120,
+  "anti_repeat_count": 3,
+  "triggers": {
+    "direct_control": [
+      { "text": "Switches set.",          "intensity_min": 0  },
+      { "text": "Got it.",                "intensity_min": 0  },
+      { "text": "On it.",                 "intensity_min": 0  },
+      { "text": "Roger.",                 "intensity_min": 0  },
+      { "text": "Done.",                  "intensity_min": 0  },
+      { "text": "Executed.",              "intensity_min": 30 },
+      { "text": "Nice hands up there.",   "intensity_min": 60 },
+      { "text": "Copy that, switching.",  "intensity_min": 30 }
+    ],
+    "checklist_start": [
+      { "text": "Running checklist. Stay with me.",                 "intensity_min": 0  },
+      { "text": "Copy, checklist is up.",                          "intensity_min": 0  },
+      { "text": "Alright, running through it.",                    "intensity_min": 0  },
+      { "text": "Initiating checklist. Watch your instruments.",   "intensity_min": 30 },
+      { "text": "Good call on that checklist.",                    "intensity_min": 30 },
+      { "text": "Checklist running. Let's not skip anything.",     "intensity_min": 60 },
+      { "text": "On the checklist. Keep your scan going.",         "intensity_min": 60 }
+    ],
+    "sequence_start": [
+      { "text": "Sequence running.",                             "intensity_min": 0  },
+      { "text": "Automation locked and running.",               "intensity_min": 0  },
+      { "text": "Copy, running the sequence.",                  "intensity_min": 0  },
+      { "text": "On it.",                                       "intensity_min": 0  },
+      { "text": "Sequence initiated, watch the switches.",      "intensity_min": 30 },
+      { "text": "Running it now. Keep an eye out.",             "intensity_min": 30 },
+      { "text": "Automated sequence engaged. Hands ready.",     "intensity_min": 60 }
+    ],
+    "wso_command": [
+      { "text": "Handled.",                              "intensity_min": 0  },
+      { "text": "Roger, on it back here.",               "intensity_min": 0  },
+      { "text": "Working it from the pit.",              "intensity_min": 0  },
+      { "text": "Done.",                                 "intensity_min": 0  },
+      { "text": "Already on it.",                       "intensity_min": 30 },
+      { "text": "Back seat's got it.",                  "intensity_min": 30 },
+      { "text": "Executed from back here. Nice call.",  "intensity_min": 60 },
+      { "text": "One step ahead of you.",               "intensity_min": 60 }
+    ],
+    "unknown_command": [
+      { "text": "Say again?",                                           "intensity_min": 0  },
+      { "text": "Didn't copy. Say again.",                             "intensity_min": 0  },
+      { "text": "Come again?",                                         "intensity_min": 0  },
+      { "text": "Repeat that.",                                        "intensity_min": 0  },
+      { "text": "Lost you. Repeat.",                                   "intensity_min": 30 },
+      { "text": "That was garbled. Say again.",                        "intensity_min": 30 },
+      { "text": "Couldn't make that out. One more time.",              "intensity_min": 60 },
+      { "text": "Couldn't hear you over the engines. Say again.",      "intensity_min": 60 }
+    ]
+  }
+}

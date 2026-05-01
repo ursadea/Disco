@@ -1,0 +1,73 @@
+{
+  "id": "f4e_aim7_launch",
+  "name": "F-4E AIM-7 Sparrow Launch Checklist",
+  "aircraft": "F-4E-45MC",
+  "preamble": "AIM-7 Sparrow launch checklist. Acknowledge each item.",
+  "items": [
+    {
+      "id": "aim_7_launch_1",
+      "challenge": "RADAR MISSILE PWR SW CW ON",
+      "response": "CW ON"
+    },
+    {
+      "id": "aim_7_launch_2",
+      "challenge": "MISSILE INTERLOCK SW AS REQ.",
+      "response": "AS REQ."
+    },
+    {
+      "id": "aim_7_launch_3",
+      "challenge": "SIGHT MODE A/A",
+      "response": "A/A"
+    },
+    {
+      "id": "aim_7_launch_4",
+      "challenge": "GUNS/MISSILE SW RADAR",
+      "response": "RADAR"
+    },
+    {
+      "id": "aim_7_launch_5",
+      "challenge": "MASTER ARM",
+      "response": "ARM"
+    },
+    {
+      "id": "aim_7_launch_6",
+      "challenge": "TARGET LOCK ACCOMPLISHED",
+      "response": "ACCOMP."
+    },
+    {
+      "id": "aim_7_launch_acm_note",
+      "challenge": "FOR ACM MODE",
+      "response": ""
+    },
+    {
+      "id": "aim_7_launch_7",
+      "challenge": "CAGE BUTTON PRESS",
+      "response": "PRESS"
+    },
+    {
+      "id": "aim_7_launch_8",
+      "challenge": "ALIGN TARGET IN BORESIGHT",
+      "response": ""
+    },
+    {
+      "id": "aim_7_launch_9",
+      "challenge": "NSW STEERING BUTTON PRESS — CAA",
+      "response": "PRESS (CAA)"
+    },
+    {
+      "id": "aim_7_launch_10",
+      "challenge": "IN-RANGE LIGHTS ON",
+      "response": "ON"
+    },
+    {
+      "id": "aim_7_launch_11",
+      "challenge": "SHOOT LIGHTS ON",
+      "response": "ON"
+    },
+    {
+      "id": "aim_7_launch_12",
+      "challenge": "TRIGGER PRESS",
+      "response": "PRESS"
+    }
+  ]
+}

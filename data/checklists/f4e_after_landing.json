@@ -1,0 +1,83 @@
+{
+  "id": "f4e_after_landing",
+  "name": "F-4E After Landing Checklist",
+  "aircraft": "F-4E-45MC",
+  "preamble": "F-4E After Landing checklist. Acknowledge each item.",
+  "items": [
+    {
+      "id": "after_landing_1",
+      "challenge": "LEAVING THE RUNWAY OR LANDING AREA",
+      "response": ""
+    },
+    {
+      "id": "after_landing_2",
+      "challenge": "CHUTE JETTISON",
+      "response": "JETTISON"
+    },
+    {
+      "id": "after_landing_3",
+      "challenge": "HOOK UP",
+      "response": "UP"
+    },
+    {
+      "id": "after_landing_4",
+      "challenge": "TAXI LGT ON",
+      "response": "ON"
+    },
+    {
+      "id": "after_landing_5",
+      "challenge": "FLAPS NORM",
+      "response": "NORM"
+    },
+    {
+      "id": "after_landing_6",
+      "challenge": "WINGS FOLD",
+      "response": "FOLD"
+    },
+    {
+      "id": "after_landing_7",
+      "challenge": "EXT. LGTS AS REQ.",
+      "response": "AS REQ."
+    },
+    {
+      "id": "after_landing_8",
+      "challenge": "TRIM 3 NOSE DOWN",
+      "response": "3 NOSE DN"
+    },
+    {
+      "id": "after_landing_9",
+      "challenge": "REFERENCE SEL SW STBY",
+      "response": "STBY"
+    },
+    {
+      "id": "after_landing_10",
+      "challenge": "PITOT HEAT OFF",
+      "response": "OFF"
+    },
+    {
+      "id": "after_landing_11",
+      "challenge": "NAVAIDS OFF",
+      "response": "OFF"
+    },
+    {
+      "id": "after_landing_12",
+      "challenge": "ECM/ALE/RWR/APX-76 OFF",
+      "response": "OFF"
+    },
+    {
+      "id": "after_landing_13",
+      "challenge": "RADAR/CW PWR OFF",
+      "response": "OFF"
+    },
+    {
+      "id": "after_landing_14",
+      "challenge": "RADAR ALTIMETER OFF",
+      "response": "OFF"
+    },
+    {
+      "id": "after_landing_15",
+      "challenge": "IFF OFF",
+      "response": "OFF"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "f4e_fence_out_checklist",
+  "name": "F-4E Fence Out Checklist",
+  "aircraft": "F-4E-45MC",
+  "preamble": "F-4E Fence Out checklist. Acknowledge each item.",
+  "items": [
+    {
+      "id": "descent_fence_out_1",
+      "challenge": "MASTER/GUN ARM SAFE",
+      "response": "SAFE"
+    },
+    {
+      "id": "descent_fence_out_2",
+      "challenge": "ARMAMENT/GUNSIGHT AS REQ./OFF",
+      "response": "AS REQ./OFF"
+    },
+    {
+      "id": "descent_fence_out_3",
+      "challenge": "RADAR AS REQ./STBY",
+      "response": "AS REQ./STBY"
+    },
+    {
+      "id": "descent_fence_out_4",
+      "challenge": "RADIOS/NAVAIDS SET",
+      "response": "SET"
+    },
+    {
+      "id": "descent_fence_out_5",
+      "challenge": "ALTIMETER SET",
+      "response": "SET"
+    },
+    {
+      "id": "descent_fence_out_6",
+      "challenge": "STAB AUG. ROLL ON",
+      "response": "ON"
+    },
+    {
+      "id": "descent_fence_out_7",
+      "challenge": "ANTI SKID ON",
+      "response": "ON"
+    }
+  ]
+}

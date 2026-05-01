@@ -1,0 +1,13 @@
+{
+  "id": "f4e_before_start",
+  "name": "F-4E Before Start Checklist",
+  "aircraft": "F-4E-45MC",
+  "preamble": "F-4E Before Start checklist. Acknowledge each item.",
+  "items": [
+    {
+      "id": "before_start_1",
+      "challenge": "HELMET ON",
+      "response": "ON"
+    }
+  ]
+}

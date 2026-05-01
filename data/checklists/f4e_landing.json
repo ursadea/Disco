@@ -1,0 +1,83 @@
+{
+  "id": "f4e_landing",
+  "name": "F-4E Landing Checklist",
+  "aircraft": "F-4E-45MC",
+  "preamble": "F-4E Landing checklist. Acknowledge each item.",
+  "items": [
+    {
+      "id": "landing_1",
+      "challenge": "HYD PRESS CHECK",
+      "response": "CHECK"
+    },
+    {
+      "id": "landing_2",
+      "challenge": "LANDING LGT ON",
+      "response": "ON"
+    },
+    {
+      "id": "landing_3",
+      "challenge": "PEEL OFF 300 KNOTS",
+      "response": "300 KT"
+    },
+    {
+      "id": "landing_4",
+      "challenge": "AT LESS THAN 250 KNOTS",
+      "response": ""
+    },
+    {
+      "id": "landing_5",
+      "challenge": "LDG GEAR 3 DOWN",
+      "response": "3 DN"
+    },
+    {
+      "id": "landing_6",
+      "challenge": "AT LESS THAN 210 KNOTS",
+      "response": ""
+    },
+    {
+      "id": "landing_7",
+      "challenge": "FLAPS OUT AND DOWN",
+      "response": "OUT & DN"
+    },
+    {
+      "id": "landing_8",
+      "challenge": "DOWNWIND LEG MINIMUM 180 KNOTS",
+      "response": ""
+    },
+    {
+      "id": "landing_9",
+      "challenge": "ON FINAL",
+      "response": ""
+    },
+    {
+      "id": "landing_10",
+      "challenge": "APPROACH ANGLE 19 UNITS — USE INDEX",
+      "response": ""
+    },
+    {
+      "id": "landing_11",
+      "challenge": "USE 17 UNITS IF ONE ENGINE INOPERATIVE",
+      "response": ""
+    },
+    {
+      "id": "landing_12",
+      "challenge": "AFTER NOSE GEAR TOUCHDOWN",
+      "response": ""
+    },
+    {
+      "id": "landing_13",
+      "challenge": "CHUTE AS REQ.",
+      "response": "AS REQ."
+    },
+    {
+      "id": "landing_14",
+      "challenge": "BELOW 70 KNOTS",
+      "response": ""
+    },
+    {
+      "id": "landing_15",
+      "challenge": "WHEEL BRAKE APPLY",
+      "response": "APPLY"
+    }
+  ]
+}

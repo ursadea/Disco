@@ -233,6 +233,8 @@ set(DISCO_CORE_REMAINING_SOURCES
     src/conversation/PhraseResolver.cpp
     src/conversation/IntentPipeline.cpp
     
+    src/banter/banter_engine.cpp
+    
     src/ai_monitor/ai_crew_monitor.cpp
     
     src/modes/mode_handler.cpp
@@ -262,6 +264,8 @@ set(DISCO_CORE_REMAINING_HEADERS
     src/conversation/IntentResult.h
     src/conversation/PhraseResolver.h
     src/conversation/IntentPipeline.h
+    
+    src/banter/banter_engine.h
     
     src/ai_monitor/ai_activity_state.h
     src/ai_monitor/ai_crew_monitor.h

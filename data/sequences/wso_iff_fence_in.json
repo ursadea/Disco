@@ -1,0 +1,31 @@
+{
+    "id": "wso_iff_fence_in",
+    "name": "WSO IFF Fence In",
+    "aircraft": "F-4E-45MC",
+    "steps": [
+        {
+            "id": "step_wso_iff_normal",
+            "description": "WSO IFF master: normal",
+            "control": "WSO_IFF_MASTER_NORMAL",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 400,
+            "speak": "IFF normal."
+        },
+        {
+            "id": "step_wso_ecm_standby",
+            "description": "WSO ECM to standby",
+            "control": "WSO_ECM_POWER_STANDBY",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 400,
+            "speak": null
+        },
+        {
+            "id": "step_wso_radar_scan_narrow",
+            "description": "WSO radar scan: narrow",
+            "control": "WSO_RADAR_SCAN_NARROW",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 300,
+            "speak": "Fence in. IFF hot, ECM standby."
+        }
+    ]
+}

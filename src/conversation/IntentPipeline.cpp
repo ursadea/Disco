@@ -149,10 +149,13 @@ void IntentPipeline::InjectCommand(const std::string& text) {
 void IntentPipeline::Dispatch(const IntentResult& result,
                                const std::string& rawText) {
     switch (result.type) {
-    case IntentType::DirectControl:  HandleDirectControl(result);  break;
+    case IntentType::DirectControl:  HandleDirectControl(result);
+                                     FireBanter(BanterTrigger::DirectControl);
+                                     break;
     case IntentType::RunSequence:
         if (semiAutoEnabled_) {
             HandleRunSequence(result);
+            FireBanter(BanterTrigger::SequenceStart);
         } else {
             Speak("Semi-automation is disabled. Enable it in the Mode tab.");
         }
@@ -163,6 +166,7 @@ void IntentPipeline::Dispatch(const IntentResult& result,
     case IntentType::StartChecklist:
         if (checklistEnabled_) {
             HandleStartChecklist(result);
+            FireBanter(BanterTrigger::ChecklistStart);
         } else {
             Speak("Checklists are disabled. Enable them in the Mode tab.");
         }
@@ -183,6 +187,7 @@ void IntentPipeline::Dispatch(const IntentResult& result,
     case IntentType::WSOControl:
         if (wsoModeEnabled_) {
             HandleWSOControl(result);
+            FireBanter(BanterTrigger::WSOCommand);
         } else {
             Speak("WSO control mode is disabled. Enable it in the Mode tab.");
         }
@@ -190,11 +195,14 @@ void IntentPipeline::Dispatch(const IntentResult& result,
     case IntentType::WSOTaskAutomation:
         if (wsoTaskModeEnabled_) {
             HandleWSOTaskAutomation(result);
+            FireBanter(BanterTrigger::SequenceStart);
         } else {
             Speak("WSO task automation is disabled. Enable it in the Mode tab.");
         }
         break;
-    default:                         HandleUnknown(rawText);       break;
+    default:                         HandleUnknown(rawText);
+                                     FireBanter(BanterTrigger::UnknownCommand);
+                                     break;
     }
 }
 
@@ -483,6 +491,12 @@ void IntentPipeline::Speak(const std::string& text) {
 #else
     std::cout << "[IntentPipeline] (TTS) " << text << "\n";
 #endif
+}
+
+void IntentPipeline::FireBanter(BanterTrigger trigger) {
+    if (!banter_) return;
+    std::string line = banter_->MaybeFire(trigger);
+    if (!line.empty()) Speak(line);
 }
 
 } // namespace disco

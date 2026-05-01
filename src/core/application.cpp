@@ -14,6 +14,7 @@
 #  include "modes/wso_task_automation_mode.h"
 #  include "aircraft/aircraft_module.h"
 #  include "aircraft/f4e_module.h"
+#  include "banter/banter_engine.h"
 #endif
 #include <filesystem>
 #include <iostream>
@@ -406,6 +407,22 @@ void Application::InitializeIntentPipeline() {
     intentPipeline_->LoadAircraftIntents("F-4E-45MC");
     logger_->Info("IntentPipeline: loaded F-4E-45MC intents at startup");
 
+    // ── Banter Engine (Mode 8) ────────────────────────────────────────────────
+    banterEngine_ = std::make_unique<BanterEngine>();
+    const std::string banterPool =
+        (std::filesystem::path(GetExecutableDir()) / "data" / "banter" / "f4e_banter.json").string();
+    if (banterEngine_->Load(banterPool)) {
+        const int intensity = config_->Get<int>("banter.intensity", 50);
+        const bool enabled  = config_->Get<bool>("banter.enabled",   true);
+        banterEngine_->SetIntensity(intensity);
+        banterEngine_->SetEnabled(enabled);
+        intentPipeline_->SetBanterEngine(banterEngine_.get());
+        logger_->Info("BanterEngine loaded — intensity=" + std::to_string(intensity)
+                      + " enabled=" + (enabled ? "true" : "false"));
+    } else {
+        logger_->Warning("BanterEngine: pool file not found — banter disabled");
+    }
+
     logger_->Info("IntentPipeline initialized");
 }
 #endif
@@ -719,6 +736,7 @@ void Application::ShutdownSubsystems() {
 
     // Now safe to shutdown DCS - no callbacks can touch voice_manager
 #if defined(DISCO_HAS_DCS)
+    banterEngine_.reset();   // reset before pipeline so pipeline doesn't dangle
     intentPipeline_.reset();
     if (sequenceRunner_)   { sequenceRunner_->Abort();  }
     if (checklistManager_) { checklistManager_->Abort(); }

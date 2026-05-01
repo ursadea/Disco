@@ -1,5 +1,6 @@
 #pragma once
 #include "conversation/PhraseResolver.h"
+#include "banter/banter_engine.h"
 #include "ui/ui_event_queue.h"
 #include <mutex>
 #include <string>
@@ -47,6 +48,10 @@ public:
                    UIEventQueue&          queue,
                    std::string            dataDir = "data");
 
+    // Wire a BanterEngine for Mode 8 banter.  Pointer is nullable; banter is
+    // silently skipped when nullptr.  Ownership stays with the caller.
+    void SetBanterEngine(BanterEngine* banter) { banter_ = banter; }
+
     void SetChecklistEnabled(bool enabled) { checklistEnabled_ = enabled; }
     bool IsChecklistEnabled() const { return checklistEnabled_; }
 
@@ -88,7 +93,8 @@ private:
     void HandleQueryState(const IntentResult& result);
     void HandleUnknown(const std::string& rawText);
     void PushTrace(const IntentResult& result, const std::string& raw);
-    void Speak(const std::string& text);  // null-safe voice call
+    void Speak(const std::string& text);    // null-safe voice call
+    void FireBanter(BanterTrigger trigger); // null-safe banter fire + speak
 
     bool              wsoModeEnabled_     = true;
     bool              wsoTaskModeEnabled_ = true;
@@ -101,6 +107,7 @@ private:
     InformationMode*       informationMode_;
     WSOControlMode*        wsoMode_;
     WSOTaskAutomationMode* wsoTaskMode_;
+    BanterEngine*          banter_ = nullptr;
     UIEventQueue&     uiQueue_;
     bool              checklistEnabled_ = true;
     bool              semiAutoEnabled_  = true;

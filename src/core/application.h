@@ -27,6 +27,7 @@ class InformationMode;
 class WSOControlMode;
 class WSOTaskAutomationMode;
 class AircraftModule;
+class BanterEngine;
 class DiscoExportInterface;
 
 } // namespace disco
@@ -142,6 +143,7 @@ private:
     std::unique_ptr<WSOControlMode>   wsoMode_;
     std::unique_ptr<WSOTaskAutomationMode> wsoTaskMode_;
     std::unique_ptr<AircraftModule>   aircraftModule_;
+    std::unique_ptr<BanterEngine>     banterEngine_;
     std::string                       lastLoadedAircraft_;
 #endif
 };

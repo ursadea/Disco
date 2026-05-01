@@ -1,0 +1,28 @@
+{
+  "id": "f4e_carrier_landing",
+  "name": "F-4E Carrier Landing Checklist",
+  "aircraft": "F-4E-45MC",
+  "preamble": "F-4E Carrier Landing checklist. Differences from field landing. Acknowledge each item.",
+  "items": [
+    {
+      "id": "carrier_landing_1",
+      "challenge": "SAME AS FIELD LANDING EXCEPT AS FOLLOWS",
+      "response": ""
+    },
+    {
+      "id": "carrier_landing_2",
+      "challenge": "ANTI SKID OFF",
+      "response": "OFF"
+    },
+    {
+      "id": "carrier_landing_3",
+      "challenge": "HOOK DOWN",
+      "response": "DOWN"
+    },
+    {
+      "id": "carrier_landing_4",
+      "challenge": "DO NOT DEPLOY CHUTE",
+      "response": ""
+    }
+  ]
+}

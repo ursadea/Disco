@@ -1,0 +1,118 @@
+{
+  "id": "f4e_takeoff",
+  "name": "F-4E Takeoff Checklist",
+  "aircraft": "F-4E-45MC",
+  "preamble": "F-4E Takeoff checklist. Acknowledge each item.",
+  "items": [
+    {
+      "id": "takeoff_1",
+      "challenge": "EXT. LGTS AS REQ.",
+      "response": "AS REQ."
+    },
+    {
+      "id": "takeoff_2",
+      "challenge": "WARNING LGTS CHECK",
+      "response": "CHECK"
+    },
+    {
+      "id": "takeoff_3",
+      "challenge": "IFF AS REQ.",
+      "response": "AS REQ."
+    },
+    {
+      "id": "takeoff_4",
+      "challenge": "LDG LGTS ON",
+      "response": "ON"
+    },
+    {
+      "id": "takeoff_5",
+      "challenge": "EXTERNAL TRANSFER AS REQ.",
+      "response": "AS REQ."
+    },
+    {
+      "id": "takeoff_6",
+      "challenge": "SAS ALL 3 ON",
+      "response": "ALL 3 ON"
+    },
+    {
+      "id": "takeoff_7",
+      "challenge": "ANTI SKID ON",
+      "response": "ON"
+    },
+    {
+      "id": "takeoff_8",
+      "challenge": "PITOT HEAT ON",
+      "response": "ON"
+    },
+    {
+      "id": "takeoff_9",
+      "challenge": "HOLD BRAKES WITH POWER SET AT 85%",
+      "response": ""
+    },
+    {
+      "id": "takeoff_10",
+      "challenge": "BRAKES RELEASE",
+      "response": "RELEASE"
+    },
+    {
+      "id": "takeoff_11",
+      "challenge": "POWER MIL",
+      "response": "MIL"
+    },
+    {
+      "id": "takeoff_12",
+      "challenge": "AT APPROXIMATELY 30 KNOTS",
+      "response": ""
+    },
+    {
+      "id": "takeoff_13",
+      "challenge": "POWER FULL",
+      "response": "FULL"
+    },
+    {
+      "id": "takeoff_14",
+      "challenge": "AT 80 KNOTS",
+      "response": ""
+    },
+    {
+      "id": "takeoff_15",
+      "challenge": "STICK FULL AFT",
+      "response": "FULL AFT"
+    },
+    {
+      "id": "takeoff_16",
+      "challenge": "WHEN NOSE GEAR OFF THE RUNWAY, KEEP 10 TO 12 DEGREES PITCH",
+      "response": ""
+    },
+    {
+      "id": "takeoff_17",
+      "challenge": "STICK EASY OFF",
+      "response": "EASY OFF"
+    },
+    {
+      "id": "takeoff_18",
+      "challenge": "LDG GEAR UP",
+      "response": "UP"
+    },
+    {
+      "id": "takeoff_19",
+      "challenge": "AT 190 KNOTS",
+      "response": ""
+    },
+    {
+      "id": "takeoff_20",
+      "challenge": "FLAPS NORM",
+      "response": "NORM"
+    },
+    {
+      "id": "takeoff_21",
+      "challenge": "AT 300 TO 350 KNOTS",
+      "response": ""
+    },
+    {
+      "id": "takeoff_22",
+      "challenge": "POWER MIL",
+      "response": "MIL"
+    }
+  ]
+}
