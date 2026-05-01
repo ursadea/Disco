@@ -1,0 +1,1218 @@
+================================================================================
+            DISCO FLIGHT ASSISTANT — OPERATOR'S MANUAL
+================================================================================
+Version: 1.0
+Aircraft Supported: F-4E-45MC Phantom II, F-14B Tomcat
+Platform: Windows x64 (DCS World)
+--------------------------------------------------------------------------------
+
+TABLE OF CONTENTS
+-----------------
+  1.  Overview
+  2.  Getting Started
+  3.  User Interface — Window & Menu Bar
+  4.  Tab 0 — Connection
+  5.  Tab 1 — Mode
+  6.  Tab 2 — Checklist
+  7.  Tab 3 — Sound
+  8.  Tab 4 — Debug
+  9.  Operating Modes — Reference
+ 10.  Voice Commands — F-4E Phantom II
+       10.1  Direct Pilot Control
+       10.2  WSO/RIO Direct Control
+       10.3  Semi-Automation (Pilot Sequences)
+       10.4  WSO Task Automation Sequences
+       10.5  Checklists
+       10.6  Checklist & Sequence Flow Control
+       10.7  Information Mode — State Queries
+       10.8  Educational Mode
+ 11.  Voice Commands — F-14B Tomcat
+       11.1  Direct Pilot Control
+       11.2  Sequences
+       11.3  Checklists
+ 12.  Universal Voice Commands (All Aircraft / All Modes)
+ 13.  Checklist Reference — F-4E Phantom II
+ 14.  Checklist Reference — F-14B Tomcat
+ 15.  Sequence Reference
+ 16.  Tips & Troubleshooting
+
+
+================================================================================
+1. OVERVIEW
+================================================================================
+
+Disco Flight Assistant is a voice-driven AI co-pilot designed for DCS World. It
+listens to your speech through a push-to-talk (PTT) key, interprets your intent,
+and either sends the corresponding cockpit control inputs directly to DCS via
+DCS-BIOS, executes multi-step automated sequences, or runs interactive
+challenge-response checklists — all without you needing to leave your hands on
+the stick and throttle.
+
+Key capabilities:
+  - Direct cockpit control by voice (switches, levers, master arm, radar, etc.)
+  - Multi-step automation sequences (landing config, fence in/out, cold start)
+  - Interactive challenge-response checklists (all F-4E procedures)
+  - Live aircraft state queries (fuel, speed, altitude, heading, etc.)
+  - Back-seat WSO/RIO system control
+  - Immersive crew banter overlay
+  - Educational mode with step-by-step procedure walkthroughs
+
+
+================================================================================
+2. GETTING STARTED
+================================================================================
+
+1. Launch DCS World and load a mission with a supported aircraft (F-4E or F-14B).
+2. Launch Disco Flight Assistant (DiscoFlightAssistant.exe).
+3. The Connection tab will show "Not Connected" initially. Once DCS is running
+   and the Disco export script is installed, the light turns green and the active
+   aircraft module is displayed.
+4. Configure your microphone and output device on the Sound tab.
+5. Enable or disable operating modes on the Mode tab as desired.
+6. Hold your PTT key (configured in the application) and speak clearly.
+7. Release PTT when you have finished speaking.
+
+DCS Communication Ports:
+  - Export Port (DCS → Disco):  7779
+  - Command Port (Disco → DCS): 7780
+
+
+================================================================================
+3. USER INTERFACE — WINDOW & MENU BAR
+================================================================================
+
+The main window is titled "Disco Flight Assistant" and always stays on top of
+other windows so it remains visible while flying.
+
+MENU BAR
+--------
+
+  File
+    Exit (Alt+F4)         Close the application.
+
+  View
+    Light Mode            Switch to the light color theme.
+    Dark Mode             Switch to the dark color theme.
+                          Theme preference is saved between sessions.
+
+  Help
+    Commands              Voice command quick reference (documentation).
+    Documentation         Full documentation reference.
+
+NOTEBOOK TABS
+-------------
+  The window contains five tabs:
+
+    [Connection]  [Mode]  [Checklist]  [Sound]  [Debug]
+
+  Each tab is described in the sections below.
+
+
+================================================================================
+4. TAB 0 — CONNECTION
+================================================================================
+
+Purpose: Displays the live status of the DCS-BIOS link.
+
+This tab is entirely read-only. No controls to interact with.
+
+ELEMENTS
+--------
+  DCS Connection (header)
+    Status Light          A coloured circle indicator:
+                            GREEN  = Connected to DCS
+                            RED    = Not Connected
+
+    Status Text           "Connected" or "Not Connected"
+
+  Active Aircraft Module (header)
+    Aircraft Name         Shows the active DCS aircraft name when connected
+                          (e.g., "F-4E-45MC"). Displays "None Detected" when
+                          no aircraft is detected.
+
+  Port Information
+    Export Port: 7779  |  Command Port: 7780
+                          The UDP ports used for DCS communication. These are
+                          fixed and must match your DCS export script.
+
+WHAT TO DO IF NOT CONNECTED
+-----------------------------
+  - Ensure DCS World is running with a supported aircraft loaded.
+  - Verify the Disco Lua export script is installed in DCS's Scripts/Hooks/.
+  - Check that Windows Firewall is not blocking UDP ports 7779 and 7780.
+  - Restart Disco after DCS has fully loaded the mission.
+
+
+================================================================================
+5. TAB 1 — MODE
+================================================================================
+
+Purpose: Enable or disable Disco's eight operating modes. Changes take effect
+immediately and are saved between sessions.
+
+Each mode row shows a checkbox and a short description.
+
+MODES
+-----
+
+  [x] Direct Pilot Control
+        Map voice commands directly to individual cockpit controls.
+        Use this to flip switches, select weapons, control radar, gear, flaps,
+        and other individual systems by voice.
+        Example: "Gear down", "Master arm on", "Flaps half"
+
+  [x] Pilot Semi-Automation
+        Execute multi-step cockpit sequences from a single intent phrase.
+        Disco performs a timed chain of control inputs automatically.
+        Example: "Rig for landing", "Fence in", "Configure for air to air"
+
+  [ ] Information Mode  (experimental)
+        Query live aircraft state and mission data verbally.
+        Disco reads DCS telemetry and answers with a spoken response.
+        Example: "What's my fuel?", "How fast are we going?", "Altitude check"
+
+  [ ] Educational Mode
+        Step-by-step instructional guidance through aircraft procedures.
+        Disco walks you through a procedure one step at a time, waiting for
+        your acknowledgement before continuing.
+        Example: "How do I start the engines?", "Carrier landing tutorial"
+
+  [x] Direct WSO/RIO Control
+        Voice manipulation of back-seat systems and radar.
+        Control the WSO's radar, TACAN, ECM, IFF, and countermeasures by voice.
+        Example: "Radar pulse doppler", "ECM on", "Dispense flares"
+
+  [x] WSO/RIO Task Automation
+        Autonomous multi-step targeting and weapon employment sequences for the
+        WSO station.
+        Example: "WSO configure radar for air to air", "WSO fence in"
+
+  [x] Checklists
+        Provides interactive challenge-response checklists for F-4E and F-14B
+        procedures. Disco reads each challenge item aloud and waits for your
+        verbal response before advancing.
+        Example: "Run the landing checklist", "Engine start checklist"
+
+  [x] Banter Mode
+        Context-aware immersive crew commentary overlay. The WSO/RIO provides
+        realistic commentary based on flight events and crew interactions.
+
+        Banter Intensity Slider (visible when Banter Mode is enabled):
+          [Less] ----O---- [More]
+          Adjusts how frequently and verbosely the crew provides commentary.
+          Range: 0 (minimal) to 100 (maximum). Default: 50.
+
+NOTE: Modes can be combined. For example, you can have Direct Pilot Control,
+WSO Direct Control, and Checklists all enabled simultaneously.
+
+
+================================================================================
+6. TAB 2 — CHECKLIST
+================================================================================
+
+Purpose: Displays the active interactive checklist, showing each item's
+challenge and expected response, with colour-coded progress.
+
+IDLE STATE (no checklist active)
+---------------------------------
+  Displays:  "No checklist running.
+              Say: 'Run landing checklist'"
+
+  To start a checklist, speak one of the checklist trigger phrases (see Section
+  10.5 for the full list). The Checklist mode must be enabled on the Mode tab.
+
+ACTIVE CHECKLIST STATE
+-----------------------
+  Checklist Name         Shown at the top in bold.
+
+  Item List              A scrollable list of all checklist items. Each row:
+                           [ ] Challenge Text
+                               -> Response Text
+
+  Item Colour Coding:
+    YELLOW (bold)         Current item awaiting your response.
+    GREEN                 Completed items.
+    GREY                  Upcoming pending items.
+
+  The list automatically scrolls to keep the current item in view.
+
+CONTROLS
+--------
+  [Abort Checklist]      Immediately stops the active checklist and returns to
+                         the idle state. You can also say "Abort checklist".
+
+HOW TO USE A CHECKLIST
+-----------------------
+  1. Say a checklist trigger phrase (e.g., "Run the takeoff checklist").
+  2. Disco reads the first challenge item aloud.
+  3. Perform the action and respond verbally (e.g., say "Check" or "Set").
+  4. Disco advances to the next item automatically.
+  5. When the checklist is complete, Disco announces completion.
+
+  Accepted response words: "check", "checked", "affirmative", "roger", "yes"
+
+
+================================================================================
+7. TAB 3 — SOUND
+================================================================================
+
+Purpose: Select audio input/output devices and set volume levels for
+microphone input and speaker/headset output.
+
+Changes are applied immediately and saved between sessions.
+
+MICROPHONE (INPUT)
+------------------
+  Input Device            Dropdown — select your microphone or headset.
+                          "System Default" uses the Windows default device.
+                          All active Windows recording endpoints are listed.
+
+  Input Volume            Slider (0–100). Default: 80.
+                          Adjusts the gain applied to the microphone input.
+                          Current value displayed as a percentage to the right.
+
+SPEAKER / HEADSET (OUTPUT)
+---------------------------
+  Output Device           Dropdown — select your speakers or headset output.
+                          "System Default" uses the Windows default device.
+                          All active Windows playback endpoints are listed.
+
+  Output Volume           Slider (0–100). Default: 80.
+                          Adjusts the volume of Disco's spoken TTS responses.
+                          Current value displayed as a percentage to the right.
+
+TIP: If Disco's voice is too quiet during combat, increase Output Volume here.
+     If Disco is not hearing you, check that the correct Input Device is selected
+     and increase Input Volume.
+
+
+================================================================================
+8. TAB 4 — DEBUG
+================================================================================
+
+Purpose: Developer and diagnostic panel. Monitor raw ASR transcriptions,
+DCS-BIOS commands sent, intent resolution, and TTS status in real time.
+
+This tab is primarily for troubleshooting. Normal flight operations do not
+require you to use the Debug tab.
+
+ELEMENTS
+--------
+  Debug Console (header)
+
+  Mode Selector           Dropdown — select which operating mode to monitor.
+    Options:
+      -- Select Mode --         (no logging)
+      Direct Pilot Control      (enables Commands log)
+      Pilot Semi-Automation     (enables Commands log)
+      Information Mode          (Received log only)
+      Educational Mode          (Received log only)
+      Direct WSO/RIO Control    (enables Commands log)
+      WSO/RIO Task Automation   (enables Commands log)
+      Banter Mode               (Received log only)
+
+    Selecting a mode clears both logs and enables or disables the Commands log
+    depending on whether the mode sends DCS-BIOS control inputs.
+
+  RECEIVED (log)          Timestamped log of:
+                            - ASR transcription results (what Disco heard)
+                            - Status messages from the engine
+                            - Intent resolution trace ([INTENT] prefix)
+    Format: [HH:MM:SS]  <message>
+    [Clear] button clears this log.
+
+  COMMANDS (log)          Timestamped log of DCS-BIOS commands sent to DCS.
+                          Only active when a DCS-linked mode is selected.
+    Format: [HH:MM:SS]  <command_id> <value>
+    [Clear] button clears this log. Disabled when no DCS-linked mode selected.
+
+  TTS Status Row
+    Status Light          GREEN = Disco is currently speaking
+                          RED   = Disco is idle / silent
+    Status Text           "Speaking" (green) or "Idle" (secondary colour)
+
+TYPICAL DEBUG WORKFLOW
+-----------------------
+  1. Select the mode you are troubleshooting in the Mode dropdown.
+  2. Speak a command.
+  3. Check the Received log — you should see your transcribed text appear.
+  4. If an intent was resolved, you will see an [INTENT] line.
+  5. If DCS commands were sent, they appear in the Commands log.
+  6. If nothing appears in the Received log, the microphone may not be working —
+     check the Sound tab.
+
+
+================================================================================
+9. OPERATING MODES — REFERENCE
+================================================================================
+
+Disco supports eight independent operating modes. Multiple modes can be active
+simultaneously. Modes are enabled on the Mode tab.
+
+  MODE                      DESCRIPTION
+  ------------------------  ---------------------------------------------------
+  Direct Pilot Control      Individual cockpit control via voice. Each phrase
+                            maps to a single switch, lever, or button in DCS.
+
+  Pilot Semi-Automation     Sequences of cockpit inputs triggered by a single
+                            spoken phrase. Disco handles the timing and order.
+
+  Information Mode          Live aircraft state queries. Disco reads DCS
+  (experimental)            telemetry (speed, fuel, altitude, heading, AoA,
+                            G-force, engine status, warnings, etc.) and replies.
+
+  Educational Mode          Guided procedure tutorials with step-by-step
+                            walkthroughs. Disco waits for acknowledgement before
+                            each step.
+
+  Direct WSO/RIO Control    Voice control of back-seat WSO systems: radar power
+                            and mode, TACAN, ECM, IFF, INS, countermeasures.
+
+  WSO/RIO Task Automation   WSO-specific multi-step sequences (radar setup,
+                            fence in/out, ECM activation).
+
+  Checklists                Interactive challenge-response checklists for all
+                            standard F-4E and F-14B procedures.
+
+  Banter Mode               Context-aware crew commentary. The WSO/RIO provides
+                            immersive, situation-aware dialogue.
+
+
+================================================================================
+10. VOICE COMMANDS — F-4E PHANTOM II
+================================================================================
+
+Speak clearly while holding the PTT key. Release PTT when done. Disco processes
+your speech and acts within ~400ms. Multiple equivalent phrases are listed;
+you only need to say one.
+
+--------------------------------------------------------------------------------
+10.1  DIRECT PILOT CONTROL
+--------------------------------------------------------------------------------
+
+Requires: Direct Pilot Control mode enabled.
+
+LANDING GEAR
+  Gear Down      "gear down" / "lower the gear" / "put the gear down" /
+                 "landing gear down" / "drop the gear" / "wheels down"
+  Gear Up        "gear up" / "raise the gear" / "retract gear" / "wheels up"
+
+FLAPS
+  Flaps Down     "flaps down" / "flaps full" / "full flaps" /
+                 "flaps to full" / "put the flaps down"
+  Flaps Half     "flaps half" / "half flaps" / "flaps to half" /
+                 "flaps fifty percent"
+  Flaps Up       "flaps up" / "retract flaps" / "flaps away" /
+                 "clean up flaps"
+
+SPEED BRAKES
+  Boards Out     "speed brakes out" / "boards out" / "deploy speed brakes" /
+                 "open speed brakes"
+  Boards In      "speed brakes in" / "boards in" / "close speed brakes" /
+                 "retract speed brakes"
+
+MASTER ARM
+  Weapons Hot    "master arm on" / "weapons hot" / "go hot" /
+                 "arm the master arm" / "master arm hot"
+  Weapons Safe   "master arm safe" / "weapons safe" / "go safe" /
+                 "safe the master arm" / "master arm off"
+
+ARRESTING HOOK
+  Hook Down      "hook down" / "drop the hook" / "tail hook down" /
+                 "lower the hook" / "arresting hook down"
+  Hook Up        "hook up" / "raise the hook" / "tail hook up" / "stow the hook"
+
+NAVIGATION LIGHTS
+  Lights On      "nav lights on" / "navigation lights on" /
+                 "exterior lights on" / "lights on"
+  Lights Off     "nav lights off" / "navigation lights off" /
+                 "exterior lights off" / "lights out"
+
+WEAPON SELECT
+  Rockets        "select rockets" / "rockets and dispensers"
+  ARM            "weapon select arm" / "select arm position" / "weapons to arm"
+  TV/Maverick    "select maverick" / "weapon select tv" / "mavericks selected"
+  Sidewinders    "select sidewinders" / "sidewinders selected" /
+                 "select aim nine" / "weapons to alpha"
+  Bravo          "weapon select bravo" / "weapons to bravo"
+  Charlie        "weapon select charlie" / "weapons to charlie"
+  AGM-12         "select bullpup" / "agm twelve selected" /
+                 "weapon select agm twelve"
+  Bombs          "select bombs" / "bombs selected" / "weapons to bombs"
+
+FUZE ARMING
+  Safe           "fuze safe" / "safe the fuze" / "fuze to safe"
+  Nose           "fuze nose" / "nose fuze" / "fuze to nose"
+  Tail           "fuze tail" / "tail fuze" / "fuze to tail"
+  Both           "fuze both" / "nose and tail fuze" / "fuze to both"
+
+GUN RATE
+  High           "gun rate high" / "high rate of fire" / "guns to high"
+  Low            "gun rate low" / "low rate of fire" / "guns to low"
+
+RIPPLE QUANTITY
+  1 round        "ripple quantity one" / "ripple one" / "set ripple one"
+  2 rounds       "ripple quantity two" / "ripple two"
+  4 rounds       "ripple quantity four" / "ripple four"
+  6 rounds       "ripple quantity six" / "ripple six"
+  8 rounds       "ripple quantity eight" / "ripple eight"
+
+RIPPLE INTERVAL
+  50 ms          "ripple interval fifty" / "set interval fifty" /
+                 "interval fifty milliseconds"
+  100 ms         "ripple interval one hundred" / "interval hundred milliseconds"
+  150 ms         "ripple interval one fifty" / "interval one fifty milliseconds"
+  200 ms         "ripple interval two hundred" /
+                 "interval two hundred milliseconds"
+
+WEAPON INTERLOCK
+  In             "interlock in" / "weapon interlock in" / "set interlock in"
+  Out            "interlock out" / "weapon interlock out" / "set interlock out"
+
+RADAR POWER (Pilot)
+  Off            "radar off" / "radar power off" / "turn off radar" /
+                 "shut down radar"
+  Test           "radar test" / "radar to test"
+  Standby        "radar standby" / "radar to standby" / "put radar in standby"
+  Operate        "radar on" / "radar operate" / "turn on radar" /
+                 "bring up radar"
+  Emergency      "radar emergency" / "emergency radar" / "radar to emergency"
+
+RADAR MODE (Pilot)
+  Boresight      "radar boresight" / "boresight mode"
+  Search         "radar search mode" / "air to air radar" /
+                 "set radar to search"
+  Ground Map     "radar map mode" / "radar ground map" / "set radar to map"
+  Air-Ground     "radar air ground mode" / "air to ground radar"
+  Beacon         "radar beacon mode" / "beacon mode" / "set radar to beacon"
+  TV             "radar tv mode" / "set radar to tv"
+
+--------------------------------------------------------------------------------
+10.2  DIRECT WSO/RIO CONTROL
+--------------------------------------------------------------------------------
+
+Requires: Direct WSO/RIO Control mode enabled.
+
+WSO RADAR POWER
+  Operate        "radar operate" / "radar on" / "bring radar online" /
+                 "activate radar" / "turn the radar on"
+  Standby        "radar standby" / "radar to standby" / "standby radar"
+  Off            "radar off" / "kill the radar" / "radar offline" /
+                 "turn off radar"
+  Test           "radar test" / "radar self test" / "test the radar"
+
+WSO RADAR MODE
+  PD Search      "radar pulse doppler" / "pulse doppler search" /
+                 "set radar to pulse doppler" / "PD search" / "radar to PD"
+  AI Search      "radar pulse" / "radar AI search" / "AI search mode" /
+                 "pulse search"
+  Single Target  "radar track" / "single target track" / "track mode" /
+  Track          "STT mode"
+  Ground Map     "radar ground map" / "radar mapping" / "ground mapping mode"
+
+WSO RADAR RANGE
+  20 nm          "radar range twenty miles" / "twenty mile range" /
+                 "radar twenty"
+  50 nm          "radar range fifty miles" / "fifty mile range" / "radar fifty"
+  100 nm         "radar range hundred miles" / "hundred mile range" /
+                 "radar one hundred"
+
+WSO TACAN
+  Off            "TACAN off" / "kill TACAN" / "TACAN power off"
+  Receive        "TACAN receive" / "TACAN receive only" /
+                 "set TACAN to receive"
+  T/R            "TACAN transmit receive" / "TACAN T R" /
+                 "TACAN to transmit"
+  Air-to-Air     "TACAN air to air" / "TACAN AA mode" / "set TACAN air air"
+
+WSO ECM
+  On (Operate)   "ECM on" / "activate ECM" / "jamming on" /
+                 "ECM power on" / "ECM operate"
+  Standby        "ECM standby" / "ECM to standby" /
+                 "electronic countermeasures standby"
+  Off            "ECM off" / "deactivate ECM" / "jamming off" /
+                 "ECM power off"
+
+WSO COUNTERMEASURES
+  Chaff          "dispense chaff" / "pop chaff" / "chaff chaff chaff" /
+                 "chaff now"
+  Flares         "dispense flare" / "pop flare" / "flares out" /
+                 "flare flare flare" / "deploy flares"
+  Full CMs       "countermeasures go" / "deploy countermeasures" /
+                 "break break chaff flare"
+
+WSO IFF
+  Normal         "IFF normal" / "set IFF normal" / "IFF on normal"
+  Standby        "IFF standby" / "set IFF standby" / "IFF to standby"
+  Off            "IFF off" / "kill IFF" / "turn off IFF" / "IFF power off"
+
+WSO INS
+  Navigate       "INS navigate" / "INS to nav" / "INS navigation mode" /
+                 "inertial nav on"
+  Align          "INS align" / "align inertial nav" / "start INS alignment"
+
+--------------------------------------------------------------------------------
+10.3  PILOT SEMI-AUTOMATION SEQUENCES
+--------------------------------------------------------------------------------
+
+Requires: Pilot Semi-Automation mode enabled.
+
+These commands trigger timed automated sequences. Disco performs all required
+cockpit inputs automatically. You can abort any sequence mid-run (see 10.6).
+
+  Rig for Landing
+    "rig for landing" / "configure for landing" / "landing config" /
+    "prep for landing"
+    -> Flaps FULL, hook down, master arm safe, radar standby,
+       nav lights on, landing light on.
+
+  Configure for Air-to-Air
+    "configure for air to air" / "air to air config" / "let's go hunting" /
+    "missile config" / "sidewinder config"
+    -> Master arm hot, sidewinders selected, radar operate, radar search mode.
+
+  Configure for Bombing
+    "configure for bombing" / "rig for bombing" / "air to ground config" /
+    "let's drop some iron" / "bomb run setup"
+    -> Master arm hot, bombs selected, fuze nose and tail, radar operate,
+       radar air-ground mode.
+
+  Fence In
+    "fence in" / "crossing the fence" / "going hot" /
+    "entering threat area" / "fence in check"
+    -> Master arm hot, fuze both, interlock in, radar operate.
+
+  Fence Out
+    "fence out" / "exiting threat area" / "safe it up" / "clear of threat"
+    -> Master arm safe, fuze safe, interlock out, radar standby.
+
+  Cold Start
+    "cold start" / "run cold start" / "begin cold start" /
+    "cold start sequence"
+    -> Guided automated engine start sequence (11 steps). Announces
+       instructions for manual steps, automates electrical and engine starts.
+
+  Engine Shutdown
+    "shutdown engines" / "shut it down" / "cut engines" / "kill engines" /
+    "engines off"
+    -> Throttles to idle (instruction), left engine off, right engine off.
+
+  Hot Pit
+    "hot pit" / "hot pit ready" / "prepare for hot pit" /
+    "hot pit refuel" / "hot pit rearm"
+    -> Master arm safe, speed brakes in, flaps up, canopy open, announces
+       ground crew clear to rearm and refuel.
+
+--------------------------------------------------------------------------------
+10.4  WSO TASK AUTOMATION SEQUENCES
+--------------------------------------------------------------------------------
+
+Requires: WSO/RIO Task Automation mode enabled.
+
+  WSO Radar Air-to-Air Setup
+    "wso radar air to air setup" / "wso configure radar for air to air" /
+    "wso air to air radar"
+    -> WSO radar operate, PD search mode, 20 nm range, wide scan.
+
+  WSO Radar Air-to-Ground Setup
+    "wso radar air to ground setup" / "wso configure radar for air to ground" /
+    "wso air to ground radar"
+    -> WSO radar operate, ground map mode, 50 nm range, wide scan.
+
+  WSO Fence In (IFF)
+    "wso fence in" / "wso IFF fence in" / "wso hot" / "wso going fence in"
+    -> IFF normal, ECM to standby, radar narrow scan.
+
+  WSO Fence Out (IFF)
+    "wso fence out" / "wso IFF fence out" / "wso safe" / "wso going fence out"
+    -> ECM off, IFF standby, WSO radar standby.
+
+  WSO ECM Activation
+    "wso activate ECM" / "wso ECM go" / "wso start jamming" / "wso ECM on"
+    -> ECM to standby (warm-up), then ECM to operate (active jamming).
+
+--------------------------------------------------------------------------------
+10.5  CHECKLISTS
+--------------------------------------------------------------------------------
+
+Requires: Checklists mode enabled.
+
+Say the trigger phrase to begin a checklist. Disco reads each item aloud and
+waits for your verbal response before advancing.
+
+  Before Start Checklist
+    "before start checklist" / "run before start checklist"
+
+  Engine Start Checklist
+    "engine start checklist" / "run engine start" / "give me engine start"
+
+  After Start Checklist
+    "after start checklist" / "run after start checklist"
+
+  Takeoff Checklist
+    "takeoff checklist" / "before takeoff checklist" /
+    "run the takeoff checklist"
+
+  Fence In Checklist
+    "fence in checklist" / "run fence in checklist" /
+    "climb fence in checklist"
+
+  Fence Out Checklist
+    "fence out checklist" / "run fence out checklist" /
+    "descent fence out checklist"
+
+  Landing Checklist
+    "landing checklist" / "run the landing checklist" /
+    "let's do the landing checklist"
+
+  Carrier Landing Checklist
+    "carrier landing checklist" / "boat landing checklist" /
+    "run carrier landing checklist"
+
+  After Landing Checklist
+    "after landing checklist" / "post landing checklist" /
+    "run post landing checklist"
+
+  Shutdown Checklist
+    "shutdown checklist" / "run the shutdown checklist" /
+    "let's do the shutdown checklist"
+
+  Air Refueling Checklist
+    "air refueling checklist" / "refueling checklist" /
+    "give me the refueling checklist"
+
+  AIM-7 Sparrow Launch Checklist
+    "sparrow checklist" / "aim seven checklist" / "sparrow launch checklist"
+
+  AIM-9 Sidewinder Launch Checklist
+    "sidewinder checklist" / "aim nine checklist" /
+    "sidewinder launch checklist"
+
+  AGM-65 Maverick Checklist
+    "maverick checklist" / "agm sixty five checklist" /
+    "maverick employment checklist"
+
+  Bomb Delivery (Direct) Checklist
+    "bomb delivery checklist" / "bomb checklist" / "bomb drop checklist" /
+    "direct bomb checklist"
+
+  F-4E Master Checklist (full combined)
+    "master checklist" / "f4e checklist" / "run the master checklist"
+
+  Abort Active Checklist
+    "abort checklist" / "stop checklist" / "cancel checklist" /
+    "never mind the checklist"
+
+--------------------------------------------------------------------------------
+10.6  CHECKLIST AND SEQUENCE FLOW CONTROL
+--------------------------------------------------------------------------------
+
+These commands work regardless of the active mode.
+
+  Abort Sequence
+    "abort sequence" / "stop sequence" / "cancel sequence" /
+    "abort abort abort" / "stop stop stop"
+
+  Pause Sequence
+    "pause sequence" / "hold sequence" / "pause automation"
+
+  Resume Sequence
+    "resume sequence" / "continue sequence" / "resume automation"
+
+  Checklist Item Response (any of the following advances the checklist):
+    "check" / "checked" / "affirmative" / "roger" / "yes" / "yep" / "correct"
+
+  Checklist Item Negation:
+    "negative" / "no" / "nope" / "incorrect" / "wrong"
+
+  Cancel Last Input:
+    "cancel" / "cancel that" / "belay" / "belay that" / "disregard" /
+    "stop" / "wait"
+
+  Request Repeat:
+    "say again" / "repeat" / "pardon" / "come again"
+
+--------------------------------------------------------------------------------
+10.7  INFORMATION MODE — STATE QUERIES
+--------------------------------------------------------------------------------
+
+Requires: Information Mode enabled (experimental).
+
+Disco reads live DCS telemetry and responds verbally with the current value.
+
+  Fuel State
+    "what's my fuel" / "fuel state" / "how much gas do we have" /
+    "bingo fuel check" / "fuel remaining"
+
+  Airspeed
+    "what's my speed" / "how fast are we going" / "airspeed check" /
+    "what's our velocity"
+
+  Altitude
+    "what's my altitude" / "how high are we" / "angels" / "alt check" /
+    "what altitude are we at"
+
+  Heading
+    "what's my heading" / "which way are we going" / "course check" /
+    "what's our course"
+
+  Vertical Speed
+    "vertical speed" / "how fast are we climbing" / "rate of climb" /
+    "climb rate"
+
+  G-Force
+    "how many Gs" / "G force" / "G loading" / "what G are we pulling"
+
+  Engine Status
+    "engine check" / "how are the engines" / "RPM check" /
+    "engine status" / "how are the motors"
+
+  Aircraft Type
+    "what aircraft is this" / "what are we flying" / "what jet is this"
+
+  Angle of Attack
+    "angle of attack" / "what's our AoA" / "AoA check" / "on-speed check"
+
+  Gear State
+    "gear state" / "is the gear down" / "gear check" / "gear status"
+
+  Warning Lights
+    "any warnings" / "warning lights" / "caution lights" / "anything lit up"
+
+  Weapons / Ammo State
+    "weapons check" / "gun rounds" / "chaff and flares" / "ammo check" /
+    "CM check"
+
+  Wind
+    "wind check" / "what's the wind" / "wind speed" / "wind over deck" /
+    "surface winds"
+
+  Full Status / SITREP
+    "give me a status" / "status report" / "sitrep" / "full status" /
+    "where are we"
+
+--------------------------------------------------------------------------------
+10.8  EDUCATIONAL MODE
+--------------------------------------------------------------------------------
+
+Requires: Educational Mode enabled.
+
+Disco walks you through a procedure step by step. After each step, say "next"
+or "got it" to advance.
+
+  AGM-65 Maverick Tutorial
+    "how do i fire a maverick" / "maverick tutorial" /
+    "explain maverick employment" / "how do i use mavericks"
+
+  Engine Start Tutorial
+    "how do i start the engines" / "walk me through engine start" /
+    "teach me engine start"
+
+  Carrier Landing Tutorial
+    "how do i carrier land" / "teach me carrier landing" /
+    "carrier landing tutorial"
+
+  Advance to Next Step
+    "next" / "go on" / "got it" / "continue lesson" / "roger continue" /
+    "next step"
+
+
+================================================================================
+11. VOICE COMMANDS — F-14B TOMCAT
+================================================================================
+
+--------------------------------------------------------------------------------
+11.1  DIRECT PILOT CONTROL
+--------------------------------------------------------------------------------
+
+Requires: Direct Pilot Control mode enabled.
+
+  Gear Down      "gear down" / "lower the gear" / "landing gear down" /
+                 "drop the gear" / "wheels down"
+  Gear Up        "gear up" / "raise the gear" / "retract gear" / "wheels up"
+
+  Flaps Down     "flaps down" / "flaps full" / "full flaps" / "flaps to full"
+  Flaps Up       "flaps up" / "retract flaps" / "clean up flaps"
+
+  Wings Auto     "wings auto" / "wing sweep auto" / "wings to auto" /
+                 "put wings in auto"
+  Wings Forward  "wings forward" / "sweep wings forward" /
+                 "wings to twenty degrees" / "full forward sweep"
+  Wings Aft      "wings back" / "sweep wings back" / "wings aft" /
+                 "full aft sweep" / "wings to sixty eight"
+
+  Hook Down      "hook down" / "drop the hook" / "arresting hook down" /
+                 "lower the hook"
+  Hook Up        "hook up" / "raise the hook" / "stow the hook"
+
+  Speed Brakes   "speed brakes out" / "boards out" / "speed brakes open" /
+  Out            "deploy speed brakes"
+  Speed Brakes   "speed brakes in" / "boards in" / "speed brakes closed" /
+  In             "retract speed brakes"
+
+  Master Arm On  "master arm on" / "weapons hot" / "go hot" / "arm up"
+  Master Arm     "master arm safe" / "weapons safe" / "go safe" /
+  Safe           "safe the master arm"
+
+--------------------------------------------------------------------------------
+11.2  SEQUENCES
+--------------------------------------------------------------------------------
+
+Requires: Pilot Semi-Automation mode enabled.
+
+  Rig for Landing
+    "rig for landing" / "configure for landing" / "landing configuration" /
+    "prep for landing"
+    -> Master arm safe, wings to auto, speed brakes in, hook down,
+       gear down, flaps full. Announces "Call the ball."
+
+--------------------------------------------------------------------------------
+11.3  CHECKLISTS
+--------------------------------------------------------------------------------
+
+Requires: Checklists mode enabled.
+
+  Carrier Landing Checklist
+    "carrier landing checklist" / "run the landing checklist" /
+    "landing checklist" / "give me the carrier landing checklist"
+
+
+================================================================================
+12. UNIVERSAL VOICE COMMANDS (ALL AIRCRAFT / ALL MODES)
+================================================================================
+
+These commands are always available regardless of aircraft or active mode.
+
+  Confirm / Acknowledge    "check" / "checked" / "affirmative" / "roger" /
+                           "yes" / "yep" / "correct"
+
+  Negate                   "negative" / "no" / "nope" / "incorrect" / "wrong"
+
+  Cancel                   "cancel" / "cancel that" / "belay" / "belay that" /
+                           "disregard" / "stop" / "wait"
+
+  Say Again                "say again" / "repeat" / "pardon" / "come again"
+
+  Help / Commands          "help" / "available commands" / "what can you do" /
+                           "what can i say"
+
+  Crew Status              "jester status" / "crew status" / "jester report" /
+                           "crew report"
+
+  Generic State Query      "what's [the/my/our] <parameter>"
+                           e.g., "what's our airspeed"
+
+
+================================================================================
+13. CHECKLIST REFERENCE — F-4E PHANTOM II
+================================================================================
+
+This section lists the items in each F-4E checklist as challenge → response.
+The checklist is interactive: Disco reads the challenge, you perform the action
+and say "check" or "roger" to advance.
+
+--------------------------------------------------------------------------------
+BEFORE START (1 item)
+  Helmet                   ON
+
+ENGINE START (7 items)
+  Battery                  ON
+  Fuel Boost Pumps         ON
+  Throttles                IDLE
+  Right Engine             START
+  Right Engine             CHECK (stabilised)
+  Left Engine              START
+  Left Engine              CHECK (stabilised)
+
+AFTER START (22 items — key items)
+  IRS                      ALIGN
+  External Power           DISCONNECT
+  TACAN                    SET
+  Radio                    SET
+  IFF                      SET
+  Radio Altimeter          SET
+  Trim                     SET
+  Flaps                    CHECK
+  RWR                      ON
+  Oxygen                   CHECK
+  Altimeter                SET
+  ADI                      SET
+  Chocks                   REMOVED
+  Taxi Lights              ON
+
+TAKEOFF (22 items — key items)
+  Exterior Lights          SET
+  Warning Lights           CHECK
+  IFF                      SET
+  Landing Lights           ON
+  SAS                      3 ON
+  Anti-Skid                ON
+  Pitot Heat               ON
+  Power                    85% → MIL → FULL
+  [Rotate at 80 kts]
+  Gear                     UP
+  [At 190 kts] Flaps       NORM
+  [300–350 kts] Power      REDUCE
+
+FENCE IN (7 items)
+  Exterior Lights          SET
+  Rig Check                COMPLETE
+  Stab Aug Roll            OFF
+  External Transfer        CHECK
+  Radar                    OPERATE
+  Master Arm / Gun         ARM
+  Armament / Gunsight      SET
+
+FENCE OUT (7 items)
+  Master Arm / Gun         SAFE
+  Gunsight                 OFF
+  Radar                    STANDBY
+  Radios / Navaids         SET
+  Altimeter                SET
+  Stab Aug Roll            ON
+  Anti-Skid                ON
+
+LANDING (15 items — key items)
+  Hydraulics               CHECK
+  Landing Light            ON
+  [Peel off at 300 kts]
+  Gear                     DOWN (< 250 kts)
+  Flaps                    DOWN (< 210 kts)
+  [Downwind at 180 kts]
+  [Final — 19-unit AoA]
+  Drag Chute               ARM
+  Wheel Brakes             ON (< 70 kts)
+
+CARRIER LANDING (differences vs. land-based)
+  Anti-Skid                OFF
+  Arresting Hook           DOWN
+  Drag Chute               N/A
+
+AFTER LANDING (15 items — key items)
+  Drag Chute               JETTISON
+  Arresting Hook           UP
+  Taxi Light               ON
+  Flaps                    NORM
+  Wings                    FOLD
+  Trim                     SET
+  Pitot Heat               OFF
+  Navaids                  OFF
+  ECM / ALE / RWR          OFF
+  Radar                    OFF
+  IFF                      OFF
+
+SHUTDOWN (8 items)
+  Wheel Brakes             SET
+  Chocks                   IN
+  Armament                 OFF
+  Radios                   OFF
+  Right Throttle           OFF (engine off)
+  Left Throttle            OFF (engine off)
+  Generators               OFF
+  Engine Masters           OFF
+
+AIR REFUELING (10 items)
+  Radar                    STANDBY
+  Master Arm               SAFE
+  Position Lights          DIM
+  Visor                    DOWN
+  Refuel Switch            OPEN
+  [Perform refueling]
+  Refuel Switch            CLOSE
+  Radar                    RESTORE
+  Master Arm               RESTORE
+  Lights                   RESTORE
+
+AIM-7 SPARROW LAUNCH (12 items — key items)
+  Radar Missile Power      ON (CW)
+  Interlock                SET
+  Gunsight                 A/A
+  Guns/Missile Switch      RADAR
+  Master Arm               ARM
+  [Lock target]
+  ACM Cage                 OPTION
+  CAA                      ON
+  In-Range Light           CONFIRM
+  Shoot Lights             CONFIRM
+  Trigger                  FIRE
+
+AIM-9 SIDEWINDER LAUNCH (12 items — key items)
+  Gunsight                 A/A
+  Guns/Missile Switch      HEAT
+  Tone                     ADJUST
+  Master Arm               ARM
+  Seeker                   UNCAGE
+  ARR Button               PRESS
+  ACM Cage                 OPTION
+  CAA                      ON
+  Shoot Lights             FLASHING
+  Trigger                  FIRE
+
+AGM-65 MAVERICK (13 items — key items)
+  Weapon Select            TV
+  Depression               45
+  Delivery Mode            DIRECT
+  Station Select           SET
+  [3-min warmup]
+  Video Trigger            PRESS
+  Piper                    OVER TARGET
+  AAR Slew                 TRACK
+  Seeker                   LOCK
+  Bomb Release             PRESS
+
+BOMB DELIVERY — DIRECT (11 items — key items)
+  A/G Gunsight             ON
+  Depression Table         CHECK
+  Delivery Mode            DIRECT
+  Weapon Select            BOMBS
+  AWRU                     SET
+  Ripple Interval          SET
+  Ripple Quantity          SET
+  Fuze                     NOSE/TAIL ARM
+  Station Select           SET
+  Master Arm               ARM
+  Bomb Release             PRESS
+
+--------------------------------------------------------------------------------
+
+NOTE: The F-4E Master Checklist combines all the above plus:
+  - Engine Start (External Power / Cartridge variants)
+  - AGM-12 Bullpup employment
+  - AGM-45 Shrike employment
+  - Rockets employment
+  - Armament Depression Table
+  - M61A1 Guns
+  - Bomb Dive Toss / Laydown
+  - Jester Context Actions
+  - Fence In A/A and A/G variants
+  - Fence Out A/G variant
+  (~160 total items across all procedures)
+
+
+================================================================================
+14. CHECKLIST REFERENCE — F-14B TOMCAT
+================================================================================
+
+CARRIER LANDING (8 steps)
+  [Intro]                  Disco announces carrier landing checklist
+  Master Arm               SAFE
+  Arresting Hook           DOWN
+  Wings                    AUTO
+  Gear                     DOWN AND LOCKED
+  Flaps                    FULL
+  Fuel                     CHECKED
+  [Complete]               "Call the ball."
+
+
+================================================================================
+15. SEQUENCE REFERENCE
+================================================================================
+
+Sequences execute automatically as timed control chains. You do not need to
+interact during the sequence unless Disco asks for a manual step.
+
+  SEQUENCE                 AIRCRAFT    WHAT IT DOES
+  -----------------------  ----------  ------------------------------------------
+  cold_start_f4e           F-4E        11-step guided cold start. Automates
+                                       engine masters and start commands. Guides
+                                       manual battery, inverter, and generator
+                                       steps with voice prompts.
+
+  f4e_rig_for_landing      F-4E        Flaps FULL, hook down, master arm safe,
+                                       radar standby, nav lights on, landing
+                                       light on.
+
+  f4e_a2a_setup            F-4E        Master arm hot, sidewinders selected,
+                                       radar operate, radar search mode.
+
+  f4e_a2g_setup            F-4E        Master arm hot, bombs selected, fuze nose
+                                       and tail, radar operate, radar air-ground.
+
+  f4e_fence_in             F-4E        Master arm hot, fuze both, interlock in,
+                                       radar operate.
+
+  f4e_fence_out            F-4E        Master arm safe, fuze safe, interlock out,
+                                       radar standby.
+
+  f4e_shutdown             F-4E        Throttles to idle (guided), left engine
+                                       off, right engine off.
+
+  f4e_hot_pit              F-4E        Master arm safe, speed brakes in, flaps
+                                       up, canopy open, ground crew notified.
+
+  f14_rig_for_landing      F-14B       Master arm safe, wings auto, speed brakes
+                                       in, hook down, gear down, flaps full.
+                                       Announces "Call the ball."
+
+  wso_radar_a2a_setup      F-4E        WSO radar operate, PD search, 20 nm
+                                       range, wide scan.
+
+  wso_radar_a2g_setup      F-4E        WSO radar operate, ground map, 50 nm
+                                       range, wide scan.
+
+  wso_iff_fence_in         F-4E        IFF normal, ECM standby, radar narrow
+                                       scan.
+
+  wso_iff_fence_out        F-4E        ECM off, IFF standby, WSO radar standby.
+
+  wso_ecm_activation       F-4E        ECM standby (warm-up), then ECM operate
+                                       (active jamming).
+
+
+================================================================================
+16. TIPS & TROUBLESHOOTING
+================================================================================
+
+GENERAL TIPS
+  - Speak naturally at a normal pace. Disco does not require robotic phrasing.
+  - Hold PTT for the entire utterance, then release. Clipping the start or end
+    of your speech reduces recognition accuracy.
+  - Shorter, specific phrases tend to work better than long sentences.
+  - If a command is not recognised, try an alternate phrase from the list.
+  - Use the Debug tab (Received log) to see exactly what Disco transcribed.
+
+MICROPHONE
+  - Position your microphone close to your mouth (boom mic recommended).
+  - Avoid excessive background noise (fans, music, other voices).
+  - If recognition accuracy is poor, ensure Input Device is correctly set on the
+    Sound tab and adjust Input Volume.
+
+DCS NOT CONNECTING
+  - Ensure the Disco Lua export script is installed in:
+    %USERPROFILE%\Saved Games\DCS\Scripts\Hooks\
+  - Confirm DCS is fully loaded into a mission (not just the main menu).
+  - Check Windows Firewall — UDP ports 7779 and 7780 must be allowed.
+  - Restart Disco after DCS has loaded.
+
+COMMAND NOT EXECUTING
+  1. Check the Mode tab — the required mode must be enabled (e.g., Direct Pilot
+     Control must be on for individual control commands).
+  2. Check the Debug tab — if the phrase appears in the Received log but no
+     command appears in the Commands log, the intent may not have matched.
+     Try an alternate phrase.
+  3. If nothing appears in the Received log, the microphone is not being heard.
+     Check Sound tab device selection and Input Volume.
+  4. Ensure DCS is connected (green light on Connection tab). Commands cannot
+     be sent to a disconnected sim.
+
+CHECKLIST NOT STARTING
+  - Ensure Checklists mode is enabled on the Mode tab.
+  - Use the exact trigger phrase (e.g., "run the landing checklist").
+  - Only one checklist can run at a time. Abort the current checklist first if
+    one is already active.
+
+SEQUENCES BEHAVING UNEXPECTEDLY
+  - Ensure the correct aircraft is loaded in DCS. F-4E sequences will not work
+    correctly in an F-14B mission and vice versa.
+  - Abort an active sequence before starting a new one.
+  - The DCS connection must be active (green) for sequences to send controls.
+
+PERFORMANCE
+  - Target speech-to-action latency: 400ms or less.
+  - If latency is high, check your CPU load and close background applications.
+  - Ensure your microphone and audio driver are up to date.
+
+
+================================================================================
+END OF OPERATORS MANUAL
+================================================================================
