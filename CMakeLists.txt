@@ -420,6 +420,7 @@ if(DISCO_BUILD_TESTS)
         tests/integration/test_mode1_direct_control.cpp
         tests/integration/test_mode2_sequences.cpp
         tests/integration/test_mode5_wso_control.cpp
+        tests/integration/test_mode6_wso_task_automation.cpp
         tests/integration/test_mode7_checklists.cpp
         tests/integration/test_information_mode.cpp
     )

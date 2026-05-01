@@ -220,9 +220,9 @@
             "response": null
         },
         {
-            "name": "landing_master_checklist",
+            "name": "landing_checklist",
             "type": "StartChecklist",
-            "resource_id": "f4e_master_checklist",
+            "resource_id": "f4e_landing",
             "phrases": [
                 "landing checklist",
                 "give me the landing checklist",
@@ -234,9 +234,9 @@
             "response": null
         },
         {
-            "name": "takeoff_master_checklist",
+            "name": "takeoff_checklist",
             "type": "StartChecklist",
-            "resource_id": "f4e_master_checklist",
+            "resource_id": "f4e_takeoff",
             "phrases": [
                 "takeoff checklist",
                 "give me the takeoff checklist",
@@ -248,9 +248,9 @@
             "response": null
         },
         {
-            "name": "shutdown_master_checklist",
+            "name": "shutdown_checklist",
             "type": "StartChecklist",
-            "resource_id": "f4e_master_checklist",
+            "resource_id": "f4e_shutdown_checklist",
             "phrases": [
                 "shutdown checklist",
                 "give me the shutdown checklist",
@@ -262,9 +262,9 @@
             "response": null
         },
         {
-            "name": "after_landing_master_checklist",
+            "name": "after_landing_checklist",
             "type": "StartChecklist",
-            "resource_id": "f4e_master_checklist",
+            "resource_id": "f4e_after_landing",
             "phrases": [
                 "after landing checklist",
                 "post landing checklist",
@@ -276,9 +276,9 @@
             "response": null
         },
         {
-            "name": "before_start_master_checklist",
+            "name": "before_start_checklist",
             "type": "StartChecklist",
-            "resource_id": "f4e_master_checklist",
+            "resource_id": "f4e_before_start",
             "phrases": [
                 "before start checklist",
                 "give me the before start checklist",
@@ -290,9 +290,9 @@
             "response": null
         },
         {
-            "name": "after_start_master_checklist",
+            "name": "after_start_checklist",
             "type": "StartChecklist",
-            "resource_id": "f4e_master_checklist",
+            "resource_id": "f4e_after_start",
             "phrases": [
                 "after start checklist",
                 "give me the after start checklist",
@@ -304,9 +304,9 @@
             "response": null
         },
         {
-            "name": "fence_in_master_checklist",
+            "name": "fence_in_checklist",
             "type": "StartChecklist",
-            "resource_id": "f4e_master_checklist",
+            "resource_id": "f4e_fence_in_checklist",
             "phrases": [
                 "fence in checklist",
                 "give me the fence in checklist",
@@ -318,9 +318,9 @@
             "response": null
         },
         {
-            "name": "fence_out_master_checklist",
+            "name": "fence_out_checklist",
             "type": "StartChecklist",
-            "resource_id": "f4e_master_checklist",
+            "resource_id": "f4e_fence_out_checklist",
             "phrases": [
                 "fence out checklist",
                 "give me the fence out checklist",
@@ -332,9 +332,9 @@
             "response": null
         },
         {
-            "name": "carrier_landing_master_checklist",
+            "name": "carrier_landing_checklist",
             "type": "StartChecklist",
-            "resource_id": "f4e_master_checklist",
+            "resource_id": "f4e_carrier_landing",
             "phrases": [
                 "carrier landing checklist",
                 "boat landing checklist",
@@ -346,9 +346,9 @@
             "response": null
         },
         {
-            "name": "air_refuel_master_checklist",
+            "name": "air_refuel_checklist",
             "type": "StartChecklist",
-            "resource_id": "f4e_master_checklist",
+            "resource_id": "f4e_air_refueling",
             "phrases": [
                 "air refueling checklist",
                 "air refuel checklist",
@@ -356,6 +356,61 @@
                 "give me the refueling checklist",
                 "lets do the air refueling checklist",
                 "let's do the air refueling checklist"
+            ],
+            "response": null
+        },
+        {
+            "name": "aim7_launch_checklist",
+            "type": "StartChecklist",
+            "resource_id": "f4e_aim7_launch",
+            "phrases": [
+                "sparrow checklist",
+                "aim seven checklist",
+                "give me the sparrow checklist",
+                "run the sparrow checklist",
+                "aim seven launch checklist",
+                "sparrow launch checklist"
+            ],
+            "response": null
+        },
+        {
+            "name": "aim9_launch_checklist",
+            "type": "StartChecklist",
+            "resource_id": "f4e_aim9_launch",
+            "phrases": [
+                "sidewinder checklist",
+                "aim nine checklist",
+                "give me the sidewinder checklist",
+                "run the sidewinder checklist",
+                "aim nine launch checklist",
+                "sidewinder launch checklist"
+            ],
+            "response": null
+        },
+        {
+            "name": "maverick_checklist",
+            "type": "StartChecklist",
+            "resource_id": "f4e_maverick",
+            "phrases": [
+                "maverick checklist",
+                "agm sixty five checklist",
+                "give me the maverick checklist",
+                "run the maverick checklist",
+                "maverick employment checklist"
+            ],
+            "response": null
+        },
+        {
+            "name": "bomb_delivery_checklist",
+            "type": "StartChecklist",
+            "resource_id": "f4e_bomb_direct",
+            "phrases": [
+                "bomb delivery checklist",
+                "bomb checklist",
+                "give me the bomb checklist",
+                "run the bomb checklist",
+                "bomb drop checklist",
+                "direct bomb checklist"
             ],
             "response": null
         },
@@ -1198,6 +1253,71 @@
                 "start INS alignment"
             ],
             "response": "INS aligning."
+        },
+        {
+            "name": "wso_task_radar_a2a_setup",
+            "type": "WSOTaskAutomation",
+            "resource_id": "wso_radar_a2a_setup",
+            "phrases": [
+                "wso radar air to air setup",
+                "wso set up radar for air to air",
+                "wso configure radar for air to air",
+                "wso radar A A setup",
+                "wso air to air radar"
+            ],
+            "response": null
+        },
+        {
+            "name": "wso_task_radar_a2g_setup",
+            "type": "WSOTaskAutomation",
+            "resource_id": "wso_radar_a2g_setup",
+            "phrases": [
+                "wso radar air to ground setup",
+                "wso set up radar for air to ground",
+                "wso configure radar for air to ground",
+                "wso radar A G setup",
+                "wso air to ground radar"
+            ],
+            "response": null
+        },
+        {
+            "name": "wso_task_iff_fence_in",
+            "type": "WSOTaskAutomation",
+            "resource_id": "wso_iff_fence_in",
+            "phrases": [
+                "wso fence in",
+                "wso IFF fence in",
+                "wso fence check in",
+                "wso going fence in",
+                "wso hot"
+            ],
+            "response": null
+        },
+        {
+            "name": "wso_task_iff_fence_out",
+            "type": "WSOTaskAutomation",
+            "resource_id": "wso_iff_fence_out",
+            "phrases": [
+                "wso fence out",
+                "wso IFF fence out",
+                "wso fence check out",
+                "wso going fence out",
+                "wso safe"
+            ],
+            "response": null
+        },
+        {
+            "name": "wso_task_ecm_activation",
+            "type": "WSOTaskAutomation",
+            "resource_id": "wso_ecm_activation",
+            "phrases": [
+                "wso activate ECM",
+                "wso ECM activate",
+                "wso ECM go",
+                "wso start jamming",
+                "wso ECM on"
+            ],
+            "response": null
         }
     ]
 }

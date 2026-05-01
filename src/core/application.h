@@ -25,6 +25,7 @@ class ChecklistLibrary;
 class ModeController;
 class InformationMode;
 class WSOControlMode;
+class WSOTaskAutomationMode;
 class AircraftModule;
 class DiscoExportInterface;
 
@@ -139,6 +140,7 @@ private:
     std::unique_ptr<ModeController>   modeController_;
     std::unique_ptr<InformationMode>  informationMode_;
     std::unique_ptr<WSOControlMode>   wsoMode_;
+    std::unique_ptr<WSOTaskAutomationMode> wsoTaskMode_;
     std::unique_ptr<AircraftModule>   aircraftModule_;
     std::string                       lastLoadedAircraft_;
 #endif

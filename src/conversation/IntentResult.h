@@ -13,7 +13,8 @@ enum class IntentType {
     StartChecklist,  // Mode 7: trigger a named checklist
     AbortChecklist,  // Abort an active checklist
     QueryState,      // Mode 3: ask about a value (future)
-    WSOControl,      // Mode 5: single DCS-BIOS write (WSO/RIO back seat)
+    WSOControl,          // Mode 5: single DCS-BIOS write (WSO/RIO back seat)
+    WSOTaskAutomation,   // Mode 6: multi-step WSO/RIO task sequence
 };
 
 struct IntentResult {

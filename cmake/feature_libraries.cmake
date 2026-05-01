@@ -239,6 +239,7 @@ set(DISCO_CORE_REMAINING_SOURCES
     src/modes/direct_control_mode.cpp
     src/modes/information_mode.cpp
     src/modes/wso_control_mode.cpp
+    src/modes/wso_task_automation_mode.cpp
     
     src/aircraft/aircraft_factory.cpp
     src/aircraft/f4e_module.cpp
@@ -269,6 +270,7 @@ set(DISCO_CORE_REMAINING_HEADERS
     src/modes/direct_control_mode.h
     src/modes/information_mode.h
     src/modes/wso_control_mode.h
+    src/modes/wso_task_automation_mode.h
     
     src/aircraft/aircraft_module.h
     src/aircraft/f4e_module.h

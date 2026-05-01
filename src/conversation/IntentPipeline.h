@@ -14,6 +14,7 @@ class ChecklistLibrary;
 class ModeController;
 class InformationMode;
 class WSOControlMode;
+class WSOTaskAutomationMode;
 
 // =============================================================================
 //  IntentPipeline — central ASR-to-action dispatcher
@@ -32,18 +33,19 @@ class WSOControlMode;
 // =============================================================================
 class IntentPipeline {
 public:
-    // voice, seq, checklist, modeController, informationMode, wsoMode may all be nullptr.
+    // voice, seq, checklist, modeController, informationMode, wsoMode, wsoTaskMode may all be nullptr.
     // dataDir: absolute path to the data/ directory (e.g. exe_dir/data).
     //          Defaults to "data" (CWD-relative) for backward compatibility.
-    IntentPipeline(VoiceManager*     voice,
-                   SequenceRunner*   seq,
-                   ChecklistManager* checklist,
-                   ChecklistLibrary* checklistLibrary,
-                   ModeController*   modeController,
-                   InformationMode*  informationMode,
-                   WSOControlMode*   wsoMode,
-                   UIEventQueue&     queue,
-                   std::string       dataDir = "data");
+    IntentPipeline(VoiceManager*          voice,
+                   SequenceRunner*        seq,
+                   ChecklistManager*      checklist,
+                   ChecklistLibrary*      checklistLibrary,
+                   ModeController*        modeController,
+                   InformationMode*       informationMode,
+                   WSOControlMode*        wsoMode,
+                   WSOTaskAutomationMode* wsoTaskMode,
+                   UIEventQueue&          queue,
+                   std::string            dataDir = "data");
 
     void SetChecklistEnabled(bool enabled) { checklistEnabled_ = enabled; }
     bool IsChecklistEnabled() const { return checklistEnabled_; }
@@ -56,6 +58,9 @@ public:
 
     void SetWsoModeEnabled(bool enabled) { wsoModeEnabled_ = enabled; }
     bool IsWsoModeEnabled() const { return wsoModeEnabled_; }
+
+    void SetWsoTaskModeEnabled(bool enabled) { wsoTaskModeEnabled_ = enabled; }
+    bool IsWsoTaskModeEnabled() const { return wsoTaskModeEnabled_; }
 
     // Load intent phrase table for the given aircraft string.
     // Maps e.g. "F-4E-45MC" → <dataDir>/intents/f4e_intents.json.
@@ -74,6 +79,7 @@ private:
     void Dispatch(const IntentResult& result, const std::string& rawText);
     void HandleDirectControl(const IntentResult& result);
     void HandleWSOControl(const IntentResult& result);
+    void HandleWSOTaskAutomation(const IntentResult& result);
     void HandleRunSequence(const IntentResult& result);
     void HandleAbortSequence();
     void HandlePauseSequence();
@@ -84,15 +90,17 @@ private:
     void PushTrace(const IntentResult& result, const std::string& raw);
     void Speak(const std::string& text);  // null-safe voice call
 
-    bool              wsoModeEnabled_   = true;
+    bool              wsoModeEnabled_     = true;
+    bool              wsoTaskModeEnabled_ = true;
 
-    VoiceManager*     voice_;
-    SequenceRunner*   seq_;
-    ChecklistManager* checklist_;
-    ChecklistLibrary* checklistLibrary_;
-    ModeController*   modeController_;
-    InformationMode*  informationMode_;
-    WSOControlMode*   wsoMode_;
+    VoiceManager*          voice_;
+    SequenceRunner*        seq_;
+    ChecklistManager*      checklist_;
+    ChecklistLibrary*      checklistLibrary_;
+    ModeController*        modeController_;
+    InformationMode*       informationMode_;
+    WSOControlMode*        wsoMode_;
+    WSOTaskAutomationMode* wsoTaskMode_;
     UIEventQueue&     uiQueue_;
     bool              checklistEnabled_ = true;
     bool              semiAutoEnabled_  = true;

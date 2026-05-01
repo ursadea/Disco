@@ -4,6 +4,7 @@
 #include <fstream>
 #include <iostream>
 #include <sstream>
+#include <unordered_map>
 #include <nlohmann/json.hpp>
 
 using json = nlohmann::json;
@@ -34,8 +35,9 @@ bool PhraseResolver::LoadFromFile(const std::string& path) {
             else if (t == "StartChecklist") e.type = IntentType::StartChecklist;
             else if (t == "AbortChecklist") e.type = IntentType::AbortChecklist;
             else if (t == "QueryState")     e.type = IntentType::QueryState;
-            else if (t == "WSOControl")     e.type = IntentType::WSOControl;
-            else                            e.type = IntentType::Unknown;
+            else if (t == "WSOControl")        e.type = IntentType::WSOControl;
+            else if (t == "WSOTaskAutomation") e.type = IntentType::WSOTaskAutomation;
+            else                               e.type = IntentType::Unknown;
 
             e.controlId    = entry.value("control",     "");
             e.controlValue = entry.value("value",        "");
@@ -163,10 +165,17 @@ float PhraseResolver::MatchScore(const std::string& input,
     auto phraseWords = split(phrase);
     if (inputWords.empty() || phraseWords.empty()) return 0.0f;
 
+    // Build a frequency map for input words so that duplicate words in a
+    // phrase (e.g. "air to air") cannot each independently match a single
+    // occurrence of the word in the input — multiset Jaccard intersection.
+    std::unordered_map<std::string, int> inputFreq;
+    for (const auto& w : inputWords) ++inputFreq[w];
+
     int matches = 0;
+    std::unordered_map<std::string, int> usedFreq;
     for (const auto& pw : phraseWords) {
-        if (std::find(inputWords.begin(), inputWords.end(), pw)
-            != inputWords.end()) {
+        auto it = inputFreq.find(pw);
+        if (it != inputFreq.end() && ++usedFreq[pw] <= it->second) {
             ++matches;
         }
     }

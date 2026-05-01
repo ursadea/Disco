@@ -11,6 +11,7 @@
 #  include "modes/direct_control_mode.h"
 #  include "modes/information_mode.h"
 #  include "modes/wso_control_mode.h"
+#  include "modes/wso_task_automation_mode.h"
 #  include "aircraft/aircraft_module.h"
 #  include "aircraft/f4e_module.h"
 #endif
@@ -358,7 +359,12 @@ void Application::InitializeSequencing() {
     // Create WSO Control Mode (Mode 5)
     wsoMode_ = std::make_unique<WSOControlMode>(discoIO_.get());
 
-    logger_->Info("SequenceRunner, ChecklistManager, ChecklistLibrary, ModeController, InformationMode, and WSOControlMode initialized");
+    // Create WSO Task Automation Mode (Mode 6)
+    wsoTaskMode_ = std::make_unique<WSOTaskAutomationMode>(
+        sequenceRunner_.get(),
+        (fs::path(GetExecutableDir()) / "data").string());
+
+    logger_->Info("SequenceRunner, ChecklistManager, ChecklistLibrary, ModeController, InformationMode, WSOControlMode, and WSOTaskAutomationMode initialized");
 }
 #endif
 
@@ -379,6 +385,7 @@ void Application::InitializeIntentPipeline() {
         modeController_.get(),
         informationMode_.get(),
         wsoMode_.get(),
+        wsoTaskMode_.get(),
         *ui_queue_,
         (std::filesystem::path(GetExecutableDir()) / "data").string());
 

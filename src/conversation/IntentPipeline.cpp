@@ -5,6 +5,7 @@
 #include "conversation/intent.h"
 #include "modes/information_mode.h"
 #include "modes/wso_control_mode.h"
+#include "modes/wso_task_automation_mode.h"
 
 #ifdef DISCO_HAS_AUDIO
 #  include "audio/voice_manager.h"
@@ -25,15 +26,16 @@
 
 namespace disco {
 
-IntentPipeline::IntentPipeline(VoiceManager*     voice,
-                                SequenceRunner*   seq,
-                                ChecklistManager* checklist,
-                                 ChecklistLibrary* checklistLibrary,
-                                 ModeController*   modeController,
-                                 InformationMode*  informationMode,
-                                 WSOControlMode*   wsoMode,
-                                UIEventQueue&     queue,
-                                std::string       dataDir)
+IntentPipeline::IntentPipeline(VoiceManager*          voice,
+                                SequenceRunner*        seq,
+                                ChecklistManager*      checklist,
+                                ChecklistLibrary*      checklistLibrary,
+                                ModeController*        modeController,
+                                InformationMode*       informationMode,
+                                WSOControlMode*        wsoMode,
+                                WSOTaskAutomationMode* wsoTaskMode,
+                                UIEventQueue&          queue,
+                                std::string            dataDir)
     : voice_(voice)
     , seq_(seq)
     , checklist_(checklist)
@@ -41,6 +43,7 @@ IntentPipeline::IntentPipeline(VoiceManager*     voice,
     , modeController_(modeController)
     , informationMode_(informationMode)
     , wsoMode_(wsoMode)
+    , wsoTaskMode_(wsoTaskMode)
     , uiQueue_(queue)
     , dataDir_(std::move(dataDir))
 {}
@@ -182,6 +185,13 @@ void IntentPipeline::Dispatch(const IntentResult& result,
             HandleWSOControl(result);
         } else {
             Speak("WSO control mode is disabled. Enable it in the Mode tab.");
+        }
+        break;
+    case IntentType::WSOTaskAutomation:
+        if (wsoTaskModeEnabled_) {
+            HandleWSOTaskAutomation(result);
+        } else {
+            Speak("WSO task automation is disabled. Enable it in the Mode tab.");
         }
         break;
     default:                         HandleUnknown(rawText);       break;
@@ -384,6 +394,58 @@ void IntentPipeline::HandleWSOControl(const IntentResult& result) {
     UIEvent mev;
     mev.type = UIEventType::SEQUENCE_UPDATE;
     mev.text = "WSO";
+    uiQueue_.Push(mev);
+}
+
+void IntentPipeline::HandleWSOTaskAutomation(const IntentResult& result) {
+#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+    // Guard: don't start a WSO task sequence while a checklist is running
+    if (checklist_ &&
+        checklist_->GetState() == ChecklistManager::State::WaitingResponse) {
+        Speak("Finish the checklist first.");
+        return;
+    }
+
+    if (!wsoTaskMode_) {
+        // Fall back to raw seq_ path when the mode object isn't wired
+        if (!seq_) {
+            Speak("WSO task automation is not available.");
+            return;
+        }
+        std::string path =
+            (std::filesystem::path(dataDir_) / "sequences" /
+             (result.resourceId + ".json")).string();
+        SequenceDefinition def;
+        if (!SequenceDefinition::LoadFromFile(path, def)) {
+            Speak("I couldn't load that WSO task.");
+            std::cerr << "[IntentPipeline] Failed to load WSO task: " << path << "\n";
+            return;
+        }
+        if (!seq_->Start(def)) {
+            Speak("I'm already running a sequence. Abort first.");
+        }
+        return;
+    }
+
+    if (!wsoTaskMode_->Execute(result.resourceId)) {
+        // Execute() logs internally; check if it failed due to busy runner
+        if (wsoTaskMode_->IsRunning()) {
+            Speak("WSO task already running. Abort first.");
+        } else {
+            Speak("I couldn't start that WSO task.");
+        }
+        return;
+    }
+    // WSOTaskAutomationMode / SequenceRunner speaks its own preamble
+#else
+    (void)result;
+    Speak("WSO task automation requires DCS and audio subsystems.");
+#endif
+
+    // Mode badge
+    UIEvent mev;
+    mev.type = UIEventType::SEQUENCE_UPDATE;
+    mev.text = "WSO TASK";
     uiQueue_.Push(mev);
 }
 
