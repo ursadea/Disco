@@ -13,7 +13,7 @@
 #  include "audio/voice_manager.h"
 #endif
 // SequenceRunner / ChecklistManager / ModeController are nullable
-#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+#ifdef DISCO_HAS_DCS
 #  include "sequencing/SequenceRunner.h"
 #  include "sequencing/ChecklistManager.h"
 #  include "modes/mode_handler.h"
@@ -127,7 +127,7 @@ void IntentPipeline::ProcessSpeech(const std::string& text, float confidence) {
     }
 
     // Active checklist gets first refusal on every transcript
-#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+#ifdef DISCO_HAS_DCS
     if (checklist_ &&
         checklist_->GetState() == ChecklistManager::State::WaitingResponse) {
         if (checklist_->HandleInput(text)) return;
@@ -231,7 +231,7 @@ void IntentPipeline::Dispatch(const IntentResult& result,
 }
 
 void IntentPipeline::HandleDirectControl(const IntentResult& result) {
-#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+#ifdef DISCO_HAS_DCS
     // ── AI crew safety gate ───────────────────────────────────────────────────
     if (aiMonitor_ && !aiMonitor_->CanExecuteCommand(result.controlId)) {
         const auto level = aiMonitor_->GetActivityLevel();
@@ -252,21 +252,25 @@ void IntentPipeline::HandleDirectControl(const IntentResult& result) {
         bool handled = modeController_->HandleIntent(*cmdIntent);
 
         std::string response;
-        if (!result.responseText.empty()) {
-            response = result.responseText;
-        } else if (handled) {
-            response = modeController_->GenerateResponse(*cmdIntent);
+        if (handled) {
+            response = result.responseText.empty()
+                           ? modeController_->GenerateResponse(*cmdIntent)
+                           : result.responseText;
         } else {
+            std::cerr << "[IntentPipeline] HandleIntent failed for control='"
+                      << result.controlId << "' value='" << result.controlValue
+                      << "' — command not dispatched\n";
             response = "Unable to execute that command.";
         }
 
         Speak(response);
     } else {
-        // ModeController not available yet (Phase 5 pending)
-        Speak(result.responseText.empty() ? "Roger." : result.responseText);
+        std::cerr << "[IntentPipeline] ModeController unavailable — direct control command dropped (control='"
+                  << result.controlId << "')\n";
+        Speak("Systems not ready. Please try again.");
     }
 #else
-    Speak("Direct control requires DCS and audio subsystems.");
+    Speak("Direct control requires DCS subsystem.");
 #endif
 
     // Mode badge
@@ -278,7 +282,7 @@ void IntentPipeline::HandleDirectControl(const IntentResult& result) {
 
 void IntentPipeline::HandleRunSequence(const IntentResult& result) {
     // Guard: don't start a sequence while a checklist is active
-#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+#ifdef DISCO_HAS_DCS
     if (checklist_ &&
         checklist_->GetState() == ChecklistManager::State::WaitingResponse) {
         Speak("Finish the checklist first.");
@@ -304,12 +308,12 @@ void IntentPipeline::HandleRunSequence(const IntentResult& result) {
     }
     // SequenceRunner speaks its own "Beginning <name>" preamble
 #else
-    Speak("Sequencing requires DCS and audio subsystems.");
+    Speak("Sequencing requires DCS subsystem.");
 #endif
 }
 
 void IntentPipeline::HandleAbortSequence() {
-#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+#ifdef DISCO_HAS_DCS
     if (!seq_) {
         Speak("Sequence runner is not available.");
         return;
@@ -322,12 +326,12 @@ void IntentPipeline::HandleAbortSequence() {
     mev.text = "SEQ: aborted";
     uiQueue_.Push(mev);
 #else
-    Speak("Sequencing requires DCS and audio subsystems.");
+    Speak("Sequencing requires DCS subsystem.");
 #endif
 }
 
 void IntentPipeline::HandlePauseSequence() {
-#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+#ifdef DISCO_HAS_DCS
     if (!seq_) {
         Speak("Sequence runner is not available.");
         return;
@@ -340,12 +344,12 @@ void IntentPipeline::HandlePauseSequence() {
     mev.text = "SEQ: paused";
     uiQueue_.Push(mev);
 #else
-    Speak("Sequencing requires DCS and audio subsystems.");
+    Speak("Sequencing requires DCS subsystem.");
 #endif
 }
 
 void IntentPipeline::HandleResumeSequence() {
-#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+#ifdef DISCO_HAS_DCS
     if (!seq_) {
         Speak("Sequence runner is not available.");
         return;
@@ -358,12 +362,12 @@ void IntentPipeline::HandleResumeSequence() {
     mev.text = "SEQ: running";
     uiQueue_.Push(mev);
 #else
-    Speak("Sequencing requires DCS and audio subsystems.");
+    Speak("Sequencing requires DCS subsystem.");
 #endif
 }
 
 void IntentPipeline::HandleStartChecklist(const IntentResult& result) {
-#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+#ifdef DISCO_HAS_DCS
     if (!checklist_) {
         Speak("Checklist manager is not available.");
         return;
@@ -383,7 +387,7 @@ void IntentPipeline::HandleStartChecklist(const IntentResult& result) {
     }
     // ChecklistManager speaks its own preamble and first item
 #else
-    Speak("Checklists require DCS and audio subsystems.");
+    Speak("Checklists require DCS subsystem.");
 #endif
 }
 
@@ -405,7 +409,7 @@ void IntentPipeline::HandleQueryState(const IntentResult& result) {
 }
 
 void IntentPipeline::HandleWSOControl(const IntentResult& result) {
-#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+#ifdef DISCO_HAS_DCS
     if (wsoMode_) {
         auto cmdIntent = std::make_unique<CommandIntent>();
         cmdIntent->command_name = result.controlId;
@@ -415,22 +419,25 @@ void IntentPipeline::HandleWSOControl(const IntentResult& result) {
         bool handled = wsoMode_->HandleIntent(*cmdIntent);
 
         std::string response;
-        if (!result.responseText.empty()) {
-            response = result.responseText;
-        } else if (handled) {
-            response = wsoMode_->GenerateResponse(*cmdIntent);
+        if (handled) {
+            response = result.responseText.empty()
+                           ? wsoMode_->GenerateResponse(*cmdIntent)
+                           : result.responseText;
         } else {
+            std::cerr << "[IntentPipeline] WSO HandleIntent failed for control='"
+                      << result.controlId << "' value='" << result.controlValue
+                      << "' — command not dispatched\n";
             response = "WSO: unable to execute that command.";
         }
 
         Speak(response);
     } else {
-        // WSOControlMode not wired — speak a static fallback so the command
-        // is at least acknowledged in headless / partial builds.
-        Speak(result.responseText.empty() ? "WSO, Roger." : result.responseText);
+        std::cerr << "[IntentPipeline] WSOControlMode unavailable — WSO command dropped (control='"
+                  << result.controlId << "')\n";
+        Speak("WSO systems not ready. Please try again.");
     }
 #else
-    Speak("WSO control requires DCS and audio subsystems.");
+    Speak("WSO control requires DCS subsystem.");
 #endif
 
     // Mode badge
@@ -441,7 +448,7 @@ void IntentPipeline::HandleWSOControl(const IntentResult& result) {
 }
 
 void IntentPipeline::HandleWSOTaskAutomation(const IntentResult& result) {
-#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+#ifdef DISCO_HAS_DCS
     // Guard: don't start a WSO task sequence while a checklist is running
     if (checklist_ &&
         checklist_->GetState() == ChecklistManager::State::WaitingResponse) {
@@ -482,7 +489,7 @@ void IntentPipeline::HandleWSOTaskAutomation(const IntentResult& result) {
     // WSOTaskAutomationMode / SequenceRunner speaks its own preamble
 #else
     (void)result;
-    Speak("WSO task automation requires DCS and audio subsystems.");
+    Speak("WSO task automation requires DCS subsystem.");
 #endif
 
     // Mode badge

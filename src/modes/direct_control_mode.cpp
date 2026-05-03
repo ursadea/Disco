@@ -8,17 +8,26 @@
 namespace disco {
 
 DirectControlMode::DirectControlMode(disco_io::DiscoIO* discoIO,
-                                     AircraftModule*    aircraftModule)
+                                     AircraftModule*    aircraftModule,
+                                     LogManager*        logger)
     : discoIO_(discoIO)
-    , aircraft_(aircraftModule) {
+    , aircraft_(aircraftModule)
+    , logger_(logger) {
 
     if (!discoIO_) {
-        std::cerr << "[DirectControlMode] WARNING: Initialized with null DiscoIO — "
-                     "cockpit commands will not be sent.\n";
+        const std::string msg =
+            "[DirectControlMode] WARNING: Initialized with null DiscoIO — "
+            "cockpit commands will not be sent.";
+        std::cerr << msg << "\n";
+        if (logger_) logger_->Warning(msg);
     }
     if (!aircraft_) {
-        std::cerr << "[DirectControlMode] WARNING: Initialized with null aircraft module!\n";
-        std::cerr << "[DirectControlMode] Mode will not function until SetAircraftModule() is called.\n";
+        const std::string msg1 =
+            "[DirectControlMode] WARNING: Initialized with null aircraft module!";
+        const std::string msg2 =
+            "[DirectControlMode] Mode will not function until SetAircraftModule() is called.";
+        std::cerr << msg1 << "\n" << msg2 << "\n";
+        if (logger_) { logger_->Warning(msg1); logger_->Warning(msg2); }
     }
 
     InitializeResponses();
@@ -42,15 +51,24 @@ bool DirectControlMode::HandleIntent(const Intent& intent) {
         return false;
     }
 
+    auto log = [&](const std::string& msg) {
+        std::cout << msg << "\n";
+        if (logger_) logger_->Info(msg);
+    };
+    auto logWarn = [&](const std::string& msg) {
+        std::cout << msg << "\n";
+        if (logger_) logger_->Warning(msg);
+    };
+
     if (!aircraft_) {
-        std::cout << "[DirectControlMode] ERROR: No aircraft module set. "
-                  << "Call SetAircraftModule() before handling intents.\n";
+        logWarn("[DirectControlMode] ERROR: No aircraft module set. "
+                "Call SetAircraftModule() before handling intents.");
         return false;
     }
 
     const auto& cmd = static_cast<const CommandIntent&>(intent);
 
-    std::cout << "[DirectControlMode] Handling command: " << cmd.command_name << "\n";
+    log("[DirectControlMode] Handling command: " + cmd.command_name);
 
     // Extract and normalise position
     std::string position;
@@ -72,13 +90,13 @@ bool DirectControlMode::HandleIntent(const Intent& intent) {
     }
 
     if (position.empty()) {
-        std::cout << "[DirectControlMode] WARNING: No position/state found for command: "
-                  << cmd.command_name << "\n";
-        std::cout << "[DirectControlMode] Intent parameters: ";
+        logWarn("[DirectControlMode] WARNING: No position/state found for command: "
+                + cmd.command_name);
+        std::string paramDump = "[DirectControlMode] Intent parameters: ";
         for (const auto& [key, value] : cmd.parameters) {
-            std::cout << key << "=" << value << " ";
+            paramDump += key + "=" + value + " ";
         }
-        std::cout << "\n";
+        logWarn(paramDump);
         return false;
     }
 
@@ -89,7 +107,7 @@ bool DirectControlMode::HandleIntent(const Intent& intent) {
     std::transform(controlLower.begin(), controlLower.end(),
                    controlLower.begin(), ::tolower);
     if (!aircraft_->ValidateControl(controlLower, position)) {
-        std::cout << "[DirectControlMode] Invalid control: " << cmd.command_name << "\n";
+        logWarn("[DirectControlMode] Invalid control: " + cmd.command_name);
         return false;
     }
 
@@ -101,11 +119,11 @@ bool DirectControlMode::HandleIntent(const Intent& intent) {
     const std::string actionName = controlUpper + "_" + position;
 
     if (discoIO_) {
-        std::cout << "[DirectControlMode] Sending action: " << actionName << "\n";
+        log("[DirectControlMode] Sending action: " + actionName);
         discoIO_->command(actionName, 0.0f);
     } else {
-        std::cout << "[DirectControlMode] No DiscoIO — validated only (would send: "
-                  << actionName << ")\n";
+        logWarn("[DirectControlMode] No DiscoIO — validated only (would send: "
+                + actionName + ")");
     }
 
     return true;
@@ -184,11 +202,15 @@ std::string DirectControlMode::GenerateConfirmation(const std::string& control,
 }
 
 void DirectControlMode::OnEnter() {
-    std::cout << "[DirectControlMode] Entered direct control mode\n";
+    const std::string msg = "[DirectControlMode] Entered direct control mode";
+    std::cout << msg << "\n";
+    if (logger_) logger_->Info(msg);
 }
 
 void DirectControlMode::OnExit() {
-    std::cout << "[DirectControlMode] Exited direct control mode\n";
+    const std::string msg = "[DirectControlMode] Exited direct control mode";
+    std::cout << msg << "\n";
+    if (logger_) logger_->Info(msg);
 }
 
 } // namespace disco

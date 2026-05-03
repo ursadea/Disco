@@ -2,6 +2,7 @@
 
 #include "modes/mode_handler.h"
 #include "aircraft/aircraft_module.h"
+#include "core/log_manager.h"
 #include <map>
 #include <string>
 
@@ -18,7 +19,8 @@ namespace disco {
 class DirectControlMode : public ModeHandler {
 public:
     DirectControlMode(disco_io::DiscoIO* discoIO,
-                      AircraftModule*    aircraftModule);
+                      AircraftModule*    aircraftModule,
+                      LogManager*        logger = nullptr);
     ~DirectControlMode() override = default;
 
     std::string GetModeName() const override { return "direct_control"; }
@@ -36,6 +38,7 @@ public:
 private:
     disco_io::DiscoIO* discoIO_;
     AircraftModule*    aircraft_;
+    LogManager*        logger_;  // optional; null if not provided
 
     // Generate confirmation responses
     std::string GenerateConfirmation(const std::string& control,

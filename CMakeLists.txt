@@ -433,7 +433,8 @@ if(DISCO_BUILD_TESTS)
         target_compile_options(disco_integration_tests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
 
-    gtest_discover_tests(disco_integration_tests)
+    gtest_discover_tests(disco_integration_tests
+        WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 
     message(STATUS "  ✓ Integration tests configured")
     message(STATUS "  ✓ Test executable: disco_integration_tests")

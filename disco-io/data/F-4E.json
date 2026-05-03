@@ -10568,6 +10568,121 @@
     ]
   },
   {
+    "id": "RIPPLE_QTY_1",
+    "description": "Bomb ripple quantity: 1 (position 0 of 8-pos selector)",
+    "category": "Weapons",
+    "steps": [
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": -0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": -0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": -0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": -0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": -0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": -0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": -0.142857 }
+    ]
+  },
+  {
+    "id": "RIPPLE_QTY_2",
+    "description": "Bomb ripple quantity: 2 (position 1 of 8-pos selector)",
+    "category": "Weapons",
+    "steps": [
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": -0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": -0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": -0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": -0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": -0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": -0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": -0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": 0.142857 }
+    ]
+  },
+  {
+    "id": "RIPPLE_QTY_4",
+    "description": "Bomb ripple quantity: 4 (position 3 of 8-pos selector)",
+    "category": "Weapons",
+    "steps": [
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": -0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": -0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": -0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": -0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": -0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": -0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": -0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": 0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": 0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": 0.142857 }
+    ]
+  },
+  {
+    "id": "RIPPLE_QTY_6",
+    "description": "Bomb ripple quantity: 6 (position 4 of 8-pos selector)",
+    "category": "Weapons",
+    "steps": [
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": -0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": -0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": -0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": -0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": -0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": -0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": -0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": 0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": 0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": 0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": 0.142857 }
+    ]
+  },
+  {
+    "id": "RIPPLE_QTY_8",
+    "description": "Bomb ripple quantity: 8 (position 5 of 8-pos selector)",
+    "category": "Weapons",
+    "steps": [
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": -0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": -0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": -0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": -0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": -0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": -0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": -0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": 0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": 0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": 0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": 0.142857 },
+      { "input_id": "PLT_WPN_BOMB_QUANTITY", "value": 0.142857 }
+    ]
+  },
+  {
+    "id": "RIPPLE_INTERVAL_50",
+    "description": "Bomb ripple interval 50ms (normalized 0.25, assumes 0-200ms range — verify in DCS)",
+    "category": "Weapons",
+    "steps": [
+      { "input_id": "PLT_WPN_BOMB_INTERVAL", "value": 0.25 }
+    ]
+  },
+  {
+    "id": "RIPPLE_INTERVAL_100",
+    "description": "Bomb ripple interval 100ms (normalized 0.50, assumes 0-200ms range — verify in DCS)",
+    "category": "Weapons",
+    "steps": [
+      { "input_id": "PLT_WPN_BOMB_INTERVAL", "value": 0.50 }
+    ]
+  },
+  {
+    "id": "RIPPLE_INTERVAL_150",
+    "description": "Bomb ripple interval 150ms (normalized 0.75, assumes 0-200ms range — verify in DCS)",
+    "category": "Weapons",
+    "steps": [
+      { "input_id": "PLT_WPN_BOMB_INTERVAL", "value": 0.75 }
+    ]
+  },
+  {
+    "id": "RIPPLE_INTERVAL_200",
+    "description": "Bomb ripple interval 200ms (normalized 1.0, assumes 0-200ms range — verify in DCS)",
+    "category": "Weapons",
+    "steps": [
+      { "input_id": "PLT_WPN_BOMB_INTERVAL", "value": 1.0 }
+    ]
+  },
+  {
     "id": "RADAR_POWER_OFF",
     "description": "Radar power OFF",
     "category": "Radar",

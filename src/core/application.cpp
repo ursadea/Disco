@@ -357,7 +357,7 @@ void Application::InitializeSequencing() {
 
     // Register Direct Control Mode with disco-io command dispatch
     auto directMode = std::make_unique<DirectControlMode>(
-        discoIO_.get(), aircraftModule_.get());
+        discoIO_.get(), aircraftModule_.get(), logger_.get());
     modeController_->RegisterMode("direct_control", std::move(directMode));
 
     // Create Information Mode
