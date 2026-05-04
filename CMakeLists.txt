@@ -348,6 +348,19 @@ if(EXISTS "${CMAKE_SOURCE_DIR}/voice_engine/external/espeak-ng/libespeak-ng.dll"
         COMMENT "Copying libespeak-ng.dll")
 endif()
 
+# ── Post-build: copy disco-io aircraft JSON (required for cockpit command dispatch) ──
+# DiscoIO::init() looks for <exe_dir>/data/<aircraft>.json at runtime.
+# The file lives in disco-io/data/ (not the root data/ tree), so it must be
+# copied explicitly — the installer staging already does this; here we mirror
+# that rule so dev builds work without a full install.
+add_custom_command(TARGET DiscoFlightAssistant POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:DiscoFlightAssistant>/data"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_SOURCE_DIR}/disco-io/data/F-4E.json"
+        "$<TARGET_FILE_DIR:DiscoFlightAssistant>/data/F-4E.json"
+    COMMENT "Copying F-4E.json next to DiscoFlightAssistant"
+    VERBATIM)
+
 # ── Post-build: copy TTS espeak-ng-data (required for phonemization) ────────
 # The Piper TTS model requires Sherpa's bundled espeak-ng-data for text-to-phoneme
 set(TTS_MODEL_DIR "voice_engine/models/tts/vits-piper-en_US-joe-medium")

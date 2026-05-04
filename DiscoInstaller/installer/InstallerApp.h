@@ -18,7 +18,14 @@ public:
     bool OnInit() override;
     int  OnExit() override;
 
+    // Called by wxWidgets when an exception escapes the event loop.
+    // Without this override the default behaviour re-throws, which
+    // terminates the process silently in a SUBSYSTEM:WINDOWS binary.
+    bool OnExceptionInMainLoop() override;
+
 private:
+    // Actual implementation; wrapped by OnInit() in a top-level try/catch.
+    bool OnInitImpl();
     // Owned by the app; passed into the wizard
     InstallerConfig  m_config;
     InstallLogger*   m_logger   = nullptr;

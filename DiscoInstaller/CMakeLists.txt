@@ -304,6 +304,12 @@ if(DISCO_EMBED_PAYLOAD)
             "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/DiscoUninstaller.exe"
         COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_CURRENT_SOURCE_DIR}/installer/resources/app_icon.ico ${CMAKE_CURRENT_BINARY_DIR}/staging/bin/app_icon.ico
         COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/data ${CMAKE_CURRENT_BINARY_DIR}/staging/bin/data
+        # disco-io aircraft JSON — lives in disco-io/data/, not the root data/ tree.
+        # DiscoIO::init() looks for <data_dir>/<aircraft>.json; without this file
+        # the installed app cannot dispatch cockpit commands to DCS at all.
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${CMAKE_SOURCE_DIR}/disco-io/data/F-4E.json"
+            "${CMAKE_CURRENT_BINARY_DIR}/staging/bin/data/F-4E.json"
         # disco_io.h — header-only interface for developers linking against disco_io
         COMMAND ${CMAKE_COMMAND} -E copy
             "${CMAKE_SOURCE_DIR}/disco-io/include/disco_io.h"
@@ -340,6 +346,8 @@ if(DISCO_EMBED_PAYLOAD)
         ${CMAKE_CURRENT_SOURCE_DIR}/installer/resources/app_icon.ico
         # disco_io.h — header for developers linking against disco_io
         "${CMAKE_SOURCE_DIR}/disco-io/include/disco_io.h"
+        # disco-io aircraft JSON (must track changes alongside disco_io.h)
+        "${CMAKE_SOURCE_DIR}/disco-io/data/F-4E.json"
         # TTS model folder (vits-piper with espeak-ng-data)
         "${CMAKE_SOURCE_DIR}/voice_engine/models/tts/vits-piper-en_US-joe-medium"
         # ASR models folder (Zipformer + VAD)

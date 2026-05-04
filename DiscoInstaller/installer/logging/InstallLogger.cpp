@@ -376,6 +376,12 @@ void InstallLogger::WriteLogFile() {
         file.imbue(std::locale(""));
         if (file.is_open()) {
             file << json;
+            if (!file) {
+                // Cannot use Log() here (we hold m_mutex); record inline.
+                m_logLines.push_back(L"[ERROR] Failed to write log file: " + m_logFilePath);
+            }
+        } else {
+            m_logLines.push_back(L"[ERROR] Could not open log file for writing: " + m_logFilePath);
         }
     }
 
@@ -397,6 +403,11 @@ void InstallLogger::WriteLogFile() {
         installFile.imbue(std::locale(""));
         if (installFile.is_open()) {
             installFile << json;
+            if (!installFile) {
+                m_logLines.push_back(L"[ERROR] Failed to write install log: " + installLog);
+            }
+        } else {
+            m_logLines.push_back(L"[ERROR] Could not open install log for writing: " + installLog);
         }
     }
 }

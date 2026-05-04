@@ -174,11 +174,11 @@ TEST_F(ControlRegistryTest, SeatHeightOutputHasNegativeRangeMin)
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-// actionCount — 91 actions migrated from F4E_CommandTable.json
+// actionCount — 100 actions in F-4E.json
 // -----------------------------------------------------------------------------
 TEST_F(ControlRegistryTest, ActionCountMatchesJson)
 {
-    EXPECT_EQ(reg_.actionCount(), 91u);
+    EXPECT_EQ(reg_.actionCount(), 100u);
 }
 
 // -----------------------------------------------------------------------------

@@ -59,6 +59,29 @@ SilentModeArgs ParseCommandLine() {
 }
 
 bool InstallerApp::OnInit() {
+    try {
+    return OnInitImpl();
+    } catch (const std::exception& ex) {
+        wxString msg = wxString::Format(
+            L"A fatal error occurred while starting the installer:\n\n%s\n\n"
+            L"Check %s\\DiscoInstaller.log for details.",
+            wxString(ex.what(), wxConvUTF8),
+            wxString(wxGetenv(L"TEMP")));
+        wxMessageBox(msg, L"Disco Installer \u2013 Fatal Error",
+                     wxOK | wxICON_ERROR);
+        return false;
+    } catch (...) {
+        wxMessageBox(
+            L"An unexpected error occurred while starting the installer.\n\n"
+            L"Please check %TEMP%\\DiscoInstaller.log for details.",
+            L"Disco Installer \u2013 Fatal Error",
+            wxOK | wxICON_ERROR);
+        return false;
+    }
+}
+
+// Separated so the outer OnInit() can wrap it cleanly in try/catch.
+bool InstallerApp::OnInitImpl() {
     // Initialize COM
     HRESULT hr = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
     if (FAILED(hr)) {
@@ -236,10 +259,38 @@ bool InstallerApp::OnInit() {
 
     if (shouldLaunch) {
         m_logger->Log(L"Launching application: " + appExePath);
-        ShellExecuteW(nullptr, L"open", appExePath.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+        HINSTANCE result = ShellExecuteW(nullptr, L"open", appExePath.c_str(),
+                                         nullptr, nullptr, SW_SHOWNORMAL);
+        // ShellExecuteW returns a value > 32 on success.
+        if (reinterpret_cast<INT_PTR>(result) <= 32) {
+            m_logger->LogWin32Error(L"ShellExecuteW (launch application)",
+                                    GetLastError());
+            wxMessageBox(
+                L"Installation completed, but the application could not be launched.\n\n"
+                L"You can start Disco Flight Assistant from the Start Menu or desktop shortcut.",
+                L"Disco Flight Assistant",
+                wxOK | wxICON_INFORMATION);
+        }
     }
 
     return false; // Return false = no main window loop; wizard was the whole app
+}
+
+bool InstallerApp::OnExceptionInMainLoop() {
+    // Re-throw to catch below; prevents the default behaviour of silently
+    // terminating the SUBSYSTEM:WINDOWS process with no user feedback.
+    try {
+        throw;
+    } catch (const std::exception& ex) {
+        wxString msg = wxString::Format(
+            L"An unexpected error occurred:\n\n%s",
+            wxString(ex.what(), wxConvUTF8));
+        wxMessageBox(msg, L"Disco Installer \u2013 Error", wxOK | wxICON_ERROR);
+    } catch (...) {
+        wxMessageBox(L"An unexpected error occurred.",
+                     L"Disco Installer \u2013 Error", wxOK | wxICON_ERROR);
+    }
+    return false; // false = exit the event loop
 }
 
 int InstallerApp::OnExit() {

@@ -122,8 +122,9 @@ bool DirectControlMode::HandleIntent(const Intent& intent) {
         log("[DirectControlMode] Sending action: " + actionName);
         discoIO_->command(actionName, 0.0f);
     } else {
-        logWarn("[DirectControlMode] No DiscoIO — validated only (would send: "
-                + actionName + ")");
+        logWarn("[DirectControlMode] No DiscoIO — cannot dispatch cockpit command: "
+                + actionName);
+        return false;
     }
 
     return true;
@@ -180,7 +181,7 @@ std::string DirectControlMode::GenerateConfirmation(const std::string& control,
     } else if (control == "flaps") {
         ss << "flaps " << position;
     } else if (control == "master_arm") {
-        if (position == "on" || position == "ON" || position == "armed") {
+        if (position == "on" || position == "ON" || position == "armed" || position == "ARM") {
             ss << "master arm on, weapons hot";
         } else {
             ss << "master arm safe";

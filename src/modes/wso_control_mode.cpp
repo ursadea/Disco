@@ -200,8 +200,9 @@ bool WSOControlMode::HandleIntent(const Intent& intent) {
         std::cout << "[WSOControlMode] Dispatching: " << actionName << "\n";
         discoIO_->command(actionName, 0.0f);
     } else {
-        std::cout << "[WSOControlMode] (no DiscoIO) Would dispatch: "
+        std::cout << "[WSOControlMode] No DiscoIO — cannot dispatch cockpit command: "
                   << actionName << "\n";
+        return false;
     }
 
     return true;
