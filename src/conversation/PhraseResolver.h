@@ -46,6 +46,14 @@ private:
     // Lowercase + strip non-alphanumeric + collapse spaces.
     static std::string Normalize(const std::string& text);
 
+    // Canonicalize a normalized string:
+    //   - number words → digits  ("seven" → "7", "sixty five" → "65", …)
+    //   - consecutive single-letter tokens merged  ("a g m" → "agm")
+    //   - known split compounds fused  ("take off" → "takeoff", …)
+    // Applied after Normalize() so both stored phrases and live transcripts
+    // go through the same transform before scoring.
+    static std::string Canonicalize(const std::string& normalized);
+
     // Word-level Jaccard similarity with exact/substring bonuses.
     static float MatchScore(const std::string& input, const std::string& phrase);
 

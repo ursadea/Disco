@@ -1,5 +1,5 @@
 {
-  "tests": 65,
+  "tests": 82,
   "name": "AllTests",
   "testsuites": [
     {
@@ -402,6 +402,97 @@
           "name": "MissingFileReturnsFalse",
           "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_sequence_definition.cpp",
           "line": 167
+        }
+      ]
+    },
+    {
+      "name": "PhraseResolverTest",
+      "tests": 17,
+      "testsuite": [
+        {
+          "name": "ExactMatchResolves",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_phrase_resolver.cpp",
+          "line": 61
+        },
+        {
+          "name": "BelowThresholdReturnsUnknown",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_phrase_resolver.cpp",
+          "line": 72
+        },
+        {
+          "name": "TakeOffFusesToTakeoff",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_phrase_resolver.cpp",
+          "line": 84
+        },
+        {
+          "name": "ShutDownFusesToShutdown",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_phrase_resolver.cpp",
+          "line": 95
+        },
+        {
+          "name": "InterLockFusesToInterlock",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_phrase_resolver.cpp",
+          "line": 105
+        },
+        {
+          "name": "BullPupFusesToBullpup",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_phrase_resolver.cpp",
+          "line": 115
+        },
+        {
+          "name": "SideWinderFusesToSidewinder",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_phrase_resolver.cpp",
+          "line": 125
+        },
+        {
+          "name": "AimSevenEqualsAim7",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_phrase_resolver.cpp",
+          "line": 138
+        },
+        {
+          "name": "AimNineEqualsAim9",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_phrase_resolver.cpp",
+          "line": 149
+        },
+        {
+          "name": "AgmTwelveEqualsAgm12",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_phrase_resolver.cpp",
+          "line": 159
+        },
+        {
+          "name": "AgmSixtyFiveEqualsAgm65",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_phrase_resolver.cpp",
+          "line": 169
+        },
+        {
+          "name": "AGMSpacedMergesAcronym",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_phrase_resolver.cpp",
+          "line": 182
+        },
+        {
+          "name": "AGMSpacedWithDigit",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_phrase_resolver.cpp",
+          "line": 193
+        },
+        {
+          "name": "ExistingPhrasesUnaffected",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_phrase_resolver.cpp",
+          "line": 208
+        },
+        {
+          "name": "CompoundInputMatchesSplitPhrase",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_phrase_resolver.cpp",
+          "line": 220
+        },
+        {
+          "name": "ResolveTopNReturnsSortedCandidates",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_phrase_resolver.cpp",
+          "line": 235
+        },
+        {
+          "name": "EngineShutdownSplitVariant",
+          "file": "C:\\Users\\conbe\\DevProjects\\repos\\Disco\\tests\\unit\\test_phrase_resolver.cpp",
+          "line": 256
         }
       ]
     }

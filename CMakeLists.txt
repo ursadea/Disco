@@ -409,6 +409,7 @@ if(DISCO_BUILD_TESTS)
         tests/unit/test_checklist_manager.cpp
         tests/unit/test_naming_alignment.cpp
         tests/unit/test_sequence_definition.cpp
+        tests/unit/test_phrase_resolver.cpp
     )
     target_include_directories(disco_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
     target_link_libraries(disco_tests PRIVATE disco_core gtest_main)

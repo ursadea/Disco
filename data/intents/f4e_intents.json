@@ -239,11 +239,14 @@
             "resource_id": "f4e_takeoff",
             "phrases": [
                 "takeoff checklist",
+                "take off checklist",
                 "give me the takeoff checklist",
+                "give me the take off checklist",
                 "lets do the takeoff checklist",
                 "let's do the takeoff checklist",
                 "run the takeoff checklist",
-                "before takeoff checklist"
+                "before takeoff checklist",
+                "before take off checklist"
             ],
             "response": null
         },
@@ -253,11 +256,15 @@
             "resource_id": "f4e_shutdown_checklist",
             "phrases": [
                 "shutdown checklist",
+                "shut down checklist",
                 "give me the shutdown checklist",
+                "give me the shut down checklist",
                 "lets do the shutdown checklist",
                 "let's do the shutdown checklist",
                 "run the shutdown checklist",
-                "start shutdown checklist"
+                "run the shut down checklist",
+                "start shutdown checklist",
+                "start shut down checklist"
             ],
             "response": null
         },
@@ -366,9 +373,11 @@
             "phrases": [
                 "sparrow checklist",
                 "aim seven checklist",
+                "aim 7 checklist",
                 "give me the sparrow checklist",
                 "run the sparrow checklist",
                 "aim seven launch checklist",
+                "aim 7 launch checklist",
                 "sparrow launch checklist"
             ],
             "response": null
@@ -379,11 +388,17 @@
             "resource_id": "f4e_aim9_launch",
             "phrases": [
                 "sidewinder checklist",
+                "side winder checklist",
                 "aim nine checklist",
+                "aim 9 checklist",
                 "give me the sidewinder checklist",
+                "give me the side winder checklist",
                 "run the sidewinder checklist",
+                "run the side winder checklist",
                 "aim nine launch checklist",
-                "sidewinder launch checklist"
+                "aim 9 launch checklist",
+                "sidewinder launch checklist",
+                "side winder launch checklist"
             ],
             "response": null
         },
@@ -394,6 +409,9 @@
             "phrases": [
                 "maverick checklist",
                 "agm sixty five checklist",
+                "agm 65 checklist",
+                "a g m sixty five checklist",
+                "a g m 65 checklist",
                 "give me the maverick checklist",
                 "run the maverick checklist",
                 "maverick employment checklist"
@@ -483,9 +501,14 @@
             "value": "A",
             "phrases": [
                 "select sidewinders",
+                "select side winders",
                 "weapon select alpha",
                 "sidewinders selected",
+                "side winders selected",
                 "select aim nine",
+                "select aim 9",
+                "aim nine selected",
+                "aim 9 selected",
                 "weapons to alpha"
             ],
             "response": "Weapon select: alpha. Sidewinders."
@@ -521,9 +544,18 @@
             "value": "AGM12",
             "phrases": [
                 "select bullpup",
+                "select bull pup",
+                "bull pup selected",
                 "weapon select agm twelve",
+                "weapon select a g m twelve",
+                "weapon select agm 12",
+                "weapon select a g m 12",
                 "agm twelve selected",
-                "select agm twelve"
+                "a g m twelve selected",
+                "agm 12 selected",
+                "select agm twelve",
+                "select a g m twelve",
+                "select agm 12"
             ],
             "response": "Weapon select: AGM-12 Bullpup."
         },
@@ -734,8 +766,11 @@
             "value": "IN",
             "phrases": [
                 "interlock in",
+                "inter lock in",
                 "weapon interlock in",
-                "set interlock in"
+                "weapon inter lock in",
+                "set interlock in",
+                "set inter lock in"
             ],
             "response": "Interlock in."
         },
@@ -746,8 +781,11 @@
             "value": "OUT",
             "phrases": [
                 "interlock out",
+                "inter lock out",
                 "weapon interlock out",
-                "set interlock out"
+                "weapon inter lock out",
+                "set interlock out",
+                "set inter lock out"
             ],
             "response": "Interlock out."
         },
@@ -920,7 +958,8 @@
                 "arm air to air",
                 "ready for intercept",
                 "missile config",
-                "sidewinder config"
+                "sidewinder config",
+                "side winder config"
             ],
             "response": null
         },
@@ -958,7 +997,9 @@
             "resource_id": "f4e_shutdown",
             "phrases": [
                 "shutdown engines",
+                "shut down engines",
                 "engine shutdown",
+                "engine shut down",
                 "shut it down",
                 "cut engines",
                 "kill engines",
