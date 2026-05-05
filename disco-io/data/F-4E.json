@@ -10432,13 +10432,7 @@
     "description": "Weapon select ROCKETS AND DISPENSERS",
     "category": "Weapons",
     "steps": [
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 }
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.0 }
     ]
   },
   {
@@ -10446,13 +10440,6 @@
     "description": "Weapon select ARM",
     "category": "Weapons",
     "steps": [
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
       { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 }
     ]
   },
@@ -10461,15 +10448,7 @@
     "description": "Weapon select TV (Maverick)",
     "category": "Weapons",
     "steps": [
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 }
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.285714 }
     ]
   },
   {
@@ -10477,16 +10456,7 @@
     "description": "Weapon select C",
     "category": "Weapons",
     "steps": [
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 }
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.428571 }
     ]
   },
   {
@@ -10494,17 +10464,7 @@
     "description": "Weapon select B",
     "category": "Weapons",
     "steps": [
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 }
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.571429 }
     ]
   },
   {
@@ -10512,18 +10472,7 @@
     "description": "Weapon select A (Sidewinder)",
     "category": "Weapons",
     "steps": [
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 }
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.714286 }
     ]
   },
   {
@@ -10531,19 +10480,7 @@
     "description": "Weapon select AGM-12 Bullpup",
     "category": "Weapons",
     "steps": [
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 }
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.857143 }
     ]
   },
   {
@@ -10551,20 +10488,7 @@
     "description": "Weapon select BOMBS",
     "category": "Weapons",
     "steps": [
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": -0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 },
-      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 0.142857 }
+      { "input_id": "PLT_WPN_WEAPON_SELECT", "value": 1.0 }
     ]
   },
   {
