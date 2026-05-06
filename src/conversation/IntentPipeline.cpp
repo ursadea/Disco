@@ -81,6 +81,14 @@ bool IntentPipeline::LoadAircraftIntents(const std::string& aircraft) {
     // Clear previous aircraft's intents before loading the new set
     resolver_.Clear();
 
+    // (Re)load ASR corrections — data-driven substitution of common ASR errors
+    // (e.g. "foresight" → "boresight", "fuse" → "fuze").  Non-fatal if absent.
+    {
+        const std::string correctionsPath =
+            (fs::path(dataDir_) / "config" / "asr_corrections.json").string();
+        PhraseResolver::LoadCorrections(correctionsPath);
+    }
+
     bool ok = resolver_.LoadFromFile(file);
     if (ok) {
         // Load supplemental query intents if present (non-fatal if missing)

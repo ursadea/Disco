@@ -2,6 +2,7 @@
 #include "conversation/IntentResult.h"
 #include <mutex>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace disco {
@@ -31,6 +32,13 @@ public:
     // Returns false on missing file or parse error.
     bool LoadFromFile(const std::string& path);
 
+    // Load ASR word-substitution corrections from a JSON file.
+    // The file should be a flat object mapping misheard words to correct words,
+    // e.g. { "foresight": "boresight", "fuse": "fuze" }.
+    // Clears any previously loaded corrections before loading the new file.
+    // Non-fatal if missing — corrections simply won't be applied.
+    static bool LoadCorrections(const std::string& path);
+
     // Clear all loaded entries.
     void Clear();
 
@@ -50,6 +58,7 @@ private:
     //   - number words → digits  ("seven" → "7", "sixty five" → "65", …)
     //   - consecutive single-letter tokens merged  ("a g m" → "agm")
     //   - known split compounds fused  ("take off" → "takeoff", …)
+    //   - ASR word corrections applied  ("foresight" → "boresight", …)
     // Applied after Normalize() so both stored phrases and live transcripts
     // go through the same transform before scoring.
     static std::string Canonicalize(const std::string& normalized);
@@ -59,6 +68,10 @@ private:
 
     mutable std::mutex       mutex_;
     std::vector<PhraseEntry> entries_;
+
+    // Shared ASR corrections map, populated by LoadCorrections().
+    // Applied in Canonicalize() as a word-level substitution pass.
+    static std::unordered_map<std::string, std::string> s_corrections_;
 };
 
 } // namespace disco

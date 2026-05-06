@@ -12,6 +12,9 @@ using json = nlohmann::json;
 
 namespace disco {
 
+// Static definition — shared across all PhraseResolver instances.
+std::unordered_map<std::string, std::string> PhraseResolver::s_corrections_;
+
 bool PhraseResolver::LoadFromFile(const std::string& path) {
     std::ifstream f(path);
     if (!f.is_open()) {
@@ -84,6 +87,38 @@ bool PhraseResolver::LoadFromFile(const std::string& path) {
 void PhraseResolver::Clear() {
     std::lock_guard<std::mutex> lk(mutex_);
     entries_.clear();
+}
+
+bool PhraseResolver::LoadCorrections(const std::string& path) {
+    std::ifstream f(path);
+    if (!f.is_open()) {
+        std::cerr << "[PhraseResolver] ASR corrections file not found: " << path
+                  << " (corrections disabled)\n";
+        return false;
+    }
+
+    std::unordered_map<std::string, std::string> loaded;
+    try {
+        json j = json::parse(f);
+        for (auto& [wrong, right] : j.items()) {
+            // Both key and value go through the same Normalize() pass so they
+            // are in the same token space as live transcript words.
+            std::string normWrong = Normalize(wrong);
+            std::string normRight = Normalize(right.get<std::string>());
+            if (!normWrong.empty() && !normRight.empty())
+                loaded[normWrong] = normRight;
+        }
+    }
+    catch (const std::exception& ex) {
+        std::cerr << "[PhraseResolver] Parse error in " << path
+                  << ": " << ex.what() << "\n";
+        return false;
+    }
+
+    s_corrections_ = std::move(loaded);
+    std::cout << "[PhraseResolver] Loaded " << s_corrections_.size()
+              << " ASR corrections from " << path << "\n";
+    return true;
 }
 
 IntentResult PhraseResolver::Resolve(const std::string& text) const {
@@ -194,6 +229,7 @@ std::string PhraseResolver::Normalize(const std::string& text) {
 //   2. Single number words → digits  ("seven" → "7")
 //   3. Consecutive single-letter tokens merged  ("a g m" → "agm")
 //   4. Known split compounds fused  ("take off" → "takeoff", …)
+//   5. ASR word corrections  ("foresight" → "boresight", "fuse" → "fuze", …)
 // ─────────────────────────────────────────────────────────────────────────────
 std::string PhraseResolver::Canonicalize(const std::string& normalized) {
     // Pad with spaces so every token is surrounded by spaces; simplifies
@@ -311,9 +347,30 @@ std::string PhraseResolver::Canonicalize(const std::string& normalized) {
         {" check list ",  " checklist " },
         {" land ing ",    " landing "   },
         {" after burn ",  " afterburn " },
+        {" bore sight ",  " boresight " },  // ASR often splits this compound
+        {" tail hook ",   " tailhook "  },
     };
     for (auto& [from, to] : kCompounds)
         replaceAll(s, from, to);
+
+    // ── 5. ASR word-level corrections ────────────────────────────────────────
+    // Substitute known ASR misrecognitions (e.g. "foresight" → "boresight",
+    // "fuse" → "fuze") loaded from data/config/asr_corrections.json.
+    // Operates token-by-token so a mis-recognized word is corrected before
+    // Jaccard scoring, without disturbing surrounding words.
+    if (!s_corrections_.empty()) {
+        std::string corrected;
+        corrected.reserve(s.size());
+        std::istringstream iss(s);
+        std::string word;
+        while (iss >> word) {
+            auto it = s_corrections_.find(word);
+            corrected += (it != s_corrections_.end() ? it->second : word);
+            corrected += ' ';
+        }
+        while (!corrected.empty() && corrected.back() == ' ') corrected.pop_back();
+        s = " " + corrected + " ";
+    }
 
     // Strip the padding spaces added at steps above
     if (s.size() >= 2 && s.front() == ' ' && s.back() == ' ')

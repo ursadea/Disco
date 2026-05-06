@@ -581,7 +581,11 @@
                 "fuze safe",
                 "fuze arming safe",
                 "safe the fuze",
-                "fuze to safe"
+                "fuze to safe",
+                "fuse safe",
+                "fuse arming safe",
+                "safe the fuse",
+                "fuse to safe"
             ],
             "response": "Fuze arming safe."
         },
@@ -594,7 +598,11 @@
                 "fuze nose",
                 "fuze arming nose",
                 "nose fuze",
-                "fuze to nose"
+                "fuze to nose",
+                "fuse nose",
+                "fuse arming nose",
+                "nose fuse",
+                "fuse to nose"
             ],
             "response": "Fuze arming nose."
         },
@@ -607,7 +615,11 @@
                 "fuze tail",
                 "fuze arming tail",
                 "tail fuze",
-                "fuze to tail"
+                "fuze to tail",
+                "fuse tail",
+                "fuse arming tail",
+                "tail fuse",
+                "fuse to tail"
             ],
             "response": "Fuze arming tail."
         },
@@ -620,7 +632,11 @@
                 "fuze both",
                 "fuze arming both",
                 "nose and tail fuze",
-                "fuze to both"
+                "fuze to both",
+                "fuse both",
+                "fuse arming both",
+                "nose and tail fuse",
+                "fuse to both"
             ],
             "response": "Fuze arming nose and tail."
         },
@@ -860,7 +876,12 @@
             "phrases": [
                 "radar boresight",
                 "radar mode boresight",
-                "boresight mode"
+                "boresight mode",
+                "radar foresight",
+                "radar mode foresight",
+                "foresight mode",
+                "bore sight mode",
+                "radar bore sight"
             ],
             "response": "Radar mode: boresight."
         },
