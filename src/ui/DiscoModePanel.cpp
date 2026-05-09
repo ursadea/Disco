@@ -205,6 +205,7 @@ void DiscoModePanel::SyncChecklistEnabledToCore() {
     if (pipeline) {
         pipeline->SetChecklistEnabled(IsChecklistEnabled());
         pipeline->SetSemiAutoEnabled(IsSemiAutoEnabled());
+        pipeline->SetInfoModeEnabled(IsInfoModeEnabled());
     }
 }
 

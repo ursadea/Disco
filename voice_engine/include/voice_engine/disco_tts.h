@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 #include <functional>
+#include "core/emotion_level.h"
 
 // Forward-declare the opaque Sherpa handle so we don't need to
 // expose the full c-api.h in every translation unit.
@@ -65,11 +66,26 @@ public:
     bool IsInitialized() const { return tts_ != nullptr; }
     int  SampleRate()    const { return sampleRate_; }
 
+    /**
+     * @brief Set emotional register for subsequent Synthesize() calls.
+     * Thread-safe; takes effect on the next call to Synthesize().
+     *
+     * CALM   → 0.85× speed  (measured, deliberate — emergencies / callouts)
+     * NORMAL → 1.00× speed  (default)
+     * URGENT → 1.20× speed  (rapid, high-energy — combat / time-critical)
+     */
+    void SetEmotion(EmotionLevel level);
+    EmotionLevel GetEmotion() const { return emotion_; }
+
 private:
     SherpaOnnxOfflineTts* tts_       = nullptr;
     int                   sampleRate_ = 0;
     int                   speakerId_  = 0;
     float                 speedScale_ = 1.0f;
+    EmotionLevel          emotion_    = EmotionLevel::NORMAL;
+
+    // Speed multipliers indexed by EmotionLevel
+    static constexpr float kEmotionSpeeds[] = { 0.85f, 1.00f, 1.20f };
 
     // Helper: locate the .onnx file inside modelDir
     static std::string FindOnnxFile(const std::string& dir);

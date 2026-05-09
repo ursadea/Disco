@@ -1,0 +1,14 @@
+{
+    "id": "f4e_engine_start",
+    "title": "F-4E Engine Start Procedure",
+    "steps": [
+        "Before engine start: battery on, inverter switch on, fuel boost pumps forward and aft to ON.",
+        "Set both engine master switches to ON. Verify fuel quantity and pressure.",
+        "Right engine first. Advance right throttle to idle cutoff. When you see RPM begin to rise above fifteen percent, advance throttle to idle.",
+        "Monitor EGT carefully during the start. If EGT exceeds 700 degrees Celsius, abort the start immediately.",
+        "Once right engine stabilizes above 50 percent RPM, set right generator to ON. Check electrical systems.",
+        "Repeat the sequence for the left engine. Left throttle to idle cutoff, then advance to idle at fifteen percent RPM.",
+        "When both engines are stable, set both generators on. Check hydraulics, flight controls, and fuel. Engine start complete.",
+        "Say 'go on' to continue or 'stop' to end the lesson."
+    ]
+}

@@ -1,0 +1,63 @@
+{
+    "id": "f14_carrier_landing",
+    "name": "F-14B Carrier Landing",
+    "aircraft": "F-14B",
+    "steps": [
+        {
+            "id": "step_intro",
+            "text": "F-14 Carrier Landing checklist.",
+            "expected_response": "ready",
+            "phrases": ["ready", "go ahead", "check"],
+            "speak": "F-14 Carrier Landing checklist. Say ready when prepared."
+        },
+        {
+            "id": "step_master_arm_safe",
+            "text": "Master arm — safe?",
+            "expected_response": "safe",
+            "phrases": ["safe", "check", "confirmed"],
+            "speak": "Master arm safe?"
+        },
+        {
+            "id": "step_hook",
+            "text": "Arresting hook — down?",
+            "expected_response": "down",
+            "phrases": ["down", "check", "confirmed"],
+            "speak": "Arresting hook down?"
+        },
+        {
+            "id": "step_wings",
+            "text": "Wing sweep — auto?",
+            "expected_response": "auto",
+            "phrases": ["auto", "check", "confirmed"],
+            "speak": "Wing sweep auto?"
+        },
+        {
+            "id": "step_gear",
+            "text": "Landing gear — down and locked?",
+            "expected_response": "down",
+            "phrases": ["down", "down and locked", "check", "confirmed"],
+            "speak": "Gear down and locked?"
+        },
+        {
+            "id": "step_flaps",
+            "text": "Flaps — full?",
+            "expected_response": "full",
+            "phrases": ["full", "check", "confirmed"],
+            "speak": "Flaps full?"
+        },
+        {
+            "id": "step_fuel",
+            "text": "Fuel state — checked?",
+            "expected_response": "checked",
+            "phrases": ["checked", "check", "confirmed"],
+            "speak": "Fuel state checked?"
+        },
+        {
+            "id": "step_complete",
+            "text": "Carrier landing checklist complete. Call the ball.",
+            "expected_response": null,
+            "phrases": [],
+            "speak": "Checklist complete. You're on glideslope — call the ball."
+        }
+    ]
+}

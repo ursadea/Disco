@@ -37,11 +37,15 @@ public:
     // Called by wxWidgets when a C++ exception escapes an event handler.
     // Returning false exits the event loop; our override shuts down threads
     // before exit so no stray processes are left running.
+    // Guard: wxUSE_EXCEPTIONS is 0 when MSVC compiles without /EHsc
+    // (_CPPUNWIND not defined), so these virtuals don't exist in the base class.
+#if wxUSE_EXCEPTIONS
     bool OnExceptionInMainLoop() override;
 
     // Called when an exception escapes OnInit() or the event loop and is
     // not caught by OnExceptionInMainLoop().  Last-chance cleanup.
     void OnUnhandledException() override;
+#endif // wxUSE_EXCEPTIONS
 
     // ── Accessors used by worker threads ─────────────────────────────────────
 

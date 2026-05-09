@@ -14,21 +14,28 @@ InformationMode::InformationMode(DiscoExportInterface* exportInterface)
 }
 
 void InformationMode::InitializeHandlers() {
-    queryHandlers_["fuel"] = [this]() { return QueryFuel(); };
-    queryHandlers_["speed"] = [this]() { return QuerySpeed(); };
+    queryHandlers_["fuel"]     = [this]() { return QueryFuel(); };
+    queryHandlers_["speed"]    = [this]() { return QuerySpeed(); };
     queryHandlers_["airspeed"] = [this]() { return QuerySpeed(); };
     queryHandlers_["velocity"] = [this]() { return QuerySpeed(); };
     queryHandlers_["altitude"] = [this]() { return QueryAltitude(); };
-    queryHandlers_["alt"] = [this]() { return QueryAltitude(); };
-    queryHandlers_["heading"] = [this]() { return QueryHeading(); };
+    queryHandlers_["alt"]      = [this]() { return QueryAltitude(); };
+    queryHandlers_["heading"]  = [this]() { return QueryHeading(); };
     queryHandlers_["vertical"] = [this]() { return QueryVerticalSpeed(); };
-    queryHandlers_["climb"] = [this]() { return QueryVerticalSpeed(); };
-    queryHandlers_["g"] = [this]() { return QueryGForce(); };
-    queryHandlers_["gforce"] = [this]() { return QueryGForce(); };
-    queryHandlers_["engines"] = [this]() { return QueryEngines(); };
-    queryHandlers_["engine"] = [this]() { return QueryEngines(); };
+    queryHandlers_["climb"]    = [this]() { return QueryVerticalSpeed(); };
+    queryHandlers_["g"]        = [this]() { return QueryGForce(); };
+    queryHandlers_["gforce"]   = [this]() { return QueryGForce(); };
+    queryHandlers_["engines"]  = [this]() { return QueryEngines(); };
+    queryHandlers_["engine"]   = [this]() { return QueryEngines(); };
     queryHandlers_["aircraft"] = [this]() { return QueryAircraft(); };
-    queryHandlers_["status"] = [this]() { return QueryStatus(); };
+    queryHandlers_["aoa"]      = [this]() { return QueryAoA(); };
+    queryHandlers_["gear"]     = [this]() { return QueryGear(); };
+    queryHandlers_["warnings"] = [this]() { return QueryWarnings(); };
+    queryHandlers_["warning"]  = [this]() { return QueryWarnings(); };
+    queryHandlers_["weapons"]  = [this]() { return QueryWeapons(); };
+    queryHandlers_["weapon"]   = [this]() { return QueryWeapons(); };
+    queryHandlers_["wind"]     = [this]() { return QueryWind(); };
+    queryHandlers_["status"]   = [this]() { return QueryStatus(); };
 }
 
 bool InformationMode::CanHandleQuery(const std::string& subject) const {
@@ -58,174 +65,427 @@ std::string InformationMode::ProcessQuery(const std::string& subject) {
 }
 
 // ============================================================================
-// Query Handlers
+//  Response rotation helper
+// ============================================================================
+
+std::string InformationMode::Pick(const std::vector<std::string>& options) const {
+    if (options.empty()) return "";
+    return options[static_cast<std::size_t>(responseCounter_++) % options.size()];
+}
+
+// ============================================================================
+//  Query Handlers
 // ============================================================================
 
 std::string InformationMode::QueryFuel() {
     auto state = dcs_->GetCurrentState();
-    
+
     int internalLbs = KilogramsToPounds(state.fuel_int_kg);
     int externalLbs = KilogramsToPounds(state.fuel_ext_kg);
-    int totalLbs = internalLbs + externalLbs;
-    
+    int totalLbs    = internalLbs + externalLbs;
+
     std::ostringstream oss;
-    
+
     if (externalLbs > 0) {
-        oss << "Fuel: " << totalLbs << " pounds total. "
-            << internalLbs << " internal, " << externalLbs << " external.";
+        oss << Pick({
+            "Fuel: ",
+            "Fuel state: ",
+            "Showing "
+        }) << totalLbs << " pounds total. "
+           << internalLbs << " internal, " << externalLbs << " external.";
     } else {
-        oss << "Fuel: " << internalLbs << " pounds internal.";
+        oss << Pick({
+            "Fuel: ",
+            "Fuel state: ",
+            "Showing "
+        }) << internalLbs << " pounds internal.";
     }
-    
-    // Warn if low
+
     if (totalLbs < 2000) {
-        oss << " Fuel is low.";
+        oss << Pick({
+            " Fuel is low.",
+            " Bingo fuel.",
+            " We're low on gas."
+        });
     }
-    
+
     return oss.str();
 }
 
 std::string InformationMode::QuerySpeed() {
     auto state = dcs_->GetCurrentState();
-    
-    int iasKnots = MetersPerSecToKnots(state.ias_ms);
-    float mach = state.mach;
-    
+
+    int   iasKnots = MetersPerSecToKnots(state.ias_ms);
+    int   tasKnots = MetersPerSecToKnots(state.tas_ms);
+    float mach     = state.mach;
+
     std::ostringstream oss;
-    oss << "Speed: " << iasKnots << " knots indicated, ";
-    oss << std::fixed << std::setprecision(2) << "mach " << mach << ".";
-    
+    oss << std::fixed << std::setprecision(2);
+
+    int variant = responseCounter_++ % 3;
+    switch (variant) {
+    case 0:
+        oss << "Speed: " << iasKnots << " knots indicated, mach " << mach << ".";
+        break;
+    case 1:
+        oss << "IAS " << iasKnots << " knots, TAS " << tasKnots
+            << " knots, mach " << mach << ".";
+        break;
+    default:
+        oss << "We're doing " << iasKnots << " knots indicated, mach " << mach << ".";
+        break;
+    }
+
     return oss.str();
 }
 
 std::string InformationMode::QueryAltitude() {
     auto state = dcs_->GetCurrentState();
-    
-    int altFeet = MetersToFeet(state.alt_msl);
+
+    int altFeet      = MetersToFeet(state.alt_msl);
     int radarAltFeet = MetersToFeet(state.alt_agl);
-    
+    int angels       = altFeet / 1000;
+
     std::ostringstream oss;
-    oss << "Altitude: " << altFeet << " feet";
-    
-    // Add radar altitude if low
-    if (radarAltFeet < 5000 && radarAltFeet > 0) {
-        oss << ", radar " << radarAltFeet << " feet";
+
+    int variant = responseCounter_++ % 3;
+    switch (variant) {
+    case 0:
+        oss << "Altitude: " << altFeet << " feet";
+        if (radarAltFeet > 0 && radarAltFeet < 5000)
+            oss << ", radar " << radarAltFeet << " feet";
+        oss << ".";
+        break;
+    case 1:
+        oss << "We're at " << altFeet << " feet MSL";
+        if (radarAltFeet > 0 && radarAltFeet < 5000)
+            oss << ", " << radarAltFeet << " AGL";
+        oss << ".";
+        break;
+    default:
+        oss << "Angels " << angels << ", " << altFeet << " feet.";
+        break;
     }
-    
-    oss << ".";
-    
+
     return oss.str();
 }
 
 std::string InformationMode::QueryHeading() {
     auto state = dcs_->GetCurrentState();
-    
+
     int heading = RadiansToDegrees(state.hdg_rad);
-    
+
     std::ostringstream oss;
-    oss << "Heading: " << std::setfill('0') << std::setw(3) << heading << " magnetic.";
-    
+    oss << std::setfill('0');
+
+    oss << Pick({
+        "Heading: ",
+        "We're on a ",
+        "Course: "
+    }) << std::setw(3) << heading;
+
+    oss << Pick({
+        " magnetic.",
+        " degrees magnetic.",
+        "."
+    });
+
     return oss.str();
 }
 
 std::string InformationMode::QueryVerticalSpeed() {
     auto state = dcs_->GetCurrentState();
-    
-    int vsFeetPerMin = MetersPerSecToFeetPerMin(state.vs_ms);
-    
+
+    int vsFpm = MetersPerSecToFeetPerMin(state.vs_ms);
+
     std::ostringstream oss;
-    
-    if (std::abs(vsFeetPerMin) < 100) {
-        oss << "Vertical speed: level flight.";
-    } else if (vsFeetPerMin > 0) {
-        oss << "Climbing at " << vsFeetPerMin << " feet per minute.";
+
+    if (std::abs(vsFpm) < 100) {
+        oss << Pick({
+            "Vertical speed: level flight.",
+            "Level. Vertical speed near zero.",
+            "We're wings level, minimal vertical movement."
+        });
+    } else if (vsFpm > 0) {
+        int variant = responseCounter_++ % 2;
+        if (variant == 0)
+            oss << "Climbing at " << vsFpm << " feet per minute.";
+        else
+            oss << "Vertical speed: plus " << vsFpm << " feet per minute. We're climbing.";
     } else {
-        oss << "Descending at " << std::abs(vsFeetPerMin) << " feet per minute.";
+        int variant = responseCounter_++ % 2;
+        if (variant == 0)
+            oss << "Descending at " << std::abs(vsFpm) << " feet per minute.";
+        else
+            oss << "Vertical speed: minus " << std::abs(vsFpm) << " feet per minute. We're descending.";
     }
-    
+
     return oss.str();
 }
 
 std::string InformationMode::QueryGForce() {
     auto state = dcs_->GetCurrentState();
-    
-    float gNormal = state.gz;  // Normal G (pull)
-    
+
+    float gNormal = state.gz;
+
     std::ostringstream oss;
     oss << std::fixed << std::setprecision(1);
-    oss << "Pulling " << gNormal << " Gs.";
-    
+
+    oss << Pick({
+        "Pulling ",
+        "G meter shows ",
+        "We're at "
+    }) << gNormal << " Gs.";
+
     if (gNormal > 7.0f) {
-        oss << " Caution, high G.";
+        oss << Pick({
+            " Caution, high G.",
+            " Watch it — high G loading.",
+            " Ease off, high G."
+        });
     }
-    
+
     return oss.str();
 }
 
 std::string InformationMode::QueryEngines() {
     auto state = dcs_->GetCurrentState();
-    
+
     std::ostringstream oss;
-    
+
     if (state.rpm_left > 0 || state.rpm_right > 0) {
-        oss << "Engines: ";
-        
-        if (state.rpm_right > 0) {
-            oss << "right " << static_cast<int>(state.rpm_right) << " percent";
+        int variant = responseCounter_++ % 2;
+        if (variant == 0) {
+            oss << "Engines: ";
+            if (state.rpm_right > 0)
+                oss << "right " << static_cast<int>(state.rpm_right) << " percent";
+            if (state.rpm_left > 0 && state.rpm_right > 0)
+                oss << ", ";
+            if (state.rpm_left > 0)
+                oss << "left " << static_cast<int>(state.rpm_left) << " percent";
+            oss << ".";
+        } else {
+            oss << "Left engine at " << static_cast<int>(state.rpm_left)
+                << " percent, right at " << static_cast<int>(state.rpm_right)
+                << " percent.";
         }
-        
-        if (state.rpm_left > 0 && state.rpm_right > 0) {
-            oss << ", ";
+
+        if (state.eng_l_failure || state.eng_r_failure) {
+            oss << " Engine failure indicated.";
         }
-        
-        if (state.rpm_left > 0) {
-            oss << "left " << static_cast<int>(state.rpm_left) << " percent";
-        }
-        
-        oss << ".";
     } else {
-        oss << "Engines are shut down.";
+        oss << Pick({
+            "Engines are shut down.",
+            "Both engines offline.",
+            "No engine RPM."
+        });
     }
-    
+
     return oss.str();
 }
 
 std::string InformationMode::QueryAircraft() {
     auto state = dcs_->GetCurrentState();
-    
+
     std::ostringstream oss;
-    
+
     if (state.aircraftType.empty()) {
         oss << "Aircraft type unknown.";
     } else {
-        oss << "Flying the " << state.aircraftType << ".";
+        oss << Pick({
+            "Flying the ",
+            "We're in the ",
+            "This is the "
+        }) << state.aircraftType << ".";
     }
-    
+
+    return oss.str();
+}
+
+std::string InformationMode::QueryAoA() {
+    auto state = dcs_->GetCurrentState();
+
+    float aoaDeg = state.aoa_rad * 57.2958f;
+
+    std::ostringstream oss;
+    oss << std::fixed << std::setprecision(1);
+
+    oss << Pick({
+        "Angle of attack: ",
+        "AoA showing ",
+        "We're at "
+    }) << aoaDeg << " degrees.";
+
+    // F-4E on-speed AoA for landing is roughly 11-13 degrees (~17-19 units)
+    if (aoaDeg > 20.0f) {
+        oss << " High angle of attack — watch for departure.";
+    } else if (aoaDeg > 13.0f && aoaDeg < 17.0f) {
+        oss << " On-speed.";
+    }
+
+    return oss.str();
+}
+
+std::string InformationMode::QueryGear() {
+    auto state = dcs_->GetCurrentState();
+
+    std::ostringstream oss;
+
+    if (state.gear_failure) {
+        oss << "Gear system failure indicated.";
+        return oss.str();
+    }
+
+    if (state.gear_value < 0.05f) {
+        oss << Pick({
+            "Gear up and locked.",
+            "Gear retracted.",
+            "Wheels up."
+        });
+    } else if (state.gear_value > 0.95f) {
+        oss << Pick({
+            "Gear down, three green.",
+            "Gear down and locked.",
+            "Three green, gear down."
+        });
+    } else {
+        oss << "Gear in transit.";
+    }
+
+    return oss.str();
+}
+
+std::string InformationMode::QueryWarnings() {
+    auto state = dcs_->GetCurrentState();
+
+    std::vector<std::string> active;
+
+    if (state.master_warning)  active.push_back("master warning");
+    if (state.stall_warning)   active.push_back("stall warning");
+    if (state.gear_failure)    active.push_back("gear failure");
+    if (state.eng_l_failure)   active.push_back("left engine failure");
+    if (state.eng_r_failure)   active.push_back("right engine failure");
+    if (state.radar_failure)   active.push_back("radar failure");
+
+    if (active.empty()) {
+        return Pick({
+            "No warnings. Clean board.",
+            "Board is clean. No cautions.",
+            "No active warnings."
+        });
+    }
+
+    std::ostringstream oss;
+    oss << "Warnings: ";
+    for (std::size_t i = 0; i < active.size(); ++i) {
+        if (i > 0) oss << ", ";
+        oss << active[i];
+    }
+    oss << ".";
+    return oss.str();
+}
+
+std::string InformationMode::QueryWeapons() {
+    auto state = dcs_->GetCurrentState();
+
+    std::ostringstream oss;
+
+    int variant = responseCounter_++ % 2;
+    if (variant == 0) {
+        oss << "Guns: "  << state.cannon_rounds << " rounds. "
+            << "Chaff: " << state.chaff_count   << ". "
+            << "Flares: "<< state.flare_count   << ".";
+    } else {
+        oss << state.cannon_rounds << " gun rounds remaining. "
+            << state.chaff_count   << " chaff, "
+            << state.flare_count   << " flares.";
+    }
+
+    return oss.str();
+}
+
+std::string InformationMode::QueryWind() {
+    auto state = dcs_->GetCurrentState();
+
+    // Horizontal wind speed (world coords: X = east, Z = north in DCS)
+    float horizontalMs  = std::sqrt(state.wind_x * state.wind_x +
+                                    state.wind_z * state.wind_z);
+    int   windKnots     = MetersPerSecToKnots(horizontalMs);
+
+    // Wind-from direction (meteorological: direction wind is blowing FROM)
+    // atan2(-east, -north) gives true heading of the source
+    int windFromDeg = static_cast<int>(
+        std::round(std::atan2(-state.wind_x, -state.wind_z) * 57.2958f));
+    while (windFromDeg <   0) windFromDeg += 360;
+    while (windFromDeg > 359) windFromDeg -= 360;
+
+    std::ostringstream oss;
+    oss << std::setfill('0');
+
+    if (windKnots < 2) {
+        oss << Pick({
+            "Wind calm.",
+            "Wind negligible.",
+            "Winds light and variable."
+        });
+    } else {
+        int variant = responseCounter_++ % 2;
+        if (variant == 0) {
+            oss << "Wind: " << std::setw(3) << windFromDeg
+                << " at " << windKnots << " knots.";
+        } else {
+            oss << windKnots << " knots from " << std::setw(3) << windFromDeg << ".";
+        }
+    }
+
     return oss.str();
 }
 
 std::string InformationMode::QueryStatus() {
     auto state = dcs_->GetCurrentState();
-    
-    std::ostringstream oss;
-    
-    // Build comprehensive status
-    int altFeet = MetersToFeet(state.alt_msl);
+
+    int altFeet  = MetersToFeet(state.alt_msl);
     int iasKnots = MetersPerSecToKnots(state.ias_ms);
-    int heading = RadiansToDegrees(state.hdg_rad);
-    int fuelLbs = KilogramsToPounds(state.fuel_int_kg + state.fuel_ext_kg);
-    
-    oss << "Status: ";
-    oss << altFeet << " feet, ";
-    oss << iasKnots << " knots, ";
-    oss << "heading " << std::setfill('0') << std::setw(3) << heading << ", ";
-    oss << fuelLbs << " pounds fuel.";
-    
+    int heading  = RadiansToDegrees(state.hdg_rad);
+    int fuelLbs  = KilogramsToPounds(state.fuel_int_kg + state.fuel_ext_kg);
+
+    std::ostringstream oss;
+    oss << std::setfill('0');
+
+    int variant = responseCounter_++ % 2;
+    if (variant == 0) {
+        oss << "Status: "
+            << altFeet  << " feet, "
+            << iasKnots << " knots, "
+            << "heading " << std::setw(3) << heading << ", "
+            << fuelLbs  << " pounds fuel.";
+    } else {
+        oss << altFeet  << " feet, "
+            << iasKnots << " knots, "
+            << std::setw(3) << heading << " magnetic. "
+            << fuelLbs  << " pounds of fuel remaining.";
+    }
+
+    // Append active warnings to status summary
+    std::vector<std::string> active;
+    if (state.master_warning) active.push_back("master warning");
+    if (state.stall_warning)  active.push_back("stall");
+    if (state.eng_l_failure)  active.push_back("left engine");
+    if (state.eng_r_failure)  active.push_back("right engine");
+    if (!active.empty()) {
+        oss << " Warnings: ";
+        for (std::size_t i = 0; i < active.size(); ++i) {
+            if (i > 0) oss << ", ";
+            oss << active[i];
+        }
+        oss << ".";
+    }
+
     return oss.str();
 }
 
 // ============================================================================
-// Utility Conversions
+//  Utility Conversions
 // ============================================================================
 
 int InformationMode::MetersToFeet(float meters) {
@@ -242,9 +502,8 @@ int InformationMode::MetersPerSecToFeetPerMin(float ms) {
 
 int InformationMode::RadiansToDegrees(float rad) {
     int deg = static_cast<int>(std::round(rad * 57.2958f));
-    // Normalize to 0-359
-    while (deg < 0) deg += 360;
-    while (deg >= 360) deg -= 360;
+    while (deg <   0) deg += 360;
+    while (deg > 359) deg -= 360;
     return deg;
 }
 

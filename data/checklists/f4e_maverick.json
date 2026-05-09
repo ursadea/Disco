@@ -1,0 +1,73 @@
+{
+  "id": "f4e_maverick",
+  "name": "F-4E AGM-65 Maverick Checklist",
+  "aircraft": "F-4E-45MC",
+  "preamble": "AGM-65 Maverick employment checklist. Acknowledge each item.",
+  "items": [
+    {
+      "id": "agm_65_maverick_1",
+      "challenge": "WEAPON SEL TV",
+      "response": "TV"
+    },
+    {
+      "id": "agm_65_maverick_2",
+      "challenge": "DEPRESSION ADJUST 45",
+      "response": "ADJUST 45"
+    },
+    {
+      "id": "agm_65_maverick_3",
+      "challenge": "DELIVERY MODE DIRECT",
+      "response": "DIRECT"
+    },
+    {
+      "id": "agm_65_maverick_4",
+      "challenge": "STA SEL AS REQ.",
+      "response": "AS REQ."
+    },
+    {
+      "id": "agm_65_maverick_5",
+      "challenge": "WAIT 3 MINUTES FOR WARM UP",
+      "response": ""
+    },
+    {
+      "id": "agm_65_maverick_6",
+      "challenge": "WEAPON VIDEO TRIGGER PRESS",
+      "response": "TRIGGER PRESS"
+    },
+    {
+      "id": "agm_65_maverick_7",
+      "challenge": "PIPER POSITION OVER TARGET",
+      "response": "OVER TGT"
+    },
+    {
+      "id": "agm_65_maverick_8",
+      "challenge": "AAR BUTTON PRESS AND HOLD",
+      "response": "PRESS & HOLD"
+    },
+    {
+      "id": "agm_65_maverick_9",
+      "challenge": "SEEKER SLEW OVER TARGET",
+      "response": "SLEW OVER TGT"
+    },
+    {
+      "id": "agm_65_maverick_10",
+      "challenge": "AAR BUTTON RELEASE",
+      "response": "RELEASE"
+    },
+    {
+      "id": "agm_65_maverick_11",
+      "challenge": "REPEAT AS REQUIRED TO LOCK DESIRED TARGET",
+      "response": ""
+    },
+    {
+      "id": "agm_65_maverick_12",
+      "challenge": "BOMB RELEASE PRESS AND HOLD",
+      "response": "PRESS & HOLD"
+    },
+    {
+      "id": "agm_65_maverick_13",
+      "challenge": "FOR NEXT MISSILE REPEAT FROM TRIGGER PRESS",
+      "response": ""
+    }
+  ]
+}

@@ -207,7 +207,7 @@ TEST_F(DiscoIOInitTest, RegistryAccessibleAfterInit)
 
     EXPECT_EQ(io_.registry().inputCount(),  633u);
     EXPECT_EQ(io_.registry().outputCount(), 489u);
-    EXPECT_EQ(io_.registry().actionCount(),  91u);
+    EXPECT_EQ(io_.registry().actionCount(),  100u);
 }
 
 // -----------------------------------------------------------------------------

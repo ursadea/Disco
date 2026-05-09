@@ -102,7 +102,10 @@ int DiscoApp::OnExit() {
 
 // =============================================================================
 //  Exception handlers — prevent silent std::terminate() leaving stray processes
+//  Guarded by wxUSE_EXCEPTIONS: MSVC without /EHsc sets this to 0, removing
+//  the base-class virtuals entirely (see wx/chkconf.h:71).
 // =============================================================================
+#if wxUSE_EXCEPTIONS
 bool DiscoApp::OnExceptionInMainLoop() {
     // Identify the exception type, show a dialog, then shut down cleanly.
     wxString msg;
@@ -145,6 +148,7 @@ void DiscoApp::OnUnhandledException() {
         m_coreApp.reset();
     }
 }
+#endif // wxUSE_EXCEPTIONS
 
 disco::Application& DiscoApp::GetCoreApp() {
     return *m_coreApp;

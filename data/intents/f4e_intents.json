@@ -220,9 +220,9 @@
             "response": null
         },
         {
-            "name": "landing_master_checklist",
+            "name": "landing_checklist",
             "type": "StartChecklist",
-            "resource_id": "f4e_master_checklist",
+            "resource_id": "f4e_landing",
             "phrases": [
                 "landing checklist",
                 "give me the landing checklist",
@@ -234,37 +234,44 @@
             "response": null
         },
         {
-            "name": "takeoff_master_checklist",
+            "name": "takeoff_checklist",
             "type": "StartChecklist",
-            "resource_id": "f4e_master_checklist",
+            "resource_id": "f4e_takeoff",
             "phrases": [
                 "takeoff checklist",
+                "take off checklist",
                 "give me the takeoff checklist",
+                "give me the take off checklist",
                 "lets do the takeoff checklist",
                 "let's do the takeoff checklist",
                 "run the takeoff checklist",
-                "before takeoff checklist"
+                "before takeoff checklist",
+                "before take off checklist"
             ],
             "response": null
         },
         {
-            "name": "shutdown_master_checklist",
+            "name": "shutdown_checklist",
             "type": "StartChecklist",
-            "resource_id": "f4e_master_checklist",
+            "resource_id": "f4e_shutdown_checklist",
             "phrases": [
                 "shutdown checklist",
+                "shut down checklist",
                 "give me the shutdown checklist",
+                "give me the shut down checklist",
                 "lets do the shutdown checklist",
                 "let's do the shutdown checklist",
                 "run the shutdown checklist",
-                "start shutdown checklist"
+                "run the shut down checklist",
+                "start shutdown checklist",
+                "start shut down checklist"
             ],
             "response": null
         },
         {
-            "name": "after_landing_master_checklist",
+            "name": "after_landing_checklist",
             "type": "StartChecklist",
-            "resource_id": "f4e_master_checklist",
+            "resource_id": "f4e_after_landing",
             "phrases": [
                 "after landing checklist",
                 "post landing checklist",
@@ -276,9 +283,9 @@
             "response": null
         },
         {
-            "name": "before_start_master_checklist",
+            "name": "before_start_checklist",
             "type": "StartChecklist",
-            "resource_id": "f4e_master_checklist",
+            "resource_id": "f4e_before_start",
             "phrases": [
                 "before start checklist",
                 "give me the before start checklist",
@@ -290,9 +297,9 @@
             "response": null
         },
         {
-            "name": "after_start_master_checklist",
+            "name": "after_start_checklist",
             "type": "StartChecklist",
-            "resource_id": "f4e_master_checklist",
+            "resource_id": "f4e_after_start",
             "phrases": [
                 "after start checklist",
                 "give me the after start checklist",
@@ -304,9 +311,9 @@
             "response": null
         },
         {
-            "name": "fence_in_master_checklist",
+            "name": "fence_in_checklist",
             "type": "StartChecklist",
-            "resource_id": "f4e_master_checklist",
+            "resource_id": "f4e_fence_in_checklist",
             "phrases": [
                 "fence in checklist",
                 "give me the fence in checklist",
@@ -318,9 +325,9 @@
             "response": null
         },
         {
-            "name": "fence_out_master_checklist",
+            "name": "fence_out_checklist",
             "type": "StartChecklist",
-            "resource_id": "f4e_master_checklist",
+            "resource_id": "f4e_fence_out_checklist",
             "phrases": [
                 "fence out checklist",
                 "give me the fence out checklist",
@@ -332,9 +339,9 @@
             "response": null
         },
         {
-            "name": "carrier_landing_master_checklist",
+            "name": "carrier_landing_checklist",
             "type": "StartChecklist",
-            "resource_id": "f4e_master_checklist",
+            "resource_id": "f4e_carrier_landing",
             "phrases": [
                 "carrier landing checklist",
                 "boat landing checklist",
@@ -346,9 +353,9 @@
             "response": null
         },
         {
-            "name": "air_refuel_master_checklist",
+            "name": "air_refuel_checklist",
             "type": "StartChecklist",
-            "resource_id": "f4e_master_checklist",
+            "resource_id": "f4e_air_refueling",
             "phrases": [
                 "air refueling checklist",
                 "air refuel checklist",
@@ -356,6 +363,72 @@
                 "give me the refueling checklist",
                 "lets do the air refueling checklist",
                 "let's do the air refueling checklist"
+            ],
+            "response": null
+        },
+        {
+            "name": "aim7_launch_checklist",
+            "type": "StartChecklist",
+            "resource_id": "f4e_aim7_launch",
+            "phrases": [
+                "sparrow checklist",
+                "aim seven checklist",
+                "aim 7 checklist",
+                "give me the sparrow checklist",
+                "run the sparrow checklist",
+                "aim seven launch checklist",
+                "aim 7 launch checklist",
+                "sparrow launch checklist"
+            ],
+            "response": null
+        },
+        {
+            "name": "aim9_launch_checklist",
+            "type": "StartChecklist",
+            "resource_id": "f4e_aim9_launch",
+            "phrases": [
+                "sidewinder checklist",
+                "side winder checklist",
+                "aim nine checklist",
+                "aim 9 checklist",
+                "give me the sidewinder checklist",
+                "give me the side winder checklist",
+                "run the sidewinder checklist",
+                "run the side winder checklist",
+                "aim nine launch checklist",
+                "aim 9 launch checklist",
+                "sidewinder launch checklist",
+                "side winder launch checklist"
+            ],
+            "response": null
+        },
+        {
+            "name": "maverick_checklist",
+            "type": "StartChecklist",
+            "resource_id": "f4e_maverick",
+            "phrases": [
+                "maverick checklist",
+                "agm sixty five checklist",
+                "agm 65 checklist",
+                "a g m sixty five checklist",
+                "a g m 65 checklist",
+                "give me the maverick checklist",
+                "run the maverick checklist",
+                "maverick employment checklist"
+            ],
+            "response": null
+        },
+        {
+            "name": "bomb_delivery_checklist",
+            "type": "StartChecklist",
+            "resource_id": "f4e_bomb_direct",
+            "phrases": [
+                "bomb delivery checklist",
+                "bomb checklist",
+                "give me the bomb checklist",
+                "run the bomb checklist",
+                "bomb drop checklist",
+                "direct bomb checklist"
             ],
             "response": null
         },
@@ -428,9 +501,14 @@
             "value": "A",
             "phrases": [
                 "select sidewinders",
+                "select side winders",
                 "weapon select alpha",
                 "sidewinders selected",
+                "side winders selected",
                 "select aim nine",
+                "select aim 9",
+                "aim nine selected",
+                "aim 9 selected",
                 "weapons to alpha"
             ],
             "response": "Weapon select: alpha. Sidewinders."
@@ -466,9 +544,18 @@
             "value": "AGM12",
             "phrases": [
                 "select bullpup",
+                "select bull pup",
+                "bull pup selected",
                 "weapon select agm twelve",
+                "weapon select a g m twelve",
+                "weapon select agm 12",
+                "weapon select a g m 12",
                 "agm twelve selected",
-                "select agm twelve"
+                "a g m twelve selected",
+                "agm 12 selected",
+                "select agm twelve",
+                "select a g m twelve",
+                "select agm 12"
             ],
             "response": "Weapon select: AGM-12 Bullpup."
         },
@@ -494,7 +581,11 @@
                 "fuze safe",
                 "fuze arming safe",
                 "safe the fuze",
-                "fuze to safe"
+                "fuze to safe",
+                "fuse safe",
+                "fuse arming safe",
+                "safe the fuse",
+                "fuse to safe"
             ],
             "response": "Fuze arming safe."
         },
@@ -507,7 +598,11 @@
                 "fuze nose",
                 "fuze arming nose",
                 "nose fuze",
-                "fuze to nose"
+                "fuze to nose",
+                "fuse nose",
+                "fuse arming nose",
+                "nose fuse",
+                "fuse to nose"
             ],
             "response": "Fuze arming nose."
         },
@@ -520,7 +615,11 @@
                 "fuze tail",
                 "fuze arming tail",
                 "tail fuze",
-                "fuze to tail"
+                "fuze to tail",
+                "fuse tail",
+                "fuse arming tail",
+                "tail fuse",
+                "fuse to tail"
             ],
             "response": "Fuze arming tail."
         },
@@ -533,7 +632,11 @@
                 "fuze both",
                 "fuze arming both",
                 "nose and tail fuze",
-                "fuze to both"
+                "fuze to both",
+                "fuse both",
+                "fuse arming both",
+                "nose and tail fuse",
+                "fuse to both"
             ],
             "response": "Fuze arming nose and tail."
         },
@@ -562,14 +665,128 @@
             "response": "Gun rate low."
         },
         {
+            "name": "ripple_qty_1",
+            "type": "DirectControl",
+            "control": "RIPPLE_QTY",
+            "value": "1",
+            "phrases": [
+                "ripple quantity one",
+                "set ripple one",
+                "ripple one"
+            ],
+            "response": "Ripple quantity: one."
+        },
+        {
+            "name": "ripple_qty_2",
+            "type": "DirectControl",
+            "control": "RIPPLE_QTY",
+            "value": "2",
+            "phrases": [
+                "ripple quantity two",
+                "set ripple two",
+                "ripple two"
+            ],
+            "response": "Ripple quantity: two."
+        },
+        {
+            "name": "ripple_qty_4",
+            "type": "DirectControl",
+            "control": "RIPPLE_QTY",
+            "value": "4",
+            "phrases": [
+                "ripple quantity four",
+                "set ripple four",
+                "ripple four",
+                "set ripple quantity four"
+            ],
+            "response": "Ripple quantity: four."
+        },
+        {
+            "name": "ripple_qty_6",
+            "type": "DirectControl",
+            "control": "RIPPLE_QTY",
+            "value": "6",
+            "phrases": [
+                "ripple quantity six",
+                "set ripple six",
+                "ripple six"
+            ],
+            "response": "Ripple quantity: six."
+        },
+        {
+            "name": "ripple_qty_8",
+            "type": "DirectControl",
+            "control": "RIPPLE_QTY",
+            "value": "8",
+            "phrases": [
+                "ripple quantity eight",
+                "set ripple eight",
+                "ripple eight"
+            ],
+            "response": "Ripple quantity: eight."
+        },
+        {
+            "name": "ripple_interval_50",
+            "type": "DirectControl",
+            "control": "RIPPLE_INTERVAL",
+            "value": "50",
+            "phrases": [
+                "ripple interval fifty",
+                "set interval fifty",
+                "interval fifty milliseconds",
+                "set ripple interval fifty"
+            ],
+            "response": "Ripple interval: fifty milliseconds."
+        },
+        {
+            "name": "ripple_interval_100",
+            "type": "DirectControl",
+            "control": "RIPPLE_INTERVAL",
+            "value": "100",
+            "phrases": [
+                "ripple interval one hundred",
+                "set interval one hundred",
+                "interval hundred milliseconds",
+                "set ripple interval one hundred"
+            ],
+            "response": "Ripple interval: one hundred milliseconds."
+        },
+        {
+            "name": "ripple_interval_150",
+            "type": "DirectControl",
+            "control": "RIPPLE_INTERVAL",
+            "value": "150",
+            "phrases": [
+                "ripple interval one fifty",
+                "set interval one fifty",
+                "interval one fifty milliseconds"
+            ],
+            "response": "Ripple interval: one fifty milliseconds."
+        },
+        {
+            "name": "ripple_interval_200",
+            "type": "DirectControl",
+            "control": "RIPPLE_INTERVAL",
+            "value": "200",
+            "phrases": [
+                "ripple interval two hundred",
+                "set interval two hundred",
+                "interval two hundred milliseconds"
+            ],
+            "response": "Ripple interval: two hundred milliseconds."
+        },
+        {
             "name": "interlock_in",
             "type": "DirectControl",
             "control": "INTERLOCK",
             "value": "IN",
             "phrases": [
                 "interlock in",
+                "inter lock in",
                 "weapon interlock in",
-                "set interlock in"
+                "weapon inter lock in",
+                "set interlock in",
+                "set inter lock in"
             ],
             "response": "Interlock in."
         },
@@ -580,8 +797,11 @@
             "value": "OUT",
             "phrases": [
                 "interlock out",
+                "inter lock out",
                 "weapon interlock out",
-                "set interlock out"
+                "weapon inter lock out",
+                "set interlock out",
+                "set inter lock out"
             ],
             "response": "Interlock out."
         },
@@ -656,7 +876,12 @@
             "phrases": [
                 "radar boresight",
                 "radar mode boresight",
-                "boresight mode"
+                "boresight mode",
+                "radar foresight",
+                "radar mode foresight",
+                "foresight mode",
+                "bore sight mode",
+                "radar bore sight"
             ],
             "response": "Radar mode: boresight."
         },
@@ -754,7 +979,8 @@
                 "arm air to air",
                 "ready for intercept",
                 "missile config",
-                "sidewinder config"
+                "sidewinder config",
+                "side winder config"
             ],
             "response": null
         },
@@ -792,12 +1018,28 @@
             "resource_id": "f4e_shutdown",
             "phrases": [
                 "shutdown engines",
+                "shut down engines",
                 "engine shutdown",
+                "engine shut down",
                 "shut it down",
                 "cut engines",
                 "kill engines",
                 "engines off",
                 "shut down"
+            ],
+            "response": null
+        },
+        {
+            "name": "hot_pit",
+            "type": "RunSequence",
+            "resource_id": "f4e_hot_pit",
+            "phrases": [
+                "hot pit",
+                "hot pit ready",
+                "prepare for hot pit",
+                "ready for hot pit",
+                "hot pit refuel",
+                "hot pit rearm"
             ],
             "response": null
         },
@@ -832,6 +1074,490 @@
                 "continue sequence",
                 "sequence continue",
                 "resume automation"
+            ],
+            "response": null
+        },
+
+        {
+            "name": "wso_radar_operate",
+            "type": "WSOControl",
+            "control": "wso_radar_power",
+            "value": "OPR",
+            "phrases": [
+                "wso radar operate",
+                "wso radar on",
+                "wso radar power operate",
+                "radar operate",
+                "radar operating",
+                "radar on",
+                "radar power on",
+                "bring radar online",
+                "activate radar",
+                "radar power operate",
+                "turn the radar on"
+            ],
+            "response": "Radar operating."
+        },
+        {
+            "name": "wso_radar_standby",
+            "type": "WSOControl",
+            "control": "wso_radar_power",
+            "value": "STANDBY",
+            "phrases": [
+                "wso radar standby",
+                "wso radar to standby",
+                "radar standby",
+                "radar to standby",
+                "put radar in standby",
+                "standby radar",
+                "radar in standby"
+            ],
+            "response": "Radar to standby."
+        },
+        {
+            "name": "wso_radar_off",
+            "type": "WSOControl",
+            "control": "wso_radar_power",
+            "value": "OFF",
+            "phrases": [
+                "radar off",
+                "radar power off",
+                "shut down radar",
+                "kill the radar",
+                "radar offline",
+                "turn off radar"
+            ],
+            "response": "Radar offline."
+        },
+        {
+            "name": "wso_radar_test",
+            "type": "WSOControl",
+            "control": "wso_radar_power",
+            "value": "TEST",
+            "phrases": [
+                "radar test",
+                "radar to test",
+                "test the radar",
+                "radar self test"
+            ],
+            "response": "Radar in test."
+        },
+        {
+            "name": "wso_radar_mode_pd",
+            "type": "WSOControl",
+            "control": "wso_radar_mode",
+            "value": "PD_SEARCH",
+            "phrases": [
+                "radar pulse doppler",
+                "pulse doppler",
+                "set radar to pulse doppler",
+                "PD search",
+                "pulse doppler search",
+                "radar to PD"
+            ],
+            "response": "Pulse-Doppler search."
+        },
+        {
+            "name": "wso_radar_mode_pulse",
+            "type": "WSOControl",
+            "control": "wso_radar_mode",
+            "value": "AI_SEARCH",
+            "phrases": [
+                "radar pulse",
+                "radar AI search",
+                "set radar to pulse",
+                "AI search mode",
+                "pulse search",
+                "radar to pulse"
+            ],
+            "response": "AI search mode."
+        },
+        {
+            "name": "wso_radar_mode_track",
+            "type": "WSOControl",
+            "control": "wso_radar_mode",
+            "value": "TRACK",
+            "phrases": [
+                "radar track",
+                "radar to track",
+                "single target track",
+                "track mode",
+                "STT mode"
+            ],
+            "response": "Single target track."
+        },
+        {
+            "name": "wso_radar_mode_map",
+            "type": "WSOControl",
+            "control": "wso_radar_mode",
+            "value": "MAP",
+            "phrases": [
+                "radar ground map",
+                "radar mapping",
+                "set radar to map",
+                "ground mapping mode",
+                "radar to map mode"
+            ],
+            "response": "Ground mapping mode."
+        },
+        {
+            "name": "wso_radar_range_20",
+            "type": "WSOControl",
+            "control": "wso_radar_range",
+            "value": "20",
+            "phrases": [
+                "set radar range twenty",
+                "radar range twenty miles",
+                "twenty mile range",
+                "radar twenty"
+            ],
+            "response": "Radar range 20 miles."
+        },
+        {
+            "name": "wso_radar_range_50",
+            "type": "WSOControl",
+            "control": "wso_radar_range",
+            "value": "50",
+            "phrases": [
+                "set radar range fifty",
+                "radar range fifty miles",
+                "fifty mile range",
+                "radar fifty"
+            ],
+            "response": "Radar range 50 miles."
+        },
+        {
+            "name": "wso_radar_range_100",
+            "type": "WSOControl",
+            "control": "wso_radar_range",
+            "value": "100",
+            "phrases": [
+                "set radar range one hundred",
+                "radar range hundred miles",
+                "hundred mile range",
+                "radar one hundred",
+                "radar range one zero zero"
+            ],
+            "response": "Radar range 100 miles."
+        },
+        {
+            "name": "wso_tacan_off",
+            "type": "WSOControl",
+            "control": "wso_tacan_mode",
+            "value": "OFF",
+            "phrases": [
+                "TACAN off",
+                "turn off TACAN",
+                "kill TACAN",
+                "TACAN power off"
+            ],
+            "response": "TACAN off."
+        },
+        {
+            "name": "wso_tacan_receive",
+            "type": "WSOControl",
+            "control": "wso_tacan_mode",
+            "value": "REC",
+            "phrases": [
+                "TACAN receive",
+                "set TACAN to receive",
+                "TACAN to receive",
+                "TACAN receive only"
+            ],
+            "response": "TACAN receive."
+        },
+        {
+            "name": "wso_tacan_tr",
+            "type": "WSOControl",
+            "control": "wso_tacan_mode",
+            "value": "TR",
+            "phrases": [
+                "TACAN transmit receive",
+                "TACAN T R",
+                "set TACAN TR",
+                "TACAN to transmit",
+                "TACAN transmit"
+            ],
+            "response": "TACAN transmit-receive."
+        },
+        {
+            "name": "wso_tacan_air_to_air",
+            "type": "WSOControl",
+            "control": "wso_tacan_mode",
+            "value": "AA",
+            "phrases": [
+                "TACAN air to air",
+                "TACAN AA mode",
+                "set TACAN air air",
+                "TACAN air air"
+            ],
+            "response": "TACAN air-to-air."
+        },
+        {
+            "name": "wso_ecm_on",
+            "type": "WSOControl",
+            "control": "wso_ecm_power",
+            "value": "OPR",
+            "phrases": [
+                "ECM on",
+                "electronic countermeasures on",
+                "activate ECM",
+                "jamming on",
+                "ECM operate",
+                "ECM power on"
+            ],
+            "response": "ECM active."
+        },
+        {
+            "name": "wso_ecm_standby",
+            "type": "WSOControl",
+            "control": "wso_ecm_power",
+            "value": "STANDBY",
+            "phrases": [
+                "ECM standby",
+                "ECM to standby",
+                "electronic countermeasures standby"
+            ],
+            "response": "ECM standby."
+        },
+        {
+            "name": "wso_ecm_off",
+            "type": "WSOControl",
+            "control": "wso_ecm_power",
+            "value": "OFF",
+            "phrases": [
+                "ECM off",
+                "electronic countermeasures off",
+                "deactivate ECM",
+                "jamming off",
+                "ECM power off"
+            ],
+            "response": "ECM off."
+        },
+        {
+            "name": "wso_chaff_dispense",
+            "type": "WSOControl",
+            "control": "wso_chaff",
+            "value": "DISPENSE",
+            "phrases": [
+                "dispense chaff",
+                "chaff now",
+                "pop chaff",
+                "chaff chaff chaff",
+                "deploy chaff"
+            ],
+            "response": "Chaff away."
+        },
+        {
+            "name": "wso_flare_dispense",
+            "type": "WSOControl",
+            "control": "wso_flare",
+            "value": "DISPENSE",
+            "phrases": [
+                "dispense flare",
+                "flare now",
+                "pop flare",
+                "flares out",
+                "flare flare flare",
+                "deploy flares"
+            ],
+            "response": "Flares away."
+        },
+        {
+            "name": "wso_countermeasures_go",
+            "type": "WSOControl",
+            "control": "wso_countermeasures",
+            "value": "GO",
+            "phrases": [
+                "countermeasures go",
+                "deploy countermeasures",
+                "break break chaff flare",
+                "countermeasures deploy",
+                "dispense countermeasures"
+            ],
+            "response": "Countermeasures go."
+        },
+        {
+            "name": "wso_iff_normal",
+            "type": "WSOControl",
+            "control": "wso_iff_master",
+            "value": "NORMAL",
+            "phrases": [
+                "IFF normal",
+                "set IFF normal",
+                "IFF to normal",
+                "IFF on normal"
+            ],
+            "response": "IFF normal."
+        },
+        {
+            "name": "wso_iff_standby",
+            "type": "WSOControl",
+            "control": "wso_iff_master",
+            "value": "STBY",
+            "phrases": [
+                "IFF standby",
+                "set IFF standby",
+                "IFF to standby"
+            ],
+            "response": "IFF standby."
+        },
+        {
+            "name": "wso_iff_off",
+            "type": "WSOControl",
+            "control": "wso_iff_master",
+            "value": "OFF",
+            "phrases": [
+                "IFF off",
+                "turn off IFF",
+                "kill IFF",
+                "IFF power off"
+            ],
+            "response": "IFF off."
+        },
+        {
+            "name": "wso_ins_nav",
+            "type": "WSOControl",
+            "control": "wso_ins_mode",
+            "value": "NAV",
+            "phrases": [
+                "INS navigate",
+                "INS to nav",
+                "INS navigation mode",
+                "inertial nav on"
+            ],
+            "response": "INS navigation."
+        },
+        {
+            "name": "wso_ins_align",
+            "type": "WSOControl",
+            "control": "wso_ins_mode",
+            "value": "ALIGN",
+            "phrases": [
+                "INS align",
+                "INS to align",
+                "align inertial nav",
+                "start INS alignment"
+            ],
+            "response": "INS aligning."
+        },
+        {
+            "name": "wso_task_radar_a2a_setup",
+            "type": "WSOTaskAutomation",
+            "resource_id": "wso_radar_a2a_setup",
+            "phrases": [
+                "wso radar air to air setup",
+                "wso set up radar for air to air",
+                "wso configure radar for air to air",
+                "wso radar A A setup",
+                "wso air to air radar"
+            ],
+            "response": null
+        },
+        {
+            "name": "wso_task_radar_a2g_setup",
+            "type": "WSOTaskAutomation",
+            "resource_id": "wso_radar_a2g_setup",
+            "phrases": [
+                "wso radar air to ground setup",
+                "wso set up radar for air to ground",
+                "wso configure radar for air to ground",
+                "wso radar A G setup",
+                "wso air to ground radar"
+            ],
+            "response": null
+        },
+        {
+            "name": "wso_task_iff_fence_in",
+            "type": "WSOTaskAutomation",
+            "resource_id": "wso_iff_fence_in",
+            "phrases": [
+                "wso fence in",
+                "wso IFF fence in",
+                "wso fence check in",
+                "wso going fence in",
+                "wso hot"
+            ],
+            "response": null
+        },
+        {
+            "name": "wso_task_iff_fence_out",
+            "type": "WSOTaskAutomation",
+            "resource_id": "wso_iff_fence_out",
+            "phrases": [
+                "wso fence out",
+                "wso IFF fence out",
+                "wso fence check out",
+                "wso going fence out",
+                "wso safe"
+            ],
+            "response": null
+        },
+        {
+            "name": "wso_task_ecm_activation",
+            "type": "WSOTaskAutomation",
+            "resource_id": "wso_ecm_activation",
+            "phrases": [
+                "wso activate ECM",
+                "wso ECM activate",
+                "wso ECM go",
+                "wso start jamming",
+                "wso ECM on"
+            ],
+            "response": null
+        },
+        {
+            "name": "edu_maverick",
+            "type": "Educational",
+            "resource_id": "f4e_maverick",
+            "phrases": [
+                "how do i fire a maverick",
+                "teach me maverick",
+                "explain maverick employment",
+                "maverick tutorial",
+                "how do i use mavericks",
+                "maverick employment"
+            ],
+            "response": null
+        },
+        {
+            "name": "edu_engine_start",
+            "type": "Educational",
+            "resource_id": "f4e_engine_start",
+            "phrases": [
+                "how do i start the engines",
+                "teach me engine start",
+                "walk me through engine start",
+                "explain engine start",
+                "how do i start up"
+            ],
+            "response": null
+        },
+        {
+            "name": "edu_carrier_landing",
+            "type": "Educational",
+            "resource_id": "f4e_carrier_landing",
+            "phrases": [
+                "walk me through carrier landing",
+                "how do i carrier land",
+                "teach me carrier landing",
+                "explain carrier landing",
+                "carrier landing tutorial"
+            ],
+            "response": null
+        },
+        {
+            "name": "edu_continue",
+            "type": "Continue",
+            "resource_id": "",
+            "phrases": [
+                "next",
+                "go on",
+                "got it",
+                "continue lesson",
+                "okay go on",
+                "roger continue",
+                "next step"
             ],
             "response": null
         }

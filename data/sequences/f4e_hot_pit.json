@@ -1,0 +1,71 @@
+{
+    "id": "f4e_hot_pit",
+    "name": "Hot Pit Ready",
+    "aircraft": "F-4E-45MC",
+    "steps": [
+        {
+            "id": "step_announce",
+            "description": "Announce hot pit request",
+            "control": "",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 500,
+            "speak": "Hot pit. Requesting refueling and rearming. Stand by."
+        },
+        {
+            "id": "step_master_arm_safe",
+            "description": "Master arm to safe",
+            "control": "MASTER_ARM_SAFE",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 1000,
+            "speak": "Master arm safe."
+        },
+        {
+            "id": "step_speed_brake",
+            "description": "Speed brake in",
+            "control": "SPEED_BRAKE_IN",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 1000,
+            "speak": "Speed brake in."
+        },
+        {
+            "id": "step_flaps_up",
+            "description": "Flaps up",
+            "control": "FLAPS_UP",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 1000,
+            "speak": "Flaps up."
+        },
+        {
+            "id": "step_throttle_idle",
+            "description": "Throttles to idle",
+            "control": "",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 2000,
+            "speak": "Throttles to idle. Chocks in."
+        },
+        {
+            "id": "step_canopy",
+            "description": "Canopy open",
+            "control": "CANOPY_OPEN",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 2000,
+            "speak": "Canopy open. Ground crew, you are cleared to rearm and refuel."
+        },
+        {
+            "id": "step_standby",
+            "description": "Standby for servicing",
+            "control": "",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 3000,
+            "speak": "Engines running. Standby for servicing."
+        },
+        {
+            "id": "step_complete",
+            "description": "Hot pit setup complete",
+            "control": "",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 0,
+            "speak": "Hot pit setup complete. Notify me when servicing is finished."
+        }
+    ]
+}

@@ -4,12 +4,16 @@
 #include "sequencing/ChecklistLibrary.h"
 #include "conversation/intent.h"
 #include "modes/information_mode.h"
+#include "modes/wso_control_mode.h"
+#include "modes/wso_task_automation_mode.h"
+#include "modes/educational_mode.h"
+#include "ai_monitor/ai_crew_monitor.h"
 
 #ifdef DISCO_HAS_AUDIO
 #  include "audio/voice_manager.h"
 #endif
 // SequenceRunner / ChecklistManager / ModeController are nullable
-#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+#ifdef DISCO_HAS_DCS
 #  include "sequencing/SequenceRunner.h"
 #  include "sequencing/ChecklistManager.h"
 #  include "modes/mode_handler.h"
@@ -24,20 +28,24 @@
 
 namespace disco {
 
-IntentPipeline::IntentPipeline(VoiceManager*     voice,
-                                SequenceRunner*   seq,
-                                ChecklistManager* checklist,
-                                 ChecklistLibrary* checklistLibrary,
-                                 ModeController*   modeController,
-                                 InformationMode*  informationMode,
-                                UIEventQueue&     queue,
-                                std::string       dataDir)
+IntentPipeline::IntentPipeline(VoiceManager*          voice,
+                                SequenceRunner*        seq,
+                                ChecklistManager*      checklist,
+                                ChecklistLibrary*      checklistLibrary,
+                                ModeController*        modeController,
+                                InformationMode*       informationMode,
+                                WSOControlMode*        wsoMode,
+                                WSOTaskAutomationMode* wsoTaskMode,
+                                UIEventQueue&          queue,
+                                std::string            dataDir)
     : voice_(voice)
     , seq_(seq)
     , checklist_(checklist)
     , checklistLibrary_(checklistLibrary)
     , modeController_(modeController)
     , informationMode_(informationMode)
+    , wsoMode_(wsoMode)
+    , wsoTaskMode_(wsoTaskMode)
     , uiQueue_(queue)
     , dataDir_(std::move(dataDir))
 {}
@@ -72,6 +80,14 @@ bool IntentPipeline::LoadAircraftIntents(const std::string& aircraft) {
 
     // Clear previous aircraft's intents before loading the new set
     resolver_.Clear();
+
+    // (Re)load ASR corrections — data-driven substitution of common ASR errors
+    // (e.g. "foresight" → "boresight", "fuse" → "fuze").  Non-fatal if absent.
+    {
+        const std::string correctionsPath =
+            (fs::path(dataDir_) / "config" / "asr_corrections.json").string();
+        PhraseResolver::LoadCorrections(correctionsPath);
+    }
 
     bool ok = resolver_.LoadFromFile(file);
     if (ok) {
@@ -119,14 +135,26 @@ void IntentPipeline::ProcessSpeech(const std::string& text, float confidence) {
     }
 
     // Active checklist gets first refusal on every transcript
-#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+#ifdef DISCO_HAS_DCS
     if (checklist_ &&
         checklist_->GetState() == ChecklistManager::State::WaitingResponse) {
         if (checklist_->HandleInput(text)) return;
     }
 #endif
 
+    // If disambiguation is pending, route to that handler first
+    if (disambigPending_) {
+        if (HandleDisambiguation(text)) return;
+        // Fell through — proceed with normal resolution
+    }
+
     IntentResult result = resolver_.Resolve(text);
+
+    // Low-confidence zone: try to ask for clarification
+    if (result.score >= kDisambigLow && result.score < kDisambigHigh) {
+        if (DisambiguateIfNeeded(result, text)) return;
+    }
+
     PushTrace(result, text);
     Dispatch(result, text);
 }
@@ -143,10 +171,13 @@ void IntentPipeline::InjectCommand(const std::string& text) {
 void IntentPipeline::Dispatch(const IntentResult& result,
                                const std::string& rawText) {
     switch (result.type) {
-    case IntentType::DirectControl:  HandleDirectControl(result);  break;
+    case IntentType::DirectControl:  HandleDirectControl(result);
+                                     FireBanter(BanterTrigger::DirectControl);
+                                     break;
     case IntentType::RunSequence:
         if (semiAutoEnabled_) {
             HandleRunSequence(result);
+            FireBanter(BanterTrigger::SequenceStart);
         } else {
             Speak("Semi-automation is disabled. Enable it in the Mode tab.");
         }
@@ -157,6 +188,7 @@ void IntentPipeline::Dispatch(const IntentResult& result,
     case IntentType::StartChecklist:
         if (checklistEnabled_) {
             HandleStartChecklist(result);
+            FireBanter(BanterTrigger::ChecklistStart);
         } else {
             Speak("Checklists are disabled. Enable them in the Mode tab.");
         }
@@ -167,13 +199,58 @@ void IntentPipeline::Dispatch(const IntentResult& result,
             Speak("Checklist aborted.");
         }
         break;
-    case IntentType::QueryState:     HandleQueryState(result);     break;
-    default:                         HandleUnknown(rawText);       break;
+    case IntentType::QueryState:
+        if (infoModeEnabled_) {
+            HandleQueryState(result);
+        } else {
+            Speak("Information mode is disabled. Enable it in the Mode tab.");
+        }
+        break;
+    case IntentType::WSOControl:
+        if (wsoModeEnabled_) {
+            HandleWSOControl(result);
+            FireBanter(BanterTrigger::WSOCommand);
+        } else {
+            Speak("WSO control mode is disabled. Enable it in the Mode tab.");
+        }
+        break;
+    case IntentType::WSOTaskAutomation:
+        if (wsoTaskModeEnabled_) {
+            HandleWSOTaskAutomation(result);
+            FireBanter(BanterTrigger::SequenceStart);
+        } else {
+            Speak("WSO task automation is disabled. Enable it in the Mode tab.");
+        }
+        break;
+    case IntentType::Educational:
+        if (eduModeEnabled_) {
+            HandleEducational(result);
+        } else {
+            Speak("Educational mode is disabled. Enable it in the Mode tab.");
+        }
+        break;
+    case IntentType::Continue:
+        HandleContinue();
+        break;
+    default:                         HandleUnknown(rawText);
+                                     FireBanter(BanterTrigger::UnknownCommand);
+                                     break;
     }
 }
 
 void IntentPipeline::HandleDirectControl(const IntentResult& result) {
-#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+#ifdef DISCO_HAS_DCS
+    // ── AI crew safety gate ───────────────────────────────────────────────────
+    if (aiMonitor_ && !aiMonitor_->CanExecuteCommand(result.controlId)) {
+        const auto level = aiMonitor_->GetActivityLevel();
+        if (level == AIActivityLevel::EMERGENCY) {
+            Speak("Negative — AI crew is handling an emergency.");
+        } else {
+            Speak("Standby — AI crew is tactically engaged.");
+        }
+        return;
+    }
+
     if (modeController_) {
         auto cmdIntent = std::make_unique<CommandIntent>();
         cmdIntent->command_name = result.controlId;
@@ -183,21 +260,25 @@ void IntentPipeline::HandleDirectControl(const IntentResult& result) {
         bool handled = modeController_->HandleIntent(*cmdIntent);
 
         std::string response;
-        if (!result.responseText.empty()) {
-            response = result.responseText;
-        } else if (handled) {
-            response = modeController_->GenerateResponse(*cmdIntent);
+        if (handled) {
+            response = result.responseText.empty()
+                           ? modeController_->GenerateResponse(*cmdIntent)
+                           : result.responseText;
         } else {
+            std::cerr << "[IntentPipeline] HandleIntent failed for control='"
+                      << result.controlId << "' value='" << result.controlValue
+                      << "' — command not dispatched\n";
             response = "Unable to execute that command.";
         }
 
         Speak(response);
     } else {
-        // ModeController not available yet (Phase 5 pending)
-        Speak(result.responseText.empty() ? "Roger." : result.responseText);
+        std::cerr << "[IntentPipeline] ModeController unavailable — direct control command dropped (control='"
+                  << result.controlId << "')\n";
+        Speak("Systems not ready. Please try again.");
     }
 #else
-    Speak("Direct control requires DCS and audio subsystems.");
+    Speak("Direct control requires DCS subsystem.");
 #endif
 
     // Mode badge
@@ -209,7 +290,7 @@ void IntentPipeline::HandleDirectControl(const IntentResult& result) {
 
 void IntentPipeline::HandleRunSequence(const IntentResult& result) {
     // Guard: don't start a sequence while a checklist is active
-#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+#ifdef DISCO_HAS_DCS
     if (checklist_ &&
         checklist_->GetState() == ChecklistManager::State::WaitingResponse) {
         Speak("Finish the checklist first.");
@@ -235,12 +316,12 @@ void IntentPipeline::HandleRunSequence(const IntentResult& result) {
     }
     // SequenceRunner speaks its own "Beginning <name>" preamble
 #else
-    Speak("Sequencing requires DCS and audio subsystems.");
+    Speak("Sequencing requires DCS subsystem.");
 #endif
 }
 
 void IntentPipeline::HandleAbortSequence() {
-#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+#ifdef DISCO_HAS_DCS
     if (!seq_) {
         Speak("Sequence runner is not available.");
         return;
@@ -253,12 +334,12 @@ void IntentPipeline::HandleAbortSequence() {
     mev.text = "SEQ: aborted";
     uiQueue_.Push(mev);
 #else
-    Speak("Sequencing requires DCS and audio subsystems.");
+    Speak("Sequencing requires DCS subsystem.");
 #endif
 }
 
 void IntentPipeline::HandlePauseSequence() {
-#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+#ifdef DISCO_HAS_DCS
     if (!seq_) {
         Speak("Sequence runner is not available.");
         return;
@@ -271,12 +352,12 @@ void IntentPipeline::HandlePauseSequence() {
     mev.text = "SEQ: paused";
     uiQueue_.Push(mev);
 #else
-    Speak("Sequencing requires DCS and audio subsystems.");
+    Speak("Sequencing requires DCS subsystem.");
 #endif
 }
 
 void IntentPipeline::HandleResumeSequence() {
-#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+#ifdef DISCO_HAS_DCS
     if (!seq_) {
         Speak("Sequence runner is not available.");
         return;
@@ -289,12 +370,12 @@ void IntentPipeline::HandleResumeSequence() {
     mev.text = "SEQ: running";
     uiQueue_.Push(mev);
 #else
-    Speak("Sequencing requires DCS and audio subsystems.");
+    Speak("Sequencing requires DCS subsystem.");
 #endif
 }
 
 void IntentPipeline::HandleStartChecklist(const IntentResult& result) {
-#if defined(DISCO_HAS_DCS) && defined(DISCO_HAS_AUDIO)
+#ifdef DISCO_HAS_DCS
     if (!checklist_) {
         Speak("Checklist manager is not available.");
         return;
@@ -314,7 +395,7 @@ void IntentPipeline::HandleStartChecklist(const IntentResult& result) {
     }
     // ChecklistManager speaks its own preamble and first item
 #else
-    Speak("Checklists require DCS and audio subsystems.");
+    Speak("Checklists require DCS subsystem.");
 #endif
 }
 
@@ -333,6 +414,145 @@ void IntentPipeline::HandleQueryState(const IntentResult& result) {
     mev.type = UIEventType::SEQUENCE_UPDATE;
     mev.text = "INFO";
     uiQueue_.Push(mev);
+}
+
+void IntentPipeline::HandleWSOControl(const IntentResult& result) {
+#ifdef DISCO_HAS_DCS
+    if (wsoMode_) {
+        auto cmdIntent = std::make_unique<CommandIntent>();
+        cmdIntent->command_name = result.controlId;
+        cmdIntent->confidence   = result.score;
+        cmdIntent->parameters["position"] = result.controlValue;
+
+        bool handled = wsoMode_->HandleIntent(*cmdIntent);
+
+        std::string response;
+        if (handled) {
+            response = result.responseText.empty()
+                           ? wsoMode_->GenerateResponse(*cmdIntent)
+                           : result.responseText;
+        } else {
+            std::cerr << "[IntentPipeline] WSO HandleIntent failed for control='"
+                      << result.controlId << "' value='" << result.controlValue
+                      << "' — command not dispatched\n";
+            response = "WSO: unable to execute that command.";
+        }
+
+        Speak(response);
+    } else {
+        std::cerr << "[IntentPipeline] WSOControlMode unavailable — WSO command dropped (control='"
+                  << result.controlId << "')\n";
+        Speak("WSO systems not ready. Please try again.");
+    }
+#else
+    Speak("WSO control requires DCS subsystem.");
+#endif
+
+    // Mode badge
+    UIEvent mev;
+    mev.type = UIEventType::SEQUENCE_UPDATE;
+    mev.text = "WSO";
+    uiQueue_.Push(mev);
+}
+
+void IntentPipeline::HandleWSOTaskAutomation(const IntentResult& result) {
+#ifdef DISCO_HAS_DCS
+    // Guard: don't start a WSO task sequence while a checklist is running
+    if (checklist_ &&
+        checklist_->GetState() == ChecklistManager::State::WaitingResponse) {
+        Speak("Finish the checklist first.");
+        return;
+    }
+
+    if (!wsoTaskMode_) {
+        // Fall back to raw seq_ path when the mode object isn't wired
+        if (!seq_) {
+            Speak("WSO task automation is not available.");
+            return;
+        }
+        std::string path =
+            (std::filesystem::path(dataDir_) / "sequences" /
+             (result.resourceId + ".json")).string();
+        SequenceDefinition def;
+        if (!SequenceDefinition::LoadFromFile(path, def)) {
+            Speak("I couldn't load that WSO task.");
+            std::cerr << "[IntentPipeline] Failed to load WSO task: " << path << "\n";
+            return;
+        }
+        if (!seq_->Start(def)) {
+            Speak("I'm already running a sequence. Abort first.");
+        }
+        return;
+    }
+
+    if (!wsoTaskMode_->Execute(result.resourceId)) {
+        // Execute() logs internally; check if it failed due to busy runner
+        if (wsoTaskMode_->IsRunning()) {
+            Speak("WSO task already running. Abort first.");
+        } else {
+            Speak("I couldn't start that WSO task.");
+        }
+        return;
+    }
+    // WSOTaskAutomationMode / SequenceRunner speaks its own preamble
+#else
+    (void)result;
+    Speak("WSO task automation requires DCS subsystem.");
+#endif
+
+    // Mode badge
+    UIEvent mev;
+    mev.type = UIEventType::SEQUENCE_UPDATE;
+    mev.text = "WSO TASK";
+    uiQueue_.Push(mev);
+}
+
+void IntentPipeline::HandleEducational(const IntentResult& result) {
+    if (!eduMode_) {
+        Speak("Educational mode is not available.");
+        return;
+    }
+
+    if (result.resourceId.empty()) {
+        Speak("I don't know which lesson you want. Try 'how do I fire a Maverick' or 'walk me through engine start'.");
+        return;
+    }
+
+    std::string firstStep = eduMode_->StartLesson(result.resourceId);
+    if (firstStep.empty()) {
+        Speak("I don't have a lesson on that topic yet.");
+        return;
+    }
+
+    Speak(firstStep);
+
+    // Mode badge
+    UIEvent mev;
+    mev.type = UIEventType::SEQUENCE_UPDATE;
+    mev.text = "LESSON";
+    uiQueue_.Push(mev);
+}
+
+void IntentPipeline::HandleContinue() {
+    if (!eduMode_ || !eduMode_->IsActive()) {
+        Speak("Nothing to continue.");
+        return;
+    }
+
+    std::string step = eduMode_->NextStep();
+    if (step.empty()) {
+        Speak("Lesson complete.");
+    } else {
+        Speak(step);
+    }
+
+    // Clear badge when lesson finishes
+    if (!eduMode_->IsActive()) {
+        UIEvent mev;
+        mev.type = UIEventType::SEQUENCE_UPDATE;
+        mev.text = "IDLE";
+        uiQueue_.Push(mev);
+    }
 }
 
 void IntentPipeline::HandleUnknown(const std::string& rawText) {
@@ -369,6 +589,131 @@ void IntentPipeline::Speak(const std::string& text) {
 #else
     std::cout << "[IntentPipeline] (TTS) " << text << "\n";
 #endif
+}
+
+void IntentPipeline::FireBanter(BanterTrigger trigger) {
+    if (!banter_) return;
+    std::string line = banter_->MaybeFire(trigger);
+    if (!line.empty()) Speak(line);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Disambiguation
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Called when the top-1 result has moderate confidence [kDisambigLow, kDisambigHigh).
+// Returns true if disambiguation was triggered (caller should not dispatch).
+// Returns false when only one viable candidate exists → caller may dispatch it.
+bool IntentPipeline::DisambiguateIfNeeded(const IntentResult& best,
+                                           const std::string& raw) {
+    // Ask PhraseResolver for the top 2 candidates without the 0.6 gate
+    auto candidates = resolver_.ResolveTopN(raw, 2);
+    if (candidates.size() < 2) {
+        // Single candidate — proceed normally even at moderate confidence
+        return false;
+    }
+
+    const float gap = candidates[0].score - candidates[1].score;
+    if (gap >= kDisambigGap || candidates[1].score < 0.35f) {
+        // Clear winner — no need to ask
+        return false;
+    }
+
+    // Both candidates are plausible — ask the user
+    disambigCandidates_ = candidates;
+    disambigPending_    = true;
+    disambigExpiry_     = std::chrono::steady_clock::now()
+                          + std::chrono::seconds(kDisambigTimeoutSec);
+
+    // Build a human-readable prompt using the intent name
+    auto prettyName = [](const std::string& id) {
+        std::string out = id;
+        for (char& c : out) if (c == '_') c = ' ';
+        return out;
+    };
+
+    const std::string prompt =
+        "Did you mean \"" + prettyName(candidates[0].intentName) +
+        "\", or \"" + prettyName(candidates[1].intentName) + "\"?";
+    Speak(prompt);
+
+    UIEvent mev;
+    mev.type = UIEventType::SEQUENCE_UPDATE;
+    mev.text = "DISAMBIG";
+    uiQueue_.Push(mev);
+
+    std::cout << "[IntentPipeline] Disambiguation: \""
+              << candidates[0].intentName << "\" (" << candidates[0].score
+              << ") vs \""
+              << candidates[1].intentName << "\" (" << candidates[1].score << ")\n";
+    return true;
+}
+
+// Handles input when disambiguation is pending.
+// Returns true if the input resolved (disambig handled/cancelled).
+bool IntentPipeline::HandleDisambiguation(const std::string& raw) {
+    using clock = std::chrono::steady_clock;
+
+    // Timeout check
+    if (clock::now() > disambigExpiry_) {
+        disambigPending_ = false;
+        disambigCandidates_.clear();
+        return false; // fall through to normal resolution
+    }
+
+    const std::string norm = [&]() {
+        std::string s = raw;
+        std::transform(s.begin(), s.end(), s.begin(),
+                       [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+        return s;
+    }();
+
+    // "cancel" / "never mind" / "forget it" → cancel
+    if (norm.find("cancel") != std::string::npos ||
+        norm.find("never mind") != std::string::npos ||
+        norm.find("forget") != std::string::npos) {
+        Speak("Okay, cancelling.");
+        disambigPending_ = false;
+        disambigCandidates_.clear();
+        return true;
+    }
+
+    // "first" / "one" / "alpha" → pick candidate 0
+    bool pickFirst  = (norm.find("first") != std::string::npos ||
+                       norm == "one" || norm == "alpha");
+    // "second" / "two" / "bravo" → pick candidate 1
+    bool pickSecond = (norm.find("second") != std::string::npos ||
+                       norm == "two" || norm == "bravo");
+
+    // If they just repeated the full phrase, re-resolve and pick closest match
+    if (!pickFirst && !pickSecond) {
+        auto top2 = resolver_.ResolveTopN(raw, 2);
+        if (!top2.empty() && top2[0].score >= 0.60f) {
+            // Check if it closely matches one of our pending candidates
+            for (int i = 0; i < static_cast<int>(disambigCandidates_.size()); ++i) {
+                if (top2[0].intentName == disambigCandidates_[i].intentName) {
+                    if (i == 0) pickFirst  = true;
+                    else        pickSecond = true;
+                    break;
+                }
+            }
+        }
+    }
+
+    if (!pickFirst && !pickSecond) {
+        // Still ambiguous — re-prompt once
+        Speak("Say \"first\" or \"second\".");
+        return true;
+    }
+
+    const IntentResult& chosen = pickFirst ? disambigCandidates_[0]
+                                           : disambigCandidates_[1];
+    disambigPending_ = false;
+    disambigCandidates_.clear();
+
+    PushTrace(chosen, raw);
+    Dispatch(chosen, raw);
+    return true;
 }
 
 } // namespace disco

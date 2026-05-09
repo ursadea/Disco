@@ -1,0 +1,118 @@
+{
+  "id": "f4e_after_start",
+  "name": "F-4E After Start Checklist",
+  "aircraft": "F-4E-45MC",
+  "preamble": "F-4E After Start checklist. Acknowledge each item.",
+  "items": [
+    {
+      "id": "after_start_1",
+      "challenge": "IRS ALIGNMENT START",
+      "response": "START"
+    },
+    {
+      "id": "after_start_2",
+      "challenge": "IRS ALIGNMENT TYPE SELECT",
+      "response": "SELECT"
+    },
+    {
+      "id": "after_start_3",
+      "challenge": "AIR SOURCE DISCONNECT",
+      "response": "DISCONNECT"
+    },
+    {
+      "id": "after_start_4",
+      "challenge": "EXT POWER DISCONNECT",
+      "response": "DISCONNECT"
+    },
+    {
+      "id": "after_start_5",
+      "challenge": "TACAN T/R & SET",
+      "response": "T/R & SET"
+    },
+    {
+      "id": "after_start_6",
+      "challenge": "RADIO T/R+G & SET",
+      "response": "T/R+G & SET"
+    },
+    {
+      "id": "after_start_7",
+      "challenge": "IFF STBY",
+      "response": "STBY"
+    },
+    {
+      "id": "after_start_8",
+      "challenge": "RADIO ALT ON & SET",
+      "response": "ON & SET"
+    },
+    {
+      "id": "after_start_9",
+      "challenge": "TRIM 3 NOSE DN",
+      "response": "3 NOSE DN"
+    },
+    {
+      "id": "after_start_10",
+      "challenge": "FLAPS OUT & DN",
+      "response": "OUT & DN"
+    },
+    {
+      "id": "after_start_11",
+      "challenge": "OPTICAL SIGHT STBY or CAGE",
+      "response": "STBY or CAGE"
+    },
+    {
+      "id": "after_start_12",
+      "challenge": "RWR ON",
+      "response": "ON"
+    },
+    {
+      "id": "after_start_13",
+      "challenge": "DSCG SW RADAR",
+      "response": "RADAR"
+    },
+    {
+      "id": "after_start_14",
+      "challenge": "OXYGEN ON",
+      "response": "ON"
+    },
+    {
+      "id": "after_start_15",
+      "challenge": "PRESS. COMP. (CADC) RESET",
+      "response": "RESET"
+    },
+    {
+      "id": "after_start_16",
+      "challenge": "ALTIMETER RESET & ADJUST.",
+      "response": "RESET & ADJUST."
+    },
+    {
+      "id": "after_start_17",
+      "challenge": "STBY ATTITUDE UNCAGE",
+      "response": "UNCAGE"
+    },
+    {
+      "id": "after_start_18",
+      "challenge": "WAIT FOR JESTER TO INFORM PRIMARY AND SYNC",
+      "response": ""
+    },
+    {
+      "id": "after_start_19",
+      "challenge": "ADI PRIM",
+      "response": "PRIM"
+    },
+    {
+      "id": "after_start_20",
+      "challenge": "COMPASS MODE KNOB SYNC FOR 3 SECONDS",
+      "response": "SYNC FOR 3"
+    },
+    {
+      "id": "after_start_21",
+      "challenge": "WHEEL CHOCKS REMOVED",
+      "response": "REMOVED"
+    },
+    {
+      "id": "after_start_22",
+      "challenge": "TAXI LGTS ON",
+      "response": "ON"
+    }
+  ]
+}

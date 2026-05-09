@@ -117,6 +117,8 @@ void DiscoIO::command(const std::string& id, float value)
                           << "' step refers to unknown input '" << step.input_id << "'\n";
             }
         }
+        std::cout << "[disco-io] command: dispatched action '" << id
+                  << "' (" << act->steps.size() << " step(s))\n";
         return;
     }
 

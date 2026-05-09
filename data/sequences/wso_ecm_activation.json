@@ -1,0 +1,23 @@
+{
+    "id": "wso_ecm_activation",
+    "name": "WSO ECM Activation",
+    "aircraft": "F-4E-45MC",
+    "steps": [
+        {
+            "id": "step_wso_ecm_standby",
+            "description": "WSO ECM to standby",
+            "control": "WSO_ECM_POWER_STANDBY",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 600,
+            "speak": "ECM warming up."
+        },
+        {
+            "id": "step_wso_ecm_opr",
+            "description": "WSO ECM to operate",
+            "control": "WSO_ECM_POWER_OPR",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 500,
+            "speak": "ECM active. Jamming."
+        }
+    ]
+}

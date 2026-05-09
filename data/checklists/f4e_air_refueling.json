@@ -1,0 +1,58 @@
+{
+  "id": "f4e_air_refueling",
+  "name": "F-4E Air Refueling Checklist",
+  "aircraft": "F-4E-45MC",
+  "preamble": "F-4E Air Refueling checklist. Acknowledge each item.",
+  "items": [
+    {
+      "id": "aa_refueling_1",
+      "challenge": "RADAR STBY",
+      "response": "STBY"
+    },
+    {
+      "id": "aa_refueling_2",
+      "challenge": "MASTER ARM SAFE",
+      "response": "SAFE"
+    },
+    {
+      "id": "aa_refueling_3",
+      "challenge": "POS LIGHTS DIM",
+      "response": "DIM"
+    },
+    {
+      "id": "aa_refueling_4",
+      "challenge": "VISOR DOWN",
+      "response": "DOWN"
+    },
+    {
+      "id": "aa_refueling_5",
+      "challenge": "AIR REFUEL SW OPEN",
+      "response": "OPEN"
+    },
+    {
+      "id": "aa_refueling_6",
+      "challenge": "A-A REFUEL PERFORM",
+      "response": "PERFORM"
+    },
+    {
+      "id": "aa_refueling_7",
+      "challenge": "AIR REFUEL SW CLOSE",
+      "response": "CLOSE"
+    },
+    {
+      "id": "aa_refueling_8",
+      "challenge": "RADAR AS REQ.",
+      "response": "AS REQ."
+    },
+    {
+      "id": "aa_refueling_9",
+      "challenge": "MASTER ARM AS REQ.",
+      "response": "AS REQ."
+    },
+    {
+      "id": "aa_refueling_10",
+      "challenge": "LIGHTS AS REQ.",
+      "response": "AS REQ."
+    }
+  ]
+}

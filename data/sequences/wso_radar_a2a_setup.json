@@ -1,0 +1,39 @@
+{
+    "id": "wso_radar_a2a_setup",
+    "name": "WSO Radar A/A Setup",
+    "aircraft": "F-4E-45MC",
+    "steps": [
+        {
+            "id": "step_wso_radar_power_opr",
+            "description": "WSO radar power to operate",
+            "control": "WSO_RADAR_POWER_OPR",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 800,
+            "speak": "Radar operating."
+        },
+        {
+            "id": "step_wso_radar_mode_pd_search",
+            "description": "WSO radar mode: Pulse-Doppler search",
+            "control": "WSO_RADAR_MODE_PD_SEARCH",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 500,
+            "speak": "Pulse-Doppler search."
+        },
+        {
+            "id": "step_wso_radar_range_20",
+            "description": "WSO radar range: 20 nm",
+            "control": "WSO_RADAR_RANGE_20",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 300,
+            "speak": null
+        },
+        {
+            "id": "step_wso_radar_scan_wide",
+            "description": "WSO radar scan: wide",
+            "control": "WSO_RADAR_SCAN_WIDE",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 300,
+            "speak": "Radar configured for air-to-air."
+        }
+    ]
+}

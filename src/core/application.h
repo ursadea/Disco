@@ -24,8 +24,13 @@ class IntentPipeline;
 class ChecklistLibrary;
 class ModeController;
 class InformationMode;
+class WSOControlMode;
+class WSOTaskAutomationMode;
+class EducationalMode;
 class AircraftModule;
+class BanterEngine;
 class DiscoExportInterface;
+class AICrewMonitor;
 
 } // namespace disco
 
@@ -137,7 +142,12 @@ private:
     std::unique_ptr<IntentPipeline>   intentPipeline_;
     std::unique_ptr<ModeController>   modeController_;
     std::unique_ptr<InformationMode>  informationMode_;
+    std::unique_ptr<WSOControlMode>   wsoMode_;
+    std::unique_ptr<WSOTaskAutomationMode> wsoTaskMode_;
+    std::unique_ptr<EducationalMode>  educationalMode_;
+    std::unique_ptr<AICrewMonitor>    aiCrewMonitor_;
     std::unique_ptr<AircraftModule>   aircraftModule_;
+    std::unique_ptr<BanterEngine>     banterEngine_;
     std::string                       lastLoadedAircraft_;
 #endif
 };

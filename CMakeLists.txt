@@ -348,6 +348,19 @@ if(EXISTS "${CMAKE_SOURCE_DIR}/voice_engine/external/espeak-ng/libespeak-ng.dll"
         COMMENT "Copying libespeak-ng.dll")
 endif()
 
+# ── Post-build: copy disco-io aircraft JSON (required for cockpit command dispatch) ──
+# DiscoIO::init() looks for <exe_dir>/data/<aircraft>.json at runtime.
+# The file lives in disco-io/data/ (not the root data/ tree), so it must be
+# copied explicitly — the installer staging already does this; here we mirror
+# that rule so dev builds work without a full install.
+add_custom_command(TARGET DiscoFlightAssistant POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:DiscoFlightAssistant>/data"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_SOURCE_DIR}/disco-io/data/F-4E.json"
+        "$<TARGET_FILE_DIR:DiscoFlightAssistant>/data/F-4E.json"
+    COMMENT "Copying F-4E.json next to DiscoFlightAssistant"
+    VERBATIM)
+
 # ── Post-build: copy TTS espeak-ng-data (required for phonemization) ────────
 # The Piper TTS model requires Sherpa's bundled espeak-ng-data for text-to-phoneme
 set(TTS_MODEL_DIR "voice_engine/models/tts/vits-piper-en_US-joe-medium")
@@ -396,6 +409,7 @@ if(DISCO_BUILD_TESTS)
         tests/unit/test_checklist_manager.cpp
         tests/unit/test_naming_alignment.cpp
         tests/unit/test_sequence_definition.cpp
+        tests/unit/test_phrase_resolver.cpp
     )
     target_include_directories(disco_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
     target_link_libraries(disco_tests PRIVATE disco_core gtest_main)
@@ -419,6 +433,8 @@ if(DISCO_BUILD_TESTS)
     add_executable(disco_integration_tests
         tests/integration/test_mode1_direct_control.cpp
         tests/integration/test_mode2_sequences.cpp
+        tests/integration/test_mode5_wso_control.cpp
+        tests/integration/test_mode6_wso_task_automation.cpp
         tests/integration/test_mode7_checklists.cpp
         tests/integration/test_information_mode.cpp
     )
@@ -431,7 +447,8 @@ if(DISCO_BUILD_TESTS)
         target_compile_options(disco_integration_tests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
 
-    gtest_discover_tests(disco_integration_tests)
+    gtest_discover_tests(disco_integration_tests
+        WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 
     message(STATUS "  ✓ Integration tests configured")
     message(STATUS "  ✓ Test executable: disco_integration_tests")

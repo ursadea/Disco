@@ -1,0 +1,73 @@
+{
+  "id": "f4e_aim9_launch",
+  "name": "F-4E AIM-9 Sidewinder Launch Checklist",
+  "aircraft": "F-4E-45MC",
+  "preamble": "AIM-9 Sidewinder launch checklist. Acknowledge each item.",
+  "items": [
+    {
+      "id": "aim_9_launch_1",
+      "challenge": "SIGHT MODE A/A",
+      "response": "A/A"
+    },
+    {
+      "id": "aim_9_launch_2",
+      "challenge": "GUNS/MISSILE SW HEAT",
+      "response": "HEAT"
+    },
+    {
+      "id": "aim_9_launch_3",
+      "challenge": "MISSILE AURAL TONE ADJUST",
+      "response": "ADJUST"
+    },
+    {
+      "id": "aim_9_launch_4",
+      "challenge": "MASTER ARM",
+      "response": "ARM"
+    },
+    {
+      "id": "aim_9_launch_5",
+      "challenge": "UNCAGE SEEKER ACCOMPLISHED",
+      "response": "ACCOMP."
+    },
+    {
+      "id": "aim_9_launch_6",
+      "challenge": "ARR BUTTON PRESS AND HOLD",
+      "response": "PRESS AND HOLD"
+    },
+    {
+      "id": "aim_9_launch_acm_note",
+      "challenge": "FOR ACM MODE",
+      "response": ""
+    },
+    {
+      "id": "aim_9_launch_7",
+      "challenge": "CAGE BUTTON PRESS",
+      "response": "PRESS"
+    },
+    {
+      "id": "aim_9_launch_8",
+      "challenge": "ALIGN TARGET IN BORESIGHT",
+      "response": ""
+    },
+    {
+      "id": "aim_9_launch_9",
+      "challenge": "NSW STEERING BUTTON PRESS — CAA",
+      "response": "PRESS (CAA)"
+    },
+    {
+      "id": "aim_9_launch_10",
+      "challenge": "MISSILE UNCAGES WHILE ARR BUTTON IS PRESSED AND HELD",
+      "response": ""
+    },
+    {
+      "id": "aim_9_launch_11",
+      "challenge": "SHOOT LIGHTS FLASHING",
+      "response": "FLASHING"
+    },
+    {
+      "id": "aim_9_launch_12",
+      "challenge": "TRIGGER PRESS",
+      "response": "PRESS"
+    }
+  ]
+}

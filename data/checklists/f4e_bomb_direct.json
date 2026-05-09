@@ -1,0 +1,63 @@
+{
+  "id": "f4e_bomb_direct",
+  "name": "F-4E Bomb Delivery Direct Checklist",
+  "aircraft": "F-4E-45MC",
+  "preamble": "Bomb delivery direct mode checklist. Acknowledge each item.",
+  "items": [
+    {
+      "id": "bomb_direct_1",
+      "challenge": "ARMAMENT/GUNSIGHT A/G",
+      "response": "A/G"
+    },
+    {
+      "id": "bomb_direct_2",
+      "challenge": "DEPRESSION USE TABLE TO ADJUST",
+      "response": "USE TABLE TO ADJUST"
+    },
+    {
+      "id": "bomb_direct_3",
+      "challenge": "DELIVERY MODE DIRECT",
+      "response": "DIRECT"
+    },
+    {
+      "id": "bomb_direct_4",
+      "challenge": "WEAPON SEL BOMBS",
+      "response": "BOMBS"
+    },
+    {
+      "id": "bomb_direct_5",
+      "challenge": "AWRU SET",
+      "response": ""
+    },
+    {
+      "id": "bomb_direct_6",
+      "challenge": "INTERVAL SET",
+      "response": "SET"
+    },
+    {
+      "id": "bomb_direct_7",
+      "challenge": "QTY KNOB SET",
+      "response": "SET"
+    },
+    {
+      "id": "bomb_direct_8",
+      "challenge": "NOSE/TAIL ARM SW AS REQ.",
+      "response": "AS REQ."
+    },
+    {
+      "id": "bomb_direct_9",
+      "challenge": "STA SEL SELECTED STATION",
+      "response": "SEL STA"
+    },
+    {
+      "id": "bomb_direct_10",
+      "challenge": "MASTER ARM",
+      "response": "ARM"
+    },
+    {
+      "id": "bomb_direct_11",
+      "challenge": "BOMB RELEASE PRESS",
+      "response": "PRESS"
+    }
+  ]
+}

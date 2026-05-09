@@ -1,0 +1,30 @@
+{
+    "_doc": "ASR word-level corrections for Disco Flight Assistant. Keys are single words the speech recognizer commonly produces in place of the correct aviation term. Applied token-by-token after Step 4 (compound fusion) in PhraseResolver::Canonicalize(). Multi-word misrecognitions (e.g. 'bore sight') are handled by the kCompounds table in PhraseResolver.cpp. No code changes needed — add entries here freely.",
+
+    "foresight":    "boresight",
+
+    "fuse":         "fuze",
+    "fews":         "fuze",
+    "views":        "fuze",
+    "few":          "fuze",
+
+    "taken":        "tacan",
+    "tacon":        "tacan",
+    "taycan":       "tacan",
+
+    "chafe":        "chaff",
+
+    "mavrick":      "maverick",
+    "maveric":      "maverick",
+    "mavreck":      "maverick",
+
+    "pickel":       "pickle",
+    "pickell":      "pickle",
+    "pickles":      "pickle",
+
+    "jetsam":       "jettison",
+
+    "weso":         "wso",
+
+    "dopple":       "doppler"
+}

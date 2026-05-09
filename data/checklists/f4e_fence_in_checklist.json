@@ -1,0 +1,43 @@
+{
+  "id": "f4e_fence_in_checklist",
+  "name": "F-4E Fence In Checklist",
+  "aircraft": "F-4E-45MC",
+  "preamble": "F-4E Fence In checklist. Acknowledge each item.",
+  "items": [
+    {
+      "id": "climb_fence_in_1",
+      "challenge": "EXT. LGTS AS REQ.",
+      "response": "AS REQ."
+    },
+    {
+      "id": "climb_fence_in_2",
+      "challenge": "RIG CHECK PERFORMED",
+      "response": "PERFORMED"
+    },
+    {
+      "id": "climb_fence_in_3",
+      "challenge": "STAB AUG. ROLL OFF",
+      "response": "OFF"
+    },
+    {
+      "id": "climb_fence_in_4",
+      "challenge": "EXTERNAL TRANSFER CHECK",
+      "response": "CHECK"
+    },
+    {
+      "id": "climb_fence_in_5",
+      "challenge": "RADAR AS REQ.",
+      "response": "AS REQ."
+    },
+    {
+      "id": "climb_fence_in_6",
+      "challenge": "MASTER/GUN ARM",
+      "response": "ARM"
+    },
+    {
+      "id": "climb_fence_in_7",
+      "challenge": "ARMAMENT/GUNSIGHT SET",
+      "response": "SET"
+    }
+  ]
+}

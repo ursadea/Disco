@@ -398,4 +398,13 @@ void VoiceManager::SetUIEventQueue(UIEventQueue* queue) {
     ui_queue_ = queue;
 }
 
+void VoiceManager::SetEmotion(EmotionLevel level) {
+    if (tts_) tts_->SetEmotion(level);
+}
+
+EmotionLevel VoiceManager::GetEmotion() const {
+    if (tts_) return tts_->GetEmotion();
+    return EmotionLevel::NORMAL;
+}
+
 } // namespace disco

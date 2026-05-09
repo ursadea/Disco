@@ -11,7 +11,9 @@
                 "fuel state",
                 "check fuel",
                 "fuel remaining",
-                "how much gas do we have"
+                "how much gas do we have",
+                "bingo fuel check",
+                "fuel check"
             ],
             "response": ""
         },
@@ -25,7 +27,9 @@
                 "airspeed",
                 "what's our velocity",
                 "speed check",
-                "how fast"
+                "how fast",
+                "what's our airspeed",
+                "airspeed check"
             ],
             "response": ""
         },
@@ -39,7 +43,9 @@
                 "altitude check",
                 "what's our alt",
                 "angels",
-                "how high"
+                "how high",
+                "what altitude are we at",
+                "alt check"
             ],
             "response": ""
         },
@@ -52,7 +58,141 @@
                 "what heading",
                 "which way are we going",
                 "heading check",
-                "what's our course"
+                "what's our course",
+                "what's our heading",
+                "course check"
+            ],
+            "response": ""
+        },
+        {
+            "name": "query_vertical_speed",
+            "type": "QueryState",
+            "subject": "vertical",
+            "phrases": [
+                "what's our climb rate",
+                "vertical speed",
+                "how fast are we climbing",
+                "how fast are we descending",
+                "climb rate",
+                "rate of climb",
+                "vertical rate"
+            ],
+            "response": ""
+        },
+        {
+            "name": "query_gforce",
+            "type": "QueryState",
+            "subject": "g",
+            "phrases": [
+                "what's our G",
+                "how many Gs",
+                "G force",
+                "G loading",
+                "check G",
+                "what G are we pulling"
+            ],
+            "response": ""
+        },
+        {
+            "name": "query_engines",
+            "type": "QueryState",
+            "subject": "engines",
+            "phrases": [
+                "engine check",
+                "how are the engines",
+                "engine status",
+                "RPM check",
+                "engine RPM",
+                "check engines",
+                "how are the motors"
+            ],
+            "response": ""
+        },
+        {
+            "name": "query_aircraft",
+            "type": "QueryState",
+            "subject": "aircraft",
+            "phrases": [
+                "what aircraft is this",
+                "what plane are we in",
+                "what are we flying",
+                "aircraft type",
+                "what jet is this"
+            ],
+            "response": ""
+        },
+        {
+            "name": "query_aoa",
+            "type": "QueryState",
+            "subject": "aoa",
+            "phrases": [
+                "angle of attack",
+                "what's our AoA",
+                "AoA check",
+                "check angle of attack",
+                "what's the AoA",
+                "on-speed check"
+            ],
+            "response": ""
+        },
+        {
+            "name": "query_gear",
+            "type": "QueryState",
+            "subject": "gear",
+            "phrases": [
+                "gear state",
+                "gear check",
+                "is the gear down",
+                "is the gear up",
+                "landing gear",
+                "check the gear",
+                "gear status"
+            ],
+            "response": ""
+        },
+        {
+            "name": "query_warnings",
+            "type": "QueryState",
+            "subject": "warnings",
+            "phrases": [
+                "any warnings",
+                "check warnings",
+                "warning lights",
+                "what warnings do we have",
+                "caution lights",
+                "any cautions",
+                "anything lit up"
+            ],
+            "response": ""
+        },
+        {
+            "name": "query_weapons",
+            "type": "QueryState",
+            "subject": "weapons",
+            "phrases": [
+                "weapons check",
+                "how much ammo",
+                "gun rounds",
+                "chaff and flares",
+                "countermeasures",
+                "how many rounds",
+                "ammo check",
+                "CM check"
+            ],
+            "response": ""
+        },
+        {
+            "name": "query_wind",
+            "type": "QueryState",
+            "subject": "wind",
+            "phrases": [
+                "wind check",
+                "what's the wind",
+                "wind speed",
+                "wind over deck",
+                "wind conditions",
+                "what's the wind doing",
+                "surface winds"
             ],
             "response": ""
         },
@@ -66,7 +206,9 @@
                 "situation",
                 "where are we",
                 "what's our status",
-                "report"
+                "report",
+                "sitrep",
+                "full status"
             ],
             "response": ""
         }

@@ -5,7 +5,7 @@ namespace disco {
 
 enum class IntentType {
     Unknown,
-    DirectControl,   // Mode 1: single DCS-BIOS write
+    DirectControl,   // Mode 1: single DCS-BIOS write (pilot seat)
     RunSequence,     // Mode 2: trigger a named sequence
     AbortSequence,   // Mode 2: abort the running sequence
     PauseSequence,   // Mode 2: pause the running sequence
@@ -13,6 +13,10 @@ enum class IntentType {
     StartChecklist,  // Mode 7: trigger a named checklist
     AbortChecklist,  // Abort an active checklist
     QueryState,      // Mode 3: ask about a value (future)
+    WSOControl,          // Mode 5: single DCS-BIOS write (WSO/RIO back seat)
+    WSOTaskAutomation,   // Mode 6: multi-step WSO/RIO task sequence
+    Educational,         // Mode 4: start a named step-by-step lesson
+    Continue,            // Mode 4: advance to the next lesson step
 };
 
 struct IntentResult {

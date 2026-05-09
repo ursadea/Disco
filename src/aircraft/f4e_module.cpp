@@ -153,6 +153,24 @@ void F4EModule::InitializeControls() {
         "BST",
         "WSO radar mode knob"
     });
+
+    // Ripple quantity — number of bombs released per pass
+    controls_.push_back({
+        "ripple_qty",
+        "RIPPLE_QTY",
+        {"1", "2", "3", "4", "6", "8", "12", "18"},
+        "1",
+        "Ripple quantity selector"
+    });
+
+    // Ripple interval — time between releases in milliseconds
+    controls_.push_back({
+        "ripple_interval",
+        "RIPPLE_INTERVAL",
+        {"50", "100", "150", "200"},
+        "50",
+        "Ripple interval selector (milliseconds)"
+    });
 }
 
 void F4EModule::InitializeWeapons() {

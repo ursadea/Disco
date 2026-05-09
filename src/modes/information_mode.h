@@ -3,6 +3,7 @@
 #include <string>
 #include <functional>
 #include <map>
+#include <vector>
 
 namespace disco {
 
@@ -21,6 +22,12 @@ namespace disco {
  * - G-loading
  * - Engine status
  * - Aircraft type
+ * - Angle of attack
+ * - Gear state
+ * - Active warnings / cautions
+ * - Weapons / countermeasures
+ * - Wind conditions
+ * - Overall status report
  */
 class InformationMode {
 public:
@@ -42,7 +49,11 @@ public:
     
 private:
     DiscoExportInterface* dcs_;
-    
+
+    // Rotates through response templates to avoid repetition
+    mutable int responseCounter_ = 0;
+    std::string Pick(const std::vector<std::string>& options) const;
+
     // Query handlers for different subjects
     std::string QueryFuel();
     std::string QuerySpeed();
@@ -52,6 +63,11 @@ private:
     std::string QueryGForce();
     std::string QueryEngines();
     std::string QueryAircraft();
+    std::string QueryAoA();
+    std::string QueryGear();
+    std::string QueryWarnings();
+    std::string QueryWeapons();
+    std::string QueryWind();
     std::string QueryStatus();  // Comprehensive status report
     
     // Utility conversions

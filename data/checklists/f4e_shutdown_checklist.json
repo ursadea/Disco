@@ -1,0 +1,48 @@
+{
+  "id": "f4e_shutdown_checklist",
+  "name": "F-4E Shutdown Checklist",
+  "aircraft": "F-4E-45MC",
+  "preamble": "F-4E Shutdown checklist. Acknowledge each item.",
+  "items": [
+    {
+      "id": "shutdown_1",
+      "challenge": "WHEEL BRAKE APPLY",
+      "response": "APPLY"
+    },
+    {
+      "id": "shutdown_2",
+      "challenge": "CHOCKS PLACED",
+      "response": "PLACED"
+    },
+    {
+      "id": "shutdown_3",
+      "challenge": "ARMAMENT/GUNSIGHT OFF",
+      "response": "OFF"
+    },
+    {
+      "id": "shutdown_4",
+      "challenge": "RADIOS OFF",
+      "response": "OFF"
+    },
+    {
+      "id": "shutdown_5",
+      "challenge": "RH THROTTLE OFF",
+      "response": "OFF"
+    },
+    {
+      "id": "shutdown_6",
+      "challenge": "LH THROTTLE OFF",
+      "response": "OFF"
+    },
+    {
+      "id": "shutdown_7",
+      "challenge": "L/R GEN OFF",
+      "response": "OFF"
+    },
+    {
+      "id": "shutdown_8",
+      "challenge": "LH/RH ENGINE MASTER OFF",
+      "response": "OFF"
+    }
+  ]
+}

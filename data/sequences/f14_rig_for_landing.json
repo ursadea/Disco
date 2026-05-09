@@ -1,0 +1,63 @@
+{
+    "id": "f14_rig_for_landing",
+    "name": "F-14B Rig for Landing",
+    "aircraft": "F-14B",
+    "steps": [
+        {
+            "id": "step_master_arm_safe",
+            "description": "Master arm safe",
+            "control": "MASTER_ARM",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 500,
+            "speak": "Master arm safe."
+        },
+        {
+            "id": "step_wings_auto",
+            "description": "Wings to auto sweep",
+            "control": "WING_SWEEP_HANDLE",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 800,
+            "speak": "Wings to auto."
+        },
+        {
+            "id": "step_speed_brake_in",
+            "description": "Speed brakes in",
+            "control": "SPEED_BRAKE",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 500,
+            "speak": "Speed brakes in."
+        },
+        {
+            "id": "step_hook_down",
+            "description": "Arresting hook down",
+            "control": "HOOK_HANDLE",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 800,
+            "speak": "Hook down."
+        },
+        {
+            "id": "step_gear_down",
+            "description": "Landing gear down",
+            "control": "GEAR_HANDLE",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 1000,
+            "speak": "Gear coming down."
+        },
+        {
+            "id": "step_flaps_full",
+            "description": "Flaps full",
+            "control": "FLAP_HANDLE",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 800,
+            "speak": "Flaps full."
+        },
+        {
+            "id": "step_complete",
+            "description": "Configured for landing",
+            "control": null,
+            "pre_delay_ms": 500,
+            "post_delay_ms": 0,
+            "speak": "Tomcat rigged for landing. Call the ball."
+        }
+    ]
+}

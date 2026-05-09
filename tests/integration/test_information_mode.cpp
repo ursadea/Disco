@@ -200,6 +200,13 @@ TEST_F(InformationModeTest, SupportsAllDocumentedQueries) {
         "gforce",
         "engines",
         "aircraft",
+        "aoa",
+        "gear",
+        "warnings",
+        "warning",
+        "weapons",
+        "weapon",
+        "wind",
         "status"
     };
     
@@ -210,5 +217,71 @@ TEST_F(InformationModeTest, SupportsAllDocumentedQueries) {
         std::string response = informationMode_->ProcessQuery(query);
         EXPECT_FALSE(response.empty())
             << "Empty response for query: " << query;
+    }
+}
+
+// ============================================================================
+//  New Subject Tests (Mode 3 expansion)
+// ============================================================================
+
+TEST_F(InformationModeTest, CanHandleAoAQuery) {
+    EXPECT_TRUE(informationMode_->CanHandleQuery("aoa"));
+}
+
+TEST_F(InformationModeTest, CanHandleGearQuery) {
+    EXPECT_TRUE(informationMode_->CanHandleQuery("gear"));
+}
+
+TEST_F(InformationModeTest, CanHandleWarningsQuery) {
+    EXPECT_TRUE(informationMode_->CanHandleQuery("warnings"));
+    EXPECT_TRUE(informationMode_->CanHandleQuery("warning"));
+}
+
+TEST_F(InformationModeTest, CanHandleWeaponsQuery) {
+    EXPECT_TRUE(informationMode_->CanHandleQuery("weapons"));
+    EXPECT_TRUE(informationMode_->CanHandleQuery("weapon"));
+}
+
+TEST_F(InformationModeTest, CanHandleWindQuery) {
+    EXPECT_TRUE(informationMode_->CanHandleQuery("wind"));
+}
+
+TEST_F(InformationModeTest, GeneratesResponseForAoAQuery) {
+    std::string response = informationMode_->ProcessQuery("aoa");
+    EXPECT_FALSE(response.empty());
+}
+
+TEST_F(InformationModeTest, GeneratesResponseForGearQuery) {
+    std::string response = informationMode_->ProcessQuery("gear");
+    EXPECT_FALSE(response.empty());
+}
+
+TEST_F(InformationModeTest, GeneratesResponseForWarningsQuery) {
+    std::string response = informationMode_->ProcessQuery("warnings");
+    EXPECT_FALSE(response.empty());
+}
+
+TEST_F(InformationModeTest, GeneratesResponseForWeaponsQuery) {
+    std::string response = informationMode_->ProcessQuery("weapons");
+    EXPECT_FALSE(response.empty());
+}
+
+TEST_F(InformationModeTest, GeneratesResponseForWindQuery) {
+    std::string response = informationMode_->ProcessQuery("wind");
+    EXPECT_FALSE(response.empty());
+}
+
+// ============================================================================
+//  Response Variation Tests
+// ============================================================================
+
+TEST_F(InformationModeTest, ResponseVariationDoesNotCrash) {
+    // Call each handler multiple times to exercise the Pick() rotation
+    for (int i = 0; i < 6; ++i) {
+        EXPECT_FALSE(informationMode_->ProcessQuery("fuel").empty());
+        EXPECT_FALSE(informationMode_->ProcessQuery("speed").empty());
+        EXPECT_FALSE(informationMode_->ProcessQuery("altitude").empty());
+        EXPECT_FALSE(informationMode_->ProcessQuery("heading").empty());
+        EXPECT_FALSE(informationMode_->ProcessQuery("status").empty());
     }
 }

@@ -10,8 +10,17 @@
 #  include "modes/mode_handler.h"
 #  include "modes/direct_control_mode.h"
 #  include "modes/information_mode.h"
+#  include "modes/wso_control_mode.h"
+#  include "modes/wso_task_automation_mode.h"
+#  include "modes/educational_mode.h"
 #  include "aircraft/aircraft_module.h"
 #  include "aircraft/f4e_module.h"
+#  include "banter/banter_engine.h"
+#  include "ai_monitor/ai_crew_monitor.h"
+#  include "ai_monitor/ai_activity_state.h"
+#endif
+#ifdef DISCO_HAS_AUDIO
+#  include "core/emotion_level.h"
 #endif
 #include <filesystem>
 #include <iostream>
@@ -348,13 +357,27 @@ void Application::InitializeSequencing() {
 
     // Register Direct Control Mode with disco-io command dispatch
     auto directMode = std::make_unique<DirectControlMode>(
-        discoIO_.get(), aircraftModule_.get());
+        discoIO_.get(), aircraftModule_.get(), logger_.get());
     modeController_->RegisterMode("direct_control", std::move(directMode));
 
     // Create Information Mode
     informationMode_ = std::make_unique<InformationMode>(exportInterface_.get());
 
-    logger_->Info("SequenceRunner, ChecklistManager, ChecklistLibrary, ModeController, and InformationMode initialized");
+    // Create WSO Control Mode (Mode 5)
+    wsoMode_ = std::make_unique<WSOControlMode>(discoIO_.get());
+
+    // Create WSO Task Automation Mode (Mode 6)
+    wsoTaskMode_ = std::make_unique<WSOTaskAutomationMode>(
+        sequenceRunner_.get(),
+        (fs::path(GetExecutableDir()) / "data").string());
+
+    // Create Educational Mode (Mode 4)
+    educationalMode_ = std::make_unique<EducationalMode>();
+    const std::string eduDir =
+        (fs::path(GetExecutableDir()) / "data" / "educational").string();
+    educationalMode_->LoadDirectory(eduDir);
+
+    logger_->Info("SequenceRunner, ChecklistManager, ChecklistLibrary, ModeController, InformationMode, WSOControlMode, WSOTaskAutomationMode, and EducationalMode initialized");
 }
 #endif
 
@@ -374,6 +397,8 @@ void Application::InitializeIntentPipeline() {
         sequenceRunner_.get(), checklistManager_.get(), checklistLibrary_.get(),
         modeController_.get(),
         informationMode_.get(),
+        wsoMode_.get(),
+        wsoTaskMode_.get(),
         *ui_queue_,
         (std::filesystem::path(GetExecutableDir()) / "data").string());
 
@@ -393,6 +418,64 @@ void Application::InitializeIntentPipeline() {
     // with a confirmed aircraft name, covering aircraft-switch scenarios.
     intentPipeline_->LoadAircraftIntents("F-4E-45MC");
     logger_->Info("IntentPipeline: loaded F-4E-45MC intents at startup");
+
+    // ── Banter Engine (Mode 8) ────────────────────────────────────────────────
+    banterEngine_ = std::make_unique<BanterEngine>();
+    const std::string banterPool =
+        (std::filesystem::path(GetExecutableDir()) / "data" / "banter" / "f4e_banter.json").string();
+    if (banterEngine_->Load(banterPool)) {
+        const int intensity = config_->Get<int>("banter.intensity", 50);
+        const bool enabled  = config_->Get<bool>("banter.enabled",   true);
+        banterEngine_->SetIntensity(intensity);
+        banterEngine_->SetEnabled(enabled);
+        intentPipeline_->SetBanterEngine(banterEngine_.get());
+        logger_->Info("BanterEngine loaded — intensity=" + std::to_string(intensity)
+                      + " enabled=" + (enabled ? "true" : "false"));
+    } else {
+        logger_->Warning("BanterEngine: pool file not found — banter disabled");
+    }
+
+    // ── Educational Mode (Mode 4) ─────────────────────────────────────────────
+    if (educationalMode_) {
+        const bool eduEnabled = config_->Get<bool>("educational.enabled", true);
+        intentPipeline_->SetEducationalMode(educationalMode_.get());
+        intentPipeline_->SetEduModeEnabled(eduEnabled);
+        logger_->Info("EducationalMode wired to IntentPipeline");
+    }
+
+    // ── AI Crew Monitor (Item 6) ──────────────────────────────────────────────
+    // DCSManager is passed as nullptr here; the monitor operates in fallback
+    // mode (IDLE unless a future DCSManager is wired at runtime).
+    aiCrewMonitor_ = std::make_unique<AICrewMonitor>(
+        nullptr, *config_, *event_bus_);
+    if (aiCrewMonitor_->Initialize()) {
+        const bool aiEnabled = config_->Get<bool>("ai_integration.respect_ai_priority", true);
+        intentPipeline_->SetAICrewMonitor(aiCrewMonitor_.get());
+        logger_->Info("AICrewMonitor wired to IntentPipeline — gating="
+                      + std::string(aiEnabled ? "on" : "off"));
+
+        // Adjust TTS emotion based on activity level changes
+#ifdef DISCO_HAS_AUDIO
+        aiCrewMonitor_->RegisterActivityCallback(
+            [this](const AIActivityState& state) {
+                if (!voice_manager_) return;
+                switch (state.level) {
+                case AIActivityLevel::EMERGENCY:
+                    voice_manager_->SetEmotion(EmotionLevel::CALM);   // slow + deliberate
+                    break;
+                case AIActivityLevel::TACTICAL:
+                    voice_manager_->SetEmotion(EmotionLevel::URGENT);  // fast + tense
+                    break;
+                default:
+                    voice_manager_->SetEmotion(EmotionLevel::NORMAL);
+                    break;
+                }
+            });
+#endif
+    } else {
+        logger_->Warning("AICrewMonitor: initialization failed — AI gating disabled");
+        aiCrewMonitor_.reset();
+    }
 
     logger_->Info("IntentPipeline initialized");
 }
@@ -707,7 +790,9 @@ void Application::ShutdownSubsystems() {
 
     // Now safe to shutdown DCS - no callbacks can touch voice_manager
 #if defined(DISCO_HAS_DCS)
+    banterEngine_.reset();   // reset before pipeline so pipeline doesn't dangle
     intentPipeline_.reset();
+    if (aiCrewMonitor_) { aiCrewMonitor_->Shutdown(); aiCrewMonitor_.reset(); }
     if (sequenceRunner_)   { sequenceRunner_->Abort();  }
     if (checklistManager_) { checklistManager_->Abort(); }
     sequenceRunner_.reset();

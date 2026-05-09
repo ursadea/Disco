@@ -1,0 +1,31 @@
+{
+    "id": "wso_iff_fence_out",
+    "name": "WSO IFF Fence Out",
+    "aircraft": "F-4E-45MC",
+    "steps": [
+        {
+            "id": "step_wso_ecm_off",
+            "description": "WSO ECM power off",
+            "control": "WSO_ECM_POWER_OFF",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 400,
+            "speak": "ECM off."
+        },
+        {
+            "id": "step_wso_iff_standby",
+            "description": "WSO IFF master: standby",
+            "control": "WSO_IFF_MASTER_STBY",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 400,
+            "speak": null
+        },
+        {
+            "id": "step_wso_radar_standby",
+            "description": "WSO radar to standby",
+            "control": "WSO_RADAR_POWER_STANDBY",
+            "pre_delay_ms": 0,
+            "post_delay_ms": 500,
+            "speak": "Fence out. Systems safe."
+        }
+    ]
+}
