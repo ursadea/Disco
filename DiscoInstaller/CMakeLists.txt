@@ -47,7 +47,7 @@ option(DISCO_EMBED_PAYLOAD "Embed packaged installer payload into installer reso
 #   cmake --preset x64-debug -DDISCO_PAYLOAD_BIN_DIR=C:/path/to/release/bin
 # ============================================================================
 set(DISCO_PAYLOAD_BIN_DIR
-    "${CMAKE_SOURCE_DIR}/out/build/x64-release/bin"
+    "${CMAKE_SOURCE_DIR}/build/x64-release/bin"
     CACHE PATH "Path to the RELEASE bin/ directory whose binaries are staged into the installer payload.")
 
 if(DISCO_EMBED_PAYLOAD)
@@ -58,7 +58,7 @@ if(DISCO_EMBED_PAYLOAD)
             "  ${DISCO_PAYLOAD_BIN_DIR}\n"
             "Build the x64-release preset first:\n"
             "  cmake --preset x64-release\n"
-            "  cmake --build out/build/x64-release\n"
+            "  cmake --build build/x64-release\n"
             "Then re-run cmake --preset x64-debug to regenerate the installer payload.")
     endif()
 
