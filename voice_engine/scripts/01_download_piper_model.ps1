@@ -44,26 +44,47 @@ try {
     exit 1
 }
 
-# Extract using 7-Zip
-$SevenZip = "C:\Program Files\7-Zip\7z.exe"
-if (Test-Path $SevenZip) {
-    Write-Host "Extracting with 7-Zip..." -ForegroundColor Yellow
-    
-    # Extract the .tar.bz2 in two steps
+# Extract the .tar.bz2
+# Discovery order: 7z in PATH → 7z at default install location → cmake -E tar
+$SevenZip = $null
+$cmd7z = Get-Command 7z -ErrorAction SilentlyContinue
+if ($cmd7z) {
+    $SevenZip = $cmd7z.Source
+} elseif (Test-Path "C:\Program Files\7-Zip\7z.exe") {
+    $SevenZip = "C:\Program Files\7-Zip\7z.exe"
+}
+
+if ($SevenZip) {
+    Write-Host "Extracting with 7-Zip ($SevenZip)..." -ForegroundColor Yellow
+
+    # Extract the .tar.bz2 in two steps: first decompress .bz2, then extract .tar
     $TarOnly = $TarFile -replace "\.bz2$", ""
-    
+
     & $SevenZip x $TarFile -o"$OutDir\" -y | Out-Null
     if (Test-Path $TarOnly) {
         & $SevenZip x $TarOnly -o"$OutDir\" -y | Out-Null
         Remove-Item $TarOnly -Force
     }
     Remove-Item $TarFile -Force
-    
+
     Write-Host "Extraction complete." -ForegroundColor Green
 } else {
-    Write-Host "7-Zip not found. Please install from https://www.7-zip.org/" -ForegroundColor Yellow
-    Write-Host "Or use WSL: wsl tar xjf $TarFile -C $(Join-Path $OutDir ..)" -ForegroundColor Yellow
-    exit 1
+    # Fallback: cmake -E tar handles .tar.bz2 natively and is always available
+    $cmakeCmd = Get-Command cmake -ErrorAction SilentlyContinue
+    if ($cmakeCmd) {
+        Write-Host "Extracting with cmake -E tar..." -ForegroundColor Yellow
+        & cmake -E tar xjf $TarFile --directory="$OutDir"
+        if ($LASTEXITCODE -eq 0) {
+            Remove-Item $TarFile -Force
+            Write-Host "Extraction complete." -ForegroundColor Green
+        } else {
+            Write-Host "cmake tar extraction failed (exit $LASTEXITCODE)." -ForegroundColor Red
+            exit 1
+        }
+    } else {
+        Write-Host "No extraction tool found. Install 7-Zip (https://www.7-zip.org/) or ensure cmake is in PATH." -ForegroundColor Red
+        exit 1
+    }
 }
 
 # Verify extracted files
