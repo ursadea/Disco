@@ -83,28 +83,7 @@ set(VCREDIST_PATH "" CACHE FILEPATH
     "Path to vc_redist.x64.exe. Leave empty to omit from installer payload.")
 
 if(DISCO_EMBED_PAYLOAD)
-    # Add here: 7-Zip detection used by payload packaging custom commands
-    find_program(SEVENZIP_EXECUTABLE
-        NAMES 7z
-        PATHS
-            "C:/Program Files/7-Zip"
-            "C:/Program Files (x86)/7-Zip"
-        DOC "Path to 7-Zip command line executable"
-    )
-
-    if(NOT SEVENZIP_EXECUTABLE)
-        message(FATAL_ERROR
-            "7-Zip (7z.exe) was not found.\n"
-            "The Disco Flight Assistant installer build requires 7-Zip to package "
-            "the payload archive.\n\n"
-            "Install 7-Zip from: https://www.7-zip.org\n"
-            "Expected location: C:/Program Files/7-Zip/7z.exe\n"
-            "Alternatively, add 7z.exe to your system PATH.\n"
-            "After installing, re-run CMake configuration."
-        )
-    endif()
-
-    message(STATUS "Found 7-Zip: ${SEVENZIP_EXECUTABLE}")
+    message(STATUS "Payload packaging: using cmake -E tar (built-in, no external tools required)")
 else()
     message(STATUS "DISCO_EMBED_PAYLOAD=OFF: Skipping payload embedding (development build)")
 endif()
@@ -451,8 +430,8 @@ if(DISCO_EMBED_PAYLOAD)
     add_custom_command(
         OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/payload.zip
         COMMAND ${CMAKE_COMMAND} -E remove -f ${CMAKE_CURRENT_BINARY_DIR}/payload.zip
-        COMMAND ${SEVENZIP_EXECUTABLE} a -tzip -mx=5 -mmt=on -bso0 -bsp0 -bse1 ${CMAKE_CURRENT_BINARY_DIR}/payload.zip ${CMAKE_CURRENT_BINARY_DIR}/staging/*
-        WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+        COMMAND ${CMAKE_COMMAND} -E tar cf ${CMAKE_CURRENT_BINARY_DIR}/payload.zip --format=zip -- .
+        WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/staging
         DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/staging/.stamp_files
         COMMENT "Compressing payload into payload.zip"
         VERBATIM
