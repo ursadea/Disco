@@ -472,6 +472,7 @@ endif() # ========================================
  if(DISCO_DOWNLOAD_MODELS)
      include(cmake/download_models.cmake)
      include(cmake/download_asr_models.cmake)
+     include(cmake/download_tts_model.cmake)
      include(cmake/download_piper_voices.cmake)
  endif()
 
