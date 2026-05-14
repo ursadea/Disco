@@ -48,7 +48,8 @@ struct DiscoAsrConfig {
 
     // ── ASR tuning ───────────────────────────────────────────────────────
     int   numThreads            = 2;
-    std::string decodingMethod  = "greedy_search";  // or "modified_beam_search"
+    std::string decodingMethod  = "modified_beam_search";  // or "greedy_search"
+    int   maxActivePaths        = 4;   // beam width for modified_beam_search
 
     // ── Audio ─────────────────────────────────────────────────────────────
     int   sampleRate            = 16000;  // must match model (always 16 kHz)

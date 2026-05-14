@@ -78,6 +78,7 @@ bool DiscoASR::Initialize(const DiscoAsrConfig& cfg,
     SherpaOnnxOfflineRecognizerConfig recConfig{};
     recConfig.model_config      = modelConfig;
     recConfig.decoding_method   = cfg.decodingMethod.c_str();
+    recConfig.max_active_paths  = cfg.maxActivePaths;
 
     // Feature extractor defaults (correct for all Zipformer models)
     recConfig.feat_config.sample_rate  = cfg.sampleRate;

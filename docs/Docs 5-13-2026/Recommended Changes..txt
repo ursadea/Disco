@@ -1,0 +1,93 @@
+Prioritized Improvements
+Tier 1 — High impact, minimal risk (1–15 lines each)
+A. Switch to modified_beam_search
+voice_manager.cpp — before line 114:
+asr_config.decodingMethod = "modified_beam_search";
+// optional: add max_active_paths field to DiscoAsrConfig and set to 4
+No structural changes. Beam search is the standard for short-phrase recognition. Expect 5–15% reduction in word error rate on ambiguous phonetics at negligible latency cost (Zipformer decode already takes ~100ms).
+B. Amplitude normalization before Zipformer decode
+disco_asr.cpp:DecodeUtterance() — after line 258, before SherpaOnnxAcceptWaveformOffline():
+// Normalize speech segment to -23 dBFS (standard speech level)
+static constexpr float kTargetRms = 0.07f;
+float sumSq = 0.0f;
+for (float s : samples) sumSq += s * s;
+float rms = std::sqrt(sumSq / static_cast<float>(samples.size()));
+float scale = (rms > 1e-6f) ? std::min(kTargetRms / rms, 10.0f) : 1.0f;
+std::vector<float> normed;
+normed.reserve(samples.size());
+for (float s : samples) normed.push_back(s * scale);
+// pass normed.data() / normed.size() to SherpaOnnxAcceptWaveformOffline()
+Handles quiet microphones, low-gain headsets, and soft-spoken users without any model retraining.
+C. Pre-emphasis filter before Zipformer decode
+Add immediately after normalization in disco_asr.cpp:DecodeUtterance():
+// Pre-emphasis: boosts consonants attenuated by mic rolloff (y[n] = x[n] - 0.97*x[n-1])
+for (int i = static_cast<int>(normed.size()) - 1; i > 0; --i)
+    normed[i] -= 0.97f * normed[i - 1];
+// normed[0] -= 0.0f (previous sample unknown; negligible for short utterances)
+Pre-emphasis is standard in Kaldi/ESPnet training pipelines. Applying it at inference aligns the input distribution with what the Zipformer was trained on. Specifically helps with: "on/off", "in/out", "fence/dense", "hook/look".
+D. Increase VAD silence commitment window
+voice_manager.cpp:76:
+asr_config.vadMinSilenceDuration = 0.30f;  // was 0.15f — prevents mid-phrase splits
+300ms is still fast enough for real-time use. The original 150ms causes the VAD to commit partial utterances when the user pauses naturally between words, producing fragments like "set radar" without "to standby", which then fail to match.
+E. Expand asr_corrections.json (data-only, zero code changes)
+data/config/asr_corrections.json — add:
+"boggy":        "bogey",
+"bogy":         "bogey",
+"bandid":       "bandit",
+"pilon":        "pylon",
+"pylons":       "pylon",
+"aileron":      "aileron",
+"alleron":      "aileron",
+"rippled":      "ripple",
+"triple":       "ripple",
+"pipper":       "pipper",
+"piper":        "pipper",
+"afterburner":  "afterburner",
+"speedbrake":   "speed brake",
+"strafe":       "strafe",
+"jammer":       "jammer",
+"hammer":       "jammer",
+"winchester":   "winchester",
+"wenchestered": "winchester",
+"bingo":        "bingo"
+The existing 12 entries show the pattern works. Each entry is a lookup applied token-by-token in PhraseResolver::Canonicalize() (PhraseResolver.cpp:361–373) before Jaccard scoring.
+---
+Tier 2 — Medium complexity, significant long-term value
+F. Wire VAD and matching thresholds to config.json
+Currently vadThreshold, vadMinSilenceDuration, kDisambigLow, kDisambigHigh, kDisambigGap are all hardcoded. The config system already parses data/config/config.json and the confidence_threshold: 0.7 field exists but goes nowhere.
+Add to config.json:
+"vad_threshold": 0.5,
+"vad_min_silence_ms": 300,
+"vad_min_speech_ms": 100,
+"intent_confidence_min": 0.55,
+"intent_confidence_dispatch": 0.70,
+"intent_disambig_gap": 0.20
+Read these in Application initialization and pass to DiscoAsrConfig and IntentPipeline constructor. This enables per-user tuning without recompilation — critical for users with different headsets and room acoustics.
+G. Add more phrase variants to high-frequency intents
+data/intents/f4e_intents.json — a direct way to improve recall at the phrase-matching layer. Notable gaps:
+- flaps_half only has 4 phrases. Missing: "flaps to fifty", "half flaps please", "drop flaps half"
+- master_arm_on should include: "arm the master", "master arm hot", "go hot"
+- afterburner intents — informal military: "light the cans", "hit burner", "zone five"
+- General: every intent benefits from 2–3 additional informal/fragmented phrasings since real speech rarely matches training examples exactly
+H. Approximate real confidence from beam hypotheses
+After switching to modified_beam_search, you can request n-best results from the Sherpa-ONNX API. Compare the normalized edit distance between hypothesis 1 and hypothesis 2. High divergence → low confidence → trigger "say again" even if phrase match score is high. This finally makes kDisambigLow do real work.
+---
+Tier 3 — Larger scope, highest long-term impact
+I. Implement push-to-talk (PTT)
+data/config/config.json already has "activation_mode": "ptt" but VoiceManager has no PTT wiring. Continuous VAD is inherently susceptible to false triggers from DCS audio, breathing, and ambient noise. PTT eliminates all false positives at the VAD layer.
+DiscoASR::FlushUtterance() already exists (disco_asr.h:95) — it was designed for PTT release. The missing piece is an OS keyboard hook or joystick button listener that calls VoiceManager::SetSpeaking(false) on release and then triggers the flush. This is the single highest-impact change for reducing false command executions.
+J. Fix the software mic mute race
+voice_manager.cpp:191–193 — the mute is if (is_speaking_) return in the miniaudio data callback. There is a race window at TTS start/end of up to one callback period (~5ms) where mic audio can leak into the ASR queue. Replace with proper atomic flag with memory ordering, or use miniaudio device stop/restart around TTS playback.
+---
+Summary Table
+#	Change	Files	Risk	Impact
+A	modified_beam_search	voice_manager.cpp:63	None	High — better WER on ambiguous phonemes
+B	Amplitude normalization	disco_asr.cpp:258	Low	High — fixes quiet mic failures
+C	Pre-emphasis filter	disco_asr.cpp:258	Low	Medium — improves consonant discrimination
+D	VAD silence 150→300ms	voice_manager.cpp:76	Low	High — prevents mid-phrase utterance splits
+E	Expand corrections JSON	asr_corrections.json	None	Medium — more aviation terms covered
+F	Wire thresholds to config	multiple	Low	Medium — enables per-user tuning
+G	More phrase variants	f4e_intents.json	None	High — directly improves recall rate
+H	Approx. confidence from n-best	disco_asr.cpp, voice_manager.cpp	Medium	High — enables real confidence gating
+I	PTT implementation	voice_manager.cpp, config	Medium	Very high — eliminates false triggers
+J	Fix mic mute race	voice_manager.cpp:191	Low	Low — edge case only
