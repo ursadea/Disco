@@ -10,6 +10,12 @@
 // miniaudio for audio capture (implementation in miniaudio_impl.cpp)
 #include "miniaudio.h"
 
+// GetAsyncKeyState for PTT keyboard polling (User32, not pulled in by
+// miniaudio which uses WIN32_LEAN_AND_MEAN)
+#if defined(_WIN32)
+#  include <windows.h>
+#endif
+
 #include <iostream>
 #include <chrono>
 #include <thread>
@@ -138,8 +144,16 @@ bool VoiceManager::Initialize(const std::string& asr_model_dir,
     // ── Start audio threads ──────────────────────────────────────────────
     running_.store(true);
     
-    input_thread_ = std::thread(&VoiceManager::InputThread, this);
+    input_thread_      = std::thread(&VoiceManager::InputThread, this);
     processing_thread_ = std::thread(&VoiceManager::ProcessingThread, this);
+
+    // ── Start PTT thread if configured ──────────────────────────────────
+    ptt_mode_ = (voice_config_.activationMode == "ptt");
+    if (ptt_mode_) {
+        ptt_thread_ = std::thread(&VoiceManager::PttThread, this);
+        std::cout << "[VoiceManager] PTT mode enabled (vk=0x"
+                  << std::hex << voice_config_.pttVirtualKey << std::dec << ")\n";
+    }
 
     std::cout << "[VoiceManager] Initialized successfully\n";
     return true;
@@ -164,6 +178,9 @@ void VoiceManager::Shutdown() {
     }
     if (processing_thread_.joinable()) {
         processing_thread_.join();
+    }
+    if (ptt_thread_.joinable()) {
+        ptt_thread_.join();
     }
     
     // Shutdown ASR/TTS
@@ -201,6 +218,12 @@ void VoiceManager::InputThread() {
         // CRITICAL: Do NOT push audio while TTS is speaking
         // This prevents the system from hearing its own voice and creating a feedback loop
         if (self->is_speaking_.load()) {
+            return;
+        }
+
+        // PTT gate: in PTT mode, only capture audio while the key is held down.
+        // ptt_mode_ is a plain bool set once before threads start — no atomic needed.
+        if (self->ptt_mode_ && !self->ptt_active_.load()) {
             return;
         }
 
@@ -322,6 +345,12 @@ void VoiceManager::Speak(const std::string& text) {
     // Set speaking flag to mute microphone input
     is_speaking_.store(true);
 
+    // Drain any mic samples that leaked into the queue in the ~5 ms gap
+    // between Speak() being called and is_speaking_ becoming visible to the
+    // audio callback.  Without this a burst of captured audio could ripple
+    // through the pipeline as a spurious intent immediately after TTS ends.
+    audio_queue_.Clear();
+
     // Generate audio
     auto audio_result = tts_->Synthesize(text);
     
@@ -442,6 +471,56 @@ void VoiceManager::SetEmotion(EmotionLevel level) {
 EmotionLevel VoiceManager::GetEmotion() const {
     if (tts_) return tts_->GetEmotion();
     return EmotionLevel::NORMAL;
+}
+
+// ============================================================================
+// Push-to-talk
+// ============================================================================
+
+void VoiceManager::SetPttActive(bool active) {
+    if (!ptt_mode_) return;
+    const bool was_active = ptt_active_.exchange(active);
+    if (was_active && !active) {
+        // Simulated key release — flush accumulated audio immediately
+        if (asr_) {
+            asr_->FlushUtterance();
+        }
+    }
+}
+
+void VoiceManager::PttThread() {
+    std::cout << "[VoiceManager] PTT thread started (vk=0x"
+              << std::hex << voice_config_.pttVirtualKey << std::dec << ")\n";
+
+    bool was_down = false;
+    while (running_.load()) {
+#if defined(_WIN32)
+        const bool is_down =
+            (GetAsyncKeyState(voice_config_.pttVirtualKey) & 0x8000) != 0;
+#else
+        const bool is_down = false;
+#endif
+        if (is_down != was_down) {
+            ptt_active_.store(is_down);
+            if (!is_down) {
+                // Key released — flush the accumulated audio as one utterance
+                if (asr_) {
+                    asr_->FlushUtterance();
+                }
+                if (ui_queue_) {
+                    ui_queue_->Push(UIEvent::StatusUpdate("PTT released — processing..."));
+                }
+            } else {
+                if (ui_queue_) {
+                    ui_queue_->Push(UIEvent::StatusUpdate("PTT active — listening..."));
+                }
+            }
+            was_down = is_down;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+
+    std::cout << "[VoiceManager] PTT thread stopped\n";
 }
 
 } // namespace disco

@@ -298,11 +298,15 @@ bool Application::InitializeSubsystems() {
         vadCfg.vadMinSilenceDuration = config_->Get<float>("vad.min_silence_duration", 0.30f);
         vadCfg.vadMinSpeechDuration  = config_->Get<float>("vad.min_speech_duration",  0.10f);
         vadCfg.vadMaxSpeechDuration  = config_->Get<float>("vad.max_speech_duration",  8.0f);
+        vadCfg.activationMode        = config_->Get<std::string>("vad.activation_mode", "vad");
+        vadCfg.pttVirtualKey         = config_->Get<int>("vad.ptt_key", 0x91);
         voice_manager_->Configure(vadCfg);
         logger_->Info("VAD config applied: threshold=" + std::to_string(vadCfg.vadThreshold)
                       + " min_silence=" + std::to_string(vadCfg.vadMinSilenceDuration)
                       + " min_speech=" + std::to_string(vadCfg.vadMinSpeechDuration)
-                      + " max_speech=" + std::to_string(vadCfg.vadMaxSpeechDuration));
+                      + " max_speech=" + std::to_string(vadCfg.vadMaxSpeechDuration)
+                      + " activation=" + vadCfg.activationMode
+                      + " ptt_key=" + std::to_string(vadCfg.pttVirtualKey));
     }
 
     if (!VoiceManagerInitSEH(voice_manager_.get(), asr_model_dir, tts_model_dir, mic_idx)) {

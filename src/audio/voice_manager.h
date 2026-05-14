@@ -29,6 +29,16 @@ struct VoiceConfig {
     float vadMinSilenceDuration = 0.30f;  ///< Seconds of silence needed to commit an utterance
     float vadMinSpeechDuration  = 0.10f;  ///< Minimum speech length before decoding (seconds)
     float vadMaxSpeechDuration  = 8.0f;   ///< Hard cap on utterance length (seconds)
+
+    /// Activation mode: "vad" (commit on silence) or "ptt" (commit on key release).
+    /// In PTT mode the VAD still drives Silero buffering; utterances only commit
+    /// when the push-to-talk key is released (or SetPttActive(false) is called).
+    std::string activationMode  = "vad";
+
+    /// Windows virtual-key code used for push-to-talk.
+    /// Default 0x91 = VK_SCROLL (Scroll Lock) — rarely used inside DCS.
+    /// Ignored when activationMode != "ptt".
+    int pttVirtualKey = 0x91;
 };
 
 /**
@@ -132,7 +142,18 @@ public:
      */
     void SetEmotion(EmotionLevel level);
     EmotionLevel GetEmotion() const;
-    
+
+    /**
+     * @brief Programmatically assert or release the push-to-talk gate.
+     *
+     * Allows external controllers (joystick middleware, UI button) to trigger PTT
+     * without keyboard polling.  When @p active transitions false→false (key release)
+     * and PTT mode is enabled, FlushUtterance() is called so the accumulated audio
+     * is decoded immediately.  No-op when activationMode != "ptt".
+     * Thread-safe.
+     */
+    void SetPttActive(bool active);
+
 private:
     // Audio capture thread: mic -> queue
     void InputThread();
@@ -157,6 +178,14 @@ private:
     // Worker threads
     std::thread input_thread_;
     std::thread processing_thread_;
+
+    // PTT support — only active when VoiceConfig::activationMode == "ptt"
+    // ptt_mode_ is set once in Initialize() before any thread starts; safe to
+    // read from the audio callback without an atomic.
+    void PttThread();
+    bool              ptt_mode_{false};      ///< true when activationMode == "ptt"
+    std::atomic<bool> ptt_active_{false};    ///< true while PTT key is held down
+    std::thread       ptt_thread_;
     
     // Thread control
     std::atomic<bool> running_{false};
