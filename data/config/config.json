@@ -48,5 +48,17 @@
   "modes": {
     "default_mode": "direct_control",
     "allow_mode_switching": true
+  },
+  "vad": {
+    "threshold": 0.5,
+    "min_silence_duration": 0.30,
+    "min_speech_duration": 0.10,
+    "max_speech_duration": 8.0
+  },
+  "recognition": {
+    "disambig_low": 0.55,
+    "disambig_high": 0.70,
+    "disambig_gap": 0.20,
+    "disambig_timeout_sec": 30
   }
 }

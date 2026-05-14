@@ -21,6 +21,18 @@ using namespace std::chrono_literals;
 namespace disco {
 
 // ============================================================================
+// Configuration (call before Initialize)
+// ============================================================================
+
+void VoiceManager::Configure(const VoiceConfig& cfg) {
+    if (running_.load()) {
+        std::cerr << "[VoiceManager] Configure() called after Initialize() — ignored\n";
+        return;
+    }
+    voice_config_ = cfg;
+}
+
+// ============================================================================
 // Constructor / Destructor
 // ============================================================================
 
@@ -71,11 +83,11 @@ bool VoiceManager::Initialize(const std::string& asr_model_dir,
     asr_config.joinerPath  = (zipformer_dir / "joiner-epoch-99-avg-1.int8.onnx").string();
     asr_config.tokensPath  = (zipformer_dir / "tokens.txt").string();
     
-    // VAD tuning for aviation comms (short, crisp commands)
-    asr_config.vadThreshold = 0.5f;
-    asr_config.vadMinSilenceDuration = 0.15f;  // 150ms silence to commit
-    asr_config.vadMinSpeechDuration  = 0.10f;  // 100ms minimum speech
-    asr_config.vadMaxSpeechDuration  = 5.0f;   // 5 sec max (commands are short)
+    // VAD tuning from VoiceConfig (set via Configure() or defaults)
+    asr_config.vadThreshold          = voice_config_.vadThreshold;
+    asr_config.vadMinSilenceDuration = voice_config_.vadMinSilenceDuration;
+    asr_config.vadMinSpeechDuration  = voice_config_.vadMinSpeechDuration;
+    asr_config.vadMaxSpeechDuration  = voice_config_.vadMaxSpeechDuration;
     
     // ASR callback: when speech is recognized, send to ConversationManager
     auto asr_callback = [this](const std::string& text) {
@@ -250,6 +262,17 @@ void VoiceManager::ProcessingThread() {
             continue;
         }
 
+        // Apply DC-offset / high-pass IIR filter before feeding to ASR.
+        // y[n] = x[n] - x[n-1] + kHpAlpha * y[n-1]
+        // Removes DC bias and sub-80 Hz rumble without touching voice content.
+        for (int i = 0; i < FEED_SIZE; ++i) {
+            const float x = accum[i];
+            const float y = x - hp_x_prev_ + kHpAlpha * hp_y_prev_;
+            hp_x_prev_ = x;
+            hp_y_prev_ = y;
+            accum[i]   = y;
+        }
+
         // Feed a FEED_SIZE chunk to ASR; keep the remainder in accum
         if (asr_) {
             asr_->FeedAudio(accum.data(), FEED_SIZE);
@@ -259,6 +282,14 @@ void VoiceManager::ProcessingThread() {
 
     // Flush any remaining audio so the last utterance is decoded
     if (!accum.empty() && asr_) {
+        // Apply HP filter to the tail before flushing
+        for (auto& s : accum) {
+            const float x = s;
+            const float y = x - hp_x_prev_ + kHpAlpha * hp_y_prev_;
+            hp_x_prev_ = x;
+            hp_y_prev_ = y;
+            s = y;
+        }
         asr_->FeedAudio(accum.data(), static_cast<int>(accum.size()));
     }
     if (asr_) {
@@ -306,6 +337,12 @@ void VoiceManager::Speak(const std::string& text) {
 
     // Clear speaking flag to re-enable microphone
     is_speaking_.store(false);
+
+    // Reset HP filter state so the muted-mic discontinuity (gap while TTS was
+    // playing) does not inject a spurious transient into the first post-TTS chunk.
+    hp_x_prev_ = 0.0f;
+    hp_y_prev_ = 0.0f;
+
     if (ui_queue_) ui_queue_->Push(UIEvent::TTSStateUpdate(false));
 }
 

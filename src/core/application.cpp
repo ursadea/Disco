@@ -291,6 +291,20 @@ bool Application::InitializeSubsystems() {
             "voice_engine/models/tts/vits-piper-en_US-joe-medium"));
     const int mic_idx = config_->Get<int>("audio.mic_device_index", -1);
 
+    // ── Apply VAD tuning from config before the SEH-wrapped init ─────────
+    {
+        VoiceConfig vadCfg;
+        vadCfg.vadThreshold          = config_->Get<float>("vad.threshold",            0.5f);
+        vadCfg.vadMinSilenceDuration = config_->Get<float>("vad.min_silence_duration", 0.30f);
+        vadCfg.vadMinSpeechDuration  = config_->Get<float>("vad.min_speech_duration",  0.10f);
+        vadCfg.vadMaxSpeechDuration  = config_->Get<float>("vad.max_speech_duration",  8.0f);
+        voice_manager_->Configure(vadCfg);
+        logger_->Info("VAD config applied: threshold=" + std::to_string(vadCfg.vadThreshold)
+                      + " min_silence=" + std::to_string(vadCfg.vadMinSilenceDuration)
+                      + " min_speech=" + std::to_string(vadCfg.vadMinSpeechDuration)
+                      + " max_speech=" + std::to_string(vadCfg.vadMaxSpeechDuration));
+    }
+
     if (!VoiceManagerInitSEH(voice_manager_.get(), asr_model_dir, tts_model_dir, mic_idx)) {
         logger_->Error("VoiceManager initialization failed — check models directory: "
                        + asr_model_dir);
@@ -401,6 +415,20 @@ void Application::InitializeIntentPipeline() {
         wsoTaskMode_.get(),
         *ui_queue_,
         (std::filesystem::path(GetExecutableDir()) / "data").string());
+
+    // ── Apply recognition thresholds from config ──────────────────────────
+    {
+        RecognitionConfig recCfg;
+        recCfg.disambigLow        = config_->Get<float>("recognition.disambig_low",        0.55f);
+        recCfg.disambigHigh       = config_->Get<float>("recognition.disambig_high",       0.70f);
+        recCfg.disambigGap        = config_->Get<float>("recognition.disambig_gap",        0.20f);
+        recCfg.disambigTimeoutSec = config_->Get<int>  ("recognition.disambig_timeout_sec", 30);
+        intentPipeline_->SetRecognitionConfig(recCfg);
+        logger_->Info("Recognition config applied: disambig_low=" + std::to_string(recCfg.disambigLow)
+                      + " high=" + std::to_string(recCfg.disambigHigh)
+                      + " gap=" + std::to_string(recCfg.disambigGap)
+                      + " timeout=" + std::to_string(recCfg.disambigTimeoutSec) + "s");
+    }
 
     // Wire VoiceManager so every ASR transcript routes through the pipeline
     // Only when audio is available

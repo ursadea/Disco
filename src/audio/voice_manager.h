@@ -18,6 +18,20 @@ class DiscoTTS;
 class DiscoASR;
 
 /**
+ * @brief Runtime-tunable configuration for VoiceManager.
+ *
+ * Call Configure() before Initialize() to override defaults.
+ * All fields map 1-to-1 to entries in data/config/config.json under the
+ * "vad" key, allowing per-environment tuning without recompilation.
+ */
+struct VoiceConfig {
+    float vadThreshold          = 0.5f;   ///< Silero VAD speech probability threshold [0,1]
+    float vadMinSilenceDuration = 0.30f;  ///< Seconds of silence needed to commit an utterance
+    float vadMinSpeechDuration  = 0.10f;  ///< Minimum speech length before decoding (seconds)
+    float vadMaxSpeechDuration  = 8.0f;   ///< Hard cap on utterance length (seconds)
+};
+
+/**
  * @brief VoiceManager - Central nervous system for voice I/O
  * 
  * Owns the Sherpa-ONNX ASR and TTS engines, manages audio capture/playback threads,
@@ -41,6 +55,14 @@ public:
     VoiceManager(VoiceManager&&) = delete;
     VoiceManager& operator=(VoiceManager&&) = delete;
     
+    /**
+     * @brief Set VAD and audio tuning before Initialize().
+     *
+     * Optional — defaults in VoiceConfig are production-ready.
+     * Must be called before Initialize(); has no effect after initialization.
+     */
+    void Configure(const VoiceConfig& cfg);
+
     /**
      * @brief Initialize ASR and TTS engines, start audio threads.
      * 
@@ -151,6 +173,17 @@ private:
 
     // Microphone device index
     int mic_device_index_{-1};
+
+    // VAD / audio config (set via Configure() before Initialize())
+    VoiceConfig voice_config_;
+
+    // High-pass filter state for DC offset removal in ProcessingThread.
+    // Single-pole IIR:  y[n] = x[n] - x[n-1] + kHpAlpha * y[n-1]
+    // Cutoff ≈ 80 Hz at 16 kHz — removes DC bias, preserves all voice content.
+    // State is reset whenever TTS ends so a muted gap never causes discontinuity.
+    float hp_x_prev_{0.0f};
+    float hp_y_prev_{0.0f};
+    static constexpr float kHpAlpha = 0.995f;
 
     // Optional UI event queue — nullptr if UI is not running
     UIEventQueue* ui_queue_{nullptr};

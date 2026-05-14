@@ -38,6 +38,20 @@ class AICrewMonitor;
 //  All member pointers are nullable; subsystem calls are skipped when null.
 //  Thread-safe: ProcessSpeech / InjectCommand may be called from any thread.
 // =============================================================================
+
+/**
+ * @brief Runtime-tunable recognition thresholds for IntentPipeline.
+ *
+ * Call SetRecognitionConfig() after construction to override defaults.
+ * Maps 1-to-1 to the "recognition" section of data/config/config.json.
+ */
+struct RecognitionConfig {
+    float disambigLow        = 0.55f; ///< Below → "say again"
+    float disambigHigh       = 0.70f; ///< Above → dispatch directly
+    float disambigGap        = 0.20f; ///< Max score gap between top-2 to trigger disambiguation
+    int   disambigTimeoutSec = 30;    ///< Seconds before a pending disambiguation expires
+};
+
 class IntentPipeline {
 public:
     // voice, seq, checklist, modeController, informationMode, wsoMode, wsoTaskMode may all be nullptr.
@@ -63,6 +77,14 @@ public:
 
     // Wire an AICrewMonitor to gate weapon commands during emergencies.
     void SetAICrewMonitor(AICrewMonitor* monitor) { aiMonitor_ = monitor; }
+
+    /**
+     * @brief Override disambiguation thresholds after construction.
+     *
+     * Optional — defaults in RecognitionConfig are production-ready.
+     * Safe to call at any time (protected by internal pipeline mutex).
+     */
+    void SetRecognitionConfig(const RecognitionConfig& cfg);
 
     void SetChecklistEnabled(bool enabled) { checklistEnabled_ = enabled; }
     bool IsChecklistEnabled() const { return checklistEnabled_; }
@@ -145,10 +167,10 @@ private:
     std::mutex     aircraftMutex_;  // guards currentAircraft_ + resolver_ reload
 
     // Disambiguation state
-    static constexpr float kDisambigLow  = 0.55f; // below → "say again"
-    static constexpr float kDisambigHigh = 0.70f; // above → dispatch directly
-    static constexpr float kDisambigGap  = 0.20f; // max score gap between top-2 to trigger
-    static constexpr int   kDisambigTimeoutSec = 30;
+    float disambigLow_        = 0.55f; // below → "say again"
+    float disambigHigh_       = 0.70f; // above → dispatch directly
+    float disambigGap_        = 0.20f; // max score gap between top-2 to trigger
+    int   disambigTimeoutSec_ = 30;
 
     bool                     disambigPending_ = false;
     std::vector<IntentResult> disambigCandidates_;

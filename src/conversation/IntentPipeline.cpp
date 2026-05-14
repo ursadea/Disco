@@ -51,6 +51,17 @@ IntentPipeline::IntentPipeline(VoiceManager*          voice,
 {}
 
 // ─────────────────────────────────────────────────────────────────────────────
+//  Recognition config
+// ─────────────────────────────────────────────────────────────────────────────
+
+void IntentPipeline::SetRecognitionConfig(const RecognitionConfig& cfg) {
+    disambigLow_        = cfg.disambigLow;
+    disambigHigh_       = cfg.disambigHigh;
+    disambigGap_        = cfg.disambigGap;
+    disambigTimeoutSec_ = cfg.disambigTimeoutSec;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 //  Aircraft intent loading
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -129,7 +140,7 @@ bool IntentPipeline::LoadAircraftIntents(const std::string& aircraft) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 void IntentPipeline::ProcessSpeech(const std::string& text, float confidence) {
-    if (confidence < 0.55f) {
+    if (confidence < disambigLow_) {
         Speak("Say again?");
         return;
     }
@@ -151,7 +162,7 @@ void IntentPipeline::ProcessSpeech(const std::string& text, float confidence) {
     IntentResult result = resolver_.Resolve(text);
 
     // Low-confidence zone: try to ask for clarification
-    if (result.score >= kDisambigLow && result.score < kDisambigHigh) {
+    if (result.score >= disambigLow_ && result.score < disambigHigh_) {
         if (DisambiguateIfNeeded(result, text)) return;
     }
 
@@ -614,7 +625,7 @@ bool IntentPipeline::DisambiguateIfNeeded(const IntentResult& best,
     }
 
     const float gap = candidates[0].score - candidates[1].score;
-    if (gap >= kDisambigGap || candidates[1].score < 0.35f) {
+    if (gap >= disambigGap_ || candidates[1].score < 0.35f) {
         // Clear winner — no need to ask
         return false;
     }
@@ -623,7 +634,7 @@ bool IntentPipeline::DisambiguateIfNeeded(const IntentResult& best,
     disambigCandidates_ = candidates;
     disambigPending_    = true;
     disambigExpiry_     = std::chrono::steady_clock::now()
-                          + std::chrono::seconds(kDisambigTimeoutSec);
+                          + std::chrono::seconds(disambigTimeoutSec_);
 
     // Build a human-readable prompt using the intent name
     auto prettyName = [](const std::string& id) {

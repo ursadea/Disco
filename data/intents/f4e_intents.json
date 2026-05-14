@@ -53,7 +53,11 @@
                 "flaps half",
                 "half flaps",
                 "flaps to half",
-                "flaps fifty percent"
+                "flaps fifty percent",
+                "set flaps to half",
+                "flaps at half",
+                "flaps midway",
+                "flaps mid"
             ],
             "response": "Flaps to half."
         },
@@ -66,7 +70,10 @@
                 "flaps up",
                 "retract flaps",
                 "flaps away",
-                "clean up flaps"
+                "clean up flaps",
+                "bring up flaps",
+                "flaps retracted",
+                "raise the flaps"
             ],
             "response": "Flaps up."
         },
@@ -149,7 +156,10 @@
                 "hook up",
                 "raise the hook",
                 "tail hook up",
-                "stow the hook"
+                "stow the hook",
+                "retract the hook",
+                "arresting hook up",
+                "hook away"
             ],
             "response": "Hook up."
         },
@@ -477,7 +487,10 @@
             "phrases": [
                 "weapon select arm",
                 "select arm position",
-                "weapons to arm"
+                "weapons to arm",
+                "select arm",
+                "weapons to arm position",
+                "arm position"
             ],
             "response": "Weapon select: arm."
         },
@@ -521,7 +534,10 @@
             "phrases": [
                 "weapon select bravo",
                 "weapons to bravo",
-                "select bravo position"
+                "select bravo position",
+                "select bravo",
+                "weapon bravo",
+                "bravo selected"
             ],
             "response": "Weapon select: bravo."
         },
@@ -533,7 +549,10 @@
             "phrases": [
                 "weapon select charlie",
                 "weapons to charlie",
-                "select charlie position"
+                "select charlie position",
+                "select charlie",
+                "weapon charlie",
+                "charlie selected"
             ],
             "response": "Weapon select: charlie."
         },
@@ -648,7 +667,10 @@
             "phrases": [
                 "gun rate high",
                 "high rate of fire",
-                "guns to high"
+                "guns to high",
+                "set gun rate high",
+                "guns to high rate",
+                "high gun rate"
             ],
             "response": "Gun rate high."
         },
@@ -660,7 +682,10 @@
             "phrases": [
                 "gun rate low",
                 "low rate of fire",
-                "guns to low"
+                "guns to low",
+                "set gun rate low",
+                "guns to low rate",
+                "low gun rate"
             ],
             "response": "Gun rate low."
         },
@@ -672,7 +697,10 @@
             "phrases": [
                 "ripple quantity one",
                 "set ripple one",
-                "ripple one"
+                "ripple one",
+                "set ripple quantity one",
+                "single ripple",
+                "ripple to one"
             ],
             "response": "Ripple quantity: one."
         },
@@ -684,7 +712,10 @@
             "phrases": [
                 "ripple quantity two",
                 "set ripple two",
-                "ripple two"
+                "ripple two",
+                "set ripple quantity two",
+                "ripple to two",
+                "ripple a pair"
             ],
             "response": "Ripple quantity: two."
         },
@@ -709,7 +740,9 @@
             "phrases": [
                 "ripple quantity six",
                 "set ripple six",
-                "ripple six"
+                "ripple six",
+                "set ripple quantity six",
+                "ripple to six"
             ],
             "response": "Ripple quantity: six."
         },
@@ -721,7 +754,9 @@
             "phrases": [
                 "ripple quantity eight",
                 "set ripple eight",
-                "ripple eight"
+                "ripple eight",
+                "set ripple quantity eight",
+                "ripple to eight"
             ],
             "response": "Ripple quantity: eight."
         },
@@ -826,7 +861,10 @@
             "phrases": [
                 "radar test",
                 "radar power test",
-                "radar to test"
+                "radar to test",
+                "put radar in test",
+                "radar self test",
+                "test radar"
             ],
             "response": "Radar to test."
         },
@@ -838,7 +876,10 @@
             "phrases": [
                 "radar standby",
                 "radar to standby",
-                "put radar in standby"
+                "put radar in standby",
+                "radar on standby",
+                "standby the radar",
+                "radar power standby"
             ],
             "response": "Radar to standby."
         },
@@ -919,7 +960,10 @@
             "phrases": [
                 "radar air ground mode",
                 "air to ground radar",
-                "set radar to air ground"
+                "set radar to air ground",
+                "radar to air ground",
+                "air ground mode",
+                "radar air to ground"
             ],
             "response": "Radar mode: air-ground."
         },
@@ -931,7 +975,10 @@
             "phrases": [
                 "radar beacon mode",
                 "beacon mode",
-                "set radar to beacon"
+                "set radar to beacon",
+                "radar to beacon",
+                "radar beacon",
+                "beacon tracking mode"
             ],
             "response": "Radar mode: beacon."
         },
@@ -943,7 +990,10 @@
             "phrases": [
                 "radar tv mode",
                 "tv mode radar",
-                "set radar to tv"
+                "set radar to tv",
+                "radar to tv",
+                "tv guided mode",
+                "radar mode television"
             ],
             "response": "Radar mode: TV."
         },
@@ -1316,7 +1366,10 @@
             "phrases": [
                 "ECM standby",
                 "ECM to standby",
-                "electronic countermeasures standby"
+                "electronic countermeasures standby",
+                "ECM power standby",
+                "ECM on standby",
+                "put ECM in standby"
             ],
             "response": "ECM standby."
         },
@@ -1398,7 +1451,10 @@
             "phrases": [
                 "IFF standby",
                 "set IFF standby",
-                "IFF to standby"
+                "IFF to standby",
+                "IFF on standby",
+                "put IFF in standby",
+                "IFF power standby"
             ],
             "response": "IFF standby."
         },
