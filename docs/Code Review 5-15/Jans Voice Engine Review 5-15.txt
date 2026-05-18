@@ -1,0 +1,249 @@
+
+## Issues 🔴🟡🔵
+
+### SEVERITY: CRITICAL 🔴
+
+#### Issue C-1: No Explicit Confirmation Flow for Safety-Critical Weapon Commands
+**Severity**: Critical | **Effort**: Medium (2–3 days)
+
+The specification states "Never guess critical weapon commands" but does not define an explicit confirmation protocol. For example, when a pilot says "Master Arm On" or "Arm Sparrow," there is no documented two-step confirmation requiring the pilot to verbally confirm before execution. The F-4E fence-in sequence automatically sets Master Arm hot as part of automation without any intermediate pause for pilot verification.
+
+**Impact**: Accidental weapon arming due to misrecognized speech could result in unintended firing — a safety-critical failure mode.
+
+**Recommendation**: Implement a mandatory confirmation step for all master arm, fuze arming, and weapon release commands:
+```
+Pilot: "Master Arm On"
+Disco: [TTS] "Confirm Master Arm hot?" → Wait 2 seconds for verbal confirmation
+Pilot: "Affirmative" or "Roger"
+Disco: Execute command
+```
+
+---
+
+#### Issue C-2: ASR Low-Confidence Handling Not Specified for Safety-Critical Commands
+**Severity**: Critical | **Effort**: Medium (3–4 days)
+
+The specification mentions "If ASR confidence low → request repeat" but does not define different behavior tiers. A low-confidence recognition of a non-critical command ("Flaps Half") should trigger a simple repeat, while the same confidence level on a safety-critical command ("Master Arm On") should require explicit clarification rather than just repeating.
+
+**Impact**: Safety-critical commands with borderline ASR confidence could execute without proper verification.
+
+**Recommendation**: Implement a tiered confidence threshold:
+- **Tier 1 (Critical)**: Master arm, fuze arm, weapon release — require >95% confidence or explicit pilot confirmation regardless of score
+- **Tier 2 (Important)**: Radar modes, gear/flaps — require >85% confidence; below that triggers clarification question ("Did you say [X]?" not just "repeat")
+- **Tier 3 (Routine)**: Lights, banter responses — standard repeat request
+
+---
+
+#### Issue C-3: No Dead Man's Switch / Timeout on Sequence Execution
+**Severity**: Critical | **Effort**: Low–Medium (1–2 days)
+
+Multi-step automation sequences like the F-4E cold start (11 steps) and fence-in execute as "timed control chains" without any documented timeout or cancellation safety net. If DCS-BIOS communication drops mid-sequence, there is no mechanism to halt execution or alert the pilot that a sequence has stalled.
+
+**Impact**: Stalled sequences could leave aircraft in partially configured states (e.g., one engine started but not the other during cold start).
+
+**Recommendation**: Add per-step timeouts and overall sequence timeout:
+- Per-step DCS-BIOS acknowledgment timeout: 2 seconds → trigger retry or abort with alert
+- Overall sequence timeout: configurable, default 60 seconds for cold start
+- On timeout: TTS alert "Sequence stalled — say 'abort' to cancel"
+
+---
+
+### SEVERITY: HIGH 🟡
+
+#### Issue H-1: Mode Conflict Resolution Not Defined
+**Severity**: High | **Effort**: Medium (3–4 days)
+
+The specification allows modes to be combined ("Modes can be combined") but does not define priority when multiple enabled modes could match the same utterance. For example, "Gear down" is a Direct Pilot Control command, but if Educational Mode is active and the pilot says "How do I land?" followed by "Gear," which mode takes precedence?
+
+**Impact**: Unpredictable behavior when multiple modes are simultaneously active; potential for Educational Mode to interfere with Direct Pilot Control during critical operations.
+
+**Recommendation**: Define a strict priority hierarchy:
+1. Flow control commands (abort, pause, belay) — always highest priority across all modes
+2. Safety-critical cancellation ("belay", "disregard") — second priority
+3. Active sequence/checklist flow commands — third priority (if a checklist is running, only checklist acknowledgments or aborts are recognized)
+4. Direct Pilot Control / WSO Direct Control — fourth priority
+5. Semi-automation triggers — fifth priority
+6. Information Mode queries — sixth priority
+7. Educational Mode instructions — lowest priority
+
+---
+
+#### Issue H-2: No "Belay" / Emergency Cancellation Defined at All Levels
+**Severity**: High | **Effort**: Medium (3–4 days)
+
+The specification defines sequence abort commands ("abort sequence", "stop sequence") and checklist abort commands ("abort checklist"), but does not define a universal emergency cancellation command that works regardless of context. In aviation, "belay" or "disregard last" is used to immediately cancel the most recent instruction without requiring mode-specific phrasing.
+
+**Impact**: During high-stress situations (combat, carrier approach), pilots may need an immediate universal cancel but must recall the specific abort phrase for whatever mode/sequence/checklist is active.
+
+**Recommendation**: Add a universal "belay" command that:
+- Cancels any pending action in Direct Pilot Control before execution
+- Aborts any running sequence immediately (equivalent to "abort abort abort")
+- Stops any active checklist mid-item and returns to idle state
+- Interrupts Educational Mode instruction flow
+- Works across ALL modes regardless of what is currently active
+
+---
+
+#### Issue H-3: Sequence Timing Not Specified — Risk of Latency Violation
+**Severity**: High | **Effort**: Medium (2–3 days)
+
+The target speech-to-action latency is ≤400ms, but multi-step sequences like the F-14B rig-for-landing execute as "timed control chains." The inter-step timing for DCS-BIOS commands within a sequence is not specified. If steps are sent too quickly, DCS may not process them; if too slowly, total sequence time could exceed acceptable bounds (e.g., rigging for landing should complete before reaching final approach).
+
+**Impact**: Sequences could either be unreliable (too fast) or impractically slow (too slow), violating the ≤400ms per-action latency target.
+
+**Recommendation**: Define explicit inter-step timing:
+- DCS-BIOS command acknowledgment wait: 100–200ms between steps
+- Minimum total sequence time for rig-for-landing F-14B: ~5 seconds (6 steps × ~800ms each)
+- Cold start F-4E: ~30 seconds with manual step guidance intervals
+
+---
+
+#### Issue H-4: No State Validation Before Sequence Execution
+**Severity**: High | **Effort**: Medium–High (4–5 days)
+
+Sequences execute without pre-flight checks. For example, the F-4E cold start sequence begins automatically upon voice trigger, but there is no validation that prerequisites are met (e.g., aircraft must be on ground, canopy closed for certain steps). Similarly, fence-in executes regardless of whether weapons are actually loaded on stations.
+
+**Impact**: Sequences could execute in inappropriate states, sending meaningless DCS-BIOS commands or potentially causing unsafe configurations.
+
+**Recommendation**: Add pre-sequence validation:
+```python
+# Before executing cold_start_f4e:
+if not is_on_ground(): 
+    tts("Cannot start engines — aircraft must be on ground")
+    return
+    
+# Before executing f4e_fence_in:
+if no_weapons_loaded():
+    tts("No weapons loaded — fence-in skipped, master arm only")
+```
+
+---
+
+#### Issue H-5: TTS Pipeline Could Block DCS-BIOS Communication
+**Severity**: High | **Effort**: Medium (2–3 days)
+
+The specification does not address whether TTS synthesis is synchronous or asynchronous relative to DCS-BIOS command execution. If TTS blocks the main thread while speaking, DCS-BIOS commands during sequence execution could be delayed, violating latency targets and potentially causing missed steps in timed sequences like cold start.
+
+**Impact**: Blocking TTS during automated sequences causes cascading delays; DCS state may change before subsequent commands arrive.
+
+**Recommendation**: Implement non-blocking TTS pipeline:
+- TTS synthesis runs on separate thread/async task
+- DCS-BIOS command execution is never blocked by speech output
+- During Educational Mode pauses, only pause the sequence flow (not TTS) — allow concurrent ASR listening
+
+---
+
+### SEVERITY: MEDIUM 🔵
+
+#### Issue M-1: No Fallback for Unsupported Aircraft State Queries in Information Mode
+**Severity**: Medium | **Effort**: Low–Medium (1–2 days)
+
+Information Mode states "If unavailable via DCS-BIOS: Respond honestly — 'I don't have that information available yet.'" However, there is no mechanism to dynamically discover which telemetry data IS available from the current aircraft's DCS-BIOS export. The system should proactively inform pilots of what queries are supported.
+
+**Impact**: Frustrating user experience; pilots may not know what questions they can ask Disco.
+
+**Recommendation**: Add a "What can you tell me?" command that lists all currently available telemetry data points for the active aircraft. Also, maintain an internal registry of DCS-BIOS variables per aircraft to provide specific guidance ("I can read heading and altitude but not fuel remaining on this build").
+
+---
+
+#### Issue M-2: Checklist Acknowledgment Words Too Narrow
+**Severity**: Medium | **Effort**: Low (1 day)
+
+The specification defines accepted checklist response words as only: "check", "checked", "affirmative", "roger", "yes". This is too restrictive for natural language interaction. Pilots may naturally say things like "okay," "done," "set," "copy that," or even just acknowledge with a short noise.
+
+**Impact**: Checklists stall when pilots use common but unlisted acknowledgment phrases, requiring retries and breaking flow during critical procedures.
+
+**Recommendation**: Expand accepted acknowledgments:
+- Primary: "check", "checked", "affirmative", "roger", "yes"
+- Secondary (same behavior): "okay", "done", "set", "copy that", "wilco", "got it"
+- Tertiary (log as non-standard but accept): any short utterance >0.3 seconds during checklist pause
+
+---
+
+#### Issue M-3: Banter Mode Could Interfere with Critical Operations
+**Severity**: Medium | **Effort**: Low–Medium (1–2 days)
+
+Banter Mode is an overlay that provides "context-aware immersive crew commentary." There is no specification for when banter should be suppressed. If a pilot is executing the Sparrow launch checklist and banter triggers simultaneously, it could mask important TTS feedback or cause ASR confusion if both speak at once.
+
+**Impact**: Banter during critical operations (weapon employment, emergency procedures) could distract pilots or interfere with voice command recognition.
+
+**Recommendation**: Implement automatic banter suppression:
+- Suppress banter when any sequence is executing
+- Suppress banter during active checklists
+- Suppress banter for 5 seconds after safety-critical commands (master arm, weapon release)
+- Allow manual override via "banter on" / "banter off"
+
+---
+
+#### Issue M-4: No Graceful Degradation When DCS-BIOS Connection Drops Mid-Operation
+**Severity**: Medium | **Effort**: Medium (2–3 days)
+
+The specification describes connection status monitoring but not behavior when the link drops during active operations. If Disco is executing a cold start sequence and the UDP connection to DCS drops, what happens? Are pending commands queued? Is the pilot alerted? Does the sequence abort automatically?
+
+**Impact**: Silent failure — pilot may think sequence completed when it actually failed mid-execution due to lost connectivity.
+
+**Recommendation**: Implement graceful degradation:
+- On disconnect during idle: TTS alert "DCS connection lost"
+- On disconnect during active sequence: Immediately pause, queue pending commands, TTS alert "Connection dropped — resuming on reconnect or say 'abort'"
+- On reconnection within 10 seconds: Attempt to resume from last known step
+- On reconnection after 10+ seconds: Abort and require manual restart
+
+---
+
+#### Issue M-5: F-14B Has Significantly Less Coverage Than F-4E — Architecture Not Truly Modular Yet
+**Severity**: Medium | **Effort**: High (5–7 days)
+
+The specification shows the F-4E has ~160 checklist items, full semi-automation sequences, WSO task automation, and extensive direct control commands. The F-14B only has a carrier landing checklist (8 steps), rig-for-landing sequence, and basic direct pilot control. This suggests the modular aircraft architecture is not yet fully implemented for the F-14B — it's more of an "F-4E-first" design with F-14B bolted on partially.
+
+**Impact**: New aircraft integrators have incomplete reference implementation; F-14B pilots get a degraded experience compared to F-4E pilots.
+
+**Recommendation**: Complete the F-14B integration following the same pattern as F-4E:
+- Full WSO control set (AWG-9 radar, TACAN, ECM)
+- Weapon employment checklists (AIM-54 Phoenix, AIM-7 Sparrow, AIM-9 Sidewinder, AGM-65 Maverick, bombs)
+- Cold start and shutdown sequences
+- Fence-in/fence-out for F-14B specific procedures
+
+---
+
+#### Issue M-6: No Specification for Educational Mode State Machine
+**Severity**: Medium | **Effort**: Low–Medium (1–2 days)
+
+Educational Mode is described as "step-by-step instructional guidance" with pause after each step and continuation on "next", "go on", "got it." However, there is no specification for:
+- What happens if the pilot asks a question mid-sequence ("What does this switch do?")
+- How to skip ahead or go back in the educational flow
+- Whether Educational Mode can coexist with Direct Pilot Control (can you execute commands while being taught?)
+
+**Impact**: Ambiguous behavior during educational sessions; potential for confusion when pilots try to interact beyond simple "next" commands.
+
+**Recommendation**: Define an explicit state machine:
+```
+EDU_IDLE → EDU_INSTRUCTION_ACTIVE → EDU_WAITING_ACKNOWLEDGMENT → (loop)
+  - From any state, "abort tutorial" returns to EDU_IDLE
+  - From EDU_WAITING_ACKNOWLEDGMENT, questions trigger EDU_Q&A mode temporarily
+  - Direct Pilot Control commands are suppressed during Educational Mode unless explicitly enabled as a combined mode
+```
+
+---
+
+## Summary Table
+
+| ID | Severity | Issue Title | Effort Estimate |
+|----|----------|-------------|-----------------|
+| C-1 | Critical | No confirmation flow for safety-critical weapon commands | 2–3 days |
+| C-2 | Critical | ASR low-confidence handling not tiered by command severity | 3–4 days |
+| C-3 | Critical | No dead man's switch / timeout on sequence execution | 1–2 days |
+| H-1 | High | Mode conflict resolution not defined | 3–4 days |
+| H-2 | High | Universal "belay" emergency cancellation missing | 3–4 days |
+| H-3 | High | Sequence inter-step timing not specified | 2–3 days |
+| H-4 | High | No state validation before sequence execution | 4–5 days |
+| H-5 | High | TTS pipeline could block DCS-BIOS communication | 2–3 days |
+| M-1 | Medium | No fallback for unsupported Information Mode queries | 1–2 days |
+| M-2 | Medium | Checklist acknowledgment words too narrow | 1 day |
+| M-3 | Medium | Banter Mode could interfere with critical operations | 1–2 days |
+| M-4 | Medium | No graceful degradation on DCS-BIOS disconnect mid-operation | 2–3 days |
+| M-5 | Medium | F-14B coverage incomplete — modularity not proven | 5–7 days |
+| M-6 | Medium | Educational Mode state machine undefined | 1–2 days |
+
+---
+
+**Total Estimated Effort**: ~38–49 developer-days to address all issues, with the three Critical items (~6–9 days) being highest priority for any production release.

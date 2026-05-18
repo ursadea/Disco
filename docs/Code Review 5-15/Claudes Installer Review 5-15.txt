@@ -1,0 +1,55 @@
+Here is the full code review of DiscoInstaller/. 36 issues found across 3 Critical, 9 High, 12 Medium, 8 Low, and 4 Style/Minor.
+---
+Critical
+ID	File	Issue	Effort
+C-1	engine/PayloadExtractor.cpp	Path traversal in ZIP extraction. ZIP entry filenames are appended directly to destDir with no check that the resolved path stays within destDir. A crafted payload with entries like ../../Windows/System32/evil.dll would write anywhere on disk with admin privileges.	Small
+C-2	uninstaller/gui/UninstallProgressDlg.cpp:88–105	Worker thread use-after-free on logger/engine. InstallLogger* raw pointer is passed to both UninstallEngine and a worker thread lambda. If the dialog is destroyed before the thread finishes, the logger and engine are freed while the thread still uses them.	Medium
+C-3	installer/gui/pages/DCSConfigPage.cpp:50–51	Config mutated before user confirms. dcs.selected = true is set in the constructor, not in SaveSelections(). If the user goes back and cancels, the config remains dirty with no reset.	Small
+---
+High
+ID	File	Issue	Effort
+H-1	engine/SystemProbe.cpp:32	substr(0, 3) on installPath without length guard. Empty path passes L"" to GetDiskFreeSpaceExW, which queries the current directory and gives misleading free-space results.	Small
+H-2	installer/dcs/DCSIntegration.cpp:50	CreateDirectoryW return value not checked. Execution continues and ExportLuaEditor::Install() is called on a non-existent directory.	Small
+H-3	engine/FirewallManager.cpp	SysAllocString() return values never checked for nullptr. Passing a null BSTR to COM methods is undefined behaviour / access violation.	Small
+H-4	engine/FirewallManager.cpp	BSTR leaks on partial failure paths. If a COM call fails mid-function, already-allocated BSTRs are not freed before early return.	Small
+H-5	engine/DependencyChecker.cpp:34–35	Fixed 64-char registry buffer with no two-call size query. On a value longer than 63 chars the buffer may not be null-terminated, causing invalid std::wstring construction.	Small
+H-6	logging/RollbackManager.cpp	m_actions.clear() is called even when individual rollback operations fail. After a partial rollback failure, the action list is gone and retry is impossible.	Medium
+H-7	uninstaller/gui/UninstallProgressDlg.cpp:86 + CleanupTool.cpp	Both the uninstaller and the cleanup tool write to the same fixed filename %TEMP%\DiscoUninstaller.log. Concurrent instances will interleave or corrupt each other's logs.	Small
+H-8	uninstaller/gui/UninstallProgressDlg.cpp:85, tests/test_engine.cpp:36–37	GetTempPathW return value not checked. A return of 0 leaves tempPath as garbage, producing a nonsensical or security-sensitive path.	Trivial
+H-9	installer/resource.h:1 + installer.rc	IDR_PAYLOAD is defined as 101, but PayloadExtractor.cpp correctly uses resource type 256/L"PAYLOAD". IDR_PAYLOAD is dead and misleading — a future developer using it in FindResource would silently fail.	Trivial
+---
+Medium
+ID	File	Issue	Effort
+M-1	installer/InstallerApp.h:31–32	Raw owning InstallLogger* and RollbackManager* pointers. Not exception-safe; OnExit relies on manual deletion. Should be unique_ptr.	Small
+M-2	engine/InstallerConfig.h:48	Default install path hardcoded to C:\Program Files\.... Should call SHGetKnownFolderPath(FOLDERID_ProgramFiles) at runtime.	Small
+M-3	engine/RegistryManager.cpp	KEY_WOW64_64KEY unconditionally applied to all registry operations, including HKCU keys where it is irrelevant and potentially problematic.	Small
+M-4	uninstaller/engine/UninstallEngine.cpp	No fallback when install_log.json is missing or corrupted. The user is left with an unremovable application.	Medium
+M-5	installer/dcs/ExportLuaEditor.cpp	Install() proceeds even if BackupFile() returns an empty path (failure). On failure, there is nothing to restore.	Small
+M-6	installer/logging/InstallLogger.cpp	Hand-rolled JSON serializer instead of using the already-present nlohmann/json. No schema validation on read — a truncated log silently reads as "not installed."	Small
+M-7	installer/gui/pages/DCSConfigPage.cpp	No checkbox event bindings; SaveSelections() must be called manually by the wizard. Easily forgotten when the page chain is modified.	Small
+M-8	uninstaller/gui/UninstallProgressDlg.cpp:261–270	After RequestCancel(), the thread calls CallAfter(OnUninstallComplete). If the dialog was destroyed by that point, the dispatch fires on a dead window.	Medium
+M-9	installer/gui/pages/WelcomePage.cpp:24	Version hardcoded as L"Version 1.0.0". Will be wrong for every future release unless manually edited.	Trivial
+M-10	installer/gui/pages/LicensePage.cpp:33–50	License text is an MIT template placeholder. Needs the actual product license, loaded from a resource or embedded file.	Small
+M-11	installer/gui/pages/ComponentsPage.cpp:108,113	Documentation and dev-tools component sizes are magic numbers (10 MB, 50 MB) with no connection to actual payload sizes.	Small
+M-12	uninstaller/gui/UninstallProgressDlg.cpp:88	If std::thread construction throws, the logger allocated on line 88 leaks — the lambda (which owns it) never runs.	Small
+---
+Low
+ID	File	Issue	Effort
+L-1	installer/dcs/DCSDetector.cpp	Steam VDF parser uses naive string search. Susceptible to false positives on paths containing the literal text "path".	Medium
+L-2	installer/dcs/DCSDetector.cpp	HasWritePermission opens a directory with GENERIC_WRITE — this does not reliably test the ability to create files inside it. Should create/delete a probe file.	Small
+L-3	installer/engine/ShortcutManager.cpp	No check that targetPath exists before creating the .lnk file. A shortcut to a missing executable is created silently.	Trivial
+L-4	uninstaller/uninstaller.rc:4,37	Icon and RT_MANIFEST entries are commented out. If the linker manifest option is ever removed, the uninstaller loses UAC elevation and Common Controls 6.0 silently.	Trivial
+L-5	installer/gui/pages/DCSConfigPage.cpp	No warning when the user deselects all DCS instances and proceeds. The install will complete with no DCS integration, with no indication to the user.	Trivial
+L-6	uninstaller/engine/InstallLogReader.cpp	IsValid() accepts a log as valid if any single field is non-empty. A log with only a version field (no installDir) passes validation, after which the uninstaller deletes files relative to an empty path.	Small
+L-7	uninstaller/cleanup_tool/CleanupTool.cpp	installDir is accepted from the command line without validating it starts within %ProgramFiles%. A tampered argument could delete arbitrary directories with admin rights.	Small
+L-8	installer/gui/InstallerWizard.cpp	Cancel handler race with install thread is undocumented and not fully serialized. The atomic<bool> cancel flag partially helps, but rollback handoff after thread stop is not confirmed safe.	Medium
+---
+Style / Minor
+ID	File	Issue	Effort
+S-1	installer/gui/InstallerTheme.cpp	TitleFont(), SubtitleFont(), BodyFont() construct a wxFont by value on every call. Could be static locals.	Trivial
+S-2	WelcomePage.cpp:72, LicensePage.cpp:82	GetParent()->FindWindow(wxID_FORWARD) to locate the Next button depends on wxWizard's internal widget layout — a non-public API contract.	Small
+S-3	installer/gui/pages/ComponentsPage.cpp:66–68	"Add to Quick Launch" option is a Windows XP/Vista feature. On Windows 10/11 it silently does nothing.	Trivial
+S-4	uninstaller/gui/UninstallDialog.cpp:156	EndModal(wxID_OK) called unconditionally regardless of whether uninstall actually succeeded. Parent always sees "success."	Small
+---
+Summary: 3 Critical · 9 High · 12 Medium · 8 Low · 4 Style = 36 total findings.
+The most urgent items to address are C-1 (path traversal — a security exploit in a privileged installer), C-2 (use-after-free in the uninstaller thread), and H-6 (rollback state destroyed on partial failure — the very mechanism meant to protect users on install failure is itself broken).

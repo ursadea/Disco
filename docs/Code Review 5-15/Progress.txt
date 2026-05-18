@@ -1,0 +1,232 @@
+Goal
+- Implement Sprint 2 (Phases 4–6): all test quality fixes from the five Disco code reviews dated 5-15.
+Constraints & Preferences
+- PhraseResolver s_corrections_: make instance-scoped — Sprint 3 item
+- onArgChange callbacks: support multiple callbacks per ID — Sprint 3 item
+- Voice H-3 sequence timing: documentation only (no runtime validator)
+- Voice C-1/C-2 safety-command confirmation: design doc only (done in Sprint 1)
+- udp_receiver.h and command_sender.h must NOT pull in <winsock2.h>
+- Maintain ≥79/81 pass rate (2 pre-existing failures are DirectControlModeTest.HandleGearDown, ModeIntegrationTest.FullWorkflow)
+Progress
+Done
+Sprint 1 — all 10 items complete, 0 new test regressions (79/81 pass; 2 pre-existing failures)
+- P1-A: PayloadExtractor.cpp::ExtractZipToDir() — GetFullPathNameW canonicalization + hard abort with MessageBoxW on path-traversal violation
+- P1-B: CleanupTool.cpp::DeleteInstallDir() — IsPathSafeToDelete() helper (depth ≥2, Windows/System/ProgramFiles root rejection, MessageBoxW abort)
+- P1-C: docs/safety_command_priority.md — safety-level JSON field, confirmation gate flow, C-2 pre-emption, Sprint 3 scope
+- P2-A: disco_io.h/.cpp — removed arg_callbacks_mutex_; arg_callbacks_ + prev_arg_values_ now under single arg_mutex_
+- P2-B: udp_receiver.cpp — running_.store(false) added before error break in receiveLoop()
+- P2-C: disco_io.cpp::onArgUpdate() — def->id copied to local output_id before any lock is taken
+- P2-D: UninstallProgressDlg.h/.cpp — m_alive (shared_ptr<atomic<bool>>); all 13 worker-thread CallAfter lambdas capture and check it; destructor sets false before join
+- P2-E: DCSConfigPage.cpp — removed dcs.selected = true from constructor (now only set in SaveSelections())
+- P3-A: wsa_scope.h created (idempotent WsaScope); udp_receiver.cpp uses wsa_active_ atomic + removed stop() early-return; command_sender.cpp has if (initialized_) return true; guard
+- P3-B: control_registry.cpp::load() — temp-map swap (partial load never committed); range parsing wrapped in try/catch
+- P3-C: udp_receiver.cpp — all allowed_sender_addr_ stores/loads changed to memory_order_seq_cst
+Sprint 2 — all source files read and analyzed; changes planned and in progress
+- All relevant test files read and root causes of all 12 targeted issues confirmed
+- ChecklistManager.cpp::ReadCurrentItem() fix planned: call AdvanceOrComplete() instead of early return when idx >= items.size() (fixes empty-checklist completion for issue 6.2)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Goal
+- Implement Sprint 2 (Phases 4–6): all test quality fixes from the five Disco code reviews dated 5-15.
+Constraints & Preferences
+- PhraseResolver s_corrections_: make instance-scoped — Sprint 3 item
+- onArgChange callbacks: support multiple callbacks per ID — Sprint 3 item
+- Voice H-3 sequence timing: documentation only (no runtime validator)
+- Voice C-1/C-2 safety-command confirmation: design doc only (done in Sprint 1)
+- udp_receiver.h and command_sender.h must NOT pull in <winsock2.h>
+- Maintain ≥79/81 pass rate (2 pre-existing failures are DirectControlModeTest.HandleGearDown, ModeIntegrationTest.FullWorkflow)
+Progress
+Done
+Sprint 1 — all 10 items complete, 0 new test regressions (79/81 pass; 2 pre-existing failures)
+- P1-A: PayloadExtractor.cpp::ExtractZipToDir() — GetFullPathNameW canonicalization + hard abort with MessageBoxW on path-traversal violation
+- P1-B: CleanupTool.cpp::DeleteInstallDir() — IsPathSafeToDelete() helper (depth ≥2, Windows/System/ProgramFiles root rejection, MessageBoxW abort)
+- P1-C: docs/safety_command_priority.md — safety-level JSON field, confirmation gate flow, C-2 pre-emption, Sprint 3 scope
+- P2-A: disco_io.h/.cpp — removed arg_callbacks_mutex_; arg_callbacks_ + prev_arg_values_ now under single arg_mutex_
+- P2-B: udp_receiver.cpp — running_.store(false) added before error break in receiveLoop()
+- P2-C: disco_io.cpp::onArgUpdate() — def->id copied to local output_id before any lock is taken
+- P2-D: UninstallProgressDlg.h/.cpp — m_alive (shared_ptr<atomic<bool>>); all 13 worker-thread CallAfter lambdas capture and check it; destructor sets false before join
+- P2-E: DCSConfigPage.cpp — removed dcs.selected = true from constructor (now only set in SaveSelections())
+- P3-A: wsa_scope.h created (idempotent WsaScope); udp_receiver.cpp uses wsa_active_ atomic + removed stop() early-return; command_sender.cpp has if (initialized_) return true; guard
+- P3-B: control_registry.cpp::load() — temp-map swap (partial load never committed); range parsing wrapped in try/catch
+- P3-C: udp_receiver.cpp — all allowed_sender_addr_ stores/loads changed to memory_order_seq_cst
+Sprint 2 — all source files read and analyzed; changes planned and in progress
+- All relevant test files read and root causes of all 12 targeted issues confirmed
+- ChecklistManager.cpp::ReadCurrentItem() fix planned: call AdvanceOrComplete() instead of early return when idx >= items.size() (fixes empty-checklist completion for issue 6.2)
+In Progress
+- Writing all Sprint 2 code changes (12 issues across 10 files)
+Blocked
+- (none)
+Key Decisions
+- Execution order: Phases 1–3 (security/crash/stability) = Sprint 1 ✅; Phases 4–6 (test quality) = Sprint 2; Phases 7–9 (features/polish) = Sprint 3
+- CRIT-3 + HIGH-2: fixed together — running_.store(false) on error break; stop() early-return removed; wsa_active_.exchange(false) prevents double-WSACleanup
+- WsaScope: internal src/wsa_scope.h; UdpReceiver uses wsa_active_ atomic bool in header (no winsock dep); WsaScope class included from .cpp files only
+- CRIT-2: single arg_mutex_ covers arg_values_, arg_callbacks_, prev_arg_values_; prev-value check and callback retrieval happen under same lock
+- HIGH-7 + MED-8: temp-map swap in ControlRegistry::load(); range try/catch in parseOutput()
+- C-2 UAF root: real bug is CallAfter([this]...) firing after window destruction — fixed with m_alive shared_ptr flag pattern
+- C-3: one-line removal from DCSConfigPage constructor
+- Issue 2.4 location: in test_aircraft_module.cpp lines 129–145, not test_naming_alignment.cpp
+- Issue 2.5 location: in test_mode1_direct_control.cpp lines 216–255 (AllAircraftControlsHaveRegistryEntries)
+- Issues 6.1, 6.2 location: in test_mode7_checklists.cpp (not test_mode5_wso_control.cpp — that file does not exist)
+- HandlesIncorrectResponse input is broken: current input "wrong response that won't match" contains "on" as substring of "won't" → MatchesAcknowledgment returns true, item advances, so initialIndex assertion (6.1 fix) would fail unless input is changed to something like "negative"
+- NarrativeItemsAutoAdvance timing: 800ms Start-thread + 1200ms narrative-advance-thread + 500ms AdvanceOrComplete + 1200ms second narrative = ~3700ms total; current 500ms sleep is ~7× too short; needs 5000ms WaitFor
+- HandlesEmptyChecklist: ReadCurrentItem() with empty checklist hits idx >= items.size() (0 >= 0) and returns early without completing; fix requires both implementation change (ChecklistManager.cpp) AND test tightening
+- SequenceRunner::Pause(): uses compare_exchange_strong — sets state atomically/synchronously; 50ms sleep after Pause() is unnecessary but the real risk is Pause() called before thread starts
+- GeneratesResponseForQuery tests (HIGH-2.1)*: all disconnected; ProcessQuery() returns "Not connected to DCS." which contains "connected" → vacuous OR fallback always fires; fix: change assertions to EXPECT_FALSE(empty) + EXPECT_NE(response.find("connected"), npos) explicitly
+- EXPECT_LT(missingActions, 15) (2.5): change to EXPECT_EQ(missingActions, 0) + per-entry ADD_FAILURE(); accept that real gaps will now surface
+Next Steps
+1. Fix src/sequencing/ChecklistManager.cpp — ReadCurrentItem() calls AdvanceOrComplete() when allDone
+2. Fix tests/integration/test_mode7_checklists.cpp — CRIT-1.3 (remove unnecessary sleeps), 2.3 (NarrativeItemsAutoAdvance WaitFor+assertions), 6.1 (add initialIndex assertion + fix input to "negative"), 6.2 (HandlesEmptyChecklist WaitFor + tighten to Completed only); add WaitFor helper to fixture; add #include <chrono> / #include <thread>
+3. Fix tests/unit/test_checklist_manager.cpp — increase 4s → 8s, 2s → 5s timeouts (HIGH-1.1)
+4. Fix tests/integration/test_mode2_sequences.cpp — replace fixed 50ms sleeps with condition poll loops (HIGH-1.2)
+5. Fix tests/integration/test_mode6_wso_task_automation.cpp — replace 20ms sleeps with condition waits (HIGH-1.4/1.5)
+6. Fix tests/integration/test_information_mode.cpp — remove vacuous ||connected fallback from query tests (HIGH-2.1)
+7. Fix tests/unit/test_aircraft_module.cpp — add ASSERT_TRUE(gearFound) after loop in ValidPositions (2.4)
+8. Fix tests/integration/test_mode1_direct_control.cpp — change EXPECT_LT(missingActions,15) to EXPECT_EQ(missingActions,0) + per-entry ADD_FAILURE() (2.5)
+9. Fix tests/unit/test_thread_safe_queue.cpp — add concurrent push/pop test (3.3)
+10. Fix tests/unit/test_phrase_resolver.cpp — clear s_corrections_ in SetUp(), add LoadCorrections() test (3.7/7.1)
+11. Build and run full test suite; verify ≥79/81 pass rate
+Critical Context
+- Issue counts: disco-io 30, Installer 36, Tests 32, Voice/Spec 14 = 112 total
+- Disco App review file was empty (0 lines)
+- Test suite: 81 tests, 79 pass, 2 pre-existing failures (DirectControlModeTest.HandleGearDown, ModeIntegrationTest.FullWorkflow) — both require a live DiscoIO instance not provided by the test fixture
+- Test executables: build\bin\disco_tests.exe (unit), build\bin\disco_integration_tests.exe (integration); enable with -DDISCO_BUILD_TESTS=ON
+- CMake test flag: -DDISCO_BUILD_TESTS=ON enables tests; summary line shows • Tests: ✓ Enabled
+- ChecklistManager timing: Start() sets state=WaitingResponse synchronously; 800ms detached thread only calls ReadCurrentItem() (TTS, no-op with voice=nullptr); HandleInput() depends only on state/idx, not on ReadCurrentItem() having fired — so pre-HandleInput sleeps are cosmetic/misleading, not functionally needed
+- ChecklistManager AdvanceOrComplete(): acquires mutex and sets state=Completed synchronously when itemIndex_ >= items.size(); only spawns 500ms thread when NOT done
+- SequenceRunner timing: Start() sets state_ = State::Running synchronously before spawning thread; Pause()/Resume() are atomic CAS operations — state change is immediate
+- ASR corrections file: data/config/asr_corrections.json — flat JSON object mapping misheard→correct words; PhraseResolver::LoadCorrections() is static, s_corrections_ is a static std::unordered_map<std::string, std::string>
+- test_mode5_wso_control.cpp does not exist — issues 6.1/6.2 are in test_mode7_checklists.cpp
+- PhraseResolver::s_corrections_ is a static member defined in PhraseResolver.cpp; not cleared between test cases
+Relevant Files
+- C:\Users\conbe\repos\Disco\src\sequencing\ChecklistManager.cpp — needs ReadCurrentItem() fix for empty checklist
+- C:\Users\conbe\repos\Disco\src\sequencing\SequenceRunner.cpp — timing reference: Pause/Resume are atomic CAS; postDelayMs=100ms per step in tests
+- C:\Users\conbe\repos\Disco\src\conversation\PhraseResolver.cpp — s_corrections_ static definition; LoadCorrections() implementation
+- C:\Users\conbe\repos\Disco\src\conversation\PhraseResolver.h — static bool LoadCorrections(const std::string& path); static std::unordered_map<std::string,std::string> s_corrections_
+- C:\Users\conbe\repos\Disco\src\util\thread_safe_queue.h — Push, PushBounded, TryPop, Size methods; mutex-based
+- C:\Users\conbe\repos\Disco\src\modes\information_mode.cpp — ProcessQuery() returns "Not connected to DCS." when disconnected
+- C:\Users\conbe\repos\Disco\data\config\asr_corrections.json — 10 correction entries (foresight→boresight, fuse→fuze, etc.)
+- C:\Users\conbe\repos\Disco\tests\integration\test_mode7_checklists.cpp — CRIT-1.3, 2.3, 6.1, 6.2
+- C:\Users\conbe\repos\Disco\tests\unit\test_checklist_manager.cpp — HIGH-1.1: 4s/2s busy-wait deadlines
+- C:\Users\conbe\repos\Disco\tests\integration\test_mode2_sequences.cpp — HIGH-1.2: 50ms fixed sleeps
+- C:\Users\conbe\repos\Disco\tests\integration\test_mode6_wso_task_automation.cpp — HIGH-1.4/1.5: 20ms sleeps
+- C:\Users\conbe\repos\Disco\tests\integration\test_information_mode.cpp — HIGH-2.1: vacuous OR assertions
+- C:\Users\conbe\repos\Disco\tests\unit\test_aircraft_module.cpp — 2.4: ValidPositions vacuous if gear not found (lines 129–145)
+- C:\Users\conbe\repos\Disco\tests\integration\test_mode1_direct_control.cpp — 2.5: EXPECT_LT(missingActions,15) (lines 216–255)
+- C:\Users\conbe\repos\Disco\tests\unit\test_thread_safe_queue.cpp — 3.3: no concurrency tests (43 lines, 3 tests)
+- C:\Users\conbe\repos\Disco\tests\unit\test_phrase_resolver.cpp — 3.7/7.1: static not cleared, LoadCorrections uncovered
+- C:\Users\conbe\repos\Disco\docs\Code Review 5-15\Claudes Test Review 5-15.txt — primary Sprint 2 source (32 issues, 6 categories)
+- C:\Users\conbe\repos\Disco\disco-io\include\disco_io.h — CRIT-2 fixed (single arg_mutex_)
+- C:\Users\conbe\repos\Disco\disco-io\src\disco_io.cpp — CRIT-2/HIGH-3/P2-C fixed
+- C:\Users\conbe\repos\Disco\disco-io\src\udp_receiver.cpp — CRIT-3/HIGH-2/P3-C fixed
+- C:\Users\conbe\repos\Disco\disco-io\src\wsa_scope.h — new internal WsaScope helper
+- C:\Users\conbe\repos\Disco\disco-io\src\control_registry.cpp — temp-map swap + range try/catch
+- C:\Users\conbe\repos\Disco\DiscoInstaller\uninstaller\gui\UninstallProgressDlg.cpp — m_alive guard added
+- C:\Users\conbe\repos\Disco\DiscoInstaller\installer\gui\pages\DCSConfigPage.cpp — dcs.selected removed from ctor
+▣  Compaction · Claude Sonnet 4.6 · 1m 10s
+Goal
+- Implement Sprint 2 (Phases 4–6): all test quality fixes from the five Disco code reviews dated 5-15.
+Constraints & Preferences
+- PhraseResolver s_corrections_: make instance-scoped — Sprint 3 item
+- onArgChange callbacks: support multiple callbacks per ID — Sprint 3 item
+- Voice H-3 sequence timing: documentation only (no runtime validator)
+- Voice C-1/C-2 safety-command confirmation: design doc only (done in Sprint 1)
+- udp_receiver.h and command_sender.h must NOT pull in <winsock2.h>
+- Maintain ≥79/81 pass rate (2 pre-existing failures are DirectControlModeTest.HandleGearDown, ModeIntegrationTest.FullWorkflow)
+Progress
+Done
+Sprint 1 — all 10 items complete, 0 new test regressions (79/81 pass; 2 pre-existing failures)
+- P1-A: PayloadExtractor.cpp::ExtractZipToDir() — GetFullPathNameW canonicalization + hard abort with MessageBoxW on path-traversal violation
+- P1-B: CleanupTool.cpp::DeleteInstallDir() — IsPathSafeToDelete() helper (depth ≥2, Windows/System/ProgramFiles root rejection, MessageBoxW abort)
+- P1-C: docs/safety_command_priority.md — safety-level JSON field, confirmation gate flow, C-2 pre-emption, Sprint 3 scope
+- P2-A: disco_io.h/.cpp — removed arg_callbacks_mutex_; arg_callbacks_ + prev_arg_values_ now under single arg_mutex_
+- P2-B: udp_receiver.cpp — running_.store(false) added before error break in receiveLoop()
+- P2-C: disco_io.cpp::onArgUpdate() — def->id copied to local output_id before any lock is taken
+- P2-D: UninstallProgressDlg.h/.cpp — m_alive (shared_ptr<atomic<bool>>); all 13 worker-thread CallAfter lambdas capture and check it; destructor sets false before join
+- P2-E: DCSConfigPage.cpp — removed dcs.selected = true from constructor (now only set in SaveSelections())
+- P3-A: wsa_scope.h created (idempotent WsaScope); udp_receiver.cpp uses wsa_active_ atomic + removed stop() early-return; command_sender.cpp has if (initialized_) return true; guard
+- P3-B: control_registry.cpp::load() — temp-map swap (partial load never committed); range parsing wrapped in try/catch
+- P3-C: udp_receiver.cpp — all allowed_sender_addr_ stores/loads changed to memory_order_seq_cst
+Sprint 2 — fixes in progress
+- ChecklistManager.cpp::ReadCurrentItem() — now calls AdvanceOrComplete() (instead of early return) when idx >= items.size(); fixes empty-checklist completion (issue 6.2)
+- test_mode7_checklists.cpp — fully rewritten: CRIT-1.3 (removed unnecessary pre-HandleInput sleeps), 2.3 (NarrativeItemsAutoAdvance uses WaitFor with 5000ms + correct assertions), 6.1 (input changed to "negative", initialIndex assertion added), 6.2 (HandlesEmptyChecklist uses WaitFor(2000ms) + asserts Completed); WaitFor helper added to fixture
+- test_checklist_manager.cpp — deadline increased 4s→8s, 2s→5s (HIGH-1.1)
+- test_mode2_sequences.cpp — WaitFor helper added; CanPauseSequence, CanResumeSequence, CanAbortSequence fixed to use condition polls instead of fixed sleeps (HIGH-1.2)
+In Progress
+- Remaining Sprint 2 fixes: HIGH-1.4/1.5, HIGH-2.1, 2.4, 2.5, 3.3, 3.7/7.1
+Blocked
+- (none)
+Key Decisions
+- Execution order: Phases 1–3 (security/crash/stability) = Sprint 1 ✅; Phases 4–6 (test quality) = Sprint 2; Phases 7–9 (features/polish) = Sprint 3
+- CRIT-3 + HIGH-2: fixed together — running_.store(false) on error break; stop() early-return removed; wsa_active_.exchange(false) prevents double-WSACleanup
+- WsaScope: internal src/wsa_scope.h; UdpReceiver uses wsa_active_ atomic bool in header (no winsock dep); WsaScope class included from .cpp files only
+- CRIT-2: single arg_mutex_ covers arg_values_, arg_callbacks_, prev_arg_values_; prev-value check and callback retrieval happen under same lock
+- HIGH-7 + MED-8: temp-map swap in ControlRegistry::load(); range try/catch in parseOutput()
+- C-2 UAF root: real bug is CallAfter([this]...) firing after window destruction — fixed with m_alive shared_ptr flag pattern
+- C-3: one-line removal from DCSConfigPage constructor
+- Issue 2.4 location: in test_aircraft_module.cpp lines 129–145, not test_naming_alignment.cpp
+- Issue 2.5 location: in test_mode1_direct_control.cpp lines 216–255 (AllAircraftControlsHaveRegistryEntries)
+- Issues 6.1, 6.2 location: in test_mode7_checklists.cpp (not test_mode5_wso_control.cpp — that file does not exist)
+- HandlesIncorrectResponse input: changed to "negative" (old "wrong response that won't match" contained "on" as substring of "won't" → MatchesAcknowledgment returned true, item advanced incorrectly)
+- NarrativeItemsAutoAdvance timing: 800ms Start-thread + 1200ms narrative-advance-thread + 500ms AdvanceOrComplete + 1200ms second narrative ≈ 3700ms total; needs 5000ms WaitFor (old 500ms was ~7× too short)
+- HandlesEmptyChecklist: ReadCurrentItem() with empty checklist hits idx >= items.size() (0 >= 0); fix required both ChecklistManager.cpp (call AdvanceOrComplete()) AND test_mode7_checklists.cpp (WaitFor + Completed assertion)
+- SequenceRunner::Pause(): uses compare_exchange_strong — sets state atomically/synchronously; replaced fixed post-Pause sleeps with WaitFor polls for Paused state
+- GeneratesResponseForQuery tests (HIGH-2.1)*: all disconnected; ProcessQuery() returns "Not connected to DCS." which contains "connected" → vacuous OR fallback always fires; fix: change assertions to EXPECT_FALSE(empty) + EXPECT_NE(response.find("connected"), npos) explicitly
+- EXPECT_LT(missingActions, 15) (2.5): change to EXPECT_EQ(missingActions, 0) + per-entry ADD_FAILURE(); accept that real gaps will now surface
+Next Steps
+1. Fix tests/integration/test_mode6_wso_task_automation.cpp — replace 20ms sleeps with condition waits (HIGH-1.4/1.5)
+2. Fix tests/integration/test_information_mode.cpp — remove vacuous ||connected fallback from query tests (HIGH-2.1)
+3. Fix tests/unit/test_aircraft_module.cpp — add ASSERT_TRUE(gearFound) after loop in ValidPositions (2.4)
+4. Fix tests/integration/test_mode1_direct_control.cpp — change EXPECT_LT(missingActions,15) to EXPECT_EQ(missingActions,0) + per-entry ADD_FAILURE() (2.5)
+5. Fix tests/unit/test_thread_safe_queue.cpp — add concurrent push/pop test (3.3)
+6. Fix tests/unit/test_phrase_resolver.cpp — clear s_corrections_ in SetUp(), add LoadCorrections() test (3.7/7.1)
+7. Build and run full test suite; verify ≥79/81 pass rate
+Critical Context
+- Issue counts: disco-io 30, Installer 36, Tests 32, Voice/Spec 14 = 112 total
+- Disco App review file was empty (0 lines)
+- Test suite: 81 tests, 79 pass, 2 pre-existing failures (DirectControlModeTest.HandleGearDown, ModeIntegrationTest.FullWorkflow) — both require a live DiscoIO instance not provided by the test fixture
+- Test executables: build\bin\disco_tests.exe (unit), build\bin\disco_integration_tests.exe (integration); enable with -DDISCO_BUILD_TESTS=ON
+- CMake test flag: -DDISCO_BUILD_TESTS=ON enables tests; summary line shows • Tests: ✓ Enabled
+- ChecklistManager timing: Start() sets state=WaitingResponse synchronously; 800ms detached thread only calls ReadCurrentItem() (TTS, no-op with voice=nullptr); HandleInput() depends only on state/idx, not on ReadCurrentItem() having fired — pre-HandleInput sleeps are cosmetic/misleading, not functionally needed
+- ChecklistManager AdvanceOrComplete(): acquires mutex and sets state=Completed synchronously when itemIndex_ >= items.size(); only spawns 500ms thread when NOT done
+- SequenceRunner timing: Start() sets state_ = State::Running synchronously before spawning thread; Pause()/Resume() are atomic CAS operations — state change is immediate
+- ASR corrections file: data/config/asr_corrections.json — flat JSON object mapping misheard→correct words; PhraseResolver::LoadCorrections() is static, s_corrections_ is a static std::unordered_map<std::string, std::string>
+- test_mode5_wso_control.cpp does not exist — issues 6.1/6.2 are in test_mode7_checklists.cpp
+- PhraseResolver::s_corrections_ is a static member defined in PhraseResolver.cpp; not cleared between test cases
+Relevant Files
+- C:\Users\conbe\repos\Disco\src\sequencing\ChecklistManager.cpp — ReadCurrentItem() fix applied (calls AdvanceOrComplete() on empty/exhausted)
+- C:\Users\conbe\repos\Disco\src\sequencing\SequenceRunner.cpp — timing reference: Pause/Resume are atomic CAS; postDelayMs=100ms per step in tests
+- C:\Users\conbe\repos\Disco\src\conversation\PhraseResolver.cpp — s_corrections_ static definition; LoadCorrections() implementation
+- C:\Users\conbe\repos\Disco\src\conversation\PhraseResolver.h — static bool LoadCorrections(const std::string& path); static std::unordered_map<std::string,std::string> s_corrections_
+- C:\Users\conbe\repos\Disco\src\util\thread_safe_queue.h — Push, PushBounded, TryPop, Size methods; mutex-based
+- C:\Users\conbe\repos\Disco\src\modes\information_mode.cpp — ProcessQuery() returns "Not connected to DCS." when disconnected
+- C:\Users\conbe\repos\Disco\data\config\asr_corrections.json — 10 correction entries (foresight→boresight, fuse→fuze, etc.)
+- C:\Users\conbe\repos\Disco\tests\integration\test_mode7_checklists.cpp — fully rewritten (CRIT-1.3, 2.3, 6.1, 6.2) ✅
+- C:\Users\conbe\repos\Disco\tests\unit\test_checklist_manager.cpp — HIGH-1.1 fixed (8s/5s deadlines) ✅
+- C:\Users\conbe\repos\Disco\tests\integration\test_mode2_sequences.cpp — HIGH-1.2 fixed (WaitFor polls) ✅
+- C:\Users\conbe\repos\Disco\tests\integration\test_mode6_wso_task_automation.cpp — HIGH-1.4/1.5: 20ms sleeps (pending)
+- C:\Users\conbe\repos\Disco\tests\integration\test_information_mode.cpp — HIGH-2.1: vacuous OR assertions (pending)
+- C:\Users\conbe\repos\Disco\tests\unit\test_aircraft_module.cpp — 2.4: ValidPositions vacuous if gear not found (lines 129–145) (pending)
+- C:\Users\conbe\repos\Disco\tests\integration\test_mode1_direct_control.cpp — 2.5: EXPECT_LT(missingActions,15) (lines 216–255) (pending)
+- C:\Users\conbe\repos\Disco\tests\unit\test_thread_safe_queue.cpp — 3.3: no concurrency tests (43 lines, 3 tests) (pending)
+- C:\Users\conbe\repos\Disco\tests\unit\test_phrase_resolver.cpp — 3.7/7.1: static not cleared, LoadCorrections uncovered (pending)
+- C:\Users\conbe\repos\Disco\docs\Code Review 5-15\Claudes Test Review 5-15.txt — primary Sprint 2 source (32 issues, 6 categories)
+- C:\Users\conbe\repos\Disco\disco-io\include\disco_io.h — CRIT-2 fixed (single arg_mutex_)
+- C:\Users\conbe\repos\Disco\disco-io\src\disco_io.cpp — CRIT-2/HIGH-3/P2-C fixed
+- C:\Users\conbe\repos\Disco\disco-io\src\udp_receiver.cpp — CRIT-3/HIGH-2/P3-C fixed
+- C:\Users\conbe\repos\Disco\disco-io\src\wsa_scope.h — new internal WsaScope helper
+- C:\Users\conbe\repos\Disco\disco-io\src\control_registry.cpp — temp-map swap + range try/catch
+- C:\Users\conbe\repos\Disco\DiscoInstaller\uninstaller\gui\UninstallProgressDlg.cpp — m_alive guard added
+- C:\Users\conbe\repos\Disco\DiscoInstaller\installer\gui\pages\DCSConfigPage.cpp — dcs.selected removed from ctor

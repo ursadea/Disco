@@ -1,0 +1,58 @@
+Here is the full findings from the code review. 32 issues across 6 categories:
+---
+Disco Test Suite — Code Review
+Critical (1)
+#	File	Lines	Issue	Category
+1.3	test_mode7_checklists.cpp	Multiple	100ms sleep used to "wait for initial item to be read," but ChecklistManager has an internal 800ms initialization delay. Tests AcceptsCorrectResponse, AcceptsGenericAcknowledgment, RecognizesAbortCommand, AdvancesThroughMultipleItems, and TracksCurrentItemIndex all race with the internal state machine — reliably pass on fast machines, reliably fail under load.	Flakiness / Correctness
+---
+High (6)
+#	File	Lines	Issue	Category
+1.1	test_checklist_manager.cpp	37–43	NarrativeItemAutoAdvances busy-waits with a 4-second wall-clock deadline. ChecklistManager background thread needs ~2s; on loaded CI the 4s budget is exhausted before assertions fire.	Flakiness
+1.2	test_mode2_sequences.cpp	Multiple	Near-every test uses 50–100ms fixed sleeps against a SequenceRunner background thread with 100ms step delays. Race condition on CanPauseSequence: sequence may already be Completed before the 50ms sleep elapses.	Flakiness
+1.4	test_mode6_wso_task_automation.cpp	Multiple	Execute() + 20ms sleep + assert IsRunning() — 20ms is an insufficient margin; sequence can start/run/complete under 20ms on fast hardware.	Flakiness
+2.1	test_information_mode.cpp	74–127	Every GeneratesResponseFor* assertion uses response.contains(keyword) || response.contains("connected"). Since the mode is always disconnected in tests, the "connected" branch always fires, making every assertion vacuously true regardless of response content.	Correctness
+3.3	test_thread_safe_queue.cpp	—	The class is named ThreadSafeQueue and used for 16kHz audio streaming, yet zero tests exercise concurrent push/pop. No test for Clear(), Empty(), bounded push, or blocking pop. Thread-safety is entirely untested.	Coverage
+3.7	test_phrase_resolver.cpp	Whole file	PhraseResolver::s_corrections_ is a static member. Clear() in SetUp clears entries_ only, not the static corrections map. Causes test-order dependency between unit and integration test suites.	Test Isolation
+7.1	test_phrase_resolver.cpp	—	PhraseResolver::LoadCorrections() and the ASR correction code path have zero test coverage. The file header describes corrections as the primary reason the class exists ("ASR mismatch patterns that caused 'I didn't catch that' in the field").	Coverage
+---
+Medium (16)
+#	File	Lines	Issue	Category
+1.5	test_mode6_wso_task_automation.cpp	206–218	PauseAndResumeTask asserts IsRunning() == true after Resume() + 20ms — sequence may already be Completed, making the assertion logically wrong.	Correctness
+2.3	test_mode7_checklists.cpp	186–196	NarrativeItemsAutoAdvance only asserts HandleInput() returns true; never asserts GetCurrentItemIndex() has advanced. Does not test what the name claims.	Correctness
+2.4	test_aircraft_module.cpp	129–145	ValidPositions searches a loop for the "gear" control. If no match is found, the inner EXPECT_* statements are skipped and the test passes vacuously with zero assertions.	Correctness
+2.5	test_mode1_direct_control.cpp	216–255	AllAircraftControlsHaveRegistryEntries uses EXPECT_LT(missingActions, 15) — allows up to 14 regressions to go undetected. Prints to std::cerr instead of using GTest failure messages.	Coverage
+3.1	test_checklist_definition.cpp	—	Only 2 tests: valid load and missing-keys rejection. Missing: malformed JSON, empty items array, missing id, empty file, required-key enumeration.	Coverage
+3.2	test_checklist_library.cpp	—	Only 1 test. Missing: empty directory, nonexistent directory, duplicate IDs, GetIds() correctness, false return when no valid files found.	Coverage
+3.4	test_ui_event_queue.cpp	—	Only 3 factory methods tested. No push/pop round-trip, no empty-queue behavior, no thread-safety, not all UIEventType values covered.	Coverage
+3.5	test_pattern_matcher.cpp	—	Missing: whitespace-only input, inputs with special regex chars, MatchAll(), invalid regex registration, priority tie-breaking, confidence score propagation.	Coverage
+3.8	test_sequence_definition.cpp	136–161	ActualColdStartFileLoads and ActualRigForLandingFileLoads use relative paths with no fallback — fail if binary is not run from CMAKE_SOURCE_DIR. Also hardcodes steps[0].controlId == "FLAPS_FULL", brittle to JSON changes.	Flakiness / Maintainability
+4.2	CMakeLists.txt	426, 450	Unit tests use WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}, integration tests use WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}. Inconsistency is a maintenance hazard for relative-path lookups.	Design
+5.1	test_mode7_checklists.cpp	Multiple	std::this_thread::sleep_for / std::chrono::milliseconds used throughout but <thread> and <chrono> are not #included — relies on transitive inclusion.	Safety
+6.1	test_mode7_checklists.cpp	138–150	HandlesIncorrectResponse captures initialIndex but never uses it. Only asserts input was consumed; never verifies index did not advance. The unused variable likely triggers a compiler warning.	Correctness
+6.2	test_mode7_checklists.cpp	202–218	HandlesEmptyChecklist accepts Completed || WaitingResponse — codifies potentially incorrect behavior (stuck in WaitingResponse on empty checklist) as passing. Should use GTEST_SKIP() or file a bug.	Correctness
+6.4	test_mode6_wso_task_automation.cpp	230–237	Mode6PhraseResolverTest::SetUp uses ASSERT_TRUE(loaded) (hard fail) on a missing data file, while Mode5PhraseResolverTest::SetUp uses GTEST_SKIP() for the same situation. Inconsistent — missing file causes Mode6 tests to error rather than skip.	Design
+7.2	Checklist test files	—	No test for re-calling Start() on a Completed or Aborted checklist — a common real-world flow (pilot aborts and restarts).	Coverage
+7.3	test_mode2_sequences.cpp	—	All test sequences use preDelayMs = 0. The SequenceRunner explicitly handles preDelayMs; that code path has no test coverage.	Coverage
+7.4	test_mode_system.cpp	—	ModeController tested only for registration and HandleIntent. No tests for mode switching, OnEnter/OnExit callbacks during transitions, or behavior when no mode can handle an intent.	Coverage
+---
+Low (9)
+#	File	Lines	Issue	Category
+2.2	test_information_mode.cpp	172–183	SupportsMultipleQueriesInSequence has no assertion about responses being different or meaningful. Effectively identical to three individual non-empty checks.	Coverage
+3.6	test_phrase_resolver.cpp	43	TmpPath() uses "\\disco_test_intents.json" instead of (fs::temp_directory_path() / "filename").string().	Style
+4.1	CMakeLists.txt	—	All test configuration is inlined in the root CMakeLists.txt; no tests/CMakeLists.txt pulled via add_subdirectory(tests).	Design
+4.3	test_aircraft_module.cpp	195–196	AircraftFactoryTest inherits ::testing::Test but has no fixture state; should use TEST() instead of TEST_F().	Style
+4.4	test_mode6_wso_task_automation.cpp	61–65	TearDown unconditionally calls Abort() + 50ms sleep on every test, including those that never start the runner. Adds ~1 second of unnecessary sleep across the fixture.	Performance
+4.5	3 integration files	—	FindDataDir walk-up logic is copy-pasted verbatim across test_mode1_direct_control.cpp, test_mode5_wso_control.cpp, and test_mode6_wso_task_automation.cpp. Should be extracted to tests/test_helpers.h.	Maintainability
+4.6	test_pattern_matcher.cpp	207–229	DISABLED_PerformanceTest has no comment explaining why it's disabled or when to re-enable. Also pollutes the shared matcher_ fixture with 100 extra patterns (if re-enabled) and is missing #include <chrono>.	Maintainability
+6.3	test_mode5_wso_control.cpp	235	FlareDispense asserts response.find("lare") (a fragment) instead of "flare" or "Flare" — confusing and would match "declare" or similar.	Style
+7.5	test_phrase_resolver.cpp	235–251	ResolveTopN never tested with n=0, n > number of intents, or zero loaded intents.	Coverage
+7.6	test_mode7_checklists.cpp	—	No test verifying HandleInput returns false after Abort() is called externally (not via voice input).	Coverage
+---
+By-the-numbers
+Severity	Count
+Critical	1
+High	6
+Medium	16
+Low	9
+Total	32
+The most impactful areas to address first are the timing/flakiness issues (1.1–1.4, particularly 1.3), the vacuously-true assertions in test_information_mode.cpp (2.1), the untested ThreadSafeQueue concurrency (3.3), the static state leakage in PhraseResolver (3.7), and the missing LoadCorrections() coverage (7.1).

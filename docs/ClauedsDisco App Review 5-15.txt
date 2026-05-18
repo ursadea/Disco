@@ -1,0 +1,190 @@
+All files are now read. Here is the complete src/ code review report.
+---
+Code Review: src/ — Disco Flight Assistant (Main Application)
+Scope: All source files under src/ plus the root CMakeLists.txt. ~80 files across 11 subsystems.
+Scale: 36 issues — 2 Critical, 9 High, 14 Medium, 11 Low.
+---
+CRITICAL
+---
+C-1: Data race on AICrewMonitor::callbacks_
+src/ai_monitor/ai_crew_monitor.cpp:124 / :243
+RegisterActivityCallback() writes to callbacks_ with no lock held. OnActivityChanged() reads callbacks_ on the monitoring thread with no lock held. These run concurrently — this is a textbook unsynchronized std::vector write/read data race (UB).
+Fix: guard callbacks_ with state_mutex_, or use a separate dedicated mutex. | Effort: Small
+---
+C-2: emergency_keywords_ and tactical_keywords_ populated but never used
+src/ai_monitor/ai_crew_monitor.cpp:32–41 / ai_crew_monitor.h:88–90
+Both vectors are filled in Initialize() but not referenced anywhere else in the class. Keyword-based detection was never wired up. All actual detection goes through DCS address reads instead. This strongly suggests an incomplete implementation masquerading as a complete one — the feature silently doesn't exist. | Effort: Medium
+---
+HIGH
+---
+H-1: DetectTacticalActivity() dead code — logic error
+src/ai_monitor/ai_crew_monitor.cpp:220–225
+if (masterArm & ADDR_ARM_MASK) {
+    uint16_t radarMode = dcs_manager_->GetStateValue(ADDR_RADAR_MODE);
+    if (radarMode >= 1) { return true; }
+    return true;  // ← always reached whether radar is on or not
+}
+The intended logic was presumably: "tactical only if master arm AND active radar". As written, the radar mode check is dead — both branches return true. The function always returns tactical whenever master arm is hot, ignoring radar state entirely. | Effort: Trivial
+---
+H-2: DCS-BIOS addresses hardcoded in C++ — violates AGENTS.md
+src/ai_monitor/ai_crew_monitor.h:64–77
+static constexpr uint16_t ADDR_FIRE_L    = 0x4400;
+static constexpr uint16_t ADDR_MASTER_ARM = 0x4600;
+// ...
+AGENTS.md: "Behavior belongs in JSON, not code." Five F-4E DCS-BIOS output addresses are static constexpr values requiring a recompile to change. They should live in the F-4E aircraft JSON config. | Effort: Medium
+---
+H-3: CanExecuteCommand() safe-commands list hardcoded
+src/ai_monitor/ai_crew_monitor.cpp:100–109
+std::vector<std::string> safe_commands = { "gear", "flaps", "lights", "canopy" };
+Second AGENTS.md violation in the same file. This list cannot be tuned per-aircraft without a recompile. | Effort: Small
+---
+H-4: Config Panel Save button is a no-op
+src/ui/ConfigPanel.cpp:249–275
+OnSave() collects widget states and shows wxMessageBox("Settings saved.") — that's all it does. It never calls ConfigManager::Save(). Microphone, voice model, PTT key, and volume changes are stored in m_pendingConfig but never propagated to VoiceManager, AudioManager, or ConfigManager. The Save button does nothing functional. | Effort: Medium
+---
+H-5: OnChecklistUpdate() is a stub
+src/ui/ChecklistPanel.cpp:156–169
+The simple-update path (OnChecklistUpdate(currentIndex, totalItems, challenge)) does nothing. The comment says "Full implementation will rebuild the list via LoadChecklist() when MainFrame has full checklist state" — but MainFrame does have full state via ChecklistUIState. The function body was never written. | Effort: Small
+---
+H-6: m_monitorPanel and m_configPanel are never instantiated
+src/ui/MainFrame.cpp (constructor)
+Both are declared in MainFrame.h and null-checked throughout DispatchUIEvent(), but neither is ever new'd in the constructor. All routing paths through m_monitorPanel (transcript, status, sequence, DCS connection, ASR, TTS) and m_configPanel silently do nothing at runtime. The full live-status Monitor tab is absent from the deployed UI. | Effort: Medium
+---
+H-7: showDebugTab parameter is ignored — Debug tab always visible
+src/ui/MainFrame.cpp:72–78
+DiscoDebugPanel is unconditionally created and added to the notebook. The showDebugTab parameter is accepted, documented, and passed from DiscoApp::OnInit(), but the constructor never uses it. --debug has no effect. | Effort: Trivial
+---
+H-8: DiscoSoundPanel device selection is not wired to AudioManager
+src/ui/DiscoSoundPanel.cpp:240–242
+OnDeviceChoice() only saves the selection to the registry. No call is made to change the active miniaudio capture/render device at runtime. The device "selection" persists but is never applied to the running audio subsystem. | Effort: Medium
+---
+H-9: DiscoModePanel checkboxes not fully propagated to core
+src/ui/DiscoModePanel.cpp:203–210
+SyncChecklistEnabledToCore() reports three of eight mode toggles to IntentPipeline. Direct Pilot Control, Educational Mode, WSO Control, WSO Task Automation, and Banter Mode checkboxes are never reported to any subsystem — toggling them in the UI has no effect. | Effort: Small
+---
+MEDIUM
+---
+M-1: BanterEngine not documented as single-threaded; no mutex on rng_ or pool
+src/banter/banter_engine.h:100
+std::mt19937 is not thread-safe. MaybeFire() writes recentIdx_ and triggerLastFired_. No documentation or enforcement of single-threaded call discipline. | Effort: Small
+---
+M-2: Anti-repeat ring uses O(n) vector::erase(begin())
+src/banter/banter_engine.cpp:144
+if (static_cast<int>(ring.size()) > antiRepeatCount_) ring.erase(ring.begin());
+O(n) erase from front of vector on every eviction. Use std::deque or a modular circular index. | Effort: Trivial
+---
+M-3: UpdateAircraftState() infers state from label text substring matching
+src/ui/MonitorPanel.cpp:92–106
+if (text.Contains("Searching") || text.Contains("Detecting")) { ... }
+Color state is inferred by scanning the visible label string. Any display text change silently breaks the color logic. Should track connection state as a bool/enum field and update the label separately. | Effort: Small
+---
+M-4: UIEvent::confidence field reused for latency
+src/ui/ui_event_queue.h:37 / ui_event_queue.cpp:76 / MainFrame.cpp:254
+The confidence field is semantically repurposed for latency in LATENCY_UPDATE events. Documented in comments but fragile — callers must know which event type is active to interpret the field. A std::variant or named union would be cleaner. | Effort: Small
+---
+M-5: TrimCommandStream() and TrimIntentTrace() use O(n) text removal
+src/ui/DebugPanel.cpp:116–145
+wxTextCtrl::Remove(0, pos) on a rich text control to trim from the front is O(n) for every append after the buffer fills. Harmless for 50-line caps but scales poorly if limits increase. | Effort: Small
+---
+M-6: ChecklistLibrary breaks silently on filesystem iteration error
+src/sequencing/ChecklistLibrary.cpp:18–19
+if (ec) break;
+Silently stops directory iteration on the first filesystem error without logging. Should log + continue. | Effort: Trivial
+---
+M-7: SequenceDefinition hex parsing with stoul() can throw on bad input
+src/sequencing/SequenceDefinition.cpp:91–96
+std::stoul(addrStr, nullptr, 16) throws std::invalid_argument on empty strings or non-hex input. The outer catch (const std::exception&) catches it, but a single malformed condition.address field in one step kills the entire sequence file. | Effort: Small
+---
+M-8: BanterEngine and AICrewMonitor log to std::cout instead of LogManager
+src/banter/banter_engine.cpp:39,46,85 / src/ai_monitor/ai_crew_monitor.cpp (multiple lines)
+Both subsystems use raw std::cout/std::cerr. The rest of the codebase uses the structured LogManager. These messages are invisible in the UI log viewer and won't be captured to log files. | Effort: Small
+---
+M-9: CMake endif() / model-download block formatting bug
+CMakeLists.txt:469–477
+The endif() for DISCO_BUILD_TESTS and the if(DISCO_DOWNLOAD_MODELS) block are jammed together with misleading indentation, making the file structure hard to audit and fragile to edits. | Effort: Trivial
+---
+M-10: /wd4101 suppresses unreferenced-local-variable warning globally
+CMakeLists.txt:310
+/wd4101 is applied project-wide to both DiscoFlightAssistant and disco_tests, suppressing a warning category that catches real bugs. The warning fires in test files and should be suppressed per-target or per-file instead. | Effort: Trivial
+---
+M-11: DiscoModePanel::SyncChecklistEnabledToCore() called before IntentPipeline exists
+src/ui/DiscoModePanel.cpp:163 (constructor)
+SyncChecklistEnabledToCore() is called from the DiscoModePanel constructor via LoadPreferences(). At construction time, wxGetApp().GetCoreApp().GetIntentPipeline() may return nullptr if the pipeline hasn't initialized yet. The null check at line 205 silently swallows the call, so the preferences loaded from disk are never applied at startup. | Effort: Small
+---
+M-12: ChecklistPanel item colors are hardcoded, don't update with theme
+src/ui/ChecklistPanel.cpp:124–135
+Checklist item highlight colors (wxColour(255, 220, 50), etc.) bypass the DiscoTheme system. Items won't update when the user switches between light and dark mode. | Effort: Small
+---
+M-13: DebugPanel (legacy) is defined but never instantiated — dead class
+src/ui/DebugPanel.h / DebugPanel.cpp
+DebugPanel is fully implemented but m_debugPanel in MainFrame is of type DiscoDebugPanel*, never DebugPanel*. The legacy class is orphaned and should be removed to avoid confusion. | Effort: Trivial
+---
+M-14: wxID_HIGHEST + 100 collision between MicIndicator and DiscoDebugPanel
+src/ui/MonitorPanel.h:90 / src/ui/DiscoDebugPanel.h:13
+// MonitorPanel.h:
+static constexpr int ID_ANIM_TIMER = wxID_HIGHEST + 100;
+// DiscoDebugPanel.h:
+ID_DEBUG_MODE_CHOICE = wxID_HIGHEST + 100,
+The same numeric value is used as a timer ID in MicIndicator and a widget ID in DiscoDebugPanel. Different window instances prevent an actual runtime conflict today, but if MicIndicator is ever reparented into a panel that also contains DiscoDebugPanel, events will mis-route. Use a single central ID registry or offset the ranges apart. | Effort: Trivial
+---
+LOW
+---
+L-1: MonitorPanel class never instantiated — effectively dead code
+src/ui/MonitorPanel.h/.cpp
+As a consequence of H-6, MonitorPanel with its mic indicator, status dots, and transcript display is a fully implemented class that exists but is never used. Either wire it back in or delete it. | Effort: Medium
+---
+L-2: ConfigPanel::UpdatePTTKeyDisplay() incomplete VK mapping
+src/ui/ConfigPanel.cpp:281–306
+Only F1–F12, Space, Ctrl, Shift, Alt, and A–Z are named. Mouse buttons, numpad keys, arrow keys, and other common PTT choices fall through to "Key %d". | Effort: Small
+---
+L-3: ConfigPanel uses raw Windows VK_* constants
+src/ui/ConfigPanel.cpp:18,286–302
+Windows VK codes are used directly with no abstraction. Acceptable for a Windows-only build but should at minimum be confined to an #ifdef _WIN32 block. | Effort: Trivial
+---
+L-4: OnMicDeviceChanged() and OnVoiceModelChanged() update config but don't propagate
+src/ui/ConfigPanel.cpp:203–215
+TODO: Post command to VoiceManager comments mark two event handlers that silently do nothing beyond updating the in-memory struct. These are noted here separately from H-4 because they would remain broken even after the Save button is fixed. | Effort: Medium
+---
+L-5: MainFrame.cpp does not create the notebook's debug tab conditionally
+src/ui/MainFrame.cpp:78
+m_debugPanel is added to the notebook unconditionally. Even if H-7 is fixed (gating creation on showDebugTab), the AddPage call must also be gated. Currently both lines need fixing together. | Effort: Trivial
+---
+L-6: cmake_policy(SET CMP0150 OLD) suppresses rather than resolves
+CMakeLists.txt:18–20
+CMP0150 controls relative URL handling in FetchContent_Declare. Setting it OLD silences a deprecation warning but defers a required migration. | Effort: Small
+---
+L-7: DiscoApp.cpp uses MSVC-specific __argc/__argv without a guard
+src/ui/DiscoApp.cpp:20–21
+extern int    __argc;
+extern char** __argv;
+These MSVC extensions work fine here given the Windows-only constraint, but they have no #ifdef _MSC_VER guard. Adding one costs nothing and makes the intent explicit. | Effort: Trivial
+---
+L-8: ChecklistPanel and DebugPanel TrimTranscript() share the same O(n) pattern
+src/ui/ChecklistPanel.cpp:171–184 / DebugPanel.cpp:116–145
+Both panels use wxTextCtrl::Remove(0, pos) to trim from the front. See M-5. | Effort: Small
+---
+L-9: DiscoModePanel banter intensity slider not wired to BanterEngine
+src/ui/DiscoModePanel.cpp:199–201
+OnBanterSlider() saves to preferences but never calls BanterEngine::SetIntensity(). The intensity knob has no runtime effect. | Effort: Trivial
+---
+L-10: ChecklistLibrary::GetIds() discards value in structured binding with (void)_
+src/sequencing/ChecklistLibrary.cpp:51
+for (const auto& [id, _] : library_) { (void)_; ... }
+The (void)_ workaround for the unused binding suppresses a warning but can be replaced with for (const auto& entry : library_) and entry.first. | Effort: Trivial
+---
+L-11: AICrewMonitor monitoring thread has no wake mechanism — polls at fixed interval
+src/ai_monitor/ai_crew_monitor.cpp:128–137
+The thread sleeps for check_interval_ms_ (default 100ms) unconditionally. If Shutdown() is called, the thread takes up to 100ms to stop. A std::condition_variable would make shutdown instant and is consistent with how other threads in the project are designed. | Effort: Small
+---
+Summary
+Severity	Count	Top Items
+Critical	2	callbacks_ data race; keyword detection dead code
+High	9	Tactical detection bug; hardcoded addresses; Save button no-op; no-op mode toggles; MonitorPanel never created
+Medium	14	BanterEngine thread safety; cout vs LogManager; stub checklist update; cmake formatting
+Low	11	Timer ID collision; dead DebugPanel class; banter slider not wired
+Most impactful quick wins (small effort, high severity):
+1. H-7 — 2-line fix to gate DiscoDebugPanel creation on showDebugTab
+2. H-1 / C-1 — guard callbacks_ with state_mutex_
+3. H-1 (logic) — fix the dead return true in DetectTacticalActivity()
+4. H-9 — add the 5 missing pipeline->Set*Enabled() calls in SyncChecklistEnabledToCore()
+5. M-9 — fix CMake endif() formatting

@@ -1,0 +1,47 @@
+Here is the full code review for disco-io. No code was modified.
+---
+disco-io Code Review
+Critical
+ID	File(s)	Issue
+CRIT-2	src/disco_io.cpp:806–832	arg_values_ and prev_arg_values_ are guarded by two separate mutexes (arg_mutex_ and arg_callbacks_mutex_). Two concurrent onArgUpdate calls for the same arg can both pass the prev != value check and fire the callback twice. The state is logically inconsistent between the two locks.
+CRIT-3	src/udp_receiver.cpp:170–175	When recvfrom returns SOCKET_ERROR from a real network error, the loop breaks but running_ is never set to false. isRunning() permanently returns stale true. If stop() is never called, WSACleanup is also skipped.
+---
+High
+ID	File(s)	Issue
+HIGH-1	src/command_sender.cpp:36, src/udp_receiver.cpp:59	Both CommandSender::init() and UdpReceiver::start() independently call WSAStartup/WSACleanup. The test helper WsaSession adds a third call. Interleaved cleanup can decrement the refcount to zero while sockets are still open.
+HIGH-2	src/udp_receiver.cpp:174	When receiveLoop exits via hard error break, WSACleanup is never called from within the loop. Cleanup only happens if stop() is explicitly called afterward.
+HIGH-3	src/disco_io.cpp:812	registry_.findOutputByArg() returns a raw const OutputDef* into an unordered_map. If load() were ever called again (e.g., aircraft profile reload), this pointer becomes dangling while the receive thread is still running. The contract is not enforced or documented.
+HIGH-4	src/disco_io.cpp:40–80	No guard against calling init() twice without an intervening shutdown(). A second call reopens sockets, leaking the first ones.
+HIGH-5	src/disco_io.cpp (all on*Data handlers)	The callback fires after the mutex is released. If the callback calls rwrState() (or equivalent) to get "current" state, it may see a newer state than what triggered it — TOCTOU inconsistency between the callback argument and polled state.
+HIGH-6	src/command_sender.cpp:142–146, 166–170	msg.size() (a std::size_t) is cast to int with no bounds check. No maximum length validation on sendRaw(). A large string causes silent truncation or UB.
+HIGH-7	src/control_registry.cpp:101–206	load() returns false on duplicate/invalid entries but continues parsing. The registry is left partially populated on failure, not empty. Callers cannot distinguish which entries are trustworthy.
+---
+Medium
+ID	File(s)	Issue
+MED-1	include/state_buffer.h, src/state_buffer.cpp	StateBuffer is compiled, linked, and exported but never instantiated or referenced anywhere in the library. Dead code with a 64 KB zero-init static member and a shared_mutex.
+MED-2	src/state_buffer.cpp:24–36	readInt() validates range but not address alignment. An odd address reads two bytes spanning a 16-bit boundary, producing a silently wrong value.
+MED-3	src/udp_receiver.cpp:51, 184, 192	allowed_sender_addr_ is stored/loaded with memory_order_relaxed everywhere. On non-TSO architectures the write in start() is not guaranteed visible to the receive thread before its first read.
+MED-4	src/disco_io.cpp:120–122	std::cout write inside command() on every dispatch. Not lock-free; can block the command path when called at high frequency.
+MED-5	include/control_types.h:229–230, 248–249	PositionState::lat/lon and ContactEntry::lat/lon stored as float. This gives ~11 m precision at the equator — unacceptable for navigation. Should be double.
+MED-6	src/disco_io.cpp:155–159	onArgChange (and all on*Update methods) silently overwrites any previously registered callback. Undocumented. Breaks applications that register from multiple subsystems.
+MED-7	tests/test_disco_io.cpp:100–136	reserveEphemeralPort() binds to port 0, reads the port, then closes the socket. Another process can claim the port between closesocket and UdpReceiver::start(). Causes flaky test failures in parallel CI.
+MED-8	src/control_registry.cpp:58–64	j["range"][0].get<float>() is not wrapped in a try/catch. A malformed JSON range (e.g., null element) throws nlohmann::json::type_error, which propagates uncaught through load() and terminates the application.
+MED-9	test_app/main.cpp:264	goto done used to break from the main loop. Violates AGENTS.md style guidelines. Trivially replaceable with a bool running flag.
+MED-10	README.md:295, tests/test_control_registry.cpp:44	README documents 631 inputs and 64 actions; unit tests assert 633 and 100 respectively. Stale documentation.
+MED-11	src/disco_io.cpp:715–796	JSON parsing and all on*Data handlers run synchronously on the UDP receive thread. A crafted or large packet can block for >50 ms, causing subsequent telemetry to be dropped. Requires a producer/consumer queue to fix properly.
+---
+Low
+ID	File(s)	Issue
+LOW-1	include/command_sender.h:13–16	NativeSockAddr type alias declared but never used anywhere. Dead code.
+LOW-2	Multiple .cpp files	#pragma comment(lib, "ws2_32.lib") is redundant — CMake already links ws2_32 via target_link_libraries. Violates AGENTS.md "prefer CMake over #ifdef sprawl" guideline.
+LOW-3	include/udp_receiver.h:60, src/udp_receiver.cpp:182	first_sender_port_ is written on first packet receipt but never read anywhere. Dead state.
+LOW-4	src/disco_io.cpp:86–90	DiscoIO has no initialized_ flag. Calling shutdown() before init() is harmless but callers have no way to query initialization state.
+LOW-5	include/disco_io.h:55 vs README.md:84	Default listen_addr is "127.0.0.1" in the header struct but "0.0.0.0" in README. One of them is wrong.
+LOW-6	src/disco_io.cpp:315	on*Data() functions check obj.is_object() on entry, but the call sites already checked this before calling. Redundant guards on every handler.
+LOW-7	test_app/main.cpp:204–213	g_seen and g_csv are accessed without g_rwr_mutex during setup. Safe only because the receive thread hasn't started yet — fragile implicit ordering with no enforcement.
+LOW-8	src/control_registry.cpp:182–195	An action with all-empty input_id steps emits a warning, sets load_ok = false, but is still inserted into the registry with an empty steps array. command() will silently no-op for it.
+LOW-9	src/command_sender.cpp:128–176	send() and sendRaw() are near-identical. send() should build the string and delegate to sendRaw(), not duplicate all socket code.
+LOW-10	include/disco_io.h:40–42	Full <nlohmann/json.hpp> included in the public header due to private method signatures using json&. Inflates compile times for all consumers. Private parsing helpers should move to the .cpp.
+---
+Summary: 2 Critical, 7 High, 11 Medium, 10 Low — 30 issues total.
+The most impactful fixes are CRIT-2 (dual-mutex arg state race), CRIT-3 (stale running_ flag on socket error), HIGH-7 (partial registry on failed load), and MED-8 (uncaught JSON exception terminating the process). Most individual fixes are small-effort; the only large-effort item is MED-11 (async JSON parsing).
