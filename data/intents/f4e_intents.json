@@ -21,6 +21,7 @@
             "type": "DirectControl",
             "control": "GEAR",
             "value": "UP",
+            "safety_level": "confirm",
             "phrases": [
                 "gear up",
                 "raise the gear",
@@ -110,6 +111,7 @@
             "type": "DirectControl",
             "control": "MASTER_ARM",
             "value": "ARM",
+            "safety_level": "confirm",
             "phrases": [
                 "master arm on",
                 "arm the master arm",
@@ -484,6 +486,7 @@
             "type": "DirectControl",
             "control": "WEAPON_SELECT",
             "value": "ARM",
+            "safety_level": "confirm",
             "phrases": [
                 "weapon select arm",
                 "select arm position",

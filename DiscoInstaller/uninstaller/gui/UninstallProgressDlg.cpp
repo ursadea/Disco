@@ -15,7 +15,8 @@ UninstallProgressDlg::UninstallProgressDlg(wxWindow* parent,
     : wxDialog(parent, wxID_ANY, L"Uninstalling...",
                wxDefaultPosition, wxSize(600, 450),
                wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER),
-      m_logPath(logPath), m_mode(mode), m_uninstallComplete(false), m_uninstallSuccess(false) {
+      m_logPath(logPath), m_mode(mode), m_uninstallComplete(false), m_uninstallSuccess(false),
+      m_alive(std::make_shared<std::atomic<bool>>(true)) {
 
     // Main sizer
     wxBoxSizer* mainSizer = new wxBoxSizer(wxVERTICAL);
@@ -70,6 +71,9 @@ UninstallProgressDlg::UninstallProgressDlg(wxWindow* parent,
 }
 
 UninstallProgressDlg::~UninstallProgressDlg() {
+    // Signal alive flag before joining so any queued CallAfter lambdas skip
+    // touching `this` after the window memory is freed.
+    m_alive->store(false);
     // Wait for worker thread if still running
     if (m_workerThread.joinable()) {
         if (m_engine) {
@@ -91,9 +95,11 @@ void UninstallProgressDlg::StartUninstall() {
     m_engine = std::make_unique<UninstallEngine>(m_mode, *logger);
 
     // Set progress callback
-    m_engine->SetProgressCallback([this](int percent, const std::wstring& statusMsg) {
+    auto alive = m_alive;
+    m_engine->SetProgressCallback([this, alive](int percent, const std::wstring& statusMsg) {
         wxString wxMsg(statusMsg);
-        CallAfter([this, percent, wxMsg]() {
+        CallAfter([this, alive, percent, wxMsg]() {
+            if (!alive->load()) return;
             OnProgress(percent, wxMsg);
         });
     });
@@ -101,7 +107,9 @@ void UninstallProgressDlg::StartUninstall() {
     // Start worker thread.
     // logger ownership is transferred into the lambda; it is deleted exactly once
     // at the end of the thread function regardless of which exit path is taken.
-    m_workerThread = std::thread([this, logger]() {
+    // alive is captured so every CallAfter lambda can bail out if the dialog
+    // has already been destroyed by the time the event fires.
+    m_workerThread = std::thread([this, logger, alive]() {
         std::unique_ptr<InstallLogger> loggerOwner(logger);
         bool success = true;
 
@@ -109,7 +117,8 @@ void UninstallProgressDlg::StartUninstall() {
             // Load install log
             success = m_engine->LoadInstallLog(m_logPath);
             if (!success) {
-                CallAfter([this]() {
+                CallAfter([this, alive]() {
+                    if (!alive->load()) return;
                     OnUninstallComplete(false, L"Failed to load installation log");
                 });
                 return;
@@ -125,7 +134,8 @@ void UninstallProgressDlg::StartUninstall() {
                 // Prepare cleanup tool early (before removing files) so we have a copy
                 if (m_mode == UninstallMode::Complete) {
                     if (!m_engine->PrepareCleanupTool(GetCurrentProcessId())) {
-                        CallAfter([this]() {
+                        CallAfter([this, alive]() {
+                            if (!alive->load()) return;
                             OnUninstallComplete(false, L"Failed to prepare cleanup tool");
                         });
                         return;
@@ -135,7 +145,8 @@ void UninstallProgressDlg::StartUninstall() {
                 // Remove DCS integration
                 success = m_engine->RemoveDCSIntegration();
                 if (!success) {
-                    CallAfter([this]() {
+                    CallAfter([this, alive]() {
+                        if (!alive->load()) return;
                         OnUninstallComplete(false, L"Failed to remove DCS integration");
                     });
                     return;
@@ -144,7 +155,8 @@ void UninstallProgressDlg::StartUninstall() {
                 // Remove shortcuts
                 success = m_engine->RemoveShortcuts();
                 if (!success) {
-                    CallAfter([this]() {
+                    CallAfter([this, alive]() {
+                        if (!alive->load()) return;
                         OnUninstallComplete(false, L"Failed to remove shortcuts");
                     });
                     return;
@@ -153,7 +165,8 @@ void UninstallProgressDlg::StartUninstall() {
                 // Remove firewall rules
                 success = m_engine->RemoveFirewallRules();
                 if (!success) {
-                    CallAfter([this]() {
+                    CallAfter([this, alive]() {
+                        if (!alive->load()) return;
                         OnUninstallComplete(false, L"Failed to remove firewall rules");
                     });
                     return;
@@ -162,7 +175,8 @@ void UninstallProgressDlg::StartUninstall() {
                 // Remove registry entries
                 success = m_engine->RemoveRegistry();
                 if (!success) {
-                    CallAfter([this]() {
+                    CallAfter([this, alive]() {
+                        if (!alive->load()) return;
                         OnUninstallComplete(false, L"Failed to remove registry entries");
                     });
                     return;
@@ -172,7 +186,8 @@ void UninstallProgressDlg::StartUninstall() {
                 if (m_mode != UninstallMode::KeepUserData) {
                     success = m_engine->RemoveFiles();
                     if (!success) {
-                        CallAfter([this]() {
+                        CallAfter([this, alive]() {
+                            if (!alive->load()) return;
                             OnUninstallComplete(false, L"Failed to remove files");
                         });
                         return;
@@ -183,7 +198,8 @@ void UninstallProgressDlg::StartUninstall() {
                 // directory after this process exits.
                 if (m_mode == UninstallMode::Complete) {
                     if (!m_engine->LaunchCleanupTool()) {
-                        CallAfter([this]() {
+                        CallAfter([this, alive]() {
+                            if (!alive->load()) return;
                             OnUninstallComplete(false, L"Failed to launch cleanup tool");
                         });
                         return;
@@ -195,17 +211,20 @@ void UninstallProgressDlg::StartUninstall() {
             }
 
             // Success!
-            CallAfter([this, success]() {
+            CallAfter([this, alive, success]() {
+                if (!alive->load()) return;
                 OnUninstallComplete(success, wxEmptyString);
             });
 
         } catch (const std::exception& ex) {
             wxString error = wxString::Format(L"Exception: %s", ex.what());
-            CallAfter([this, error]() {
+            CallAfter([this, alive, error]() {
+                if (!alive->load()) return;
                 OnUninstallComplete(false, error);
             });
         } catch (...) {
-            CallAfter([this]() {
+            CallAfter([this, alive]() {
+                if (!alive->load()) return;
                 OnUninstallComplete(false, L"Unknown exception");
             });
         }

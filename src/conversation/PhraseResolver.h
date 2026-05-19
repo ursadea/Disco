@@ -15,6 +15,9 @@ struct PhraseEntry {
     std::string              resourceId;
     std::string              responseText;
     std::vector<std::string> phrases;  // pre-normalized phrase table
+
+    enum class SafetyLevel { NONE, CONFIRM, BLOCK_IN_FLIGHT };
+    SafetyLevel safety_level = SafetyLevel::NONE;
 };
 
 // =============================================================================

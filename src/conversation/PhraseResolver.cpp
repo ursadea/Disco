@@ -58,6 +58,16 @@ bool PhraseResolver::LoadFromFile(const std::string& path) {
                 e.responseText = entry["response"].get<std::string>();
             }
 
+            // Parse safety_level (C-1/C-2 confirmation flow)
+            if (entry.contains("safety_level") && !entry["safety_level"].is_null()) {
+                std::string sl = entry["safety_level"].get<std::string>();
+                if (sl == "confirm") {
+                    e.safety_level = PhraseEntry::SafetyLevel::CONFIRM;
+                } else if (sl == "block_in_flight") {
+                    e.safety_level = PhraseEntry::SafetyLevel::BLOCK_IN_FLIGHT;
+                }
+            }
+
             for (auto& p : entry.at("phrases")) {
                 e.phrases.push_back(Normalize(p.get<std::string>()));
             }
@@ -146,6 +156,17 @@ IntentResult PhraseResolver::Resolve(const std::string& text) const {
                 best.controlValue = entry.controlValue;
                 best.resourceId   = entry.resourceId;
                 best.responseText = entry.responseText;
+                // C-1/C-2: pass through safety level
+                switch (entry.safety_level) {
+                    case PhraseEntry::SafetyLevel::CONFIRM:
+                        best.safety_level = IntentResult::SafetyLevel::CONFIRM;
+                        break;
+                    case PhraseEntry::SafetyLevel::BLOCK_IN_FLIGHT:
+                        best.safety_level = IntentResult::SafetyLevel::BLOCK_IN_FLIGHT;
+                        break;
+                    default:
+                        best.safety_level = IntentResult::SafetyLevel::NONE;
+                }
             }
         }
     }

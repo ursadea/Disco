@@ -103,6 +103,11 @@ public:
     using ArgCb = std::function<void(const std::string& id, float value)>;
 
     /// Register a callback fired whenever the float value of output 'id' changes.
+    /// The callback receives the value that triggered the change (captured atomically).
+    /// WARNING (HIGH-5): During callback execution, other state getters (readFloat(),
+    /// rwrState(), etc.) may return newer values than the one that triggered this
+    /// callback. Callbacks should only use the provided 'value' parameter, not query
+    /// additional state, to avoid TOCTOU inconsistencies.
     void onArgChange(const std::string& id, ArgCb cb);
 
     // -------------------------------------------------------------------------
@@ -242,12 +247,17 @@ private:
     UdpReceiver     receiver_;
     CommandSender   sender_;
     ControlRegistry registry_;
+    bool            initialized_ = false;  // HIGH-4: guard against double-init
 
+    // Single mutex covers arg_values_, arg_callbacks_, and prev_arg_values_.
+    // Previously arg_callbacks_ and prev_arg_values_ lived under a separate
+    // arg_callbacks_mutex_, which created a TOCTOU race: two concurrent
+    // onArgUpdate() calls could both pass the prev != value check and fire
+    // the same callback twice.  Consolidating under one mutex eliminates that gap.
     mutable std::mutex                      arg_mutex_;
     std::unordered_map<int, float>          arg_values_;          // arg_number → latest value
-    mutable std::mutex                      arg_callbacks_mutex_;
-    std::unordered_map<std::string, ArgCb>  arg_callbacks_;       // output id → callback
-    std::unordered_map<std::string, float>  prev_arg_values_;     // output id → previous value
+    std::unordered_map<std::string, ArgCb>  arg_callbacks_;       // output id → callback  (guarded by arg_mutex_)
+    std::unordered_map<std::string, float>  prev_arg_values_;     // output id → previous value  (guarded by arg_mutex_)
 
     mutable std::mutex  rwr_mutex_;
     RwrState            rwr_state_;

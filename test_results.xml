@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="82" failures="2" disabled="1" errors="0" time="2.622" timestamp="2026-05-15T20:57:44.489" name="AllTests">
+  <testsuite name="PatternMatcherTest" tests="15" failures="0" disabled="1" skipped="0" errors="0" time="0." timestamp="2026-05-15T20:57:44.489">
+    <testcase name="ExactMatch" file="C:\Users\conbe\repos\Disco\tests\unit\test_pattern_matcher.cpp" line="69" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.489" classname="PatternMatcherTest" />
+    <testcase name="CaseInsensitive" file="C:\Users\conbe\repos\Disco\tests\unit\test_pattern_matcher.cpp" line="80" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="PatternMatcherTest" />
+    <testcase name="ParameterExtraction" file="C:\Users\conbe\repos\Disco\tests\unit\test_pattern_matcher.cpp" line="98" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="PatternMatcherTest" />
+    <testcase name="FlapsWithPositions" file="C:\Users\conbe\repos\Disco\tests\unit\test_pattern_matcher.cpp" line="110" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="PatternMatcherTest" />
+    <testcase name="ConfirmationPattern" file="C:\Users\conbe\repos\Disco\tests\unit\test_pattern_matcher.cpp" line="119" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="PatternMatcherTest" />
+    <testcase name="NegationPattern" file="C:\Users\conbe\repos\Disco\tests\unit\test_pattern_matcher.cpp" line="127" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="PatternMatcherTest" />
+    <testcase name="NoMatch" file="C:\Users\conbe\repos\Disco\tests\unit\test_pattern_matcher.cpp" line="134" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="PatternMatcherTest" />
+    <testcase name="PriorityOrdering" file="C:\Users\conbe\repos\Disco\tests\unit\test_pattern_matcher.cpp" line="142" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="PatternMatcherTest" />
+    <testcase name="WhitespaceNormalization" file="C:\Users\conbe\repos\Disco\tests\unit\test_pattern_matcher.cpp" line="151" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="PatternMatcherTest" />
+    <testcase name="EmptyInput" file="C:\Users\conbe\repos\Disco\tests\unit\test_pattern_matcher.cpp" line="164" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="PatternMatcherTest" />
+    <testcase name="MultiplePatterns" file="C:\Users\conbe\repos\Disco\tests\unit\test_pattern_matcher.cpp" line="171" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="PatternMatcherTest" />
+    <testcase name="PatternCount" file="C:\Users\conbe\repos\Disco\tests\unit\test_pattern_matcher.cpp" line="186" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="PatternMatcherTest" />
+    <testcase name="ClearPatterns" file="C:\Users\conbe\repos\Disco\tests\unit\test_pattern_matcher.cpp" line="190" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="PatternMatcherTest" />
+    <testcase name="RawTextPreserved" file="C:\Users\conbe\repos\Disco\tests\unit\test_pattern_matcher.cpp" line="198" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="PatternMatcherTest" />
+    <testcase name="DISABLED_PerformanceTest" file="C:\Users\conbe\repos\Disco\tests\unit\test_pattern_matcher.cpp" line="207" status="notrun" result="suppressed" time="0." timestamp="1969-12-31T16:00:00.000" classname="PatternMatcherTest" />
+  </testsuite>
+  <testsuite name="AircraftModuleTest" tests="16" failures="0" disabled="0" skipped="0" errors="0" time="0." timestamp="2026-05-15T20:57:44.490">
+    <testcase name="Identification" file="C:\Users\conbe\repos\Disco\tests\unit\test_aircraft_module.cpp" line="16" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="AircraftModuleTest" />
+    <testcase name="ControlsInitialized" file="C:\Users\conbe\repos\Disco\tests\unit\test_aircraft_module.cpp" line="22" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="AircraftModuleTest" />
+    <testcase name="WeaponsInitialized" file="C:\Users\conbe\repos\Disco\tests\unit\test_aircraft_module.cpp" line="43" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="AircraftModuleTest" />
+    <testcase name="SequencesDefined" file="C:\Users\conbe\repos\Disco\tests\unit\test_aircraft_module.cpp" line="64" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="AircraftModuleTest" />
+    <testcase name="ChecklistsDefined" file="C:\Users\conbe\repos\Disco\tests\unit\test_aircraft_module.cpp" line="82" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="AircraftModuleTest" />
+    <testcase name="HasControl" file="C:\Users\conbe\repos\Disco\tests\unit\test_aircraft_module.cpp" line="100" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="AircraftModuleTest" />
+    <testcase name="ValidateControl" file="C:\Users\conbe\repos\Disco\tests\unit\test_aircraft_module.cpp" line="108" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="AircraftModuleTest" />
+    <testcase name="ValidateInvalidControl" file="C:\Users\conbe\repos\Disco\tests\unit\test_aircraft_module.cpp" line="114" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="AircraftModuleTest" />
+    <testcase name="ValidateInvalidPosition" file="C:\Users\conbe\repos\Disco\tests\unit\test_aircraft_module.cpp" line="118" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="AircraftModuleTest" />
+    <testcase name="GetDcsBiosId" file="C:\Users\conbe\repos\Disco\tests\unit\test_aircraft_module.cpp" line="123" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="AircraftModuleTest" />
+    <testcase name="ValidPositions" file="C:\Users\conbe\repos\Disco\tests\unit\test_aircraft_module.cpp" line="129" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="AircraftModuleTest" />
+    <testcase name="ControlDescriptions" file="C:\Users\conbe\repos\Disco\tests\unit\test_aircraft_module.cpp" line="147" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="AircraftModuleTest" />
+    <testcase name="WeaponQuantities" file="C:\Users\conbe\repos\Disco\tests\unit\test_aircraft_module.cpp" line="159" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="AircraftModuleTest" />
+    <testcase name="PatternsPath" file="C:\Users\conbe\repos\Disco\tests\unit\test_aircraft_module.cpp" line="170" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="AircraftModuleTest" />
+    <testcase name="Features" file="C:\Users\conbe\repos\Disco\tests\unit\test_aircraft_module.cpp" line="178" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="AircraftModuleTest" />
+    <testcase name="StateQuery" file="C:\Users\conbe\repos\Disco\tests\unit\test_aircraft_module.cpp" line="188" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="AircraftModuleTest" />
+  </testsuite>
+  <testsuite name="AircraftFactoryTest" tests="5" failures="0" disabled="0" skipped="0" errors="0" time="0." timestamp="2026-05-15T20:57:44.490">
+    <testcase name="CreateF4E" file="C:\Users\conbe\repos\Disco\tests\unit\test_aircraft_module.cpp" line="198" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="AircraftFactoryTest" />
+    <testcase name="CreateCaseInsensitive" file="C:\Users\conbe\repos\Disco\tests\unit\test_aircraft_module.cpp" line="204" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="AircraftFactoryTest" />
+    <testcase name="CreateUnsupported" file="C:\Users\conbe\repos\Disco\tests\unit\test_aircraft_module.cpp" line="218" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="AircraftFactoryTest" />
+    <testcase name="SupportedAircraft" file="C:\Users\conbe\repos\Disco\tests\unit\test_aircraft_module.cpp" line="223" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="AircraftFactoryTest" />
+    <testcase name="IsSupported" file="C:\Users\conbe\repos\Disco\tests\unit\test_aircraft_module.cpp" line="240" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="AircraftFactoryTest" />
+  </testsuite>
+  <testsuite name="ModeControllerTest" tests="2" failures="0" disabled="0" skipped="0" errors="0" time="0." timestamp="2026-05-15T20:57:44.490">
+    <testcase name="InitialState" file="C:\Users\conbe\repos\Disco\tests\unit\test_mode_system.cpp" line="16" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="ModeControllerTest" />
+    <testcase name="RegisterMode" file="C:\Users\conbe\repos\Disco\tests\unit\test_mode_system.cpp" line="21" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="ModeControllerTest" />
+  </testsuite>
+  <testsuite name="DirectControlModeTest" tests="2" failures="1" disabled="0" skipped="0" errors="0" time="0." timestamp="2026-05-15T20:57:44.490">
+    <testcase name="ModeName" file="C:\Users\conbe\repos\Disco\tests\unit\test_mode_system.cpp" line="38" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="DirectControlModeTest" />
+    <testcase name="HandleGearDown" file="C:\Users\conbe\repos\Disco\tests\unit\test_mode_system.cpp" line="42" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="DirectControlModeTest">
+      <failure message="C:\Users\conbe\repos\Disco\tests\unit\test_mode_system.cpp:46&#x0A;Value of: mode_-&gt;HandleIntent(*intent)&#x0A;  Actual: false&#x0A;Expected: true&#x0A;" type=""><![CDATA[C:\Users\conbe\repos\Disco\tests\unit\test_mode_system.cpp:46
+Value of: mode_->HandleIntent(*intent)
+  Actual: false
+Expected: true
+]]></failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="ModeIntegrationTest" tests="1" failures="1" disabled="0" skipped="0" errors="0" time="0." timestamp="2026-05-15T20:57:44.490">
+    <testcase name="FullWorkflow" file="C:\Users\conbe\repos\Disco\tests\unit\test_mode_system.cpp" line="49" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="ModeIntegrationTest">
+      <failure message="C:\Users\conbe\repos\Disco\tests\unit\test_mode_system.cpp:57&#x0A;Value of: controller.HandleIntent(*intent)&#x0A;  Actual: false&#x0A;Expected: true&#x0A;" type=""><![CDATA[C:\Users\conbe\repos\Disco\tests\unit\test_mode_system.cpp:57
+Value of: controller.HandleIntent(*intent)
+  Actual: false
+Expected: true
+]]></failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="ThreadSafeQueueTest" tests="3" failures="0" disabled="0" skipped="0" errors="0" time="0." timestamp="2026-05-15T20:57:44.490">
+    <testcase name="PushPopBasic" file="C:\Users\conbe\repos\Disco\tests\unit\test_thread_safe_queue.cpp" line="6" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="ThreadSafeQueueTest" />
+    <testcase name="PushBoundedDropsOldest" file="C:\Users\conbe\repos\Disco\tests\unit\test_thread_safe_queue.cpp" line="19" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="ThreadSafeQueueTest" />
+    <testcase name="PushBoundedMaxZeroBehavesAsUnbounded" file="C:\Users\conbe\repos\Disco\tests\unit\test_thread_safe_queue.cpp" line="36" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="ThreadSafeQueueTest" />
+  </testsuite>
+  <testsuite name="UIEventFactoryTest" tests="3" failures="0" disabled="0" skipped="0" errors="0" time="0." timestamp="2026-05-15T20:57:44.490">
+    <testcase name="TranscriptUpdateFormatsText" file="C:\Users\conbe\repos\Disco\tests\unit\test_ui_event_queue.cpp" line="7" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="UIEventFactoryTest" />
+    <testcase name="TTSStateUpdateSetsSpeaking" file="C:\Users\conbe\repos\Disco\tests\unit\test_ui_event_queue.cpp" line="13" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="UIEventFactoryTest" />
+    <testcase name="ChecklistStateChangeCarriesPayload" file="C:\Users\conbe\repos\Disco\tests\unit\test_ui_event_queue.cpp" line="19" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.490" classname="UIEventFactoryTest" />
+  </testsuite>
+  <testsuite name="ChecklistDefinitionTest" tests="2" failures="0" disabled="0" skipped="0" errors="0" time="0.007" timestamp="2026-05-15T20:57:44.490">
+    <testcase name="LoadsValidFormatAFile" file="C:\Users\conbe\repos\Disco\tests\unit\test_checklist_definition.cpp" line="9" status="run" result="completed" time="0.004" timestamp="2026-05-15T20:57:44.490" classname="ChecklistDefinitionTest" />
+    <testcase name="RejectsMissingRequiredKeys" file="C:\Users\conbe\repos\Disco\tests\unit\test_checklist_definition.cpp" line="39" status="run" result="completed" time="0.003" timestamp="2026-05-15T20:57:44.495" classname="ChecklistDefinitionTest" />
+  </testsuite>
+  <testsuite name="ChecklistLibraryTest" tests="1" failures="0" disabled="0" skipped="0" errors="0" time="0.004" timestamp="2026-05-15T20:57:44.498">
+    <testcase name="LoadsValidAndSkipsInvalidFiles" file="C:\Users\conbe\repos\Disco\tests\unit\test_checklist_library.cpp" line="9" status="run" result="completed" time="0.004" timestamp="2026-05-15T20:57:44.498" classname="ChecklistLibraryTest" />
+  </testsuite>
+  <testsuite name="ChecklistManagerTest" tests="2" failures="0" disabled="0" skipped="0" errors="0" time="2.52" timestamp="2026-05-15T20:57:44.502">
+    <testcase name="StartAndAbort" file="C:\Users\conbe\repos\Disco\tests\unit\test_checklist_manager.cpp" line="9" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:44.502" classname="ChecklistManagerTest" />
+    <testcase name="NarrativeItemAutoAdvances" file="C:\Users\conbe\repos\Disco\tests\unit\test_checklist_manager.cpp" line="25" status="run" result="completed" time="2.52" timestamp="2026-05-15T20:57:44.502" classname="ChecklistManagerTest" />
+  </testsuite>
+  <testsuite name="NamingAlignmentTest" tests="8" failures="0" disabled="0" skipped="0" errors="0" time="0.028" timestamp="2026-05-15T20:57:47.023">
+    <testcase name="IntentControlIDsMatchAircraftDcsBiosIds" file="C:\Users\conbe\repos\Disco\tests\unit\test_naming_alignment.cpp" line="99" status="run" result="completed" time="0.004" timestamp="2026-05-15T20:57:47.023" classname="NamingAlignmentTest" />
+    <testcase name="IntentValuesMatchAircraftValidPositions" file="C:\Users\conbe\repos\Disco\tests\unit\test_naming_alignment.cpp" line="136" status="run" result="completed" time="0.003" timestamp="2026-05-15T20:57:47.027" classname="NamingAlignmentTest" />
+    <testcase name="AircraftDcsBiosIdsUseProperCase" file="C:\Users\conbe\repos\Disco\tests\unit\test_naming_alignment.cpp" line="177" status="run" result="completed" time="0.003" timestamp="2026-05-15T20:57:47.031" classname="NamingAlignmentTest" />
+    <testcase name="AircraftValidPositionsUseProperCase" file="C:\Users\conbe\repos\Disco\tests\unit\test_naming_alignment.cpp" line="197" status="run" result="completed" time="0.003" timestamp="2026-05-15T20:57:47.034" classname="NamingAlignmentTest" />
+    <testcase name="CommandTableActionsFollowNamingPattern" file="C:\Users\conbe\repos\Disco\tests\unit\test_naming_alignment.cpp" line="218" status="run" result="completed" time="0.003" timestamp="2026-05-15T20:57:47.038" classname="NamingAlignmentTest" />
+    <testcase name="ThreeLayerConsistency" file="C:\Users\conbe\repos\Disco\tests\unit\test_naming_alignment.cpp" line="251" status="run" result="completed" time="0.003" timestamp="2026-05-15T20:57:47.041" classname="NamingAlignmentTest" />
+    <testcase name="KnownControlsAreAligned" file="C:\Users\conbe\repos\Disco\tests\unit\test_naming_alignment.cpp" line="283" status="run" result="completed" time="0.003" timestamp="2026-05-15T20:57:47.045" classname="NamingAlignmentTest" />
+    <testcase name="RequiredDataFilesExist" file="C:\Users\conbe\repos\Disco\tests\unit\test_naming_alignment.cpp" line="328" status="run" result="completed" time="0.003" timestamp="2026-05-15T20:57:47.048" classname="NamingAlignmentTest" />
+  </testsuite>
+  <testsuite name="SequenceDefinitionTest" tests="5" failures="0" disabled="0" skipped="0" errors="0" time="0.009" timestamp="2026-05-15T20:57:47.052">
+    <testcase name="LoadsCurrentSchema" file="C:\Users\conbe\repos\Disco\tests\unit\test_sequence_definition.cpp" line="25" status="run" result="completed" time="0.005" timestamp="2026-05-15T20:57:47.052" classname="SequenceDefinitionTest" />
+    <testcase name="LoadsLegacySchema" file="C:\Users\conbe\repos\Disco\tests\unit\test_sequence_definition.cpp" line="75" status="run" result="completed" time="0.003" timestamp="2026-05-15T20:57:47.057" classname="SequenceDefinitionTest" />
+    <testcase name="ActualColdStartFileLoads" file="C:\Users\conbe\repos\Disco\tests\unit\test_sequence_definition.cpp" line="136" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:47.061" classname="SequenceDefinitionTest" />
+    <testcase name="ActualRigForLandingFileLoads" file="C:\Users\conbe\repos\Disco\tests\unit\test_sequence_definition.cpp" line="153" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:47.061" classname="SequenceDefinitionTest" />
+    <testcase name="MissingFileReturnsFalse" file="C:\Users\conbe\repos\Disco\tests\unit\test_sequence_definition.cpp" line="167" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:47.061" classname="SequenceDefinitionTest" />
+  </testsuite>
+  <testsuite name="PhraseResolverTest" tests="17" failures="0" disabled="0" skipped="0" errors="0" time="0.05" timestamp="2026-05-15T20:57:47.061">
+    <testcase name="ExactMatchResolves" file="C:\Users\conbe\repos\Disco\tests\unit\test_phrase_resolver.cpp" line="61" status="run" result="completed" time="0.003" timestamp="2026-05-15T20:57:47.061" classname="PhraseResolverTest" />
+    <testcase name="BelowThresholdReturnsUnknown" file="C:\Users\conbe\repos\Disco\tests\unit\test_phrase_resolver.cpp" line="72" status="run" result="completed" time="0.001" timestamp="2026-05-15T20:57:47.065" classname="PhraseResolverTest" />
+    <testcase name="TakeOffFusesToTakeoff" file="C:\Users\conbe\repos\Disco\tests\unit\test_phrase_resolver.cpp" line="84" status="run" result="completed" time="0.003" timestamp="2026-05-15T20:57:47.066" classname="PhraseResolverTest" />
+    <testcase name="ShutDownFusesToShutdown" file="C:\Users\conbe\repos\Disco\tests\unit\test_phrase_resolver.cpp" line="95" status="run" result="completed" time="0.003" timestamp="2026-05-15T20:57:47.069" classname="PhraseResolverTest" />
+    <testcase name="InterLockFusesToInterlock" file="C:\Users\conbe\repos\Disco\tests\unit\test_phrase_resolver.cpp" line="105" status="run" result="completed" time="0.003" timestamp="2026-05-15T20:57:47.073" classname="PhraseResolverTest" />
+    <testcase name="BullPupFusesToBullpup" file="C:\Users\conbe\repos\Disco\tests\unit\test_phrase_resolver.cpp" line="115" status="run" result="completed" time="0.003" timestamp="2026-05-15T20:57:47.076" classname="PhraseResolverTest" />
+    <testcase name="SideWinderFusesToSidewinder" file="C:\Users\conbe\repos\Disco\tests\unit\test_phrase_resolver.cpp" line="125" status="run" result="completed" time="0.003" timestamp="2026-05-15T20:57:47.080" classname="PhraseResolverTest" />
+    <testcase name="AimSevenEqualsAim7" file="C:\Users\conbe\repos\Disco\tests\unit\test_phrase_resolver.cpp" line="138" status="run" result="completed" time="0.003" timestamp="2026-05-15T20:57:47.084" classname="PhraseResolverTest" />
+    <testcase name="AimNineEqualsAim9" file="C:\Users\conbe\repos\Disco\tests\unit\test_phrase_resolver.cpp" line="149" status="run" result="completed" time="0.003" timestamp="2026-05-15T20:57:47.087" classname="PhraseResolverTest" />
+    <testcase name="AgmTwelveEqualsAgm12" file="C:\Users\conbe\repos\Disco\tests\unit\test_phrase_resolver.cpp" line="159" status="run" result="completed" time="0.003" timestamp="2026-05-15T20:57:47.090" classname="PhraseResolverTest" />
+    <testcase name="AgmSixtyFiveEqualsAgm65" file="C:\Users\conbe\repos\Disco\tests\unit\test_phrase_resolver.cpp" line="169" status="run" result="completed" time="0.003" timestamp="2026-05-15T20:57:47.094" classname="PhraseResolverTest" />
+    <testcase name="AGMSpacedMergesAcronym" file="C:\Users\conbe\repos\Disco\tests\unit\test_phrase_resolver.cpp" line="182" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:47.097" classname="PhraseResolverTest" />
+    <testcase name="AGMSpacedWithDigit" file="C:\Users\conbe\repos\Disco\tests\unit\test_phrase_resolver.cpp" line="193" status="run" result="completed" time="0." timestamp="2026-05-15T20:57:47.098" classname="PhraseResolverTest" />
+    <testcase name="ExistingPhrasesUnaffected" file="C:\Users\conbe\repos\Disco\tests\unit\test_phrase_resolver.cpp" line="208" status="run" result="completed" time="0.003" timestamp="2026-05-15T20:57:47.099" classname="PhraseResolverTest" />
+    <testcase name="CompoundInputMatchesSplitPhrase" file="C:\Users\conbe\repos\Disco\tests\unit\test_phrase_resolver.cpp" line="220" status="run" result="completed" time="0.002" timestamp="2026-05-15T20:57:47.102" classname="PhraseResolverTest" />
+    <testcase name="ResolveTopNReturnsSortedCandidates" file="C:\Users\conbe\repos\Disco\tests\unit\test_phrase_resolver.cpp" line="235" status="run" result="completed" time="0.003" timestamp="2026-05-15T20:57:47.105" classname="PhraseResolverTest" />
+    <testcase name="EngineShutdownSplitVariant" file="C:\Users\conbe\repos\Disco\tests\unit\test_phrase_resolver.cpp" line="256" status="run" result="completed" time="0.003" timestamp="2026-05-15T20:57:47.108" classname="PhraseResolverTest" />
+  </testsuite>
+</testsuites>

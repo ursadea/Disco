@@ -31,13 +31,19 @@ DependencyChecker::VCRedistInfo DependencyChecker::CheckVCRedist2019x64() {
     info.found = true;
 
     // Read Version string if present
-    wchar_t verBuf[64] = {};
-    DWORD verSize = sizeof(verBuf);
     DWORD type = 0;
-    if (RegQueryValueExW(hKey, L"Version", nullptr, &type,
-                         reinterpret_cast<LPBYTE>(verBuf), &verSize) == ERROR_SUCCESS
-        && type == REG_SZ) {
-        info.version = verBuf;
+    DWORD verSize = 0;
+    if (RegQueryValueExW(hKey, L"Version", nullptr, &type, nullptr, &verSize) == ERROR_SUCCESS
+        && type == REG_SZ && verSize > 0) {
+        std::wstring verBuf;
+        verBuf.resize(verSize / sizeof(wchar_t));
+        if (RegQueryValueExW(hKey, L"Version", nullptr, nullptr,
+                             reinterpret_cast<LPBYTE>(verBuf.data()), &verSize) == ERROR_SUCCESS) {
+            if (!verBuf.empty() && verBuf.back() == L'\0') {
+                verBuf.pop_back();
+            }
+            info.version = verBuf;
+        }
     }
 
     RegCloseKey(hKey);

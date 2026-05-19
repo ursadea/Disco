@@ -209,6 +209,20 @@ bool PayloadExtractor::ExtractZipToDir(const void* zipData, size_t zipSize,
         return false;
     }
 
+    // Canonicalize destDir once so every entry can be checked against it.
+    wchar_t canonDestBuf[MAX_PATH + 1];
+    DWORD destCanonLen = GetFullPathNameW(destDir.c_str(), MAX_PATH + 1, canonDestBuf, nullptr);
+    if (destCanonLen == 0 || destCanonLen > MAX_PATH) {
+        s_lastError = MakeSimpleError(L"Failed to resolve the canonical extraction directory path.");
+        mz_zip_reader_end(&zipArchive);
+        return false;
+    }
+    std::wstring canonDestDir(canonDestBuf, destCanonLen);
+    // Strip trailing separator for consistent prefix comparison.
+    while (!canonDestDir.empty() && canonDestDir.back() == L'\\') {
+        canonDestDir.pop_back();
+    }
+
     bool success = true;
     mz_uint fileCount = mz_zip_reader_get_num_files(&zipArchive);
 
@@ -240,6 +254,33 @@ bool PayloadExtractor::ExtractZipToDir(const void* zipData, size_t zipSize,
         }
 
         std::wstring destinationPath = destDir + L"\\" + filename;
+
+        // Security: verify the resolved path stays within destDir.
+        // A crafted entry like "../../Windows/evil.dll" would otherwise escape.
+        wchar_t canonFileBuf[MAX_PATH + 1];
+        DWORD fileCanonLen = GetFullPathNameW(destinationPath.c_str(),
+                                              MAX_PATH + 1, canonFileBuf, nullptr);
+        bool traversal = (fileCanonLen == 0 || fileCanonLen > MAX_PATH);
+        if (!traversal) {
+            std::wstring canonFilePath(canonFileBuf, fileCanonLen);
+            // The file must start with canonDestDir followed by a separator.
+            traversal = (canonFilePath.size() <= canonDestDir.size()) ||
+                        (canonFilePath.compare(0, canonDestDir.size(), canonDestDir) != 0) ||
+                        (canonFilePath[canonDestDir.size()] != L'\\');
+        }
+        if (traversal) {
+            s_lastError = MakeSimpleError(
+                L"Security: ZIP payload contains a path-traversal entry (\"" + filename +
+                L"\"). Installation has been aborted.");
+            MessageBoxW(nullptr,
+                (L"A security violation was detected in the installation package:\n\n" +
+                 s_lastError +
+                 L"\n\nPlease do not use this installer and report the issue.").c_str(),
+                L"Disco Installer \u2014 Security Error",
+                MB_OK | MB_ICONERROR);
+            success = false;
+            break;
+        }
         size_t lastSlash = destinationPath.find_last_of(L'\\');
         if (lastSlash != std::wstring::npos) {
             std::wstring destinationDir = destinationPath.substr(0, lastSlash);

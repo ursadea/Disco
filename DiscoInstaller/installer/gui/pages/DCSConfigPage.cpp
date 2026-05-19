@@ -47,8 +47,7 @@ DCSConfigPage::DCSConfigPage(wxWizard* parent, InstallerConfig& config)
             auto& dcs = m_config.dcsInstances[i];
 
             wxCheckBox* checkbox = new wxCheckBox(this, wxID_ANY, dcs.name);
-            checkbox->SetValue(true); // Default to selected
-            dcs.selected = true;
+            checkbox->SetValue(true); // Default checked; dcs.selected is committed only in SaveSelections()
 
             // Store checkbox for later retrieval
             m_dcsCheckboxes.push_back(checkbox);

@@ -47,7 +47,12 @@ bool DCSIntegration::RunInstall(InstallerConfig& config,
         std::wstring exportLuaPath = scriptsDir + L"\\Export.lua";
 
         if (!PathFileExistsW(scriptsDir.c_str())) {
-            CreateDirectoryW(scriptsDir.c_str(), nullptr);
+            // H-2 fix: check return value - continue only if directory was created or already exists
+            if (!CreateDirectoryW(scriptsDir.c_str(), nullptr)) {
+                DWORD err = GetLastError();
+                logger.LogError(L"Failed to create Scripts directory for DCS: " + dcs->name + L" (error " + std::to_wstring(err) + L")");
+                return false;
+            }
         }
 
         std::wstring backupPath;

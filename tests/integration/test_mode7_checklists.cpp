@@ -2,6 +2,8 @@
 #include "sequencing/ChecklistManager.h"
 #include "sequencing/ChecklistDefinition.h"
 #include "ui/ui_event_queue.h"
+#include <chrono>
+#include <thread>
 
 using namespace disco;
 
@@ -21,6 +23,17 @@ protected:
         // Create ChecklistManager (voice=nullptr for tests)
         checklistManager_ = std::make_unique<ChecklistManager>(
             nullptr, *uiQueue_);
+    }
+
+    // Poll until pred() is true or maxMs milliseconds have elapsed.
+    // Returns true if pred() became true before the deadline.
+    template<typename Pred>
+    static bool WaitFor(Pred pred, int maxMs = 3000) {
+        auto deadline = std::chrono::steady_clock::now()
+                      + std::chrono::milliseconds(maxMs);
+        while (!pred() && std::chrono::steady_clock::now() < deadline)
+            std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        return pred();
     }
     
     // Helper to create a simple test checklist
@@ -113,9 +126,7 @@ TEST_F(Mode7IntegrationTest, AcceptsCorrectResponse) {
     auto checklist = CreateTestChecklist();
     checklistManager_->Start(checklist);
     
-    // Wait for initial item to be read
-    std::this_thread::sleep_for(std::chrono::milliseconds(100));
-    
+    // State is WaitingResponse immediately after Start(); no sleep required.
     // First item expects "on" for battery switch
     bool consumed = checklistManager_->HandleInput("on");
     
@@ -126,8 +137,8 @@ TEST_F(Mode7IntegrationTest, AcceptsCorrectResponse) {
 TEST_F(Mode7IntegrationTest, AcceptsGenericAcknowledgment) {
     auto checklist = CreateTestChecklist();
     checklistManager_->Start(checklist);
-    std::this_thread::sleep_for(std::chrono::milliseconds(100));
     
+    // State is WaitingResponse immediately after Start(); no sleep required.
     // Generic acknowledgments should work
     bool consumed = checklistManager_->HandleInput("check");
     
@@ -138,21 +149,21 @@ TEST_F(Mode7IntegrationTest, AcceptsGenericAcknowledgment) {
 TEST_F(Mode7IntegrationTest, HandlesIncorrectResponse) {
     auto checklist = CreateTestChecklist();
     checklistManager_->Start(checklist);
-    std::this_thread::sleep_for(std::chrono::milliseconds(1000));  // Wait for item to be read
 
     int initialIndex = checklistManager_->GetCurrentItemIndex();
 
-    // Incorrect response - ChecklistManager will retry and re-read the item
-    // but the index doesn't change until a valid acknowledgment
-    bool consumed = checklistManager_->HandleInput("wrong response that won't match");
+    // "negative" contains no acknowledgment word and does not sub-string match
+    // item[0].response ("on"), so it triggers Action::Retry — index must not advance.
+    bool consumed = checklistManager_->HandleInput("negative");
 
     EXPECT_TRUE(consumed);  // Input is consumed even if incorrect
+    // Index must NOT advance on a wrong response.
+    EXPECT_EQ(checklistManager_->GetCurrentItemIndex(), initialIndex);
 }
 
 TEST_F(Mode7IntegrationTest, RecognizesAbortCommand) {
     auto checklist = CreateTestChecklist();
     checklistManager_->Start(checklist);
-    std::this_thread::sleep_for(std::chrono::milliseconds(100));
     
     bool consumed = checklistManager_->HandleInput("abort checklist");
     
@@ -163,18 +174,19 @@ TEST_F(Mode7IntegrationTest, RecognizesAbortCommand) {
 TEST_F(Mode7IntegrationTest, AdvancesThroughMultipleItems) {
     auto checklist = CreateTestChecklist();
     checklistManager_->Start(checklist);
-    std::this_thread::sleep_for(std::chrono::milliseconds(100));
-    
-    // Advance through all items
+
+    // itemIndex_ and state are updated atomically inside HandleInput, so no
+    // inter-call sleep is required for correctness.
     checklistManager_->HandleInput("check");  // Item 0 → 1
-    std::this_thread::sleep_for(std::chrono::milliseconds(100));
-    
     checklistManager_->HandleInput("check");  // Item 1 → 2
-    std::this_thread::sleep_for(std::chrono::milliseconds(100));
-    
-    checklistManager_->HandleInput("check");  // Item 2 → complete
-    std::this_thread::sleep_for(std::chrono::milliseconds(200));
-    
+    checklistManager_->HandleInput("check");  // Item 2 → complete (synchronous)
+
+    // AdvanceOrComplete sets state=Completed synchronously when itemIndex_
+    // reaches the end; poll briefly to confirm rather than using a fixed sleep.
+    WaitFor([this] {
+        return checklistManager_->GetState() == ChecklistManager::State::Completed;
+    }, 1000);
+
     EXPECT_EQ(checklistManager_->GetCurrentItemIndex(), 3);
     EXPECT_EQ(checklistManager_->GetState(), ChecklistManager::State::Completed);
 }
@@ -186,13 +198,24 @@ TEST_F(Mode7IntegrationTest, AdvancesThroughMultipleItems) {
 TEST_F(Mode7IntegrationTest, NarrativeItemsAutoAdvance) {
     auto checklist = CreateNarrativeChecklist();
     checklistManager_->Start(checklist);
-    
-    // Give time for narrative items to auto-advance
-    std::this_thread::sleep_for(std::chrono::milliseconds(500));
-    
-    // Should have consumed incidental speech
+
+    // While on a narrative item the manager immediately consumes any speech
+    // (narrative items don't wait for a response — they speak and auto-advance).
     bool consumed = checklistManager_->HandleInput("anything");
     EXPECT_TRUE(consumed);
+
+    // Both narrative items auto-advance through detached threads:
+    //   800ms (Start thread) + 1200ms (item-0 auto-advance) +
+    //   ~500ms (AdvanceOrComplete) + 1200ms (item-1 auto-advance) ≈ 3700ms.
+    // Allow 5 s before declaring timeout.
+    bool completed = WaitFor([this] {
+        return checklistManager_->GetState() == ChecklistManager::State::Completed;
+    }, 5000);
+
+    EXPECT_TRUE(completed) << "Timed out waiting for narrative checklist to complete";
+    EXPECT_GE(checklistManager_->GetCurrentItemIndex(), 2)
+        << "Both narrative items should have been auto-advanced";
+    EXPECT_EQ(checklistManager_->GetState(), ChecklistManager::State::Completed);
 }
 
 // ============================================================================
@@ -207,14 +230,15 @@ TEST_F(Mode7IntegrationTest, HandlesEmptyChecklist) {
     // No items
 
     checklistManager_->Start(emptyChecklist);
-    std::this_thread::sleep_for(std::chrono::milliseconds(1000));
 
-    // With no items, should complete
-    // Note: Implementation may stay in WaitingResponse if there's no auto-advance for empty
-    auto state = checklistManager_->GetState();
-    EXPECT_TRUE(state == ChecklistManager::State::Completed || 
-                state == ChecklistManager::State::WaitingResponse)
-        << "Empty checklist should complete or wait";
+    // ReadCurrentItem() sees idx==0 >= items.size()==0 → calls AdvanceOrComplete()
+    // → state=Completed after the 800ms start-thread fires.
+    bool completed = WaitFor([this] {
+        return checklistManager_->GetState() == ChecklistManager::State::Completed;
+    }, 2000);
+
+    EXPECT_TRUE(completed) << "Empty checklist should complete after start thread fires";
+    EXPECT_EQ(checklistManager_->GetState(), ChecklistManager::State::Completed);
 }
 
 TEST_F(Mode7IntegrationTest, IgnoresInputWhenIdle) {
@@ -228,8 +252,8 @@ TEST_F(Mode7IntegrationTest, IgnoresInputWhenIdle) {
 TEST_F(Mode7IntegrationTest, TracksCurrentItemIndex) {
     auto checklist = CreateTestChecklist();
     checklistManager_->Start(checklist);
-    std::this_thread::sleep_for(std::chrono::milliseconds(100));
-    
+
+    // itemIndex_ is initialised to 0 synchronously in Start().
     EXPECT_EQ(checklistManager_->GetCurrentItemIndex(), 0);
     
     checklistManager_->HandleInput("check");

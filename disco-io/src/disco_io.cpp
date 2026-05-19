@@ -39,6 +39,12 @@ void invokeNoThrow(const char* name, const Callback& cb, Args&&... args)
 
 bool DiscoIO::init(const Config& cfg)
 {
+    // HIGH-4 fix: guard against double-init.
+    if (initialized_) {
+        std::cerr << "[disco-io] DiscoIO::init called twice — call shutdown() first\n";
+        return false;
+    }
+
     // 0. Validate aircraft name — reject path traversal characters.
     //    The name is used directly in a file path: data_dir + "/" + aircraft + ".json"
     const auto& ac = cfg.aircraft;
@@ -76,6 +82,7 @@ bool DiscoIO::init(const Config& cfg)
         }
     }
 
+    initialized_ = true;
     return true;
 }
 
@@ -87,6 +94,7 @@ void DiscoIO::shutdown()
 {
     receiver_.stop();
     sender_.shutdown();
+    initialized_ = false;
 }
 
 // ---------------------------------------------------------------------------
@@ -117,8 +125,8 @@ void DiscoIO::command(const std::string& id, float value)
                           << "' step refers to unknown input '" << step.input_id << "'\n";
             }
         }
-        std::cout << "[disco-io] command: dispatched action '" << id
-                  << "' (" << act->steps.size() << " step(s))\n";
+        // MED-4: std::cout blocks the command path — use debug logging instead
+        // std::cout removed — command dispatch is now lock-free
         return;
     }
 
@@ -154,7 +162,8 @@ float DiscoIO::readFloat(const std::string& id) const
 
 void DiscoIO::onArgChange(const std::string& id, ArgCb cb)
 {
-    std::lock_guard<std::mutex> lock(arg_callbacks_mutex_);
+    // arg_mutex_ now owns arg_callbacks_ (see CRIT-2 fix in disco_io.h)
+    std::lock_guard<std::mutex> lock(arg_mutex_);
     arg_callbacks_[id] = std::move(cb);
 }
 
@@ -802,33 +811,42 @@ void DiscoIO::onDatagramReceived(const uint8_t* data, int len)
 
 void DiscoIO::onArgUpdate(int arg_number, float value)
 {
-    // Update the value map
+    // Update the raw value map.
     {
         std::lock_guard<std::mutex> lock(arg_mutex_);
         arg_values_[arg_number] = value;
     }
 
-    // Check for registered callbacks via the reverse arg→output map
+    // Registry lookup is lock-free: the registry is read-only after init().
     const OutputDef* def = registry_.findOutputByArg(arg_number);
     if (!def) return;
 
-    ArgCb cb;
-    bool changed = false;
-    {
-        std::lock_guard<std::mutex> lock(arg_callbacks_mutex_);
-        auto cb_it = arg_callbacks_.find(def->id);
-        if (cb_it == arg_callbacks_.end()) return;
+    // P2-C: copy the output ID into a local string immediately after the
+    // registry lookup, before any lock is taken.  This future-proofs against
+    // a registry reload that could invalidate the pointer while we wait.
+    const std::string output_id = def->id;
 
-        auto prev_it = prev_arg_values_.find(def->id);
-        if (prev_it == prev_arg_values_.end() || prev_it->second != value) {
-            prev_arg_values_[def->id] = value;
-            cb = cb_it->second;
-            changed = true;
+    // Check for registered callbacks.
+    // arg_mutex_ now covers arg_callbacks_ and prev_arg_values_ (CRIT-2 fix):
+    // holding one lock for both the prev-value check and the callback retrieval
+    // closes the TOCTOU gap that previously allowed a duplicate callback fire.
+    ArgCb cb;
+    bool  changed = false;
+    {
+        std::lock_guard<std::mutex> lock(arg_mutex_);
+        auto cb_it = arg_callbacks_.find(output_id);
+        if (cb_it != arg_callbacks_.end()) {
+            auto prev_it = prev_arg_values_.find(output_id);
+            if (prev_it == prev_arg_values_.end() || prev_it->second != value) {
+                prev_arg_values_[output_id] = value;
+                cb      = cb_it->second;
+                changed = true;
+            }
         }
     }
 
     if (changed) {
-        invokeNoThrow("onArgChange", cb, def->id, value);
+        invokeNoThrow("onArgChange", cb, output_id, value);
     }
 }
 

@@ -182,11 +182,23 @@ void ChecklistManager::ReadCurrentItem() {
     int idx = itemIndex_.load();
     std::string challenge;
     std::string expected;
+    bool allDone = false;
     {
         std::lock_guard<std::mutex> lk(mutex_);
-        if (idx >= static_cast<int>(current_.items.size())) return;
-        challenge = current_.items[idx].challenge;
-        expected  = current_.items[idx].response;
+        if (idx >= static_cast<int>(current_.items.size())) {
+            // All items consumed (covers empty checklists and any edge-case
+            // where ReadCurrentItem is called after the last item was accepted).
+            allDone = true;
+        } else {
+            challenge = current_.items[idx].challenge;
+            expected  = current_.items[idx].response;
+        }
+    }
+
+    // Nothing left to read — complete the checklist.
+    if (allDone) {
+        AdvanceOrComplete();
+        return;
     }
 
     if (expected.empty()) {

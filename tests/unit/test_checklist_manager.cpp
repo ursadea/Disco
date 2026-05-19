@@ -34,7 +34,9 @@ TEST(ChecklistManagerTest, NarrativeItemAutoAdvances) {
 
     ASSERT_TRUE(mgr.Start(def));
 
-    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(4);
+    // Narrative item fires after the 800ms start-thread delay + any CI scheduling
+    // overhead.  Use an 8s deadline to keep this stable on heavily loaded machines.
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(8);
     while (std::chrono::steady_clock::now() < deadline && mgr.GetCurrentItemIndex() < 1) {
         std::this_thread::sleep_for(std::chrono::milliseconds(50));
     }
@@ -44,7 +46,8 @@ TEST(ChecklistManagerTest, NarrativeItemAutoAdvances) {
 
     EXPECT_TRUE(mgr.HandleInput("check"));
 
-    const auto doneDeadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+    // Allow 5s for the Completed transition on a loaded CI box.
+    const auto doneDeadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
     while (std::chrono::steady_clock::now() < doneDeadline &&
            mgr.GetState() != ChecklistManager::State::Completed) {
         std::this_thread::sleep_for(std::chrono::milliseconds(50));

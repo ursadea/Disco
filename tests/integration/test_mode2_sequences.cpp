@@ -8,6 +8,16 @@
 using namespace disco;
 using namespace std::chrono_literals;
 
+// Poll until pred() is true or maxMs have elapsed.
+template<typename Pred>
+static bool WaitFor(Pred pred, int maxMs = 1000) {
+    auto deadline = std::chrono::steady_clock::now()
+                  + std::chrono::milliseconds(maxMs);
+    while (!pred() && std::chrono::steady_clock::now() < deadline)
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    return pred();
+}
+
 /**
  * @brief Integration test for Mode 2: Pilot Semi-Automation (Sequences)
  * 
@@ -100,13 +110,17 @@ TEST_F(Mode2IntegrationTest, CanPauseSequence) {
     auto seq = CreateTestSequence();
     sequenceRunner_->Start(seq);
     
-    // Give it time to start
+    // Give the runner thread time to start (state is set synchronously in
+    // Start(), but we want the thread to be executing before we pause).
     std::this_thread::sleep_for(50ms);
     
     sequenceRunner_->Pause();
     
-    // Give it time to pause
-    std::this_thread::sleep_for(50ms);
+    // Pause() is an atomic CAS so state transitions to Paused synchronously.
+    // Wait up to 300ms to cover any scheduling delay on loaded CI.
+    WaitFor([this] {
+        return sequenceRunner_->GetState() == SequenceRunner::State::Paused;
+    }, 300);
     
     EXPECT_EQ(sequenceRunner_->GetState(), SequenceRunner::State::Paused);
 }
@@ -117,11 +131,21 @@ TEST_F(Mode2IntegrationTest, CanResumeSequence) {
     std::this_thread::sleep_for(50ms);
     
     sequenceRunner_->Pause();
-    std::this_thread::sleep_for(50ms);
+    // Confirm paused before resuming to avoid a no-op Resume().
+    WaitFor([this] {
+        return sequenceRunner_->GetState() == SequenceRunner::State::Paused;
+    }, 300);
     
     sequenceRunner_->Resume();
     
-    // After resume, should be running or completed
+    // Resume() atomically sets state back to Running; allow a brief window for
+    // the runner thread to process the notification.
+    WaitFor([this] {
+        auto s = sequenceRunner_->GetState();
+        return s == SequenceRunner::State::Running ||
+               s == SequenceRunner::State::Completed;
+    }, 300);
+
     auto state = sequenceRunner_->GetState();
     EXPECT_TRUE(state == SequenceRunner::State::Running || 
                 state == SequenceRunner::State::Completed);
@@ -134,7 +158,11 @@ TEST_F(Mode2IntegrationTest, CanAbortSequence) {
     
     sequenceRunner_->Abort();
     
-    std::this_thread::sleep_for(100ms);
+    // Abort() stores abortFlag and sets state atomically; wait briefly for the
+    // runner thread to observe the flag and confirm its final state.
+    WaitFor([this] {
+        return sequenceRunner_->GetState() == SequenceRunner::State::Aborted;
+    }, 500);
     
     EXPECT_EQ(sequenceRunner_->GetState(), SequenceRunner::State::Aborted);
 }

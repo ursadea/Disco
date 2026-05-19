@@ -232,6 +232,7 @@ set(DISCO_CORE_REMAINING_SOURCES
     src/conversation/conversation_subsystem.cpp
     src/conversation/PhraseResolver.cpp
     src/conversation/IntentPipeline.cpp
+    src/conversation/safety_gate.cpp
     
     src/banter/banter_engine.cpp
     

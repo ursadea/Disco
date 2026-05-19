@@ -142,47 +142,39 @@ bool ExportLuaEditor::Install(const std::wstring& exportLuaPath,
         return ValidateLuaSyntax(exportLuaPath);
     }
 
-    if (state == FileState::ExistsNoDiscoEntry) {
+    if (state == FileState::ExistsNoDiscoEntry || state == FileState::ExistsWithDiscoEntry) {
+        std::wstring backupPath = BackupFile(exportLuaPath);
+        if (backupPath.empty()) {
+            m_logger.LogError(L"Backup failed - aborting Install to prevent data loss");
+            return false;
+        }
+
         std::wstring content;
         if (!ReadFileAsWide(exportLuaPath, content)) {
-            m_logger.LogError(L"Failed to open Export.lua for appending: " + exportLuaPath);
+            m_logger.LogError(L"Failed to open Export.lua for modification: " + exportLuaPath);
             return false;
         }
 
-        if (!content.empty() && content.back() != L'\n') content += L'\n';
-        content += L'\n';
-        content += entry;
+        if (state == FileState::ExistsNoDiscoEntry) {
+            if (!content.empty() && content.back() != L'\n') content += L'\n';
+            content += L'\n';
+            content += entry;
+            m_logger.Log(L"Appended Disco entry to existing Export.lua");
+        } else {
+            size_t beginPos, endPos;
+            if (!FindDiscoSection(content, beginPos, endPos)) {
+                m_logger.LogError(L"Failed to locate Disco section markers");
+                return false;
+            }
+            content.replace(beginPos, endPos - beginPos, entry);
+            m_logger.Log(L"Updated existing Disco entry in Export.lua");
+        }
 
         if (!WriteFileAsUtf8(exportLuaPath, content)) {
-            m_logger.LogError(L"Failed to write Export.lua: " + exportLuaPath);
+            m_logger.LogError(L"Failed to write Export.lua - restore from backup may be needed");
             return false;
         }
 
-        m_logger.Log(L"Appended Disco entry to existing Export.lua");
-        return ValidateLuaSyntax(exportLuaPath);
-    }
-
-    if (state == FileState::ExistsWithDiscoEntry) {
-        std::wstring content;
-        if (!ReadFileAsWide(exportLuaPath, content)) {
-            m_logger.LogError(L"Failed to open Export.lua for updating: " + exportLuaPath);
-            return false;
-        }
-
-        size_t beginPos, endPos;
-        if (!FindDiscoSection(content, beginPos, endPos)) {
-            m_logger.LogError(L"Failed to locate Disco section markers");
-            return false;
-        }
-
-        content.replace(beginPos, endPos - beginPos, entry);
-
-        if (!WriteFileAsUtf8(exportLuaPath, content)) {
-            m_logger.LogError(L"Failed to write updated Export.lua: " + exportLuaPath);
-            return false;
-        }
-
-        m_logger.Log(L"Updated existing Disco entry in Export.lua");
         return ValidateLuaSyntax(exportLuaPath);
     }
 

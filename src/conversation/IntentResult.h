@@ -33,6 +33,10 @@ struct IntentResult {
     // Metadata for intent trace panel:
     std::string intentName;   // human-readable name
     std::string responseText; // optional TTS override; empty = default
+
+    // C-1/C-2: safety level for confirmation flow
+    enum class SafetyLevel { NONE, CONFIRM, BLOCK_IN_FLIGHT };
+    SafetyLevel safety_level = SafetyLevel::NONE;
 };
 
 } // namespace disco

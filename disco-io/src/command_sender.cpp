@@ -9,6 +9,10 @@
 #include <ws2tcpip.h>
 #pragma comment(lib, "ws2_32.lib")
 
+// Internal helper — idempotent WSA lifecycle (see wsa_scope.h).
+// Included here for documentation; CommandSender uses initialized_ directly.
+#include "wsa_scope.h"
+
 #include "command_sender.h"
 
 #include <cstdio>
@@ -32,6 +36,9 @@ CommandSender::~CommandSender()
 
 bool CommandSender::init(const std::string& host, uint16_t port)
 {
+    // HIGH-4 fix: guard against double-init (would call WSAStartup twice).
+    if (initialized_) return true;
+
     WSADATA wsaData{};
     if (WSAStartup(MAKEWORD(2, 2), &wsaData) != 0) {
         std::cerr << "[disco-io] CommandSender: WSAStartup failed\n";
@@ -122,6 +129,38 @@ void CommandSender::clickDevice(int device_id, int command_id, float value)
 }
 
 // ---------------------------------------------------------------------------
+// Private sendto helper — shared by send() and sendRaw()
+// ---------------------------------------------------------------------------
+
+bool CommandSender::sendTo(const void* data, size_t size)
+{
+    // HIGH-6 fix: bounds check — reject oversized messages before cast to int.
+    // Prevents UB from silent truncation when msg.size() > INT_MAX.
+    if (size > static_cast<size_t>(INT_MAX)) {
+        std::cerr << "[disco-io] CommandSender message too large: " << size << " bytes\n";
+        return false;
+    }
+
+    sockaddr_in dest{};
+    dest.sin_family      = AF_INET;
+    dest.sin_addr.s_addr = dest_addr_;
+    dest.sin_port        = dest_port_;
+
+    int result = sendto(static_cast<SOCKET>(sock_),
+                        static_cast<const char*>(data),
+                        static_cast<int>(size),
+                        0,
+                        reinterpret_cast<sockaddr*>(&dest),
+                        sizeof(dest));
+
+    if (result == SOCKET_ERROR) {
+        std::cerr << "[disco-io] sendto() failed: " << WSAGetLastError() << "\n";
+        return false;
+    }
+    return true;
+}
+
+// ---------------------------------------------------------------------------
 // Private send()
 // ---------------------------------------------------------------------------
 
@@ -133,22 +172,7 @@ void CommandSender::send(const std::string& id, const std::string& arg)
     }
 
     std::string cmd = id + " " + arg + "\n";
-
-    sockaddr_in dest{};
-    dest.sin_family      = AF_INET;
-    dest.sin_addr.s_addr = dest_addr_;
-    dest.sin_port        = dest_port_;
-
-    int result = sendto(static_cast<SOCKET>(sock_),
-                        cmd.c_str(),
-                        static_cast<int>(cmd.size()),
-                        0,
-                        reinterpret_cast<sockaddr*>(&dest),
-                        sizeof(dest));
-
-    if (result == SOCKET_ERROR) {
-        std::cerr << "[disco-io] sendto() failed: " << WSAGetLastError() << "\n";
-    }
+    sendTo(cmd.c_str(), cmd.size());
 }
 
 void CommandSender::sendRaw(const std::string& msg)
@@ -158,21 +182,7 @@ void CommandSender::sendRaw(const std::string& msg)
         return;
     }
 
-    sockaddr_in dest{};
-    dest.sin_family      = AF_INET;
-    dest.sin_addr.s_addr = dest_addr_;
-    dest.sin_port        = dest_port_;
-
-    int result = sendto(static_cast<SOCKET>(sock_),
-                        msg.c_str(),
-                        static_cast<int>(msg.size()),
-                        0,
-                        reinterpret_cast<sockaddr*>(&dest),
-                        sizeof(dest));
-
-    if (result == SOCKET_ERROR) {
-        std::cerr << "[disco-io] sendto() failed: " << WSAGetLastError() << "\n";
-    }
+    sendTo(msg.c_str(), msg.size());
 }
 
 } // namespace disco_io

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <wx/wx.h>
+#include <memory>
 
 // Forward declarations
 class InstallLogger;
@@ -28,8 +29,8 @@ private:
     bool OnInitImpl();
     // Owned by the app; passed into the wizard
     InstallerConfig  m_config;
-    InstallLogger*   m_logger   = nullptr;
-    RollbackManager* m_rollback = nullptr;
+    std::unique_ptr<InstallLogger> m_logger;
+    std::unique_ptr<RollbackManager> m_rollback;
 };
 
 wxDECLARE_APP(InstallerApp);

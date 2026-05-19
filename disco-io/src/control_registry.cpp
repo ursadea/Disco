@@ -54,11 +54,18 @@ static OutputDef parseOutput(const json& j)
         out.arg_number = -1;
     }
 
-    // range is an optional [min, max] array
-    if (j.contains("range") && j["range"].is_array() && j["range"].size() >= 2) {
-        out.range_min = j["range"][0].get<float>();
-        out.range_max = j["range"][1].get<float>();
-    } else {
+    // range is an optional [min, max] array — wrap in try/catch (MED-8 fix)
+    try {
+        if (j.contains("range") && j["range"].is_array() && j["range"].size() >= 2) {
+            out.range_min = j["range"][0].get<float>();
+            out.range_max = j["range"][1].get<float>();
+        } else {
+            out.range_min = 0.0f;
+            out.range_max = 1.0f;
+        }
+    } catch (const std::exception& e) {
+        std::cerr << "[disco-io] ControlRegistry: malformed 'range' on output '"
+                  << out.id << "': " << e.what() << " — defaulting to [0, 1]\n";
         out.range_min = 0.0f;
         out.range_max = 1.0f;
     }
@@ -92,23 +99,27 @@ bool ControlRegistry::load(const std::string& jsonPath)
         return false;
     }
 
-    inputs_by_id_.clear();
-    outputs_by_id_.clear();
-    arg_to_output_id_.clear();
-    actions_by_id_.clear();
-    action_ids_.clear();
+    // HIGH-7 fix: parse into temporary local maps.  The live members are only
+    // updated (via swap) if the entire load succeeds.  A partially-parsed
+    // registry is never committed, so callers always see either the previous
+    // complete state or the new complete state — never a mixture.
+    std::unordered_map<std::string, InputDef>  tmp_inputs;
+    std::unordered_map<std::string, OutputDef> tmp_outputs;
+    std::unordered_map<int, std::string>       tmp_arg_to_output;
+    std::unordered_map<std::string, ActionDef> tmp_actions;
+    std::vector<std::string>                   tmp_action_ids;
 
     bool load_ok = true;
 
     // Aircraft name
-    aircraft_name_ = root.value("aircraft", std::string{});
+    std::string tmp_aircraft = root.value("aircraft", std::string{});
 
     // Parse inputs array
     if (root.contains("inputs") && root["inputs"].is_array()) {
         for (const auto& j : root["inputs"]) {
             InputDef def = parseInput(j);
             if (!def.id.empty()) {
-                auto [it, inserted] = inputs_by_id_.emplace(def.id, std::move(def));
+                auto [it, inserted] = tmp_inputs.emplace(def.id, std::move(def));
                 if (!inserted) {
                     std::cerr << "[disco-io] ControlRegistry: duplicate input id '"
                               << it->first << "' in '" << jsonPath << "'\n";
@@ -124,14 +135,14 @@ bool ControlRegistry::load(const std::string& jsonPath)
             OutputDef def = parseOutput(j);
             if (!def.id.empty()) {
                 if (def.arg_number != -1) {
-                    auto [arg_it, arg_inserted] = arg_to_output_id_.emplace(def.arg_number, def.id);
+                    auto [arg_it, arg_inserted] = tmp_arg_to_output.emplace(def.arg_number, def.id);
                     if (!arg_inserted) {
                         std::cerr << "[disco-io] ControlRegistry: duplicate output arg_number '"
                                   << def.arg_number << "' maps to both '" << arg_it->second
                                   << "' and '" << def.id << "' in '" << jsonPath << "'\n";
                     }
                 }
-                auto [out_it, out_inserted] = outputs_by_id_.emplace(def.id, std::move(def));
+                auto [out_it, out_inserted] = tmp_outputs.emplace(def.id, std::move(def));
                 if (!out_inserted) {
                     std::cerr << "[disco-io] ControlRegistry: duplicate output id '"
                               << out_it->first << "' in '" << jsonPath << "'\n";
@@ -141,8 +152,8 @@ bool ControlRegistry::load(const std::string& jsonPath)
         }
     }
 
-    std::cout << "[disco-io] ControlRegistry: loaded " << inputs_by_id_.size()
-              << " inputs + " << outputs_by_id_.size()
+    std::cout << "[disco-io] ControlRegistry: parsed " << tmp_inputs.size()
+              << " inputs + " << tmp_outputs.size()
               << " outputs from '" << jsonPath << "'\n";
 
     // Parse actions array
@@ -185,25 +196,36 @@ bool ControlRegistry::load(const std::string& jsonPath)
                 load_ok = false;
             }
 
-            auto [act_it, act_inserted] = actions_by_id_.emplace(act.id, std::move(act));
+            auto [act_it, act_inserted] = tmp_actions.emplace(act.id, std::move(act));
             if (!act_inserted) {
                 std::cerr << "[disco-io] ControlRegistry: duplicate action id '"
                           << act_it->first << "' in '" << jsonPath << "'\n";
                 load_ok = false;
             } else {
-                action_ids_.push_back(act_it->first);
+                tmp_action_ids.push_back(act_it->first);
             }
         }
     }
 
-    std::cout << "[disco-io] ControlRegistry: loaded " << actions_by_id_.size()
-              << " actions from '" << jsonPath << "'\n";
     if (!load_ok) {
         std::cerr << "[disco-io] ControlRegistry: load failed due to schema validation errors in '"
-                  << jsonPath << "'\n";
+                  << jsonPath << "' — registry unchanged\n";
+        return false;
     }
 
-    return load_ok;
+    // All validation passed — atomically swap temp maps into live members.
+    inputs_by_id_     = std::move(tmp_inputs);
+    outputs_by_id_    = std::move(tmp_outputs);
+    arg_to_output_id_ = std::move(tmp_arg_to_output);
+    actions_by_id_    = std::move(tmp_actions);
+    action_ids_       = std::move(tmp_action_ids);
+    aircraft_name_    = std::move(tmp_aircraft);
+
+    std::cout << "[disco-io] ControlRegistry: loaded " << inputs_by_id_.size()
+              << " inputs + " << outputs_by_id_.size()
+              << " outputs + " << actions_by_id_.size()
+              << " actions from '" << jsonPath << "'\n";
+    return true;
 }
 
 // ---------------------------------------------------------------------------

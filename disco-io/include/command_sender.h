@@ -61,6 +61,7 @@ public:
 
 private:
     void send(const std::string& id, const std::string& arg);
+    bool sendTo(const void* data, size_t size);  // LOW-9: shared sendto helper
 
     uintptr_t   sock_ = ~static_cast<uintptr_t>(0); // INVALID_SOCKET
     bool        initialized_ = false;

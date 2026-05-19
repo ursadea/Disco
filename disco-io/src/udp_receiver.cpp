@@ -11,6 +11,10 @@
 #include <ws2tcpip.h>
 #pragma comment(lib, "ws2_32.lib")
 
+// Internal header — provides WsaScope (idempotent WSAStartup/WSACleanup).
+// Must be included after winsock2.h.
+#include "wsa_scope.h"
+
 #include "udp_receiver.h"
 
 #include <array>
@@ -48,24 +52,28 @@ bool UdpReceiver::start(const std::string& listen_addr,
     if (!allowed_sender.empty()) {
         in_addr allowed_in{};
         if (inet_pton(AF_INET, allowed_sender.c_str(), &allowed_in) == 1) {
-            allowed_sender_addr_.store(allowed_in.s_addr, std::memory_order_relaxed);
+            allowed_sender_addr_.store(allowed_in.s_addr, std::memory_order_seq_cst);
         } else {
             std::cerr << "[disco-io] UdpReceiver: invalid allowed_sender '" << allowed_sender << "' — ignored\n";
         }
     }
 
     // --- Init Winsock ---
+    // wsa_active_ tracks the WSAStartup/WSACleanup pair so that stop() and
+    // the receiveLoop() error path can both safely call cleanup without
+    // double-invoking WSACleanup (see HIGH-2 / CRIT-3 fix).
     WSADATA wsaData{};
     if (WSAStartup(MAKEWORD(2, 2), &wsaData) != 0) {
         std::cerr << "[disco-io] WSAStartup failed\n";
         return false;
     }
+    wsa_active_.store(true, std::memory_order_release);
 
     // --- Create UDP socket ---
     SOCKET s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
     if (s == INVALID_SOCKET) {
         std::cerr << "[disco-io] socket() failed: " << WSAGetLastError() << "\n";
-        WSACleanup();
+        if (wsa_active_.exchange(false, std::memory_order_acq_rel)) WSACleanup();
         return false;
     }
 
@@ -80,7 +88,7 @@ bool UdpReceiver::start(const std::string& listen_addr,
     if (pton_result != 1) {
         std::cerr << "[disco-io] invalid listen_addr '" << listen_addr << "'\n";
         closesocket(s);
-        WSACleanup();
+        if (wsa_active_.exchange(false, std::memory_order_acq_rel)) WSACleanup();
         return false;
     }
 
@@ -93,7 +101,7 @@ bool UdpReceiver::start(const std::string& listen_addr,
     if (bind(s, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) == SOCKET_ERROR) {
         std::cerr << "[disco-io] bind() failed: " << WSAGetLastError() << "\n";
         closesocket(s);
-        WSACleanup();
+        if (wsa_active_.exchange(false, std::memory_order_acq_rel)) WSACleanup();
         return false;
     }
 
@@ -110,7 +118,7 @@ bool UdpReceiver::start(const std::string& listen_addr,
                        reinterpret_cast<const char*>(&mreq), sizeof(mreq)) == SOCKET_ERROR) {
             std::cerr << "[disco-io] IP_ADD_MEMBERSHIP failed: " << WSAGetLastError() << "\n";
             closesocket(s);
-            WSACleanup();
+            if (wsa_active_.exchange(false, std::memory_order_acq_rel)) WSACleanup();
             return false;
         }
         std::cout << "[disco-io] UdpReceiver: joined multicast " << listen_addr
@@ -132,9 +140,10 @@ bool UdpReceiver::start(const std::string& listen_addr,
 
 void UdpReceiver::stop()
 {
-    if (!running_.exchange(false)) {
-        return; // already stopped
-    }
+    // Clear running flag.  Do NOT return early if it was already false —
+    // the receive thread may have set it false on its error path (CRIT-3 fix)
+    // and we still need to join the thread and release WSA (HIGH-2 fix).
+    running_.store(false, std::memory_order_relaxed);
 
     // Closing the socket unblocks recvfrom()
     if (sock_ != DISCO_INVALID_SOCKET) {
@@ -145,7 +154,11 @@ void UdpReceiver::stop()
     if (thread_.joinable()) {
         thread_.join();
     }
-    WSACleanup();
+
+    // Release WSA exactly once (idempotent: wsa_active_ uses atomic exchange).
+    if (wsa_active_.exchange(false, std::memory_order_acq_rel)) {
+        WSACleanup();
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -171,6 +184,9 @@ void UdpReceiver::receiveLoop()
             if (!running_.load()) break;
             int err = WSAGetLastError();
             std::cerr << "[disco-io] recvfrom error: " << err << "\n";
+            // CRIT-3 fix: signal running_ = false so stop() does not skip the
+            // thread join and WSA cleanup when it sees the flag already clear.
+            running_.store(false, std::memory_order_relaxed);
             break;
         }
 
@@ -181,15 +197,15 @@ void UdpReceiver::receiveLoop()
             first_sender_addr_.store(from.sin_addr.s_addr, std::memory_order_relaxed);
             first_sender_port_ = from.sin_port;
             // If no explicit allowed_sender was configured, lock to first sender now.
-            if (allowed_sender_addr_.load(std::memory_order_relaxed) == 0) {
-                allowed_sender_addr_.store(from.sin_addr.s_addr, std::memory_order_relaxed);
+            if (allowed_sender_addr_.load(std::memory_order_seq_cst) == 0) {
+                allowed_sender_addr_.store(from.sin_addr.s_addr, std::memory_order_seq_cst);
             }
             std::cout << "[disco-io] UdpReceiver: first UDP packet received ("
                       << received << " bytes from " << from_ip << ":"
                       << ntohs(from.sin_port) << "); sender locked\n";
         } else {
             // Enforce sender allowlist — drop packets from unexpected sources.
-            uint32_t allowed = allowed_sender_addr_.load(std::memory_order_relaxed);
+            uint32_t allowed = allowed_sender_addr_.load(std::memory_order_seq_cst);
             if (allowed != 0 && from.sin_addr.s_addr != allowed) {
                 char from_ip[INET_ADDRSTRLEN] = {};
                 inet_ntop(AF_INET, &from.sin_addr, from_ip, sizeof(from_ip));

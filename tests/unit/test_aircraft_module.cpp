@@ -130,8 +130,10 @@ TEST_F(AircraftModuleTest, ValidPositions) {
     auto controls = f4e_->GetControls();
     
     // Find gear control and verify positions
+    bool gearFound = false;
     for (const auto& ctrl : controls) {
         if (ctrl.name == "gear") {
+            gearFound = true;
             EXPECT_EQ(ctrl.validPositions.size(), 2);
             EXPECT_TRUE(std::find(ctrl.validPositions.begin(), 
                                  ctrl.validPositions.end(), 
@@ -142,6 +144,7 @@ TEST_F(AircraftModuleTest, ValidPositions) {
             break;
         }
     }
+    ASSERT_TRUE(gearFound) << "gear control not found in F-4E controls";
 }
 
 TEST_F(AircraftModuleTest, ControlDescriptions) {

@@ -1,8 +1,9 @@
 #pragma once
 
 #include <wx/dialog.h>
-#include <thread>
+#include <atomic>
 #include <memory>
+#include <thread>
 
 class UninstallEngine;
 enum class UninstallMode;
@@ -36,6 +37,11 @@ private:
 
     std::unique_ptr<UninstallEngine> m_engine;
     std::thread    m_workerThread;
+
+    // Alive flag: set to false in the destructor before joining the worker
+    // thread so that any queued CallAfter lambdas that fire after the window
+    // is destroyed check the flag and skip touching `this`.
+    std::shared_ptr<std::atomic<bool>> m_alive;
 
     bool m_uninstallComplete;
     bool m_uninstallSuccess;

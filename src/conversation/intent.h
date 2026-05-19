@@ -41,7 +41,14 @@ struct Intent {
 struct CommandIntent : public Intent {
     std::string command_name;      // "gear_down", "throttle_increase"
     std::map<std::string, std::string> parameters;  // {"value": "50%"}
-    
+
+    enum class SafetyLevel {
+        NONE,       // Default - no safety check needed
+        CONFIRM,    // Requires user confirmation before execution
+        BLOCK_IN_FLIGHT  // Blocked when aircraft is airborne
+    };
+    SafetyLevel safety_level = SafetyLevel::NONE;
+
     CommandIntent() { type = Type::COMMAND; }
 };
 

@@ -43,6 +43,23 @@ protected:
         return std::string(tmp) + "\\disco_test_intents.json";
     }
 
+    static std::string TmpCorrectionsPath() {
+        const char* tmp = std::getenv("TEMP");
+        if (!tmp) tmp = std::getenv("TMP");
+        if (!tmp) tmp = "/tmp";
+        return std::string(tmp) + "\\disco_test_corrections.json";
+    }
+
+    void SetUp() override {
+        // Reset the static s_corrections_ map between tests by loading an
+        // empty corrections object.  This prevents corrections loaded in one
+        // test from leaking into — and silently passing — subsequent tests.
+        const std::string corrPath = TmpCorrectionsPath();
+        std::ofstream cf(corrPath);
+        if (cf.is_open()) { cf << "{}"; cf.close(); }
+        PhraseResolver::LoadCorrections(corrPath);
+    }
+
     // Write an intents JSON array to a temp file and load it.
     bool LoadJSON(const std::string& intentsJson) {
         resolver_.Clear();
@@ -267,4 +284,33 @@ TEST_F(PhraseResolverTest, EngineShutdownSplitVariant) {
     auto r2 = resolver_.Resolve("engine shut down");
     EXPECT_EQ(r2.intentName, "engine_shutdown");
     EXPECT_GE(r2.score, 0.6f);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 9.  LoadCorrections — coverage for static correction map (issue 7.1)
+// ─────────────────────────────────────────────────────────────────────────────
+TEST_F(PhraseResolverTest, LoadCorrectionsAppliesSubstitutions) {
+    // Write a known corrections map to a temp file and load it.
+    const std::string corrPath = TmpCorrectionsPath();
+    {
+        std::ofstream f(corrPath);
+        ASSERT_TRUE(f.is_open()) << "Could not write temp corrections file";
+        f << R"({"foresight":"boresight","fuse":"fuze"})";
+    }
+    EXPECT_TRUE(PhraseResolver::LoadCorrections(corrPath));
+
+    // Verify that "foresight" is substituted to "boresight" before scoring.
+    ASSERT_TRUE(LoadJSON(R"([
+        {"name":"boresight_check","type":"DirectControl","control":"BORESIGHT","value":"CHECK",
+         "phrases":["boresight check"]}
+    ])"));
+    auto r = resolver_.Resolve("foresight check");
+    EXPECT_EQ(r.intentName, "boresight_check")
+        << "LoadCorrections: ASR substitution 'foresight'→'boresight' not applied";
+    EXPECT_GE(r.score, 0.6f);
+}
+
+TEST_F(PhraseResolverTest, LoadCorrectionsReturnsFalseForMissingFile) {
+    EXPECT_FALSE(PhraseResolver::LoadCorrections(
+        "C:\\nonexistent\\path\\corrections.json"));
 }

@@ -6,6 +6,10 @@
 #pragma comment(lib, "ole32.lib")
 #pragma comment(lib, "oleaut32.lib")
 
+// H-3/H-4 note: All SysAllocString calls are checked for nullptr before use.
+// Each allocation site has a corresponding null-check block that frees all
+// BSTRs on failure before returning false or continuing.
+
 bool FirewallManager::AddApplicationRule(
     const std::wstring& exePath,
     const std::wstring& ruleName,
@@ -43,6 +47,17 @@ bool FirewallManager::AddApplicationRule(
         BSTR inName = SysAllocString(inboundRuleName.c_str());
         BSTR inDesc = SysAllocString(description.c_str());
         BSTR inApp  = SysAllocString(exePath.c_str());
+
+        if (!inName || !inDesc || !inApp) {
+            if (inName) SysFreeString(inName);
+            if (inDesc) SysFreeString(inDesc);
+            if (inApp) SysFreeString(inApp);
+            pNetFwRuleIn->Release();
+            pNetFwRules->Release();
+            pNetFwPolicy2->Release();
+            return false;
+        }
+
         pNetFwRuleIn->put_Name(inName);
         pNetFwRuleIn->put_Description(inDesc);
         pNetFwRuleIn->put_ApplicationName(inApp);
@@ -76,6 +91,17 @@ bool FirewallManager::AddApplicationRule(
         BSTR outName = SysAllocString(outboundRuleName.c_str());
         BSTR outDesc = SysAllocString(description.c_str());
         BSTR outApp  = SysAllocString(exePath.c_str());
+
+        if (!outName || !outDesc || !outApp) {
+            if (outName) SysFreeString(outName);
+            if (outDesc) SysFreeString(outDesc);
+            if (outApp) SysFreeString(outApp);
+            pNetFwRuleOut->Release();
+            pNetFwRules->Release();
+            pNetFwPolicy2->Release();
+            return false;
+        }
+
         pNetFwRuleOut->put_Name(outName);
         pNetFwRuleOut->put_Description(outDesc);
         pNetFwRuleOut->put_ApplicationName(outApp);
@@ -136,6 +162,17 @@ bool FirewallManager::AddPortRules(
             BSTR bName = SysAllocString(name.c_str());
             BSTR bDesc = SysAllocString(description.c_str());
             BSTR bPorts = SysAllocString(std::to_wstring(recvPort).c_str());
+
+            if (!bName || !bDesc || !bPorts) {
+                if (bName) SysFreeString(bName);
+                if (bDesc) SysFreeString(bDesc);
+                if (bPorts) SysFreeString(bPorts);
+                pRule->Release();
+                pNetFwRules->Release();
+                pNetFwPolicy2->Release();
+                return false;
+            }
+
             pRule->put_Name(bName);
             pRule->put_Description(bDesc);
             pRule->put_Protocol(NET_FW_IP_PROTOCOL_UDP);
@@ -168,6 +205,17 @@ bool FirewallManager::AddPortRules(
             BSTR bName = SysAllocString(name.c_str());
             BSTR bDesc = SysAllocString(description.c_str());
             BSTR bPorts = SysAllocString(std::to_wstring(sendPort).c_str());
+
+            if (!bName || !bDesc || !bPorts) {
+                if (bName) SysFreeString(bName);
+                if (bDesc) SysFreeString(bDesc);
+                if (bPorts) SysFreeString(bPorts);
+                pRule->Release();
+                pNetFwRules->Release();
+                pNetFwPolicy2->Release();
+                return false;
+            }
+
             pRule->put_Name(bName);
             pRule->put_Description(bDesc);
             pRule->put_Protocol(NET_FW_IP_PROTOCOL_UDP);

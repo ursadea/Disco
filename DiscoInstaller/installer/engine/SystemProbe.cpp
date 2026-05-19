@@ -29,7 +29,13 @@ bool SystemProbe::Probe(InstallerConfig& config) {
     }
 
     // Extract drive letter from install path for disk space check
-    std::wstring targetDrive = config.installPath.substr(0, 3); // "C:\"
+    // H-1 fix: guard against empty or short installPath
+    std::wstring targetDrive;
+    if (config.installPath.length() >= 3) {
+        targetDrive = config.installPath.substr(0, 3); // "C:\"
+    } else {
+        targetDrive = L"C:\\"; // Default to C: if path is empty/invalid
+    }
     if (!CheckDiskSpace(config, targetDrive)) {
         // Low disk space is a warning, not a fatal error
         // User can choose a different path

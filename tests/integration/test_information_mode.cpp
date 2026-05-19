@@ -73,65 +73,51 @@ TEST_F(InformationModeTest, RejectsUnknownQuery) {
 
 TEST_F(InformationModeTest, GeneratesResponseForFuelQuery) {
     std::string response = informationMode_->ProcessQuery("fuel");
-    
+
     EXPECT_FALSE(response.empty());
-    // Response should mention fuel or connection status
-    EXPECT_TRUE(response.find("fuel") != std::string::npos ||
-                response.find("Fuel") != std::string::npos ||
-                response.find("connected") != std::string::npos);
+    EXPECT_NE(response.find("connected"), std::string::npos);
 }
 
 TEST_F(InformationModeTest, GeneratesResponseForSpeedQuery) {
     std::string response = informationMode_->ProcessQuery("speed");
-    
+
     EXPECT_FALSE(response.empty());
-    EXPECT_TRUE(response.find("speed") != std::string::npos ||
-                response.find("Speed") != std::string::npos ||
-                response.find("connected") != std::string::npos);
+    EXPECT_NE(response.find("connected"), std::string::npos);
 }
 
 TEST_F(InformationModeTest, GeneratesResponseForAltitudeQuery) {
     std::string response = informationMode_->ProcessQuery("altitude");
-    
+
     EXPECT_FALSE(response.empty());
-    EXPECT_TRUE(response.find("altitude") != std::string::npos ||
-                response.find("Altitude") != std::string::npos ||
-                response.find("connected") != std::string::npos);
+    EXPECT_NE(response.find("connected"), std::string::npos);
 }
 
 TEST_F(InformationModeTest, GeneratesResponseForHeadingQuery) {
     std::string response = informationMode_->ProcessQuery("heading");
-    
+
     EXPECT_FALSE(response.empty());
-    EXPECT_TRUE(response.find("heading") != std::string::npos ||
-                response.find("Heading") != std::string::npos ||
-                response.find("connected") != std::string::npos);
+    EXPECT_NE(response.find("connected"), std::string::npos);
 }
 
 TEST_F(InformationModeTest, GeneratesResponseForEngineQuery) {
     std::string response = informationMode_->ProcessQuery("engines");
-    
+
     EXPECT_FALSE(response.empty());
-    EXPECT_TRUE(response.find("engine") != std::string::npos ||
-                response.find("Engine") != std::string::npos ||
-                response.find("connected") != std::string::npos);
+    EXPECT_NE(response.find("connected"), std::string::npos);
 }
 
 TEST_F(InformationModeTest, GeneratesResponseForStatusQuery) {
     std::string response = informationMode_->ProcessQuery("status");
-    
+
     EXPECT_FALSE(response.empty());
-    EXPECT_TRUE(response.find("status") != std::string::npos ||
-                response.find("Status") != std::string::npos ||
-                response.find("connected") != std::string::npos);
+    EXPECT_NE(response.find("connected"), std::string::npos);
 }
 
 TEST_F(InformationModeTest, RejectsUnknownQueryWithMessage) {
     std::string response = informationMode_->ProcessQuery("invalid_subject");
-    
+
     EXPECT_FALSE(response.empty());
-    EXPECT_TRUE(response.find("understand") != std::string::npos ||
-                response.find("connected") != std::string::npos);
+    EXPECT_NE(response.find("connected"), std::string::npos);
 }
 
 // ============================================================================
@@ -154,15 +140,10 @@ TEST_F(InformationModeTest, QueryIsCaseInsensitive) {
 // ============================================================================
 
 TEST_F(InformationModeTest, HandlesDisconnectedState) {
-    // When not connected to DCS, should return appropriate message
     std::string response = informationMode_->ProcessQuery("fuel");
-    
+
     EXPECT_FALSE(response.empty());
-    // Should mention not connected or provide graceful response
-    EXPECT_TRUE(response.find("connected") != std::string::npos ||
-                response.find("available") != std::string::npos ||
-                response.find("fuel") != std::string::npos ||
-                response.find("Fuel") != std::string::npos);
+    EXPECT_NE(response.find("connected"), std::string::npos);
 }
 
 // ============================================================================
@@ -284,4 +265,97 @@ TEST_F(InformationModeTest, ResponseVariationDoesNotCrash) {
         EXPECT_FALSE(informationMode_->ProcessQuery("heading").empty());
         EXPECT_FALSE(informationMode_->ProcessQuery("status").empty());
     }
+}
+
+// ============================================================================
+// Query Routing / Handler Dispatch Tests (Issue HIGH-2.1 fix)
+// ============================================================================
+
+TEST_F(InformationModeTest, AllDocumentedQueriesAreRoutable) {
+    std::vector<std::string> queries = {
+        "fuel", "speed", "airspeed", "velocity", "altitude", "alt",
+        "heading", "vertical", "climb", "g", "gforce", "engines", "engine",
+        "aircraft", "aoa", "gear", "warnings", "warning", "weapons", "weapon",
+        "wind", "status"
+    };
+
+    int routableCount = 0;
+    for (const auto& q : queries) {
+        if (informationMode_->CanHandleQuery(q)) {
+            ++routableCount;
+        }
+    }
+    EXPECT_EQ(routableCount, queries.size())
+        << "Not all documented queries are routable. Expected " << queries.size()
+        << ", got " << routableCount;
+}
+
+TEST_F(InformationModeTest, QueryRoutingIsDistinctPerSubject) {
+    std::vector<std::string> uniqueSubjects = {
+        "fuel", "speed", "altitude", "heading", "engines",
+        "weapons", "warnings", "gear", "aoa", "wind", "status"
+    };
+
+    std::set<std::string> handledSubjects;
+    for (const auto& subject : uniqueSubjects) {
+        if (informationMode_->CanHandleQuery(subject)) {
+            handledSubjects.insert(subject);
+        }
+    }
+    EXPECT_EQ(handledSubjects.size(), uniqueSubjects.size())
+        << "Query routing should handle each unique subject";
+}
+
+TEST_F(InformationModeTest, UnknownQueriesAreNotRoutable) {
+    EXPECT_TRUE(informationMode_->CanHandleQuery("fuel"));
+    EXPECT_TRUE(informationMode_->CanHandleQuery("speed"));
+    EXPECT_FALSE(informationMode_->CanHandleQuery("completely_unknown_query_xyz"));
+    EXPECT_FALSE(informationMode_->CanHandleQuery("nonsense"));
+    EXPECT_FALSE(informationMode_->CanHandleQuery(""));
+}
+
+TEST_F(InformationModeTest, DisconnectedStateReturnsConnectionMessage) {
+    std::string knownResponse = informationMode_->ProcessQuery("fuel");
+    std::string unknownResponse = informationMode_->ProcessQuery("completely_unknown_query_xyz");
+
+    EXPECT_FALSE(knownResponse.empty());
+    EXPECT_FALSE(unknownResponse.empty());
+    EXPECT_EQ(knownResponse, "Not connected to DCS.");
+    EXPECT_EQ(unknownResponse, "Not connected to DCS.");
+}
+
+TEST_F(InformationModeTest, NullDcsReturnsConnectionMessage) {
+    InformationMode nullMode(nullptr);
+    std::string response = nullMode.ProcessQuery("fuel");
+
+    EXPECT_FALSE(response.empty());
+    EXPECT_EQ(response, "DCS connection not available.")
+        << "Null DCS should return specific unavailable message";
+}
+
+TEST_F(InformationModeTest, QueryAliasesRouteToSameHandler) {
+    std::string speedResponse = informationMode_->ProcessQuery("speed");
+    std::string airspeedResponse = informationMode_->ProcessQuery("airspeed");
+    std::string velocityResponse = informationMode_->ProcessQuery("velocity");
+
+    EXPECT_FALSE(speedResponse.empty());
+    EXPECT_FALSE(airspeedResponse.empty());
+    EXPECT_FALSE(velocityResponse.empty());
+
+    EXPECT_EQ(speedResponse, airspeedResponse)
+        << "speed and airspeed should route to same handler";
+    EXPECT_EQ(airspeedResponse, velocityResponse)
+        << "airspeed and velocity should route to same handler";
+
+    std::string altResponse = informationMode_->ProcessQuery("alt");
+    EXPECT_EQ(altResponse, informationMode_->ProcessQuery("altitude"))
+        << "alt and altitude should route to same handler";
+
+    std::string warningResponse = informationMode_->ProcessQuery("warning");
+    EXPECT_EQ(warningResponse, informationMode_->ProcessQuery("warnings"))
+        << "warning and warnings should route to same handler";
+
+    std::string engineResponse = informationMode_->ProcessQuery("engine");
+    EXPECT_EQ(engineResponse, informationMode_->ProcessQuery("engines"))
+        << "engine and engines should route to same handler";
 }

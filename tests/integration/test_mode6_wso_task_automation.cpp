@@ -14,6 +14,16 @@ using namespace disco;
 using namespace std::chrono_literals;
 namespace fs = std::filesystem;
 
+// Poll until pred() returns true or timeout expires; returns final pred().
+template<typename Pred>
+static bool WaitFor(Pred pred, int maxMs = 2000) {
+    auto deadline = std::chrono::steady_clock::now()
+                  + std::chrono::milliseconds(maxMs);
+    while (!pred() && std::chrono::steady_clock::now() < deadline)
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    return pred();
+}
+
 // =============================================================================
 //  Integration tests for Mode 6: WSO Task Automation
 //
@@ -59,9 +69,10 @@ protected:
     }
 
     void TearDown() override {
-        // Ensure runner thread is stopped before objects are destroyed
-        if (runner_) runner_->Abort();
-        std::this_thread::sleep_for(50ms);
+        if (runner_) {
+            runner_->Abort();
+            WaitFor([&]{ return !taskMode_ || !taskMode_->IsRunning(); }, 500);
+        }
     }
 };
 
@@ -143,36 +154,36 @@ TEST_F(Mode6WSOTaskAutomationTest, ExecuteRadarA2ASetup) {
     bool started = taskMode_->Execute("wso_radar_a2a_setup");
     EXPECT_TRUE(started);
     // Give the runner thread a moment to start
-    std::this_thread::sleep_for(20ms);
-    EXPECT_TRUE(taskMode_->IsRunning());
+    EXPECT_TRUE(WaitFor([&]{ return taskMode_->IsRunning(); }))
+        << "Runner did not reach Running state within timeout";
 }
 
 TEST_F(Mode6WSOTaskAutomationTest, ExecuteRadarA2GSetup) {
     bool started = taskMode_->Execute("wso_radar_a2g_setup");
     EXPECT_TRUE(started);
-    std::this_thread::sleep_for(20ms);
-    EXPECT_TRUE(taskMode_->IsRunning());
+    EXPECT_TRUE(WaitFor([&]{ return taskMode_->IsRunning(); }))
+        << "Runner did not reach Running state within timeout";
 }
 
 TEST_F(Mode6WSOTaskAutomationTest, ExecuteIFFfenceIn) {
     bool started = taskMode_->Execute("wso_iff_fence_in");
     EXPECT_TRUE(started);
-    std::this_thread::sleep_for(20ms);
-    EXPECT_TRUE(taskMode_->IsRunning());
+    EXPECT_TRUE(WaitFor([&]{ return taskMode_->IsRunning(); }))
+        << "Runner did not reach Running state within timeout";
 }
 
 TEST_F(Mode6WSOTaskAutomationTest, ExecuteIFFfenceOut) {
     bool started = taskMode_->Execute("wso_iff_fence_out");
     EXPECT_TRUE(started);
-    std::this_thread::sleep_for(20ms);
-    EXPECT_TRUE(taskMode_->IsRunning());
+    EXPECT_TRUE(WaitFor([&]{ return taskMode_->IsRunning(); }))
+        << "Runner did not reach Running state within timeout";
 }
 
 TEST_F(Mode6WSOTaskAutomationTest, ExecuteECMActivation) {
     bool started = taskMode_->Execute("wso_ecm_activation");
     EXPECT_TRUE(started);
-    std::this_thread::sleep_for(20ms);
-    EXPECT_TRUE(taskMode_->IsRunning());
+    EXPECT_TRUE(WaitFor([&]{ return taskMode_->IsRunning(); }))
+        << "Runner did not reach Running state within timeout";
 }
 
 // =============================================================================
@@ -181,8 +192,9 @@ TEST_F(Mode6WSOTaskAutomationTest, ExecuteECMActivation) {
 
 TEST_F(Mode6WSOTaskAutomationTest, CannotStartWhileBusy) {
     EXPECT_TRUE(taskMode_->Execute("wso_radar_a2a_setup"));
-    std::this_thread::sleep_for(20ms);
-    // Second start must fail
+    ASSERT_TRUE(WaitFor([&]{ return taskMode_->IsRunning(); }))
+        << "Runner did not start within timeout";
+    // Second start must fail while first is running
     EXPECT_FALSE(taskMode_->Execute("wso_ecm_activation"));
 }
 
@@ -192,11 +204,11 @@ TEST_F(Mode6WSOTaskAutomationTest, CannotStartWhileBusy) {
 
 TEST_F(Mode6WSOTaskAutomationTest, AbortStopsRunningTask) {
     EXPECT_TRUE(taskMode_->Execute("wso_radar_a2a_setup"));
-    std::this_thread::sleep_for(20ms);
+    ASSERT_TRUE(WaitFor([&]{ return taskMode_->IsRunning(); }))
+        << "Runner did not start within timeout";
     EXPECT_TRUE(taskMode_->Abort());
-    std::this_thread::sleep_for(50ms);
-    // After abort the runner transitions to Aborted (not Running/Paused)
-    EXPECT_FALSE(taskMode_->IsRunning());
+    EXPECT_TRUE(WaitFor([&]{ return !taskMode_->IsRunning(); }))
+        << "Runner did not stop after Abort";
 }
 
 // =============================================================================
@@ -205,17 +217,16 @@ TEST_F(Mode6WSOTaskAutomationTest, AbortStopsRunningTask) {
 
 TEST_F(Mode6WSOTaskAutomationTest, PauseAndResumeTask) {
     EXPECT_TRUE(taskMode_->Execute("wso_radar_a2a_setup"));
-    std::this_thread::sleep_for(20ms);
+    ASSERT_TRUE(WaitFor([&]{ return taskMode_->IsRunning(); }))
+        << "Runner did not start within timeout";
 
     EXPECT_TRUE(taskMode_->Pause());
-    std::this_thread::sleep_for(30ms);
-    // Paused counts as "running" (still in progress)
+    // Pause() uses atomic CAS — state change is immediate; IsRunning() still true while Paused
     EXPECT_TRUE(taskMode_->IsRunning());
 
     EXPECT_TRUE(taskMode_->Resume());
-    std::this_thread::sleep_for(20ms);
-    // Should still be running after resume
-    EXPECT_TRUE(taskMode_->IsRunning());
+    EXPECT_TRUE(WaitFor([&]{ return taskMode_->IsRunning(); }))
+        << "Runner is not running after Resume";
 }
 
 // =============================================================================

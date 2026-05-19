@@ -240,17 +240,16 @@ TEST_F(Mode1IntegrationTest, AllAircraftControlsHaveRegistryEntries) {
                          (!action2.empty() && discoIO_->registry().findAction(action2) != nullptr);
 
             if (!found) {
-                std::cerr << "[WARNING] No registry action for control: "
-                          << ctrl.dcsbiosId << " position: " << position
-                          << " (tried: " << action1;
-                if (!action2.empty()) std::cerr << ", " << action2;
-                std::cerr << ")\n";
+                ADD_FAILURE() << "No registry action for control: "
+                              << ctrl.dcsbiosId << " position: " << position
+                              << " (tried: " << action1
+                              << (!action2.empty() ? ", " + action2 : "") << ")";
                 ++missingActions;
             }
         }
     }
 
-    // Some controls may not yet have F-4E.json actions — threshold matches original
-    EXPECT_LT(missingActions, 15)
-        << "Too many controls missing registry entries: " << missingActions;
+    // Every aircraft control must have a corresponding registry entry
+    EXPECT_EQ(missingActions, 0)
+        << "Total controls missing registry entries: " << missingActions;
 }

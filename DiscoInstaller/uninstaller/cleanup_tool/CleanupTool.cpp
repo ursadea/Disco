@@ -52,7 +52,115 @@ bool CleanupTool::WaitForParentExit(DWORD parentPid, DWORD timeoutMs) {
     }
 }
 
+// Returns true if 'path' is safe to recursively delete.
+// Rejects empty paths, relative paths, drive roots, and known system directories.
+static bool IsPathSafeToDelete(const std::wstring& path, std::wstring& outReason) {
+    if (path.empty()) {
+        outReason = L"Path is empty";
+        return false;
+    }
+
+    // Normalize: convert forward slashes, strip trailing separators.
+    std::wstring norm = path;
+    for (auto& c : norm) { if (c == L'/') c = L'\\'; }
+    while (norm.size() > 3 && norm.back() == L'\\') norm.pop_back();
+
+    // Must be an absolute drive-letter path (X:\...).
+    if (norm.size() < 3 || norm[1] != L':' || norm[2] != L'\\') {
+        outReason = L"Path is not an absolute drive-letter path";
+        return false;
+    }
+
+    // Count path components after the drive root (e.g., C:\).
+    // Require at least two components: C:\parent\name
+    int depth = 0;
+    bool inComp = false;
+    for (size_t i = 3; i < norm.size(); ++i) {
+        if (norm[i] == L'\\') { inComp = false; }
+        else if (!inComp)     { inComp = true; ++depth; }
+    }
+    if (depth < 2) {
+        outReason = L"Path is too shallow to be an installation directory "
+                    L"(must be at least two levels below the drive root)";
+        return false;
+    }
+
+    // Case-insensitive prefix check: is norm equal to or inside sysDir?
+    auto IsOrUnder = [&](const std::wstring& sysDir) -> bool {
+        if (norm.size() < sysDir.size()) return false;
+        if (_wcsnicmp(norm.c_str(), sysDir.c_str(), sysDir.size()) != 0) return false;
+        if (norm.size() == sysDir.size()) return true;
+        return norm[sysDir.size()] == L'\\';
+    };
+
+    auto CheckDir = [&](UINT csidl, const wchar_t* label) -> bool {
+        wchar_t buf[MAX_PATH] = {};
+        if (GetWindowsDirectoryW(buf, MAX_PATH) == 0) return false; // wrong csidl usage below
+        (void)csidl; (void)label;
+        return false;
+    };
+    (void)CheckDir; // replaced below with direct WinAPI calls
+
+    // Windows directory (e.g., C:\Windows)
+    {
+        wchar_t buf[MAX_PATH] = {};
+        if (GetWindowsDirectoryW(buf, MAX_PATH) > 0) {
+            std::wstring wd(buf);
+            while (!wd.empty() && wd.back() == L'\\') wd.pop_back();
+            if (IsOrUnder(wd)) {
+                outReason = L"Path is inside the Windows directory (" + wd + L")";
+                return false;
+            }
+        }
+    }
+
+    // System32 directory
+    {
+        wchar_t buf[MAX_PATH] = {};
+        if (GetSystemDirectoryW(buf, MAX_PATH) > 0) {
+            std::wstring sd(buf);
+            while (!sd.empty() && sd.back() == L'\\') sd.pop_back();
+            if (IsOrUnder(sd)) {
+                outReason = L"Path is inside the System directory (" + sd + L")";
+                return false;
+            }
+        }
+    }
+
+    // Program Files roots (the base directories themselves, not sub-dirs)
+    for (auto envVar : { L"ProgramFiles", L"ProgramFiles(x86)", L"ProgramW6432" }) {
+        wchar_t buf[MAX_PATH] = {};
+        DWORD len = GetEnvironmentVariableW(envVar, buf, MAX_PATH);
+        if (len > 0 && len < MAX_PATH) {
+            std::wstring pf(buf, len);
+            while (!pf.empty() && pf.back() == L'\\') pf.pop_back();
+            // Reject the Program Files root itself but allow sub-directories.
+            if (_wcsicmp(norm.c_str(), pf.c_str()) == 0) {
+                outReason = std::wstring(L"Path is the Program Files root directory (") + pf + L")";
+                return false;
+            }
+        }
+    }
+
+    return true;
+}
+
 bool CleanupTool::DeleteInstallDir(const std::wstring& path) {
+    // Boundary check: refuse to delete unsafe or system paths.
+    std::wstring unsafeReason;
+    if (!IsPathSafeToDelete(path, unsafeReason)) {
+        Log(L"ERROR: Refusing to delete unsafe path '" + path + L"': " + unsafeReason);
+        std::wstring msg =
+            L"The uninstaller was given an unsafe path and cannot proceed.\n\n"
+            L"Path: " + path + L"\n"
+            L"Reason: " + unsafeReason + L"\n\n"
+            L"Please remove the Disco installation directory manually.";
+        MessageBoxW(nullptr, msg.c_str(),
+                    L"Disco Cleanup \u2014 Path Safety Error",
+                    MB_OK | MB_ICONERROR);
+        return false;
+    }
+
     if (path.empty() || !PathFileExistsW(path.c_str())) {
         Log(L"Install directory not found (already removed): " + path);
         return true;
