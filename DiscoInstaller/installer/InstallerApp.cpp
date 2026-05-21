@@ -104,8 +104,8 @@ bool InstallerApp::OnInitImpl() {
     }
 
     // Create logger and rollback manager
-    m_logger = new InstallLogger(logPath);
-    m_rollback = new RollbackManager();
+    m_logger = std::make_unique<InstallLogger>(logPath);
+    m_rollback = std::make_unique<RollbackManager>();
 
     // Run SystemProbe
     InstallerConfig config;
@@ -138,8 +138,8 @@ bool InstallerApp::OnInitImpl() {
                          wxOK | wxICON_ERROR);
         }
 
-        delete m_rollback;
-        delete m_logger;
+        m_rollback.reset();
+        m_logger.reset();
 
         // Exit with error code in silent mode
         if (silentArgs.silent) {
@@ -221,12 +221,10 @@ bool InstallerApp::OnInitImpl() {
 
         // Cleanup — must happen before process exit so the log is flushed
         // and CoUninitialize is called on the correct thread.
-        delete m_rollback;
-        m_rollback = nullptr;
+        m_rollback.reset();
 
         m_logger->WriteLogFile();
-        delete m_logger;
-        m_logger = nullptr;
+        m_logger.reset();
 
         CoUninitialize();
 
@@ -296,14 +294,12 @@ bool InstallerApp::OnExceptionInMainLoop() {
 int InstallerApp::OnExit() {
     // Cleanup
     if (m_rollback) {
-        delete m_rollback;
-        m_rollback = nullptr;
+        m_rollback.reset();
     }
 
     if (m_logger) {
         m_logger->WriteLogFile();
-        delete m_logger;
-        m_logger = nullptr;
+        m_logger.reset();
     }
 
     CoUninitialize();
