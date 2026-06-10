@@ -413,3 +413,4 @@ MigrationBackup/
 FodyWeavers.xsd*.res
 /nul
 *.exe
+.aider*
