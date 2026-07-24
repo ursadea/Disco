@@ -1,35 +1,50 @@
 # Disco Flight Assistant — AI Coding Agent Rules
 
 ## Language & Build
-- C++20, CMake 3.20+, x64 Windows only (DCS requirement)
-- Use Ninja or Visual Studio generators
-- All new code targets the `disco_core` modular library structure
-- Keep feature libraries separate: base, dcs, voice, UI
+- C++20, CMake 3.20+, x64 Windows only (CMake aborts x86 builds with a fatal error)
+- Preferred build: `cmake --preset x64-release` or `cmake --preset x64-debug` (Ninja-based)
+- `Makefile` is for `nmake` and references a non-standard Visual Studio generator string; prefer the CMake presets
+- Useful build options: `DISCO_BUILD_TESTS`, `DISCO_BUILD_IO_TESTS`, `DISCO_BUILD_UI`, `DISCO_BUILD_INSTALLER`, `DISCO_DOWNLOAD_MODELS`
+- Default runtime config is resolved relative to the executable: `data/config/config.json`
+
+## Entry Points
+- GUI entry point: `src/ui/DiscoApp.cpp` via `wxIMPLEMENT_APP(DiscoApp)`
+- Console/headless fallback: `DiscoFlightAssistant.cpp` (active only when `DISCO_NO_WX` is defined)
+- Main application class: `disco::Application` in `src/core/application.h`
 
 ## Architecture Rules
-- Entry points: `src/ui/DiscoApp.cpp` (GUI) and `DiscoFlightAssistant.cpp` (console/headless)
-- Main application class: `disco::Application` (`src/core/application.h`)
 - Voice processing and command execution must remain decoupled
-- DCS communication is isolated behind the integration layer (UDP port 7780 + Lua)
-- UI (wxWidgets) is optional — core functionality must work headless
+- DCS communication: UDP 7779 (telemetry DCS → Disco), UDP 7780 (commands Disco → DCS); see `dcs_scripts/Disco/DiscoExport.lua`
+- UI is optional: core functionality must work headless
+- Keep installer logic in `DiscoInstaller/` fully separate from core app logic
+
+## Modular Library Structure
+- `disco_core_base` — logging, config, events
+- `disco_core_dcs` — UDP/DCS integration, links `disco_io`
+- `disco_core_voice` — audio/voice (requires miniaudio + Sherpa-ONNX)
+- `disco_core_ui` — wxWidgets UI layer
+- `disco_core` — unified static library linking all of the above
+- `disco_io` — standalone DCS command/telemetry library in `disco-io/`
 
 ## Data-Driven Design
-- Behavior belongs in JSON, not code. Avoid hardcoding commands, patterns, or sequences.
-- Config locations:
-  - `data/F4E_CommandTable.json` — aircraft command mappings
-  - `data/intents/` — voice patterns and queries
-  - `data/checklists/` — checklist definitions
-  - `data/sequences/` — mission sequences
-  - `data/config/` — runtime config
-- New aircraft/commands are added via JSON only — no code changes required
+- Behavior belongs in JSON; do not hardcode commands, patterns, or sequences
+- Aircraft command definitions:
+  - `disco-io/data/F-4E.json` — canonical registry used by `disco_io` command dispatch
+  - `data/controls/f4e_controls.json` — legacy DCS-BIOS-style control definitions
+- Voice intents: `data/intents/f4e_intents.json` (pilot) and `data/intents/f14_intents.json`
+- Information queries: `data/intents/f4e_queries.json`
+- Checklists: `data/checklists/`
+- Sequences: `data/sequences/`
+- Runtime config: `data/config/config.json`
+- New aircraft/actions are added via JSON only — no code changes required
 
 ## Dependencies
-- JSON: `nlohmann/json`
-- Audio: `miniaudio` (header-only)
-- Voice: Sherpa-ONNX (primary), eSpeak NG (fallback)
-- Networking: `ws2_32` (Windows sockets)
-- UI: wxWidgets (conditional compile)
-- Testing: Google Test v1.14.0
+- JSON: `nlohmann/json` (FetchContent)
+- Audio: `miniaudio` header-only, auto-downloaded by CMake
+- Voice: Sherpa-ONNX prebuilt DLLs in `voice_engine/external/sherpa-onnx/`; eSpeak-NG fallback
+- Networking: `ws2_32`
+- UI: wxWidgets 3.2.6 prebuilt binaries, auto-downloaded by CMake
+- Testing: Google Test v1.14.0 (FetchContent)
 - Do not introduce new dependencies without strong justification
 
 ## Error Handling
@@ -39,9 +54,10 @@
 - Installer operations must support rollback
 
 ## Testing
-- Maintain 100% pass rate across all tests (currently 114)
+- Maintain 100% pass rate across all tests
+- Test executables: `disco_tests` (unit), `disco_integration_tests` (modes/WSO), `disco_io_unit_tests`
+- Run with `ctest` or execute the binaries directly from the build output directory
 - New features require corresponding Google Test coverage
-- Do not merge code that breaks existing tests
 
 ## Performance Targets
 - Speech-to-action latency: ≤400ms
@@ -50,7 +66,11 @@
 - Do not introduce changes that degrade these baselines
 
 ## Code Style
-- Namespace: `disco::`
+- Namespace: `disco::` (disco-io uses `disco_io::`)
 - Prefer composition and modular design over monolithic classes
-- Conditional compilation via CMake build options, not `#ifdef` sprawl
-- Keep installer logic (DiscoInstaller/) fully separate from core app logic
+- Conditional compilation via CMake options, not `#ifdef` sprawl
+
+## Build Gotchas
+- Voice models, wxWidgets, and miniaudio are downloaded automatically by CMake and are gitignored; do not commit them
+- `voice_engine/models/` is gitignored and auto-populated; it may not exist in a fresh clone
+- Installer build requires 7-Zip (`7z.exe`) and release payload from `out/build/x64-release`; build the release preset before building the installer
