@@ -2,13 +2,7 @@
 // disco-io/src/command_sender.cpp
 // =============================================================================
 
-#ifndef WIN32_LEAN_AND_MEAN
-#define WIN32_LEAN_AND_MEAN
-#endif
-#include <winsock2.h>
-#include <ws2tcpip.h>
-#pragma comment(lib, "ws2_32.lib")
-
+#include "platform_socket.h"
 #include "command_sender.h"
 
 #include <cstdio>
@@ -32,17 +26,16 @@ CommandSender::~CommandSender()
 
 bool CommandSender::init(const std::string& host, uint16_t port)
 {
-    WSADATA wsaData{};
-    if (WSAStartup(MAKEWORD(2, 2), &wsaData) != 0) {
-        std::cerr << "[disco-io] CommandSender: WSAStartup failed\n";
+    if (!SocketInit()) {
+        std::cerr << "[disco-io] CommandSender: socket subsystem init failed\n";
         return false;
     }
 
-    SOCKET s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
-    if (s == INVALID_SOCKET) {
+    SocketType s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+    if (s == InvalidSocket) {
         std::cerr << "[disco-io] CommandSender: socket() failed: "
-                  << WSAGetLastError() << "\n";
-        WSACleanup();
+                  << SocketLastError() << "\n";
+        SocketCleanup();
         return false;
     }
 
@@ -52,8 +45,8 @@ bool CommandSender::init(const std::string& host, uint16_t port)
     if (pton_result != 1) {
         std::cerr << "[disco-io] CommandSender: invalid destination IPv4 address '"
                   << host << "'\n";
-        closesocket(s);
-        WSACleanup();
+        CloseSocket(s);
+        SocketCleanup();
         return false;
     }
 
@@ -74,11 +67,11 @@ void CommandSender::shutdown()
     if (!initialized_) return;
 
     if (sock_ != ~static_cast<uintptr_t>(0)) {
-        closesocket(static_cast<SOCKET>(sock_));
+        CloseSocket(static_cast<SocketType>(sock_));
         sock_ = ~static_cast<uintptr_t>(0);
     }
 
-    WSACleanup();
+    SocketCleanup();
     initialized_ = false;
 }
 
@@ -139,15 +132,15 @@ void CommandSender::send(const std::string& id, const std::string& arg)
     dest.sin_addr.s_addr = dest_addr_;
     dest.sin_port        = dest_port_;
 
-    int result = sendto(static_cast<SOCKET>(sock_),
+    int result = static_cast<int>(sendto(static_cast<SocketType>(sock_),
                         cmd.c_str(),
                         static_cast<int>(cmd.size()),
                         0,
                         reinterpret_cast<sockaddr*>(&dest),
-                        sizeof(dest));
+                        sizeof(dest)));
 
-    if (result == SOCKET_ERROR) {
-        std::cerr << "[disco-io] sendto() failed: " << WSAGetLastError() << "\n";
+    if (result == SocketError) {
+        std::cerr << "[disco-io] sendto() failed: " << SocketLastError() << "\n";
     }
 }
 
@@ -163,15 +156,15 @@ void CommandSender::sendRaw(const std::string& msg)
     dest.sin_addr.s_addr = dest_addr_;
     dest.sin_port        = dest_port_;
 
-    int result = sendto(static_cast<SOCKET>(sock_),
+    int result = static_cast<int>(sendto(static_cast<SocketType>(sock_),
                         msg.c_str(),
                         static_cast<int>(msg.size()),
                         0,
                         reinterpret_cast<sockaddr*>(&dest),
-                        sizeof(dest));
+                        sizeof(dest)));
 
-    if (result == SOCKET_ERROR) {
-        std::cerr << "[disco-io] sendto() failed: " << WSAGetLastError() << "\n";
+    if (result == SocketError) {
+        std::cerr << "[disco-io] sendto() failed: " << SocketLastError() << "\n";
     }
 }
 

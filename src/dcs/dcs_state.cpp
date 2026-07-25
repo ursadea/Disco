@@ -1,4 +1,5 @@
 #include "dcs/dcs_state.h"
+#include <algorithm>
 #include <iostream>
 #include <iomanip>
 

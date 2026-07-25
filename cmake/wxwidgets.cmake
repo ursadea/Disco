@@ -23,14 +23,33 @@
 # by downloading both packages on first configure.
 # ============================================================
 
-# wxWidgets is Windows-only for this project
-if(NOT WIN32)
-    message(STATUS "  ⊘ wxWidgets — skipped (non-Windows build)")
+message(STATUS "Configuring wxWidgets...")
+
+if(NOT DISCO_BUILD_UI)
+    message(STATUS "  ⊘ wxWidgets — skipped (DISCO_BUILD_UI=OFF)")
     set(DISCO_WX_FOUND FALSE CACHE BOOL "wxWidgets found and configured" FORCE)
     return()
 endif()
 
-message(STATUS "Configuring wxWidgets...")
+if(NOT WIN32)
+    # Linux/macOS: use system wxWidgets (wxGTK on Linux)
+    find_package(wxWidgets
+        COMPONENTS core base adv
+        REQUIRED)
+
+    # Apply wxWidgets compile flags, include dirs and definitions globally
+    # (same effect as the Windows path's per-target application, but the standard
+    # UsewxWidgets.cmake does this globally and is the safest cross-platform way).
+    include(${wxWidgets_USE_FILE})
+
+    set(DISCO_WX_FOUND TRUE CACHE BOOL "wxWidgets found and configured" FORCE)
+    message(STATUS "  ✓ wxWidgets configured (system)")
+    if(DEFINED wxWidgets_VERSION)
+        message(STATUS "    Version  : ${wxWidgets_VERSION}")
+    endif()
+    message(STATUS "    Libs     : ${wxWidgets_LIBRARIES}")
+    return()
+endif()
 
 # ── Resolve paths ────────────────────────────────────────────────────────────
 set(_wx_root   "${CMAKE_SOURCE_DIR}/third_party/wxWidgets")

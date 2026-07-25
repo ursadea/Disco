@@ -11,11 +11,9 @@
 #include <string>
 #include <thread>
 
-// Forward-declare the Winsock SOCKET type without pulling in <winsock2.h> here.
-#ifdef _WIN32
-using NativeSocket = uintptr_t;   // matches SOCKET = UINT_PTR on Windows
+// Portable socket handle type.  On Windows it is uintptr_t (SOCKET); on POSIX it is int.
+using NativeSocket = uintptr_t;
 static constexpr NativeSocket DISCO_INVALID_SOCKET = static_cast<NativeSocket>(~0ULL);
-#endif
 
 namespace disco_io {
 

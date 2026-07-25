@@ -10,14 +10,7 @@
 // 200 ms for the receive thread to fire the appropriate callback.
 // =============================================================================
 
-// Must include winsock2 before any other includes that might pull in windows.h
-#ifndef WIN32_LEAN_AND_MEAN
-#define WIN32_LEAN_AND_MEAN
-#endif
-#include <winsock2.h>
-#include <ws2tcpip.h>
-#pragma comment(lib, "ws2_32.lib")
-
+#include "platform_socket.h"
 #include "disco_io.h"
 #include "control_registry.h"
 #include "control_types.h"
@@ -99,14 +92,13 @@ class DiscoIOInitTest : public ::testing::Test {
 protected:
     static uint16_t reserveEphemeralPort()
     {
-        WSADATA data{};
-        if (WSAStartup(MAKEWORD(2, 2), &data) != 0) {
+        if (!SocketInit()) {
             return 0;
         }
 
-        SOCKET s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
-        if (s == INVALID_SOCKET) {
-            WSACleanup();
+        SocketType s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+        if (s == InvalidSocket) {
+            SocketCleanup();
             return 0;
         }
 
@@ -115,23 +107,23 @@ protected:
         addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
         addr.sin_port = htons(0);
 
-        if (bind(s, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) == SOCKET_ERROR) {
-            closesocket(s);
-            WSACleanup();
+        if (bind(s, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) == SocketError) {
+            CloseSocket(s);
+            SocketCleanup();
             return 0;
         }
 
         sockaddr_in bound{};
-        int bound_len = sizeof(bound);
-        if (getsockname(s, reinterpret_cast<sockaddr*>(&bound), &bound_len) == SOCKET_ERROR) {
-            closesocket(s);
-            WSACleanup();
+        socklen_t bound_len = sizeof(bound);
+        if (getsockname(s, reinterpret_cast<sockaddr*>(&bound), &bound_len) == SocketError) {
+            CloseSocket(s);
+            SocketCleanup();
             return 0;
         }
 
         const uint16_t port = ntohs(bound.sin_port);
-        closesocket(s);
-        WSACleanup();
+        CloseSocket(s);
+        SocketCleanup();
         return port;
     }
 
@@ -164,8 +156,8 @@ protected:
                        const std::function<bool()>& predicate,
                        int timeout_ms = 200)
     {
-        SOCKET sock = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
-        if (sock == INVALID_SOCKET) return false;
+        SocketType sock = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+        if (sock == InvalidSocket) return false;
 
         sockaddr_in dest{};
         dest.sin_family = AF_INET;
@@ -173,7 +165,7 @@ protected:
         inet_pton(AF_INET, "127.0.0.1", &dest.sin_addr);
         sendto(sock, payload.c_str(), static_cast<int>(payload.size()), 0,
                reinterpret_cast<sockaddr*>(&dest), sizeof(dest));
-        closesocket(sock);
+        CloseSocket(sock);
 
         const int step_ms = 10;
         for (int waited = 0; waited < timeout_ms; waited += step_ms) {

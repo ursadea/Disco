@@ -13,14 +13,21 @@
 
 #include <wx/msgdlg.h>
 #include <string>
-
-// MSVC CRT globals — char** (narrow), available in all build modes including
-// /SUBSYSTEM:WINDOWS.  Used to forward the original command line to
-// disco::Application without wchar_t conversion.
-extern int    __argc;
-extern char** __argv;
+#include <vector>
 
 wxIMPLEMENT_APP(DiscoApp);
+
+// Convert wxApp's narrow argv entries to std::vector<std::string>.
+// wxApp::argv is char** in ANSI builds and wxChar** in Unicode builds.
+// On Linux wxGTK is Unicode, so wxChar is wchar_t; we use wxString to convert.
+static std::vector<std::string> BuildArgVector(int argc, wxChar** argv) {
+    std::vector<std::string> args;
+    args.reserve(argc);
+    for (int i = 0; i < argc; ++i) {
+        args.emplace_back(wxString(argv[i]).ToUTF8().data());
+    }
+    return args;
+}
 
 // =============================================================================
 //  OnInit — replaces int main()
@@ -31,8 +38,11 @@ bool DiscoApp::OnInit() {
         return false;
     }
 
+    // ── Build portable argument vector from wxApp ─────────────────────────────
+    std::vector<std::string> args = BuildArgVector(wxApp::argc, wxApp::argv);
+
     // ── Initialise disco core ─────────────────────────────────────────────────
-    m_coreApp = std::make_unique<disco::Application>(__argc, __argv);
+    m_coreApp = std::make_unique<disco::Application>(args);
 
     if (!m_coreApp->Initialize(&m_uiQueue)) {
         wxMessageBox(
@@ -47,8 +57,8 @@ bool DiscoApp::OnInit() {
 
     // ── Check for --debug flag ────────────────────────────────────────────────
     bool showDebug = false;
-    for (int i = 1; i < __argc; ++i) {
-        if (std::string(__argv[i]) == "--debug") {
+    for (size_t i = 1; i < args.size(); ++i) {
+        if (args[i] == "--debug") {
             showDebug = true;
             break;
         }

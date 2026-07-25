@@ -15,7 +15,7 @@ ConfigPanel::ConfigPanel(wxWindow* parent)
     
     // Initialize with default config
     m_pendingConfig.alwaysOn = true;
-    m_pendingConfig.pttKey = VK_F1;  // Default to F1
+    m_pendingConfig.pttKey = WXK_F1;  // Default to F1 (wxWidgets key code)
     m_pendingConfig.ttsVolume = 0.7f;
     m_pendingConfig.banterVolume = 0.85f;
     m_pendingConfig.banterEnabled = true;
@@ -284,22 +284,22 @@ void ConfigPanel::UpdatePTTKeyDisplay() {
     // Convert virtual key code to human-readable name
     wxString keyName;
     switch (m_pendingConfig.pttKey) {
-        case VK_F1:  keyName = "F1"; break;
-        case VK_F2:  keyName = "F2"; break;
-        case VK_F3:  keyName = "F3"; break;
-        case VK_F4:  keyName = "F4"; break;
-        case VK_F5:  keyName = "F5"; break;
-        case VK_F6:  keyName = "F6"; break;
-        case VK_F7:  keyName = "F7"; break;
-        case VK_F8:  keyName = "F8"; break;
-        case VK_F9:  keyName = "F9"; break;
-        case VK_F10: keyName = "F10"; break;
-        case VK_F11: keyName = "F11"; break;
-        case VK_F12: keyName = "F12"; break;
-        case VK_SPACE: keyName = "Space"; break;
-        case VK_CONTROL: keyName = "Ctrl"; break;
-        case VK_SHIFT: keyName = "Shift"; break;
-        case VK_MENU: keyName = "Alt"; break;
+        case WXK_F1:  keyName = "F1"; break;
+        case WXK_F2:  keyName = "F2"; break;
+        case WXK_F3:  keyName = "F3"; break;
+        case WXK_F4:  keyName = "F4"; break;
+        case WXK_F5:  keyName = "F5"; break;
+        case WXK_F6:  keyName = "F6"; break;
+        case WXK_F7:  keyName = "F7"; break;
+        case WXK_F8:  keyName = "F8"; break;
+        case WXK_F9:  keyName = "F9"; break;
+        case WXK_F10: keyName = "F10"; break;
+        case WXK_F11: keyName = "F11"; break;
+        case WXK_F12: keyName = "F12"; break;
+        case WXK_SPACE: keyName = "Space"; break;
+        case WXK_CONTROL: keyName = "Ctrl"; break;
+        case WXK_SHIFT: keyName = "Shift"; break;
+        case WXK_ALT: keyName = "Alt"; break;
         default: keyName = wxString::Format("Key %d", m_pendingConfig.pttKey);
     }
     
@@ -339,29 +339,24 @@ KeyCaptureDialog::KeyCaptureDialog(wxWindow* parent)
 
 void KeyCaptureDialog::OnKeyDown(wxKeyEvent& evt) {
     m_keyCode = evt.GetKeyCode();
-    
-    // Convert key code to human-readable name
+
+    // Convert key code to human-readable name.  Store the wxWidgets key code
+    // directly so the same path works on all platforms.
     if (m_keyCode >= WXK_F1 && m_keyCode <= WXK_F12) {
         int fnum = m_keyCode - WXK_F1 + 1;
         m_keyName = wxString::Format("F%d", fnum);
-        // Convert wxWidgets key code to Windows VK_ code
-        m_keyCode = VK_F1 + (fnum - 1);
     }
     else if (m_keyCode == WXK_SPACE) {
         m_keyName = "Space";
-        m_keyCode = VK_SPACE;
     }
     else if (m_keyCode == WXK_CONTROL) {
         m_keyName = "Ctrl";
-        m_keyCode = VK_CONTROL;
     }
     else if (m_keyCode == WXK_SHIFT) {
         m_keyName = "Shift";
-        m_keyCode = VK_SHIFT;
     }
     else if (m_keyCode == WXK_ALT) {
         m_keyName = "Alt";
-        m_keyCode = VK_MENU;
     }
     else if (m_keyCode >= 'A' && m_keyCode <= 'Z') {
         m_keyName = wxString::Format("%c", (char)m_keyCode);

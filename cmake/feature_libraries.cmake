@@ -18,20 +18,20 @@
 # ========================================
 # Foundational types, event system, logging, config, utilities
 set(DISCO_CORE_BASE_SOURCES
-    src/core/application.cpp
     src/core/config_manager.cpp
     src/core/log_manager.cpp
     src/core/event_bus.cpp
+    src/ui/ui_event_queue.cpp
     
     src/util/thread_safe_queue.h
 )
 
 set(DISCO_CORE_BASE_HEADERS
-    src/core/application.h
     src/core/config_manager.h
     src/core/log_manager.h
     src/core/event_bus.h
     src/core/types.h
+    src/ui/ui_event_queue.h
 )
 
 add_library(disco_core_base STATIC
@@ -41,7 +41,6 @@ add_library(disco_core_base STATIC
 
 target_include_directories(disco_core_base PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src
-    ${CMAKE_CURRENT_SOURCE_DIR}/disco-io/include   # application.cpp uses DiscoIO directly
 )
 target_link_libraries(disco_core_base PUBLIC nlohmann_json::nlohmann_json)
 
@@ -84,8 +83,10 @@ target_link_libraries(disco_core_dcs
     PUBLIC 
         disco_core_base
         disco_io       # disco-io command dispatch + control registry
-        ws2_32  # Winsock for UDP
 )
+if(WIN32)
+    target_link_libraries(disco_core_dcs PUBLIC ws2_32)  # Winsock for UDP
+endif()
 target_compile_definitions(disco_core_dcs PUBLIC DISCO_HAS_DCS=1)
 
 # ========================================
@@ -142,12 +143,10 @@ endif()
 # ========================================
 # wxWidgets-based UI panels and application
 set(DISCO_CORE_UI_SOURCES
-    src/ui/ui_event_queue.cpp
     src/ui/disco_ui_state.cpp
 )
 
 set(DISCO_CORE_UI_HEADERS
-    src/ui/ui_event_queue.h
     src/ui/disco_ui_state.h
     src/ui/UIEvents.h
     src/ui/disco_theme.h
@@ -189,9 +188,12 @@ if(DISCO_BUILD_UI AND DISCO_WX_FOUND)
     )
     
     target_link_libraries(disco_core_ui 
-        PUBLIC disco_core_base
-        PRIVATE ${wxWidgets_LIBRARIES} comctl32 rpcrt4 oleaut32 uuid
+        PUBLIC disco_core
+        PRIVATE ${wxWidgets_LIBRARIES}
     )
+    if(WIN32)
+        target_link_libraries(disco_core_ui PRIVATE comctl32 rpcrt4 oleaut32 uuid)
+    endif()
     
     target_compile_definitions(disco_core_ui 
         PRIVATE
@@ -221,8 +223,11 @@ endif()
 # feature libraries together. This preserves compatibility with existing
 # targets while allowing new targets to link only specific features.
 
-# Conversation, AI Monitor, Modes, Aircraft, Sequencing remain in disco_core
+# Conversation, AI Monitor, Modes, Aircraft, Sequencing, and the main
+# Application orchestrator remain in disco_core.
 set(DISCO_CORE_REMAINING_SOURCES
+    src/core/application.cpp
+
     src/conversation/intent.cpp
     src/conversation/pattern_matcher.cpp
     src/conversation/conversation_context.cpp
@@ -256,6 +261,8 @@ set(DISCO_CORE_REMAINING_SOURCES
 )
 
 set(DISCO_CORE_REMAINING_HEADERS
+    src/core/application.h
+
     src/conversation/intent.h
     src/conversation/pattern_matcher.h
     src/conversation/conversation_context.h
@@ -295,14 +302,16 @@ add_library(disco_core STATIC
     ${DISCO_CORE_REMAINING_HEADERS}
 )
 
-target_include_directories(disco_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_include_directories(disco_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/disco-io/include
+)
 
-# Link all feature libraries
+# Link all feature libraries (UI is separate because it depends back on Application)
 target_link_libraries(disco_core 
     PUBLIC 
         disco_core_base
         disco_core_dcs
-        disco_core_ui
 )
 
 # Voice library only linked when audio is enabled
@@ -313,7 +322,11 @@ endif()
 message(STATUS "")
 message(STATUS "Feature Libraries Configuration:")
 message(STATUS "  ✓ disco_core_base  - Core infrastructure")
-message(STATUS "  ✓ disco_core_dcs   - DCS integration (ws2_32)")
+if(WIN32)
+    message(STATUS "  ✓ disco_core_dcs   - DCS integration (ws2_32)")
+else()
+    message(STATUS "  ✓ disco_core_dcs   - DCS integration (POSIX sockets)")
+endif()
 if(DISCO_BUILD_AUDIO AND MINIAUDIO_FOUND)
     message(STATUS "  ✓ disco_core_voice - Audio/Voice (disco_voice_engine)")
 else()

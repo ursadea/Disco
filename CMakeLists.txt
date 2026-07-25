@@ -20,7 +20,7 @@ if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.27")
 endif()
 
 # Enable Hot Reload for MSVC compilers if supported
-if (POLICY CMP0141)
+if (POLICY CMP0141 AND MSVC)
   cmake_policy(SET CMP0141 NEW)
   set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT "$<IF:$<AND:$<C_COMPILER_ID:MSVC>,$<CXX_COMPILER_ID:MSVC>>,$<$<CONFIG:Debug,RelWithDebInfo>:EditAndContinue>,$<$<CONFIG:Debug,RelWithDebInfo>:ProgramDatabase>>")
 endif()
@@ -74,7 +74,7 @@ endif()
 # x64 Architecture Verification
 # ========================================
 # MUST be after project() call when CMAKE_SIZEOF_VOID_P is available
-if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 4)
+if(CMAKE_SIZEOF_VOID_P EQUAL 4)
     message("")
     message("╔════════════════════════════════════════════════════════════════════╗")
     message("║                     CONFIGURATION ERROR                            ║")
@@ -92,8 +92,8 @@ if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 4)
         message("  Add -A x64 to your cmake command:")
         message("    cmake -B build -G \"${CMAKE_GENERATOR}\" -A x64")
         message("")
-    elseif(CMAKE_GENERATOR MATCHES "Ninja")
-        message("SOLUTION for Ninja generator:")
+    elseif(WIN32 AND CMAKE_GENERATOR MATCHES "Ninja")
+        message("SOLUTION for Windows Ninja generator:")
         message("  Ninja requires the x64 Native Tools environment.")
         message("")
         message("  Option 1 - Use a CMake preset (recommended):")
@@ -108,8 +108,9 @@ if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 4)
         message("")
     else()
         message("SOLUTION:")
-        message("  cmake --preset x64-release")
-        message("  cmake --build out/build/x64-release")
+        message("  Use a 64-bit compiler and toolchain.")
+        message("  Example: cmake --preset linux-release")
+        message("           cmake --build out/build/linux-release")
         message("")
     endif()
 
@@ -117,7 +118,7 @@ if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 4)
 endif()
 
 # Verify we got x64
-if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 8)
+if(CMAKE_SIZEOF_VOID_P EQUAL 8)
     message(STATUS "x64 architecture verified ✓")
 endif()
 
@@ -164,11 +165,16 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 # ========================================
 option(DISCO_BUILD_TESTS "Build test executables" OFF)
 option(DISCO_RUN_TESTS_ON_BUILD "Run all CTest tests as part of full build" OFF)
-option(DISCO_BUILD_AUDIO "Build audio subsystem (miniaudio)" ON)
-option(DISCO_BUILD_UI    "Build wxWidgets UI (requires scripts/setup_wxwidgets.ps1)" ON)
+if(WIN32)
+    option(DISCO_BUILD_AUDIO "Build audio subsystem (miniaudio)" ON)
+    option(DISCO_BUILD_INSTALLER "Build the installer and uninstaller" ON)
+else()
+    option(DISCO_BUILD_AUDIO "Build audio subsystem (miniaudio)" OFF)
+    option(DISCO_BUILD_INSTALLER "Build the installer and uninstaller" OFF)
+endif()
+option(DISCO_BUILD_UI    "Build wxWidgets UI (Windows: scripts/setup_wxwidgets.ps1; Linux: system wxGTK)" ON)
 option(DISCO_DOWNLOAD_MODELS "Automatically download AI models" ON)
 option(DISCO_USE_GPU "Enable GPU acceleration (CUDA/DirectML)" OFF)
-option(DISCO_BUILD_INSTALLER "Build the installer and uninstaller" ON)
 
 # ========================================
 # Include Dependency Management
@@ -205,7 +211,9 @@ if(DISCO_BUILD_TESTS)
     )
 
     # Prevent GoogleTest from overriding our compiler/linker options
-    set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+    if(WIN32)
+        set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+    endif()
     set(BUILD_GMOCK OFF CACHE BOOL "" FORCE)
     set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
 
@@ -234,8 +242,12 @@ endif()
 # ========================================
 # Disco Voice Engine provides TTS (Text-to-Speech) and ASR (Automatic Speech Recognition)
 # using Sherpa-ONNX with Piper models for TTS and Zipformer for ASR
-add_subdirectory(voice_engine)
-message(STATUS "Disco Voice Engine integrated: TTS + ASR available")
+if(DISCO_BUILD_AUDIO)
+    add_subdirectory(voice_engine)
+    message(STATUS "Disco Voice Engine integrated: TTS + ASR available")
+else()
+    message(STATUS "  ⊘ Voice engine disabled (DISCO_BUILD_AUDIO=OFF)")
+endif()
 # ========================================
 
 # ========================================
@@ -261,14 +273,14 @@ target_include_directories(DiscoFlightAssistant PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 
-# Link the unified disco_core library (which includes all feature libraries)
-target_link_libraries(DiscoFlightAssistant PRIVATE disco_core)
+# Link the UI library, which transitively pulls in the unified disco_core library.
+target_link_libraries(DiscoFlightAssistant PRIVATE disco_core_ui)
 
 # All dependencies (nlohmann_json, ws2_32, disco_voice_engine, wxWidgets)
 # are now transitively available via disco_core PUBLIC linkage
 
 # Set WIN32_EXECUTABLE if wxWidgets is enabled (requires WinMain entry point)
-if(DISCO_BUILD_UI AND DISCO_WX_FOUND)
+if(WIN32 AND DISCO_BUILD_UI AND DISCO_WX_FOUND)
     set_target_properties(DiscoFlightAssistant PROPERTIES WIN32_EXECUTABLE TRUE)
 endif()
 
@@ -328,24 +340,26 @@ add_custom_command(TARGET DiscoFlightAssistant POST_BUILD
         "$<TARGET_FILE_DIR:DiscoFlightAssistant>/logs"
     COMMENT "Creating logs/ in build output")
 
-# ── Post-build: copy Sherpa-ONNX DLLs next to the exe ───────────────────────
+# ── Post-build: copy Sherpa-ONNX DLLs next to the exe (Windows only) ───────
 # voice_engine is a static lib — its POST_BUILD copies go to lib/, not bin/.
 # We do the exe-side copy here so the runtime loader can find them.
-file(GLOB SHERPA_RUNTIME_DLLS
-    "${CMAKE_SOURCE_DIR}/voice_engine/external/sherpa-onnx/lib/*.dll")
-foreach(dll IN LISTS SHERPA_RUNTIME_DLLS)
-    add_custom_command(TARGET DiscoFlightAssistant POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "${dll}" "$<TARGET_FILE_DIR:DiscoFlightAssistant>"
-        COMMENT "Copying Sherpa DLL: ${dll}")
-endforeach()
+if(WIN32)
+    file(GLOB SHERPA_RUNTIME_DLLS
+        "${CMAKE_SOURCE_DIR}/voice_engine/external/sherpa-onnx/lib/*.dll")
+    foreach(dll IN LISTS SHERPA_RUNTIME_DLLS)
+        add_custom_command(TARGET DiscoFlightAssistant POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "${dll}" "$<TARGET_FILE_DIR:DiscoFlightAssistant>"
+            COMMENT "Copying Sherpa DLL: ${dll}")
+    endforeach()
 
-if(EXISTS "${CMAKE_SOURCE_DIR}/voice_engine/external/espeak-ng/libespeak-ng.dll")
-    add_custom_command(TARGET DiscoFlightAssistant POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "${CMAKE_SOURCE_DIR}/voice_engine/external/espeak-ng/libespeak-ng.dll"
-            "$<TARGET_FILE_DIR:DiscoFlightAssistant>"
-        COMMENT "Copying libespeak-ng.dll")
+    if(EXISTS "${CMAKE_SOURCE_DIR}/voice_engine/external/espeak-ng/libespeak-ng.dll")
+        add_custom_command(TARGET DiscoFlightAssistant POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "${CMAKE_SOURCE_DIR}/voice_engine/external/espeak-ng/libespeak-ng.dll"
+                "$<TARGET_FILE_DIR:DiscoFlightAssistant>"
+            COMMENT "Copying libespeak-ng.dll")
+    endif()
 endif()
 
 # ── Post-build: copy disco-io aircraft JSON (required for cockpit command dispatch) ──
@@ -374,7 +388,7 @@ endif()
 
 # ── Post-build: copy wxWidgets runtime DLLs next to the exe ───────────────────
 # Required for both the application and the installer/uninstaller payload.
-if(DISCO_BUILD_UI AND DISCO_WX_FOUND)
+if(WIN32 AND DISCO_BUILD_UI AND DISCO_WX_FOUND)
     # Use wxWidgets_LIB_DIR set by cmake/wxwidgets.cmake
     foreach(_wx_dll IN ITEMS
             "wxbase32u${CMAKE_DEBUG_POSTFIX}_vc14x_x64.dll"
@@ -469,11 +483,11 @@ endif()
 endif() # ========================================
 # Download AI Models
 # ========================================
- if(DISCO_DOWNLOAD_MODELS)
-     include(cmake/download_models.cmake)
-     include(cmake/download_asr_models.cmake)
-     include(cmake/download_piper_voices.cmake)
- endif()
+if(DISCO_DOWNLOAD_MODELS AND DISCO_BUILD_AUDIO)
+    include(cmake/download_models.cmake)
+    include(cmake/download_asr_models.cmake)
+    include(cmake/download_piper_voices.cmake)
+endif()
 
 
 # ========================================

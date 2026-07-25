@@ -16,6 +16,11 @@ target_link_libraries(disco_io_unit_tests
         GTest::gtest_main
 )
 
+# Internal src/ headers (platform_socket.h) are used by the socket tests.
+target_include_directories(disco_io_unit_tests PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/../src
+)
+
 if(MSVC)
     target_compile_options(disco_io_unit_tests PRIVATE
         /W4
@@ -35,4 +40,6 @@ add_custom_command(TARGET disco_io_unit_tests POST_BUILD
 )
 
 include(GoogleTest)
-gtest_discover_tests(disco_io_unit_tests)
+gtest_discover_tests(disco_io_unit_tests
+    WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
+)

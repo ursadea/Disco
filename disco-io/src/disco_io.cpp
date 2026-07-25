@@ -37,6 +37,11 @@ void invokeNoThrow(const char* name, const Callback& cb, Args&&... args)
 // init()
 // ---------------------------------------------------------------------------
 
+bool DiscoIO::init()
+{
+    return init(Config{});
+}
+
 bool DiscoIO::init(const Config& cfg)
 {
     // 0. Validate aircraft name — reject path traversal characters.

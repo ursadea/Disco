@@ -75,9 +75,8 @@ inline DiscoTheme MakeDarkTheme() {
 inline void ApplyTheme(wxWindow* window, const DiscoTheme& theme) {
     window->SetBackgroundColour(theme.background);
     window->SetForegroundColour(theme.textPrimary);
-    for (wxWindowList::Node* node = window->GetChildren().GetFirst();
-         node; node = node->GetNext()) {
-        ApplyTheme(node->GetData(), theme);
+    for (wxWindow* child : window->GetChildren()) {
+        ApplyTheme(child, theme);
     }
     window->Refresh();
 }

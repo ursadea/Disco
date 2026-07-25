@@ -70,7 +70,8 @@ public:
     DiscoIO& operator=(const DiscoIO&) = delete;
 
     /// Initialise all sub-components. Must be called before any other method.
-    bool init(const Config& cfg = {});
+    bool init();
+    bool init(const Config& cfg);
 
     /// Tear down all sub-components.
     void shutdown();

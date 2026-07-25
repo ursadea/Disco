@@ -83,7 +83,7 @@ MainFrame::MainFrame(UIEventQueue&  queue,
 
     // Application icon — guard against missing resource (no .rc embedding = null handle)
     wxIcon appIcon;
-    if (appIcon.LoadFile("IDI_DISCO", wxBITMAP_TYPE_ICO_RESOURCE) && appIcon.IsOk()) {
+    if (appIcon.LoadFile("DiscoInstaller/installer/resources/app_icon.ico", wxBITMAP_TYPE_ICO) && appIcon.IsOk()) {
         SetIcon(appIcon);
     }
 

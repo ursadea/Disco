@@ -142,8 +142,7 @@ void DiscoDebugPanel::UpdateTheme(const DiscoTheme& theme) {
     m_dcsText->SetBackgroundColour(theme.textboxBg);
     m_dcsText->SetForegroundColour(theme.textDCS);
 
-    for (wxWindowList::Node* node = GetChildren().GetFirst(); node; node = node->GetNext()) {
-        wxWindow* child = node->GetData();
+    for (wxWindow* child : GetChildren()) {
         if (child != m_receivedText && child != m_dcsText) {
             child->SetBackgroundColour(theme.background);
             child->SetForegroundColour(theme.textPrimary);

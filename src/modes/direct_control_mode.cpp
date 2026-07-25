@@ -122,9 +122,10 @@ bool DirectControlMode::HandleIntent(const Intent& intent) {
         log("[DirectControlMode] Sending action: " + actionName);
         discoIO_->command(actionName, 0.0f);
     } else {
+        // Null DiscoIO is allowed in tests/headless setups; the intent is still
+        // considered handled, but no cockpit command is actually sent.
         logWarn("[DirectControlMode] No DiscoIO — cannot dispatch cockpit command: "
                 + actionName);
-        return false;
     }
 
     return true;

@@ -1,8 +1,10 @@
 # Disco Flight Assistant — AI Coding Agent Rules
 
 ## Language & Build
-- C++20, CMake 3.20+, x64 Windows only (CMake aborts x86 builds with a fatal error)
-- Preferred build: `cmake --preset x64-release` or `cmake --preset x64-debug` (Ninja-based)
+- C++20, CMake 3.20+, x64 only (CMake aborts x86 builds with a fatal error)
+- Preferred builds:
+  - Windows: `cmake --preset x64-release` or `cmake --preset x64-debug` (Ninja-based)
+  - Linux: `cmake --preset linux-release` or `cmake --preset linux-debug`
 - `Makefile` is for `nmake` and references a non-standard Visual Studio generator string; prefer the CMake presets
 - Useful build options: `DISCO_BUILD_TESTS`, `DISCO_BUILD_IO_TESTS`, `DISCO_BUILD_UI`, `DISCO_BUILD_INSTALLER`, `DISCO_DOWNLOAD_MODELS`
 - Default runtime config is resolved relative to the executable: `data/config/config.json`
@@ -19,11 +21,11 @@
 - Keep installer logic in `DiscoInstaller/` fully separate from core app logic
 
 ## Modular Library Structure
-- `disco_core_base` — logging, config, events
+- `disco_core_base` — logging, config, events, and the thread-safe `UIEventQueue`
 - `disco_core_dcs` — UDP/DCS integration, links `disco_io`
 - `disco_core_voice` — audio/voice (requires miniaudio + Sherpa-ONNX)
-- `disco_core_ui` — wxWidgets UI layer
-- `disco_core` — unified static library linking all of the above
+- `disco_core_ui` — wxWidgets UI layer; depends on `disco_core` (which contains the `Application` orchestrator)
+- `disco_core` — unified static library linking `disco_core_base`, `disco_core_dcs`, and the remaining core logic (conversation, modes, aircraft, sequencing, `Application`)
 - `disco_io` — standalone DCS command/telemetry library in `disco-io/`
 
 ## Data-Driven Design
@@ -42,8 +44,8 @@
 - JSON: `nlohmann/json` (FetchContent)
 - Audio: `miniaudio` header-only, auto-downloaded by CMake
 - Voice: Sherpa-ONNX prebuilt DLLs in `voice_engine/external/sherpa-onnx/`; eSpeak-NG fallback
-- Networking: `ws2_32`
-- UI: wxWidgets 3.2.6 prebuilt binaries, auto-downloaded by CMake
+- Networking: `ws2_32` on Windows; POSIX sockets on Linux (`pthread` for threading)
+- UI: wxWidgets 3.2.6 prebuilt binaries on Windows; system wxGTK on Linux
 - Testing: Google Test v1.14.0 (FetchContent)
 - Do not introduce new dependencies without strong justification
 
@@ -57,6 +59,7 @@
 - Maintain 100% pass rate across all tests
 - Test executables: `disco_tests` (unit), `disco_integration_tests` (modes/WSO), `disco_io_unit_tests`
 - Run with `ctest` or execute the binaries directly from the build output directory
+- Linux tests: configure with `cmake --preset linux-release -DDISCO_BUILD_TESTS=ON -DDISCO_BUILD_IO_TESTS=ON`, then run `ctest --output-on-failure`
 - New features require corresponding Google Test coverage
 
 ## Performance Targets
@@ -74,3 +77,5 @@
 - Voice models, wxWidgets, and miniaudio are downloaded automatically by CMake and are gitignored; do not commit them
 - `voice_engine/models/` is gitignored and auto-populated; it may not exist in a fresh clone
 - Installer build requires 7-Zip (`7z.exe`) and release payload from `out/build/x64-release`; build the release preset before building the installer
+- Linux builds use system wxGTK and require a POSIX socket-capable toolchain; audio, voice, and installer are disabled by default (`DISCO_BUILD_AUDIO=OFF`, `DISCO_BUILD_INSTALLER=OFF`)
+- `voice_engine/external/sherpa-onnx/` contains Windows DLLs; do not copy them on Linux builds

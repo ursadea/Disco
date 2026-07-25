@@ -14,14 +14,17 @@
 
 #include "src/core/application.h"
 #include <iostream>
+#include <vector>
+#include <string>
 
 int main(int argc, char** argv) {
     try {
-        disco::Application app(argc, argv);
+        std::vector<std::string> args(argv, argv + argc);
+        disco::Application app(args);
 
         if (!app.Initialize()) {
             std::cerr << "[Disco] Fallback mode: failed to initialize.\n"
-                      << "        Run .\\scripts\\setup_wxwidgets.ps1 for the full UI build.\n";
+                      << "        Ensure wxWidgets is available and rebuild with DISCO_BUILD_UI=ON.\n";
             return 1;
         }
 

@@ -9,11 +9,6 @@
 #include <cstdint>
 #include <string>
 
-// Forward-declare Winsock types to avoid header ordering issues
-#ifdef _WIN32
-using NativeSockAddr = struct sockaddr_in;
-#endif
-
 namespace disco_io {
 
 class CommandSender {

@@ -3,41 +3,22 @@
 // Wire-format tests for CommandSender using a local loopback UDP capture socket.
 // =============================================================================
 
-#ifndef WIN32_LEAN_AND_MEAN
-#define WIN32_LEAN_AND_MEAN
-#endif
-#include <winsock2.h>
-#include <ws2tcpip.h>
-#pragma comment(lib, "ws2_32.lib")
-
+#include "platform_socket.h"
 #include "command_sender.h"
 
 #include <gtest/gtest.h>
 #include <array>
-#include <chrono>
 #include <string>
 
 using namespace disco_io;
 
 namespace {
 
-class WsaSession {
+class SocketSession {
 public:
-    WsaSession()
-    {
-        WSADATA data{};
-        ok_ = (WSAStartup(MAKEWORD(2, 2), &data) == 0);
-    }
-
-    ~WsaSession()
-    {
-        if (ok_) {
-            WSACleanup();
-        }
-    }
-
+    SocketSession() { ok_ = SocketInit(); }
+    ~SocketSession() { if (ok_) SocketCleanup(); }
     bool ok() const { return ok_; }
-
 private:
     bool ok_ = false;
 };
@@ -47,7 +28,7 @@ public:
     bool initLoopback()
     {
         sock_ = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
-        if (sock_ == INVALID_SOCKET) {
+        if (sock_ == InvalidSocket) {
             return false;
         }
 
@@ -56,17 +37,17 @@ public:
         addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
         addr.sin_port = htons(0);
 
-        if (bind(sock_, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) == SOCKET_ERROR) {
-            closesocket(sock_);
-            sock_ = INVALID_SOCKET;
+        if (bind(sock_, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) == SocketError) {
+            CloseSocket(sock_);
+            sock_ = InvalidSocket;
             return false;
         }
 
         sockaddr_in bound{};
-        int bound_len = sizeof(bound);
-        if (getsockname(sock_, reinterpret_cast<sockaddr*>(&bound), &bound_len) == SOCKET_ERROR) {
-            closesocket(sock_);
-            sock_ = INVALID_SOCKET;
+        socklen_t bound_len = sizeof(bound);
+        if (getsockname(sock_, reinterpret_cast<sockaddr*>(&bound), &bound_len) == SocketError) {
+            CloseSocket(sock_);
+            sock_ = InvalidSocket;
             return false;
         }
 
@@ -76,8 +57,8 @@ public:
 
     ~UdpCaptureSocket()
     {
-        if (sock_ != INVALID_SOCKET) {
-            closesocket(sock_);
+        if (sock_ != InvalidSocket) {
+            CloseSocket(sock_);
         }
     }
 
@@ -93,14 +74,14 @@ public:
         tv.tv_sec = timeout_ms / 1000;
         tv.tv_usec = (timeout_ms % 1000) * 1000;
 
-        int ready = select(0, &readfds, nullptr, nullptr, &tv);
+        int ready = select(static_cast<int>(sock_) + 1, &readfds, nullptr, nullptr, &tv);
         if (ready <= 0) {
             return false;
         }
 
         std::array<char, 256> buf{};
         sockaddr_in from{};
-        int from_len = sizeof(from);
+        socklen_t from_len = sizeof(from);
         int recv_len = recvfrom(sock_, buf.data(), static_cast<int>(buf.size()), 0,
                                 reinterpret_cast<sockaddr*>(&from), &from_len);
         if (recv_len <= 0) {
@@ -112,7 +93,7 @@ public:
     }
 
 private:
-    SOCKET sock_ = INVALID_SOCKET;
+    SocketType sock_ = InvalidSocket;
     uint16_t port_ = 0;
 };
 
@@ -120,8 +101,8 @@ private:
 
 TEST(CommandSender, SetStateSendsExpectedPayload)
 {
-    WsaSession wsa;
-    ASSERT_TRUE(wsa.ok());
+    SocketSession session;
+    ASSERT_TRUE(session.ok());
 
     UdpCaptureSocket cap;
     ASSERT_TRUE(cap.initLoopback());
@@ -138,8 +119,8 @@ TEST(CommandSender, SetStateSendsExpectedPayload)
 
 TEST(CommandSender, FixedStepSendsExpectedPayload)
 {
-    WsaSession wsa;
-    ASSERT_TRUE(wsa.ok());
+    SocketSession session;
+    ASSERT_TRUE(session.ok());
 
     UdpCaptureSocket cap;
     ASSERT_TRUE(cap.initLoopback());
@@ -156,8 +137,8 @@ TEST(CommandSender, FixedStepSendsExpectedPayload)
 
 TEST(CommandSender, VariableStepSendsExpectedPayload)
 {
-    WsaSession wsa;
-    ASSERT_TRUE(wsa.ok());
+    SocketSession session;
+    ASSERT_TRUE(session.ok());
 
     UdpCaptureSocket cap;
     ASSERT_TRUE(cap.initLoopback());
@@ -174,8 +155,8 @@ TEST(CommandSender, VariableStepSendsExpectedPayload)
 
 TEST(CommandSender, ActionSendsExpectedPayload)
 {
-    WsaSession wsa;
-    ASSERT_TRUE(wsa.ok());
+    SocketSession session;
+    ASSERT_TRUE(session.ok());
 
     UdpCaptureSocket cap;
     ASSERT_TRUE(cap.initLoopback());
@@ -192,8 +173,8 @@ TEST(CommandSender, ActionSendsExpectedPayload)
 
 TEST(CommandSender, ClickDeviceSendsExpectedPayload)
 {
-    WsaSession wsa;
-    ASSERT_TRUE(wsa.ok());
+    SocketSession session;
+    ASSERT_TRUE(session.ok());
 
     UdpCaptureSocket cap;
     ASSERT_TRUE(cap.initLoopback());
@@ -210,8 +191,8 @@ TEST(CommandSender, ClickDeviceSendsExpectedPayload)
 
 TEST(CommandSender, SendRawSendsExpectedPayload)
 {
-    WsaSession wsa;
-    ASSERT_TRUE(wsa.ok());
+    SocketSession session;
+    ASSERT_TRUE(session.ok());
 
     UdpCaptureSocket cap;
     ASSERT_TRUE(cap.initLoopback());

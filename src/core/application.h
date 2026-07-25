@@ -7,6 +7,8 @@
 #include "ui/ui_event_queue.h"
 #include <memory>
 #include <atomic>
+#include <string>
+#include <vector>
 
 #ifdef DISCO_HAS_AUDIO
 #include "audio/voice_manager.h"
@@ -40,7 +42,7 @@ namespace disco {
 
 class Application {
 public:
-    Application(int argc, char** argv);
+    explicit Application(const std::vector<std::string>& args);
     ~Application();
 
     // Prevent copying
@@ -93,7 +95,7 @@ public:
     ApplicationState GetState() const { return state_; }
 
 private:
-    void ParseCommandLine(int argc, char** argv);
+    void ParseCommandLine(const std::vector<std::string>& args);
     bool LoadConfiguration();
     bool InitializeLogging();
     bool InitializeSubsystems();

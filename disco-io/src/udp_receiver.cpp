@@ -3,14 +3,7 @@
 // UDP socket + receive thread → DatagramCallback
 // =============================================================================
 
-// Must include winsock2 before windows.h
-#ifndef WIN32_LEAN_AND_MEAN
-#define WIN32_LEAN_AND_MEAN
-#endif
-#include <winsock2.h>
-#include <ws2tcpip.h>
-#pragma comment(lib, "ws2_32.lib")
-
+#include "platform_socket.h"
 #include "udp_receiver.h"
 
 #include <array>
@@ -54,18 +47,17 @@ bool UdpReceiver::start(const std::string& listen_addr,
         }
     }
 
-    // --- Init Winsock ---
-    WSADATA wsaData{};
-    if (WSAStartup(MAKEWORD(2, 2), &wsaData) != 0) {
-        std::cerr << "[disco-io] WSAStartup failed\n";
+    // --- Init socket subsystem ---
+    if (!SocketInit()) {
+        std::cerr << "[disco-io] UdpReceiver: socket subsystem init failed\n";
         return false;
     }
 
     // --- Create UDP socket ---
-    SOCKET s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
-    if (s == INVALID_SOCKET) {
-        std::cerr << "[disco-io] socket() failed: " << WSAGetLastError() << "\n";
-        WSACleanup();
+    SocketType s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+    if (s == InvalidSocket) {
+        std::cerr << "[disco-io] socket() failed: " << SocketLastError() << "\n";
+        SocketCleanup();
         return false;
     }
 
@@ -79,8 +71,8 @@ bool UdpReceiver::start(const std::string& listen_addr,
     int pton_result = inet_pton(AF_INET, listen_addr.c_str(), &listen_in_addr);
     if (pton_result != 1) {
         std::cerr << "[disco-io] invalid listen_addr '" << listen_addr << "'\n";
-        closesocket(s);
-        WSACleanup();
+        CloseSocket(s);
+        SocketCleanup();
         return false;
     }
 
@@ -90,11 +82,20 @@ bool UdpReceiver::start(const std::string& listen_addr,
     addr.sin_port        = htons(port);
     addr.sin_addr.s_addr = listen_in_addr.s_addr;
 
-    if (bind(s, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) == SOCKET_ERROR) {
-        std::cerr << "[disco-io] bind() failed: " << WSAGetLastError() << "\n";
-        closesocket(s);
-        WSACleanup();
+    if (bind(s, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) == SocketError) {
+        std::cerr << "[disco-io] bind() failed: " << SocketLastError() << "\n";
+        CloseSocket(s);
+        SocketCleanup();
         return false;
+    }
+
+    // --- Short read timeout so stop() can be responsive without relying on
+    //     close() unblocking recvfrom() from another thread (POSIX portability).
+    {
+        timeval tv{};
+        tv.tv_usec = 100000; // 100 ms
+        setsockopt(s, SOL_SOCKET, SO_RCVTIMEO,
+                   reinterpret_cast<const char*>(&tv), sizeof(tv));
     }
 
     // --- Optionally join multicast group if listen_addr is a multicast address ---
@@ -107,10 +108,10 @@ bool UdpReceiver::start(const std::string& listen_addr,
         mreq.imr_interface.s_addr = INADDR_ANY;
 
         if (setsockopt(s, IPPROTO_IP, IP_ADD_MEMBERSHIP,
-                       reinterpret_cast<const char*>(&mreq), sizeof(mreq)) == SOCKET_ERROR) {
-            std::cerr << "[disco-io] IP_ADD_MEMBERSHIP failed: " << WSAGetLastError() << "\n";
-            closesocket(s);
-            WSACleanup();
+                       reinterpret_cast<const char*>(&mreq), sizeof(mreq)) == SocketError) {
+            std::cerr << "[disco-io] IP_ADD_MEMBERSHIP failed: " << SocketLastError() << "\n";
+            CloseSocket(s);
+            SocketCleanup();
             return false;
         }
         std::cout << "[disco-io] UdpReceiver: joined multicast " << listen_addr
@@ -136,16 +137,17 @@ void UdpReceiver::stop()
         return; // already stopped
     }
 
-    // Closing the socket unblocks recvfrom()
+    // Closing the socket unblocks recvfrom() on some platforms.
+    // The 100 ms SO_RCVTIMEO fallback handles platforms where it doesn't.
     if (sock_ != DISCO_INVALID_SOCKET) {
-        closesocket(static_cast<SOCKET>(sock_));
+        CloseSocket(static_cast<SocketType>(sock_));
         sock_ = DISCO_INVALID_SOCKET;
     }
 
     if (thread_.joinable()) {
         thread_.join();
     }
-    WSACleanup();
+    SocketCleanup();
 }
 
 // ---------------------------------------------------------------------------
@@ -159,17 +161,26 @@ void UdpReceiver::receiveLoop()
 
     while (running_.load(std::memory_order_relaxed)) {
         sockaddr_in from{};
-        int from_len = sizeof(from);
+        socklen_t from_len = sizeof(from);
 
-        int received = recvfrom(static_cast<SOCKET>(sock_),
-                                reinterpret_cast<char*>(buf.data()),
-                                kBufSize, 0,
-                                reinterpret_cast<sockaddr*>(&from),
-                                &from_len);
+        ssize_t received = recvfrom(static_cast<SocketType>(sock_),
+                                    reinterpret_cast<char*>(buf.data()),
+                                    kBufSize, 0,
+                                    reinterpret_cast<sockaddr*>(&from),
+                                    &from_len);
 
-        if (received == SOCKET_ERROR) {
+        if (received == SocketError) {
+            int err = SocketLastError();
+#ifdef _WIN32
+            if (err == WSAEWOULDBLOCK) {
+                continue; // read timeout, check running_ at top of loop
+            }
+#else
+            if (err == EAGAIN || err == EWOULDBLOCK) {
+                continue; // read timeout, check running_ at top of loop
+            }
+#endif
             if (!running_.load()) break;
-            int err = WSAGetLastError();
             std::cerr << "[disco-io] recvfrom error: " << err << "\n";
             break;
         }
@@ -200,7 +211,7 @@ void UdpReceiver::receiveLoop()
         }
 
         if (callback_) {
-            callback_(buf.data(), received);
+            callback_(buf.data(), static_cast<int>(received));
         }
     }
 }

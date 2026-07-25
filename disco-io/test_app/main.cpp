@@ -20,11 +20,6 @@
 // Also logs new RWR contacts to disco_rwr_contacts.csv (original behaviour).
 // =============================================================================
 
-#ifndef WIN32_LEAN_AND_MEAN
-#define WIN32_LEAN_AND_MEAN
-#endif
-#include <windows.h>
-
 #include <atomic>
 #include <chrono>
 #include <cstdio>
@@ -37,6 +32,12 @@
 #include <string>
 
 #include "disco_io.h"
+
+#ifdef _WIN32
+    #define localtime_threadsafe(t, buf) localtime_s(buf, t)
+#else
+    #define localtime_threadsafe(t, buf) localtime_r(t, buf)
+#endif
 
 // ---------------------------------------------------------------------------
 // Telemetry state (written by receive thread, read by main thread)
@@ -67,7 +68,7 @@ std::string timestamp()
     std::time_t t = std::chrono::system_clock::to_time_t(now);
     char buf[32];
     struct tm tmi;
-    localtime_s(&tmi, &t);
+    localtime_threadsafe(&t, &tmi);
     std::strftime(buf, sizeof(buf), "%Y-%m-%dT%H:%M:%S", &tmi);
     return buf;
 }

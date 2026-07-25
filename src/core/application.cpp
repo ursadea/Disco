@@ -52,6 +52,7 @@ static std::string GetExecutableDir() {
     return ".";
 }
 
+#ifdef DISCO_HAS_AUDIO
 // =============================================================================
 //  VoiceManager initialization — two-layer exception isolation.
 //
@@ -104,15 +105,16 @@ static bool VoiceManagerInitSEH(disco::VoiceManager* vm,
     return VoiceManagerInitCpp(vm, asr_model_dir, tts_model_dir, mic_idx);
 }
 #endif
+#endif // DISCO_HAS_AUDIO
 
 namespace disco {
 
-Application::Application(int argc, char** argv)
+Application::Application(const std::vector<std::string>& args)
     : state_(ApplicationState::UNINITIALIZED)
     , shutdown_requested_(false)
     , config_path_("data/config/config.json")
 {
-    ParseCommandLine(argc, argv);
+    ParseCommandLine(args);
     // Resolve config_path_ relative to the exe dir so the app works
     // regardless of the working directory it is launched from.
     namespace fs = std::filesystem;
@@ -127,12 +129,12 @@ Application::~Application() {
     }
 }
 
-void Application::ParseCommandLine(int argc, char** argv) {
-    for (int i = 1; i < argc; ++i) {
-        std::string arg = argv[i];
-        
-        if (arg == "--config" && i + 1 < argc) {
-            config_path_ = argv[++i];
+void Application::ParseCommandLine(const std::vector<std::string>& args) {
+    for (size_t i = 1; i < args.size(); ++i) {
+        const std::string& arg = args[i];
+
+        if (arg == "--config" && i + 1 < args.size()) {
+            config_path_ = args[++i];
         }
         else if (arg == "--help" || arg == "-h") {
             std::cout << "Disco Flight Assistant\n"
@@ -344,10 +346,16 @@ void Application::InitializeSequencing() {
         logger_->Warning("ChecklistLibrary loaded zero checklists from: " + checklistDir);
     }
 
+#ifdef DISCO_HAS_AUDIO
+    VoiceManager* voicePtr = voice_manager_.get();
+#else
+    VoiceManager* voicePtr = nullptr;
+#endif
+
     sequenceRunner_  = std::make_unique<SequenceRunner>(
-        voice_manager_.get(), *ui_queue_, discoIO_.get());
+        voicePtr, *ui_queue_, discoIO_.get());
     checklistManager_ = std::make_unique<ChecklistManager>(
-        voice_manager_.get(), *ui_queue_);
+        voicePtr, *ui_queue_);
 
     // Initialize mode system
     modeController_ = std::make_unique<ModeController>();

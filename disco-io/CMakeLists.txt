@@ -6,12 +6,8 @@
 cmake_minimum_required(VERSION 3.20)
 
 # ---------------------------------------------------------------------------
-# Guard: x64 Windows only
+# Guard: x64 only
 # ---------------------------------------------------------------------------
-if(NOT WIN32)
-    message(FATAL_ERROR "disco-io is Windows-only (DCS World requirement)")
-endif()
-
 if(CMAKE_SIZEOF_VOID_P EQUAL 4)
     message(FATAL_ERROR "disco-io requires x64 build (CMAKE_SIZEOF_VOID_P == 4 detected)")
 endif()
@@ -39,9 +35,12 @@ target_compile_features(disco_io PUBLIC cxx_std_20)
 target_link_libraries(disco_io
     PUBLIC
         nlohmann_json::nlohmann_json
-    PRIVATE
-        ws2_32
 )
+if(WIN32)
+    target_link_libraries(disco_io PRIVATE ws2_32)
+else()
+    target_link_libraries(disco_io PRIVATE pthread)
+endif()
 
 if(MSVC)
     target_compile_options(disco_io PRIVATE
